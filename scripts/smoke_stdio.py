@@ -40,6 +40,7 @@ async def main(spec: str) -> int:
 
         r = await call(session, "link_check", {"a": SAN_CRISTOBAL, "b": MANQUEHUE, "preset": ANZ, "height_a_m": 10})
         assert r["verdict"] == "reachable", r
+        assert 0 <= r["bearing_a_to_b_deg"] < 360 and 0 <= r["bearing_b_to_a_deg"] < 360, r
         print(f"link_check: {r['summary']}")
 
         s = await call(session, "suggest_repeater", {"a": PROVIDENCIA, "b": LO_BARNECHEA, "preset": ANZ})

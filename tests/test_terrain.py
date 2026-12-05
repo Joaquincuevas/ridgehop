@@ -6,6 +6,19 @@ import pytest
 from ridgehop import terrain
 
 
+@pytest.mark.parametrize(
+    "a,b,expected",
+    [
+        ((0, 0), (1, 0), 0.0),
+        ((0, 0), (0, 1), 90.0),
+        # Cambridge to Paris: chrisveness/geodesy, test/latlon-spherical-tests.js.
+        ((52.205, 0.119), (48.857, 2.351), 156.2),
+    ],
+)
+def test_initial_bearing(a, b, expected):
+    assert round(terrain.bearing_deg(a, b), 1) == expected
+
+
 def test_tile_name():
     assert terrain.tile_name(-33.4, -70.6) == "Copernicus_DSM_COG_10_S34_00_W071_00_DEM"
     assert terrain.tile_name(51.5, 0.1) == "Copernicus_DSM_COG_10_N51_00_E000_00_DEM"

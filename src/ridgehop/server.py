@@ -83,7 +83,8 @@ def link_check(
 ) -> dict[str, Any]:
     """Will a LoRa radio at A reach B? ITM path loss over real terrain, received power, margin over sensitivity,
     first Fresnel zone clearance, obstructions and a verdict: reachable (margin >= 10 dB), marginal (0-10 dB)
-    or unreachable. The preset gives defaults; explicit parameters override them."""
+    or unreachable. The preset gives defaults; explicit parameters override them.
+    Returns initial bearings in both directions, clockwise from true north."""
     return _tool_errors(
         link.link_check,
         (a.lat, a.lon),

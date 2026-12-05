@@ -118,6 +118,15 @@ def great_circle(a, b, samples: int):
     return lats, lons, d * EARTH_RADIUS_M
 
 
+def bearing_deg(a, b) -> float:
+    """Initial great-circle bearing from A to B, clockwise from true north."""
+    lat_a, lon_a, lat_b, lon_b = map(math.radians, (*a, *b))
+    delta_lon = lon_b - lon_a
+    east = math.sin(delta_lon) * math.cos(lat_b)
+    north = math.cos(lat_a) * math.sin(lat_b) - math.sin(lat_a) * math.cos(lat_b) * math.cos(delta_lon)
+    return math.degrees(math.atan2(east, north)) % 360
+
+
 def profile(a, b, samples: int | None = None) -> dict:
     """Perfil de terreno A→B. Por defecto un punto cada ~30 m (resolución de GLO-30)."""
     _, _, dist = great_circle(a, b, 2)

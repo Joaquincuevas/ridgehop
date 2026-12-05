@@ -114,6 +114,8 @@ def link_check(
         "margin_db": e["margin_db"],
         "summary": f"{e['verdict']}: margin {e['margin_db']:+.1f} dB ({why}).",
         "distance_km": prof["distance_m"] / 1000,
+        "bearing_a_to_b_deg": round(terrain.bearing_deg(a, b), 1) % 360,
+        "bearing_b_to_a_deg": round(terrain.bearing_deg(b, a), 1) % 360,
         "elevation_a_m": float(z[0]),
         "elevation_b_m": float(z[-1]),
         "itm_loss_db": e["loss"]["loss_db"],

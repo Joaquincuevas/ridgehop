@@ -1,13 +1,23 @@
 import numpy as np
 import pytest
 
-from ridgehop import link, radio
+from ridgehop import link, radio, terrain
 
 SAN_CRISTOBAL = (-33.4253, -70.6331)  # summit, Virgin statue
 MANQUEHUE = (-33.35082, -70.58222)  # summit in GLO-30
 PROVIDENCIA = (-33.4261, -70.6106)  # Pedro de Valdivia / Providencia
 LO_BARNECHEA = (-33.3497, -70.5178)  # Lo Barnechea village
 ANZ = "meshtastic/ANZ/LONG_FAST"  # Chile uses Meshtastic's ANZ region
+
+
+def test_link_check_reports_bearings_in_both_directions(monkeypatch):
+    def flat_profile(a, b, samples):
+        return {"elevation_m": np.zeros(101), "step_m": 100.0, "distance_m": 10_000.0}
+
+    monkeypatch.setattr(terrain, "profile", flat_profile)
+    result = link.link_check((60, 0), (60, 90), ANZ)
+    assert result["bearing_a_to_b_deg"] == 49.1
+    assert result["bearing_b_to_a_deg"] == 310.9
 
 
 @pytest.mark.network
