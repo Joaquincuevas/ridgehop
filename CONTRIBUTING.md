@@ -18,6 +18,13 @@ contribution goes in the contributors table in the README.
      git clone https://github.com/<you>/ridgehop && cd ridgehop   # your fork
      uv sync
      ```
+     Optional: To automatically run Ruff checks before each commit, install the pre-commit hooks:
+
+     ```bash
+     uvx pre-commit install
+     ```
+    
+   
 3. **Run the tests: one command.**
    ```bash
    uv run pytest -m "not network"   # ~2 s, no downloads
