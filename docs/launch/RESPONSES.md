@@ -4,8 +4,8 @@ For HN, Reddit and the forums. Adapt the tone, keep the facts. Numbers are sourc
 
 ## Why ITM and not another model?
 
-> ITM (Longley-Rice) is the standard model for terrain-dependent links between 20 MHz and 20 GHz, and it's what SPLAT!
-> and the Meshtastic Site Planner use. That gives two practical advantages: results are directly comparable with the
+> ITM (Longley-Rice) is the standard model for terrain-dependent links between 20 MHz and 20 GHz, and SPLAT!'s ITM is
+> the engine of the Meshtastic Site Planner. That gives two practical advantages: results are directly comparable with the
 > tool most Meshtastic users already know, and there is a public-domain reference implementation from NTIA to validate
 > against. I did that: ridgehop matches SPLAT! within 0.01 dB on real profiles and NTIA's code as well (method in
 > tests/README.md). It's also deterministic and fast enough to sweep a 10 km coverage area in about a second.
@@ -14,7 +14,8 @@ For HN, Reddit and the forums. Adapt the tone, keep the facts. Numbers are sourc
 
 ## How is it different from the Meshtastic Site Planner?
 
-> Same propagation model, different job. The Site Planner is a web map for people: you click a site and look at the
+> Same model family (ITM), separate implementation, different job. ridgehop doesn't run the Site Planner's code: it
+> implements ITM on its own and is validated against the Planner's engine (within 0.01 dB on Santiago profiles). The Site Planner is a web map for people: you click a site and look at the
 > coverage. ridgehop is a tool an AI agent (or a script) calls in the middle of a conversation: "does A reach B, and
 > if not, which hilltop?". It returns numbers and a verdict. Other differences: it searches for repeater sites and relay
 > chains, it gives antenna bearings, it uses Copernicus GLO-30 (30 m) instead of SRTM, and it ships every region and

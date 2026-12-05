@@ -16,13 +16,13 @@ So I built ridgehop: real terrain + the ITM radio model for AI agents. 🧵
 ```
 
 ```
-3/ Same model as the Meshtastic Site Planner (within 0.01 dB of SPLAT!), Copernicus 30 m terrain, all Meshtastic
+3/ ITM validated against the Meshtastic Site Planner's engine (within 0.01 dB of SPLAT! on Santiago profiles), Copernicus 30 m terrain, all Meshtastic
 regions and presets from the firmware. The 331/254/166 km range records all come out viable.
 ```
 
 ```
 4/ v0.1.0, MIT, local, no keys: uvx ridgehop
 4 outside contributors already, 25 good first issues open:
-https://github.com/Joaquincuevas/ridgehop
+https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue
 #Meshtastic #LoRa #MCP #opensource
 ```

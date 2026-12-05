@@ -6,7 +6,7 @@ accepts project posts that ask for contributors.
 **Title**
 
 ```
-ridgehop: help an MCP server answer "will my LoRa radio reach?": 25 scoped good first issues, no RF background needed
+ridgehop: help an MCP server answer "will my LoRa radio reach?": 25 open good first issues, no RF background needed
 ```
 
 **Body**

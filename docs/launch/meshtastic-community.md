@@ -12,7 +12,8 @@ community uses now.
 Hi all! ridgehop is an open-source (MIT) MCP server that lets Claude and other AI agents answer link questions with
 terrain and the ITM model instead of guessing ranges. v0.1.0 is on PyPI: `uvx ridgehop`.
 
-- Same ITM model as the Site Planner: within 0.01 dB of SPLAT! on the same profiles. The three ground records on the
+- ITM (Longley-Rice), implemented independently and validated against the Site Planner's engine: within 0.01 dB of
+  SPLAT! on the same Santiago profiles. The three ground records on the
   Range Tests docs page (331/254/166 km) all come out viable.
 - Presets for all 34 regions × 16 modem presets, read from `RadioInterface.cpp` / `MeshRadio.h`; TX power defaults to
   `min(region limit, 22 dBm)`, as the firmware does on SX126x.
@@ -29,6 +30,6 @@ https://github.com/Joaquincuevas/ridgehop
 ## Discord (short)
 
 ```
-Built an open-source MCP server so Claude/agents can check Meshtastic links over real terrain: same ITM model as the Site Planner (within 0.01 dB of SPLAT!), all 34 regions × 16 presets from the firmware, repeater chains and antenna bearings. `uvx ridgehop` (v0.1.0, MIT, local, no keys) → https://github.com/Joaquincuevas/ridgehop
+Built an open-source MCP server so Claude/agents can check Meshtastic links over real terrain: ITM validated against the Site Planner's engine (within 0.01 dB of SPLAT! on Santiago profiles), all 34 regions × 16 presets from the firmware, repeater chains and antenna bearings. `uvx ridgehop` (v0.1.0, MIT, local, no keys) → https://github.com/Joaquincuevas/ridgehop
 Looking for range-test data to calibrate it: https://github.com/Joaquincuevas/ridgehop/issues/25 🙏
 ```

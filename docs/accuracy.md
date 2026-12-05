@@ -1,9 +1,10 @@
 # Accuracy against documented Meshtastic links
 
-ridgehop runs the same Longley-Rice / ITM model as the [Meshtastic Site Planner](https://site.meshtastic.org)
+ridgehop implements the Longley-Rice / ITM model on its own (itmlogic, run with SPLAT!'s conventions) and is checked
+against the engine of the [Meshtastic Site Planner](https://site.meshtastic.org)
 (SPLAT!'s `point_to_point_ITM`). This page checks two things on real, publicly documented links:
 
-1. **Same model as the Site Planner:** ridgehop and SPLAT! give the same path loss on the same terrain profile.
+1. **Agreement with the Site Planner's engine:** ridgehop and SPLAT! give the same path loss on the same terrain profile.
 2. **Agreement with the field:** these links worked in reality, so ridgehop must not call them `unreachable`.
 
 The three links are the ground-to-ground records listed in Meshtastic's official

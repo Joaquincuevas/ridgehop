@@ -26,5 +26,5 @@ Things I learned building it for agents:
   on real profiles.
 
 Install: `claude mcp add ridgehop -- uvx ridgehop` (v0.1.0 on PyPI, MIT, local, no keys).
-Repo, with 25 good first issues: https://github.com/Joaquincuevas/ridgehop
+Repo: https://github.com/Joaquincuevas/ridgehop · 25 open good first issues: https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue
 ```

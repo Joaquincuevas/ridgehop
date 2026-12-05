@@ -18,8 +18,8 @@ I built a free tool that tells your AI assistant whether your Meshtastic link wi
 
 ```markdown
 I kept asking AI assistants "will my node reach that hill?" and getting "LoRa does ~10 km". So I built **ridgehop**,
-an open-source (MIT) MCP server that gives Claude (or any MCP client) real terrain (Copernicus 30 m) and the same
-Longley-Rice / ITM model the Meshtastic Site Planner uses.
+an open-source (MIT) MCP server that gives Claude (or any MCP client) real terrain (Copernicus 30 m) and the
+Longley-Rice / ITM model, validated against the Meshtastic Site Planner's engine (within 0.01 dB on Santiago profiles).
 
 What it answers (real outputs from Santiago, Chile):
 - **link_check**: Providencia → Lo Barnechea, 12 km, 2 m antennas → *unreachable, −20 dB*, a ridge 157 m above the

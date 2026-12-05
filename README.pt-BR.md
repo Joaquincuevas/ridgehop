@@ -135,7 +135,7 @@ sem relação:
 | | ridgehop | [Meshtastic Site Planner](https://site.meshtastic.org) | [CloudRF](https://cloudrf.com) | [SPLAT!](https://www.qsl.net/kd2bd/splat.html) | [Radio Mobile](https://www.ve2dbe.com/english1.html) |
 |---|---|---|---|---|---|
 | Interface | Tools MCP para agentes de IA | App web | App web + API paga | CLI | App de desktop para Windows |
-| Modelo | ITM (Longley-Rice), o mesmo do Site Planner | ITM via SPLAT! | Vários (ITM, ITU, …) | ITM / ITWOM | Longley-Rice |
+| Modelo | ITM (Longley-Rice), implementação própria validada contra o motor do Site Planner (≤ 0,01 dB) | ITM via SPLAT! | Vários (ITM, ITU, …) | ITM / ITWOM | Longley-Rice |
 | Terreno | Copernicus GLO-30 (DSM de 30 m), baixado automaticamente | SRTM (AWS Terrain Tiles) | Global, alta resolução, clutter | Arquivos SRTM que você prepara | SRTM e outros |
 | Busca de repetidor | ✅ ordena morros pelo salto mais fraco | Ponto mais alto perto de um local | ✅ Best Site Analysis (pago) | ❌ | Manual |
 | Presets do Meshtastic | Todas as regiões e modem presets | Perfis por dispositivo | Genéricos | Manual | Manual |
