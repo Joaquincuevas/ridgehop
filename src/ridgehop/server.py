@@ -178,6 +178,20 @@ def coverage(
 
 
 def main() -> None:
+    import argparse
+    from importlib.metadata import version
+
+    parser = argparse.ArgumentParser(
+        prog="ridgehop",
+        description="LoRa link planning over real terrain using the MCP server.",
+    )
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"ridgehop {version('ridgehop')}",
+    )
+    parser.parse_args()
+
     logging.basicConfig(stream=sys.stderr, level=logging.INFO, format="ridgehop: %(message)s")
     mcp.run("stdio")
 
