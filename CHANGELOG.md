@@ -5,6 +5,10 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-05
+
+First public release. Thanks to the first contributors: @SHANNWD, @Aishk12, @Dokaxz and @anjana-cell.
+
 ### Added
 - Contributor setup: devcontainer / Codespaces, CONTRIBUTING with an architecture page, ROADMAP, a welcome workflow
   for first issues and PRs, all-contributors table, triage and maintenance guides.
@@ -12,12 +16,6 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - `ridgehop --version` and `ridgehop --help`; running `ridgehop` with no arguments still starts the stdio server (#70, @Aishk12).
 - Brazilian Portuguese README (`README.pt-BR.md`) with `BR_902` examples (#69, @Dokaxz).
 - Optional pre-commit hooks with the official Ruff hooks, documented in CONTRIBUTING (#71, @anjana-cell).
-
-## [0.1.0] (not yet tagged)
-
-First public release.
-
-### Added
 - MCP tools: `link_check` (verdict, margin, Fresnel clearance, obstructions; the preset gives defaults and explicit
   parameters override them), `suggest_repeater` (best single repeater, or a chain of repeaters when one isn't enough),
   `coverage` (radial ITM sweep → GeoJSON bands + optional PNG) and `elevation_profile`.
