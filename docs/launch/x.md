@@ -1,29 +1,28 @@
-# X (Twitter)
+# X (thread): not scheduled this week
 
-Post the GIF (docs/demo/demo.gif) with tweet 1. Thread of 4.
+Attach `docs/demo/demo.gif` to tweet 1. Numbers: SOURCES.md.
 
 ```
 1/ Asked an AI if my Meshtastic node in Santiago reaches a friend 12 km away. It said "LoRa does 10 km, should be fine".
 It doesn't: a ridge sits 157 m above the line.
-
-So I built ridgehop: an MCP server that gives Claude real terrain + the ITM radio model. 🧵
+So I built ridgehop: real terrain + the ITM radio model for AI agents. 🧵
 ```
 
 ```
 2/ It answers with numbers:
-• link_check → unreachable, −20 dB, ridge at 8.95 km
-• suggest_repeater → hilltop at 1,314 m, +44 dB on both hops
-• coverage → GeoJSON + PNG map of what a node covers, 10 km in ~1 s
+• link_check → unreachable, −20 dB, plus antenna bearings both ways
+• suggest_repeater → a hilltop at 1,314 m, +44 dB on both hops, or a relay chain
+• coverage → GeoJSON + PNG of what a node covers
 ```
 
 ```
-3/ Same model as the Meshtastic Site Planner (matches SPLAT! within 0.2 dB), Copernicus 30 m terrain, every
-Meshtastic region and preset from the firmware. Checked against the 331/254/166 km Meshtastic range records: all
-three come out viable, as in reality.
+3/ Same model as the Meshtastic Site Planner (within 0.01 dB of SPLAT!), Copernicus 30 m terrain, all Meshtastic
+regions and presets from the firmware. The 331/254/166 km range records all come out viable.
 ```
 
 ```
-4/ MIT, local, no API keys. 25+ good first issues (no RF needed) if you want to help:
+4/ v0.1.0, MIT, local, no keys: uvx ridgehop
+4 outside contributors already, 25 good first issues open:
 https://github.com/Joaquincuevas/ridgehop
 #Meshtastic #LoRa #MCP #opensource
 ```

@@ -44,12 +44,13 @@ and every contributor goes in the [table below](#contributors).
 ## Quickstart
 
 ```bash
-git clone https://github.com/Joaquincuevas/ridgehop && cd ridgehop
-claude mcp add ridgehop -- uvx --from "$PWD" ridgehop
+uvx ridgehop --version                         # ridgehop 0.1.0, straight from PyPI
+claude mcp add ridgehop -- uvx ridgehop
 claude "Does a Meshtastic node at -33.4261,-70.6106 reach -33.3497,-70.5178? If not, where do I put a repeater?"
 ```
 
-Needs [uv](https://docs.astral.sh/uv/). Once ridgehop is on PyPI, `uvx ridgehop` is all you need (no clone).
+Needs [uv](https://docs.astral.sh/uv/); nothing to clone. ridgehop is on [PyPI](https://pypi.org/project/ridgehop/) and in the
+[official MCP registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=ridgehop).
 
 ## Tools
 
@@ -98,8 +99,8 @@ score and call them from the [MCP Inspector](https://glama.ai/mcp/inspector) bef
 **Claude Code**
 
 ```bash
-claude mcp add ridgehop -- uvx --from /path/to/ridgehop ridgehop   # from a checkout
-claude mcp add ridgehop -- uvx ridgehop                             # once published on PyPI
+claude mcp add ridgehop -- uvx ridgehop                             # from PyPI
+claude mcp add ridgehop -- uvx --from /path/to/ridgehop ridgehop   # from a checkout, for development
 ```
 
 **Claude Desktop** (`claude_desktop_config.json`)
@@ -109,13 +110,13 @@ claude mcp add ridgehop -- uvx ridgehop                             # once publi
   "mcpServers": {
     "ridgehop": {
       "command": "uvx",
-      "args": ["--from", "/path/to/ridgehop", "ridgehop"]
+      "args": ["ridgehop"]
     }
   }
 }
 ```
 
-With the PyPI release, use `"args": ["ridgehop"]`.
+From a checkout, use `"args": ["--from", "/path/to/ridgehop", "ridgehop"]`.
 
 The first query in a new area downloads one ~40 MB terrain tile (1°×1°) to `~/.cache/ridgehop`
 (override with `RIDGEHOP_CACHE`). Coverage GeoJSON/PNG files go to `~/.cache/ridgehop/coverage/`.

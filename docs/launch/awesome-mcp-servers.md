@@ -1,44 +1,14 @@
-# PR to punkpeye/awesome-mcp-servers
+# awesome-mcp-servers: PR #21750 (already open)
 
-**Requirement (their CONTRIBUTING.md):** the PR must include a backlink to the Glama listing. ridgehop's README
-already has a "Try it on Glama" section with the badge; claim the server on Glama first so the badge resolves.
+Submitted on 2026-12-04: https://github.com/punkpeye/awesome-mcp-servers/pull/21750 (section *Location Services*).
+Their CONTRIBUTING requires a Glama backlink; the README's "Try it on Glama" section has it. **Claim and rename the
+Glama listing first** (it was indexed as "lorascope" before the rename; see docs/registries.md).
 
-**Section:** `### 🗺️ Location Services` (no LoRa/Meshtastic server is listed yet; keep the section's order).
+## On Wed Dec 9
 
-## Line to add
-
-```markdown
-- [Joaquincuevas/ridgehop](https://github.com/Joaquincuevas/ridgehop) [![Joaquincuevas/ridgehop MCP server](https://glama.ai/mcp/servers/Joaquincuevas/ridgehop/badges/score.svg)](https://glama.ai/mcp/servers/Joaquincuevas/ridgehop) 🐍 🏠 🍎 🪟 🐧 - Will your LoRa/Meshtastic link reach? Link checks, repeater site search and coverage maps over real terrain (Copernicus GLO-30) with the ITM/Longley-Rice model; presets for every Meshtastic region and modem preset.
-```
-
-## PR title
-
-```
-Add ridgehop (LoRa / Meshtastic link planning over real terrain)
-```
-
-## PR body
+- Check the PR status and answer any review comment.
+- If the reviewers ask for an updated description, use this line (now that 0.1.0 is on PyPI):
 
 ```markdown
-Adds [ridgehop](https://github.com/Joaquincuevas/ridgehop) to **Location Services**.
-
-ridgehop is a local (stdio) Python MCP server that answers "will this LoRa / Meshtastic radio reach from A to B?"
-with real terrain (Copernicus GLO-30) and the ITM / Longley-Rice propagation model. Tools: `link_check`,
-`suggest_repeater`, `coverage` (GeoJSON + PNG) and `elevation_profile`. No API keys.
-
-Validated against Meshtastic's documented range records (docs/accuracy.md); demo GIF in the README.
-
-Glama listing backlink: https://glama.ai/mcp/servers/Joaquincuevas/ridgehop (linked from the README, section
-"Try it on Glama").
-```
-
-## Commands
-
-```bash
-gh repo fork punkpeye/awesome-mcp-servers --clone && cd awesome-mcp-servers
-git switch -c add-ridgehop
-# paste the line in the Location Services section, then:
-git commit -am "Add ridgehop (LoRa / Meshtastic link planning)"
-git push -u origin add-ridgehop
-gh pr create --repo punkpeye/awesome-mcp-servers --title "Add ridgehop (LoRa / Meshtastic link planning over real terrain)" --body-file ../pr-body.md
+- [Joaquincuevas/ridgehop](https://github.com/Joaquincuevas/ridgehop) [![Joaquincuevas/ridgehop MCP server](https://glama.ai/mcp/servers/Joaquincuevas/ridgehop/badges/score.svg)](https://glama.ai/mcp/servers/Joaquincuevas/ridgehop) 🐍 🏠 🍎 🪟 🐧 - Will your LoRa/Meshtastic link reach? Link checks with antenna bearings, repeater sites and relay chains, and coverage maps over real terrain (Copernicus GLO-30) with the ITM model; every Meshtastic region and preset. `uvx ridgehop`.
 ```

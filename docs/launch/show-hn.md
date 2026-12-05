@@ -1,46 +1,45 @@
-# Show HN
+# Show HN: Tue Dec 8, 9:00 ET (11:00 Chile)
 
-**Title** (≤ 80 chars):
+**Title** (must be ≤ 80 characters; checked below):
 
 ```
-Show HN: Ridgehop – ask your AI agent if your LoRa radio link will reach
+Show HN: Ridgehop – check whether a LoRa link will reach, over real terrain
 ```
 
 **URL:** https://github.com/Joaquincuevas/ridgehop
 
-**First comment** (post it right after submitting):
+**First comment** (post right after submitting; numbers sourced in SOURCES.md):
 
 ```
-Hi HN, I'm Joaquín, a CS student in Santiago, Chile who builds ESP32/LoRa gear.
+Hi HN, I'm Joaquín, a CS student in Santiago, Chile, who builds LoRa/Meshtastic gear.
 
-The problem: mesh radio users (Meshtastic, MeshCore, LoRaWAN) constantly ask "will node A reach B?", and LLMs
-answer with folklore ("LoRa does 10 km"). The real answer depends on terrain, so I wrote an MCP server that gives the
-agent a deterministic answer instead:
+The problem: people setting up mesh radios constantly ask "will node A reach node B?", and AI assistants answer with
+folklore ("LoRa does about 10 km"). The real answer depends on terrain. ridgehop is an MCP server that gives the agent
+a deterministic answer instead.
 
-- Terrain: Copernicus GLO-30 (30 m DSM), fetched from the AWS Open Data bucket and cached.
-- Propagation: Longley-Rice / ITM. I use the pure-Python itmlogic port, run with SPLAT!'s conventions; to check it,
-  I compiled SPLAT!'s point_to_point_ITM (what the Meshtastic Site Planner runs) and NTIA's reference C++ and fed all
-  three the same profiles: they agree within 0.01 dB on real Santiago links and within 0.42 dB on 60 synthetic ones.
-- Radio presets: every Meshtastic region and modem preset, read from the firmware source. Sensitivity comes from
-  Semtech's formula with a 6.5 dB noise figure, which reproduces Meshtastic's published link-budget table row for row.
+How it works:
+- Terrain: Copernicus GLO-30 (30 m surface model), read from AWS Open Data and cached locally.
+- Propagation: the Longley-Rice / Irregular Terrain Model (ITM), via the pure-Python itmlogic port run with the same
+  conventions as SPLAT!, which is what the Meshtastic Site Planner uses.
+- Radio: every Meshtastic region and modem preset taken from the firmware (34 × 16), plus LoRaWAN AU915 and MeshCore.
+- Tools: link_check (margin, Fresnel clearance, obstructions, antenna bearings both ways), suggest_repeater (best
+  hilltop, or a chain of up to N repeaters) and coverage (GeoJSON + PNG).
 
-Tools: link_check (verdict, margin, Fresnel clearance, obstructions), suggest_repeater (grid of hilltops around the
-path, ranked by the weaker hop) and coverage (radial ITM sweep → GeoJSON + PNG; 10 km in about a second because ITM
-calls take ~0.1 ms).
+Example from Santiago: Providencia → Lo Barnechea (12 km, 2 m antennas) is unreachable at −20 dB because a ridge sits
+157 m above the line; the best repeater site gives +44 dB on both hops. Santiago → Valparaíso directly is −58 dB; with
+max_repeaters=3 it finds a 2-repeater chain whose weakest hop is +2.3 dB, so "marginal", and it says so.
 
-I also ran the three ground-to-ground records from Meshtastic's official Range Tests page (331, 254, 166 km): all
-three predicted viable (two "marginal" at +4 to +6 dB, as you'd expect for records), ≤0.21 dB from SPLAT!. Doing it
-taught me the main practical lesson: snapping an endpoint ~60 m off the summit turned +5.7 dB into −52 dB, so
-antenna coordinates matter more than the model (docs/accuracy.md).
+Accuracy: I compiled SPLAT!'s ITM and NTIA's reference implementation and fed them the same profiles; ridgehop is
+within 0.01 dB on real Santiago links and ≤ 0.42 dB on 60 synthetic ones. On the three ground-to-ground records in
+Meshtastic's Range Tests page (331, 254, 166 km) it predicts all three as viable, within 0.21 dB of SPLAT!.
 
-Example: Providencia → Lo Barnechea in Santiago is unreachable at −20 dB because a ridge sits 157 m above the line;
-the suggested repeater at 1,314 m gives +44 dB on both hops.
+Limits: that validates the model, not reality. GLO-30 is a 30 m surface model (no individual buildings or foliage
+loss), the 10 dB "reachable" threshold is a rule of thumb, and it's three successful links, not a calibration. I'd
+love field data (positions, heights, SNR/RSSI, worked or not) in issue #25.
 
-Limitations: 30 m surface model (no per-building or foliage loss), one repeater at a time, and the 10 dB "reachable"
-threshold isn't calibrated against field data yet. That's the thing I'd most like help with: if you have range tests
-with positions, heights and SNR, I'd love to compare.
+Install: `uvx ridgehop`, or `claude mcp add ridgehop -- uvx ridgehop`. MIT, runs locally, no API keys. It already has
+4 outside contributors (a Portuguese README, CLI flags, antenna bearings, pre-commit), and there are 25 scoped good
+first issues if you want to help.
 
-There's a 20-second GIF of a real Claude Code session in the README. MIT, runs locally, no API keys.
+[Disclose here how the project was built, if relevant.]
 ```
-
-Notes: post on a weekday morning US Eastern; answer every technical question; don't ask for upvotes anywhere.

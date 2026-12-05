@@ -42,12 +42,13 @@ contam**, e cada pessoa que contribui entra na [tabela de contribuidores](#contr
 ## Início rápido
 
 ```bash
-git clone https://github.com/Joaquincuevas/ridgehop && cd ridgehop
-claude mcp add ridgehop -- uvx --from "$PWD" ridgehop
+uvx ridgehop --version                         # ridgehop 0.1.0, direto do PyPI
+claude mcp add ridgehop -- uvx ridgehop
 claude "Does a Meshtastic node at -33.4261,-70.6106 reach -33.3497,-70.5178? If not, where do I put a repeater?"
 ```
 
-Precisa do [uv](https://docs.astral.sh/uv/). Quando o ridgehop estiver no PyPI, basta `uvx ridgehop` (sem clonar).
+Precisa do [uv](https://docs.astral.sh/uv/); não é preciso clonar. O ridgehop está no [PyPI](https://pypi.org/project/ridgehop/) e no
+[registro oficial de MCP](https://registry.modelcontextprotocol.io/v0.1/servers?search=ridgehop).
 A pergunta pode ser feita em português; o agente responde no idioma da conversa.
 
 ## Tools
@@ -98,8 +99,8 @@ qualidade e chamá-las pelo [MCP Inspector](https://glama.ai/mcp/inspector) ante
 **Claude Code**
 
 ```bash
-claude mcp add ridgehop -- uvx --from /path/to/ridgehop ridgehop   # from a checkout
-claude mcp add ridgehop -- uvx ridgehop                             # once published on PyPI
+claude mcp add ridgehop -- uvx ridgehop                             # do PyPI
+claude mcp add ridgehop -- uvx --from /path/to/ridgehop ridgehop   # de um checkout, para desenvolvimento
 ```
 
 **Claude Desktop** (`claude_desktop_config.json`)
@@ -109,13 +110,13 @@ claude mcp add ridgehop -- uvx ridgehop                             # once publi
   "mcpServers": {
     "ridgehop": {
       "command": "uvx",
-      "args": ["--from", "/path/to/ridgehop", "ridgehop"]
+      "args": ["ridgehop"]
     }
   }
 }
 ```
 
-Com a versão do PyPI, use `"args": ["ridgehop"]`.
+De um checkout, use `"args": ["--from", "/path/to/ridgehop", "ridgehop"]`.
 
 A primeira consulta numa área nova baixa um tile de terreno de ~40 MB (1°×1°) para `~/.cache/ridgehop` (dá para mudar
 com `RIDGEHOP_CACHE`). Os arquivos GeoJSON/PNG de cobertura vão para `~/.cache/ridgehop/coverage/`.

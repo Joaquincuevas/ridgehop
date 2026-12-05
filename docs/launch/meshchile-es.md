@@ -1,33 +1,31 @@
-# MeshChile (español), lo primero que se publica
+# MeshChile (español): domingo 6 de diciembre, 19:00
 
-**Dónde:** el canal de proyectos, herramientas o anuncios que liste https://links.meshchile.cl. No pude abrirlo
-(error de certificado desde aquí), así que elige el canal tú y revisa sus reglas antes de publicar.
+**Dónde:** el canal de proyectos o herramientas que liste https://links.meshchile.cl. Revisa sus reglas antes de
+publicar. Fuentes de cada número: [SOURCES.md](SOURCES.md).
 
-**Por qué primero:** es la comunidad local (según meshchile.cl: ~600 nodos Meshtastic y ~30 MeshCore, y simulacros
-de emergencia sin MQTT desde abril de 2026; verifícalo antes de citar las cifras). Los ejemplos del proyecto son de
-Santiago, y ellos tienen justo los datos que faltan para calibrar: pares de nodos conocidos con su SNR.
-
-## Mensaje (Telegram / WhatsApp / Discord)
+## Mensaje
 
 ```
-Hola MeshChile 👋 Soy Joaquín (Ingeniería UAndes). Hice ridgehop, una herramienta open source (MIT) para planificar enlaces Meshtastic/MeshCore sobre terreno real, pensada para usarse desde Claude u otros agentes de IA (es un servidor MCP).
+¡Hola MeshChile! 👋 Soy Joaquín, de Santiago (estudio Ingeniería en la UAndes). Les quiero mostrar ridgehop, una herramienta open source que hice para responder algo que todos nos preguntamos al poner un nodo: "¿llega?".
 
-Le preguntas "¿mi nodo en Providencia llega a Lo Barnechea? Si no, ¿dónde pongo un repetidor?" y te responde con números:
-• link_check: no llega, margen −20 dB; un cerro tapa la línea por 157 m a 8,95 km.
-• suggest_repeater: el mejor sitio está a 1.314 m, con +44 dB en ambos saltos.
-• coverage: mapa de cobertura de un nodo (GeoJSON + PNG), 10 km en ~1 s.
+Es un servidor MCP: se lo agregas a Claude (o a otro agente de IA) y responde con terreno real (Copernicus, 30 m) y el modelo Longley-Rice/ITM, el mismo que usa el Site Planner de Meshtastic. Algunos casos con datos de acá:
 
-Por dentro usa el terreno Copernicus de 30 m y el modelo Longley-Rice/ITM, el mismo del Site Planner de Meshtastic (coincide con SPLAT! dentro de 0,2 dB). Trae todos los presets del firmware; para Chile es meshtastic/ANZ/LONG_FAST. También lo probé con los tres récords oficiales de alcance de Meshtastic (331, 254 y 166 km): los tres salen viables, igual que en la realidad.
+• Providencia → Lo Barnechea (12 km, antenas a 2 m): no llega, −20 dB, porque un cerro tapa la línea 157 m a los 9 km. Te da también el rumbo para apuntar la antena: 45° de ida y 225° de vuelta.
+• ¿Dónde pongo un repetidor? Encuentra un punto a 1.314 m con +44 dB en ambos saltos.
+• Santiago → Valparaíso: el directo es imposible (−58 dB). Con una cadena de 2 repetidores llega, aunque justo: +2,3 dB en el salto más débil.
 
-🎥 Demo: https://github.com/Joaquincuevas/ridgehop#readme
-💻 Repo: https://github.com/Joaquincuevas/ridgehop
+Trae todas las regiones y presets de Meshtastic sacados del firmware (Chile = ANZ, por ejemplo meshtastic/ANZ/LONG_FAST). Se instala con `uvx ridgehop` y corre en tu computador, sin cuentas ni API keys.
 
-Les pido una mano: si tienen pares de nodos con ubicación, altura de antena y SNR/RSSI medidos (los logs de "neighbor info" sirven), me ayudarían mucho a calibrarlo con datos chilenos. Y si alguien está planificando repetidores para los simulacros de emergencia, feliz de correrle los análisis.
+🙏 Lo que más me serviría: mediciones de campo. Si tienen dos nodos con ubicación conocida, altura de antena y si se hablan o no (y el SNR/RSSI, si lo tienen), compártanlos en el issue de calibración: https://github.com/Joaquincuevas/ridgehop/issues/25. Con datos chilenos puedo ajustar los umbrales y decir qué tan bien predice de verdad.
+
+🎥 Demo: https://github.com/Joaquincuevas/ridgehop/blob/main/docs/demo/demo.gif
+💻 Repo (README en español): https://github.com/Joaquincuevas/ridgehop/blob/main/README.es.md
+
+Ya tiene 4 colaboradores de afuera y 25 issues para empezar a contribuir. Feliz de correrle análisis de cobertura o repetidores a quien lo necesite, por ejemplo para los simulacros de emergencia.
 ```
 
 ## Versión corta (si el canal pide mensajes breves)
 
 ```
-Hice ridgehop (open source, MIT): un servidor MCP para que Claude/agentes de IA digan si un enlace Meshtastic llega, usando terreno real (Copernicus 30 m) + ITM, el mismo modelo del Site Planner. También sugiere dónde poner repetidores. Ejemplos en Santiago y presets ANZ incluidos → https://github.com/Joaquincuevas/ridgehop
-Busco mediciones reales de SNR entre nodos para calibrarlo 🙏
+Hice ridgehop (open source): le preguntas a Claude "¿mi nodo llega de A a B?" y responde con terreno real + el modelo ITM del Site Planner. Sugiere repetidores, da el rumbo de la antena y trae los presets ANZ. `uvx ridgehop`. Busco mediciones de campo (ubicación, altura, ¿se hablan?, SNR) para calibrarlo: https://github.com/Joaquincuevas/ridgehop/issues/25
 ```

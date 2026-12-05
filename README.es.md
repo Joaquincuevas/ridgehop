@@ -40,12 +40,13 @@ reportes de enlaces reales**, y cada persona que aporta aparece en la [tabla de 
 ## Inicio rápido
 
 ```bash
-git clone https://github.com/Joaquincuevas/ridgehop && cd ridgehop
-claude mcp add ridgehop -- uvx --from "$PWD" ridgehop
+uvx ridgehop --version                         # ridgehop 0.1.0, directo desde PyPI
+claude mcp add ridgehop -- uvx ridgehop
 claude "¿Un nodo Meshtastic en -33.4261,-70.6106 llega a -33.3497,-70.5178? Si no, ¿dónde pongo un repetidor?"
 ```
 
-Requiere [uv](https://docs.astral.sh/uv/). Cuando ridgehop esté en PyPI bastará con `uvx ridgehop`, sin clonar.
+Requiere [uv](https://docs.astral.sh/uv/); no hay que clonar nada. ridgehop está en [PyPI](https://pypi.org/project/ridgehop/) y en el
+[registro oficial de MCP](https://registry.modelcontextprotocol.io/v0.1/servers?search=ridgehop).
 
 ## Tools
 
@@ -65,14 +66,14 @@ Cada valor cita su fuente en [`src/ridgehop/presets.yaml`](src/ridgehop/presets.
 
 ## Configuración
 
-**Claude Code:** `claude mcp add ridgehop -- uvx --from /ruta/a/ridgehop ridgehop` (o `uvx ridgehop` cuando esté en PyPI).
+**Claude Code:** `claude mcp add ridgehop -- uvx ridgehop` (para desarrollar desde un clon: `uvx --from /ruta/a/ridgehop ridgehop`).
 
 **Claude Desktop** (`claude_desktop_config.json`):
 
 ```json
 {
   "mcpServers": {
-    "ridgehop": { "command": "uvx", "args": ["--from", "/ruta/a/ridgehop", "ridgehop"] }
+    "ridgehop": { "command": "uvx", "args": ["ridgehop"] }
   }
 }
 ```
