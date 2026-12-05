@@ -10,7 +10,7 @@ proposal, otherwise email or Discord). Never comment on unrelated threads.
 | 2 | meshtastic/meshtastic-mcp maintainers | Their MCP drives radios, ridgehop plans links | Agents read node positions from meshtastic-mcp and plan with ridgehop (#47) |
 | 3 | Ferit Sari Tomé (fsaritome/LoRascope-Meshsight) | Browser planner for the same problem | Cross-link the projects, compare results on the record links, share the field-data format |
 | 4 | MeshCore developers (meshcore-dev) | MeshCore presets are an open issue (#21) | Confirm regional presets; ask whether they'd link ridgehop from their docs |
-| 5 | MeshChile | Local community, ~600 nodes | Field data for calibration; repeater planning for their emergency drills |
+| 5 | MeshChile | Local community in Santiago | Field data for calibration; repeater planning for their emergency drills |
 | 6 | Ed Oughton (itmlogic) | ridgehop runs on itmlogic | Tell him it is used and validated against NTIA/SPLAT!; offer the comparison tests upstream |
 | 7 | cyanheads (elevation-mcp-server) | Terrain MCP with line-of-sight checks | Cross-link: elevation-mcp for generic terrain, ridgehop for radio links |
 | 8 | oliveres (chirpstack-mcp-server) | LoRaWAN network-side MCP | ridgehop for gateway planning, chirpstack-mcp for operations; cross-link and share LoRaWAN presets |
@@ -21,7 +21,7 @@ proposal, otherwise email or Discord). Never comment on unrelated threads.
 
 **1. Meshtastic Site Planner**
 > Hi! I maintain ridgehop, an MIT MCP server that runs the same ITM model as the Site Planner (I compiled
-> `itwom3.0.cpp` to check it: ≤0.2 dB on the same profiles) so AI agents can answer "will this link reach?". I'd like
+> `itwom3.0.cpp` to check it: within 0.01 dB on real profiles, ≤ 0.42 dB on synthetic ones) so AI agents can answer "will this link reach?". I'd like
 > ridgehop results to include a ready-to-open Site Planner permalink so people can look at the map. Would you be OK
 > with that, and is `src/permalink.ts` the stable format? Happy to contribute the validation profiles (documented
 > range records) to your test suite if they're useful.

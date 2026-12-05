@@ -1,21 +1,20 @@
-# Launch kit
+# Launch kit: ridgehop v0.1.0
 
-Drafts ready to paste. Nothing here has been posted. **The dated plan across the three repos is in
-[CALENDAR.md](CALENDAR.md)**; integration and collaboration contacts are in [outreach.md](outreach.md). Order for
-this repo:
+ridgehop 0.1.0 is on [PyPI](https://pypi.org/project/ridgehop/), in the [official MCP
+registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=ridgehop) and
+[released on GitHub](https://github.com/Joaquincuevas/ridgehop/releases/tag/v0.1.0). Nothing here has been posted.
 
-1. **Prerequisites** (maintainer): PyPI release done (`RELEASING.md`) and Glama claimed (`docs/registries.md`). The
-   demo GIF is ready (`docs/demo/demo.gif`) and the awesome-mcp-servers PR's Glama backlink is in the README.
-2. **Day 0, first:** MeshChile, the local community → [`meshchile-es.md`](meshchile-es.md). Early feedback and field
-   data before the wider launch.
-3. **Day 1, morning (US time):** Show HN → [`show-hn.md`](show-hn.md). Stay in the thread for the first 2–3 hours.
-4. **Day 1:** r/meshtastic → [`reddit-meshtastic.md`](reddit-meshtastic.md).
-5. **Day 2:** Meshtastic forum / Discord → [`meshtastic-community.md`](meshtastic-community.md).
-6. **Day 2:** PR to punkpeye/awesome-mcp-servers → [`awesome-mcp-servers.md`](awesome-mcp-servers.md).
-7. **Day 3:** LinkedIn (Spanish) → [`linkedin-es.md`](linkedin-es.md) and X → [`x.md`](x.md).
-8. **Day 2:** r/ClaudeAI → [`reddit-claudeai.md`](reddit-claudeai.md).
-9. **Day 4:** call for contributors (Discussions + r/opensource) → [`contribute.md`](contribute.md).
+- **When:** [CALENDAR.md](CALENDAR.md) (dates and times in Chile and ET)
+- **Where every number comes from:** [SOURCES.md](SOURCES.md) and the raw runs in [runs/](runs/)
+- **Answers to the likely questions:** [RESPONSES.md](RESPONSES.md)
 
-Every number in these drafts comes from real runs (`scripts/smoke_stdio.py`, `tests/README.md`,
-`docs/accuracy.md`, `docs/demo/session.jsonl`). If you change
-presets or the model, re-check them before posting.
+| File | Channel | Date |
+|---|---|---|
+| [meshchile-es.md](meshchile-es.md) | MeshChile (Spanish) | Sun Dec 6 |
+| [show-hn.md](show-hn.md) | Show HN | Tue Dec 8 |
+| [reddit-meshtastic.md](reddit-meshtastic.md) | r/meshtastic | Tue Dec 8 |
+| [meshtastic-community.md](meshtastic-community.md) | Meshtastic forum / Discord | Wed Dec 9 |
+| [awesome-mcp-servers.md](awesome-mcp-servers.md) | awesome-mcp-servers (PR #21750 open) | Wed Dec 9 |
+| [linkedin-es.md](linkedin-es.md) | LinkedIn (Spanish) | Thu Dec 10 |
+| [x.md](x.md), [reddit-claudeai.md](reddit-claudeai.md), [contribute.md](contribute.md) | X, r/ClaudeAI, call for contributors | later |
+| [outreach.md](outreach.md) | 10 projects/people for integrations | as replies come |

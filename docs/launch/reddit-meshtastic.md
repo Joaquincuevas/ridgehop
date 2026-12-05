@@ -1,51 +1,43 @@
-# r/meshtastic post
+# r/meshtastic: Tue Dec 8, 9:00 ET (11:00 Chile)
 
-Check the subreddit rules on self-promotion before posting; post as yourself and stay in the comments.
+**Rules:** I could not read the subreddit's rules page from here (reddit blocks automated reads). Public listings show
+the sub uses a **"Self-Promotion"** flair for posts like this. Before posting, open https://www.reddit.com/r/meshtastic/about/rules
+and the sidebar and check: self-promotion allowed with the flair? link vs. text post? any ratio rule? Post as yourself,
+say you built it, and stay in the comments.
+
+**Post type:** image/video post with `docs/demo/demo.gif` (upload the GIF), or a text post with the GIF link if the sub
+prefers text. **Flair:** Self-Promotion.
 
 **Title**
 
 ```
-I made an open-source tool so Claude (or any AI agent) can tell you if your Meshtastic link will reach, using real terrain instead of guessing
+I built a free tool that tells your AI assistant whether your Meshtastic link will reach, using real terrain
 ```
-
-**Flair:** Software / Project (whatever the sub uses).
 
 **Body**
 
 ```markdown
-Every time I asked an AI "will my node reach that hill?" it answered with something like "LoRa reaches 10 km".
-That's not an answer; it depends on terrain. So I built **ridgehop**, an MCP server (the plug-in system Claude,
-Cursor and others use) that gives the agent actual radio physics:
+I kept asking AI assistants "will my node reach that hill?" and getting "LoRa does ~10 km". So I built **ridgehop**,
+an open-source (MIT) MCP server that gives Claude (or any MCP client) real terrain (Copernicus 30 m) and the same
+Longley-Rice / ITM model the Meshtastic Site Planner uses.
 
-- **Terrain:** Copernicus GLO-30 (30 m, global), downloaded and cached locally.
-- **Model:** ITM / Longley-Rice, the same model the Meshtastic Site Planner runs (through SPLAT!).
-  I compiled SPLAT!'s ITM and NTIA's reference implementation and ridgehop matches both within 0.01 dB on real
-  profiles.
-- **Presets:** every Meshtastic region and modem preset, taken from the firmware (`meshtastic/ANZ/LONG_FAST`,
-  `meshtastic/EU_868/MEDIUM_FAST`, …).
+What it answers (real outputs from Santiago, Chile):
+- **link_check**: Providencia → Lo Barnechea, 12 km, 2 m antennas → *unreachable, −20 dB*, a ridge 157 m above the
+  line at 9 km. It also gives the antenna bearings: 45° one way, 225° back.
+- **suggest_repeater**: best hilltop at 1,314 m, +44 dB on both hops. For Santiago → Valparaíso (−58 dB direct) it
+  finds a 2-repeater chain, weakest hop +2.3 dB, honestly "marginal".
+- **coverage**: what a node covers, as GeoJSON + PNG.
 
-What the agent can do:
-- `link_check`: reachable / marginal / unreachable, margin in dB, Fresnel clearance and where the hill is.
-- `suggest_repeater`: when the link fails, search hilltops around the path and rank them by the weaker hop.
-- `coverage`: radial sweep around a node → area per margin band as GeoJSON + PNG overlay (10 km in ~1 s).
+Every Meshtastic region and modem preset is read from the firmware (`meshtastic/EU_868/LONG_FAST`,
+`meshtastic/ANZ/MEDIUM_FAST`, …). I checked it against the three ground records on the official Range Tests page
+(331/254/166 km): all three come out viable.
 
-Demo (real Claude Code session): https://github.com/Joaquincuevas/ridgehop#readme
+Install: `uvx ridgehop` · `claude mcp add ridgehop -- uvx ridgehop`. Runs locally, no account, no keys.
+GIF: https://github.com/Joaquincuevas/ridgehop/blob/main/docs/demo/demo.gif
+Repo (README in EN/ES/PT-BR): https://github.com/Joaquincuevas/ridgehop
 
-Real example from Santiago, Chile: a node in Providencia to Lo Barnechea at 2 m is **unreachable, −20 dB** (a ridge
-sticks out 157 m above the line at 8.95 km). `suggest_repeater` finds a site at 1,314 m where **both hops have
-+44 dB**.
+What would help most: **range tests**. Two nodes, known positions and antenna heights, worked or not, SNR/RSSI if you
+have it → https://github.com/Joaquincuevas/ridgehop/issues/25. That's how the thresholds get calibrated.
 
-I also checked it against the three ground-to-ground records on Meshtastic's official Range Tests page (331, 254 and
-166 km): it matches SPLAT! within 0.21 dB on each, and all three come out viable, as they were in the field.
-
-It's free, MIT, runs on your machine and needs no API keys:
-https://github.com/Joaquincuevas/ridgehop
-
-What I'd love from this sub:
-1. **Field data.** If you have two nodes with known positions and antenna heights and their SNR/RSSI, I want to
-   compare predictions against reality and calibrate the thresholds.
-2. **Presets.** Did I get your region right? Everything is cited in `presets.yaml`.
-
-Limitations, honestly: GLO-30 is a 30 m surface model (no individual buildings or foliage loss), one repeater at a
-time for now, and the 10 dB "reachable" threshold is a rule of thumb until it's calibrated.
+Limits, honestly: 30 m terrain (no buildings or trees one by one), a 10 dB rule-of-thumb threshold, not calibrated yet.
 ```
