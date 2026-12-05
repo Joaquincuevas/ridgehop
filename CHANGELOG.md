@@ -10,12 +10,6 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 First public release. Thanks to the first contributors: @SHANNWD, @Aishk12, @Dokaxz and @anjana-cell.
 
 ### Added
-- Contributor setup: devcontainer / Codespaces, CONTRIBUTING with an architecture page, ROADMAP, a welcome workflow
-  for first issues and PRs, all-contributors table, triage and maintenance guides.
-- `link_check` reports the antenna bearings in both directions, `bearing_a_to_b_deg` and `bearing_b_to_a_deg` (#68, @SHANNWD).
-- `ridgehop --version` and `ridgehop --help`; running `ridgehop` with no arguments still starts the stdio server (#70, @Aishk12).
-- Brazilian Portuguese README (`README.pt-BR.md`) with `BR_902` examples (#69, @Dokaxz).
-- Optional pre-commit hooks with the official Ruff hooks, documented in CONTRIBUTING (#71, @anjana-cell).
 - MCP tools: `link_check` (verdict, margin, Fresnel clearance, obstructions; the preset gives defaults and explicit
   parameters override them), `suggest_repeater` (best single repeater, or a chain of repeaters when one isn't enough),
   `coverage` (radial ITM sweep → GeoJSON bands + optional PNG) and `elevation_profile`.
@@ -25,9 +19,15 @@ First public release. Thanks to the first contributors: @SHANNWD, @Aishk12, @Dok
 - Validation: within 0.01 dB of SPLAT! and NTIA on Santiago profiles, and all three documented Meshtastic ground
   range records predicted as viable ([docs/accuracy.md](docs/accuracy.md)).
 - PyPI Trusted Publishing and MCP registry release workflow; Glama/Smithery metadata and Dockerfile.
+- Contributor setup: devcontainer / Codespaces, CONTRIBUTING with an architecture page, ROADMAP, a welcome workflow
+  for first issues and PRs, all-contributors table, triage and maintenance guides.
+- `link_check` reports the antenna bearings in both directions, `bearing_a_to_b_deg` and `bearing_b_to_a_deg` (#68, @SHANNWD).
+- `ridgehop --version` and `ridgehop --help`; running `ridgehop` with no arguments still starts the stdio server (#70, @Aishk12).
+- Brazilian Portuguese README (`README.pt-BR.md`) with `BR_902` examples (#69, @Dokaxz).
+- Optional pre-commit hooks with the official Ruff hooks, documented in CONTRIBUTING (#71, @anjana-cell).
 
 ### Contributors
-@Joaquincuevas
+@Joaquincuevas, @SHANNWD, @Aishk12, @Dokaxz, @anjana-cell
 
-[Unreleased]: https://github.com/Joaquincuevas/ridgehop/compare/main...HEAD
-[0.1.0]: https://github.com/Joaquincuevas/ridgehop/commits/main
+[Unreleased]: https://github.com/Joaquincuevas/ridgehop/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Joaquincuevas/ridgehop/releases/tag/v0.1.0
