@@ -8,6 +8,10 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 ### Added
 - Contributor setup: devcontainer / Codespaces, CONTRIBUTING with an architecture page, ROADMAP, a welcome workflow
   for first issues and PRs, all-contributors table, triage and maintenance guides.
+- `link_check` reports the antenna bearings in both directions, `bearing_a_to_b_deg` and `bearing_b_to_a_deg` (#68, @SHANNWD).
+- `ridgehop --version` and `ridgehop --help`; running `ridgehop` with no arguments still starts the stdio server (#70, @Aishk12).
+- Brazilian Portuguese README (`README.pt-BR.md`) with `BR_902` examples (#69, @Dokaxz).
+- Optional pre-commit hooks with the official Ruff hooks, documented in CONTRIBUTING (#71, @anjana-cell).
 
 ## [0.1.0] (not yet tagged)
 

@@ -23,8 +23,7 @@ contribution goes in the contributors table in the README.
      ```bash
      uvx pre-commit install
      ```
-    
-   
+
 3. **Run the tests: one command.**
    ```bash
    uv run pytest -m "not network"   # ~2 s, no downloads

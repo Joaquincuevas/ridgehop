@@ -3,7 +3,11 @@
   "projectOwner": "Joaquincuevas",
   "repoType": "github",
   "repoHost": "https://github.com",
-  "files": ["README.md", "README.es.md"],
+  "files": [
+    "README.md",
+    "README.es.md",
+    "README.pt-BR.md"
+  ],
   "imageSize": 80,
   "commit": false,
   "commitType": "docs",
@@ -16,7 +20,53 @@
       "name": "Joaquín Cuevas",
       "avatar_url": "https://avatars.githubusercontent.com/u/104908303?v=4",
       "profile": "https://github.com/Joaquincuevas",
-      "contributions": ["code", "doc", "research", "test", "maintenance", "data"]
+      "contributions": [
+        "code",
+        "doc",
+        "research",
+        "test",
+        "maintenance",
+        "data"
+      ]
+    },
+    {
+      "login": "anjana-cell",
+      "name": "Anjana TK",
+      "avatar_url": "https://avatars.githubusercontent.com/u/184753388?v=4",
+      "profile": "https://github.com/anjana-cell",
+      "contributions": [
+        "infra",
+        "doc"
+      ]
+    },
+    {
+      "login": "Aishk12",
+      "name": "Aishwarya Kamble",
+      "avatar_url": "https://avatars.githubusercontent.com/u/120543985?v=4",
+      "profile": "https://github.com/Aishk12",
+      "contributions": [
+        "code",
+        "test"
+      ]
+    },
+    {
+      "login": "SHANNWD",
+      "name": "SHANN",
+      "avatar_url": "https://avatars.githubusercontent.com/u/167665311?v=4",
+      "profile": "https://github.com/SHANNWD",
+      "contributions": [
+        "code",
+        "test"
+      ]
+    },
+    {
+      "login": "Dokaxz",
+      "name": "Dokaxz",
+      "avatar_url": "https://avatars.githubusercontent.com/u/128160409?v=4",
+      "profile": "https://github.com/Dokaxz",
+      "contributions": [
+        "translation"
+      ]
     }
   ]
 }
