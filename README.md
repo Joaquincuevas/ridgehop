@@ -2,6 +2,8 @@
 
 <!-- mcp-name: io.github.Joaquincuevas/ridgehop -->
 
+**English** · [Español](README.es.md) · [Português](README.pt-BR.md)
+
 [![CI](https://github.com/Joaquincuevas/ridgehop/actions/workflows/ci.yml/badge.svg)](https://github.com/Joaquincuevas/ridgehop/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/ridgehop)](https://pypi.org/project/ridgehop/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)

@@ -1,0 +1,223 @@
+# ridgehop
+
+[English](README.md) · [Español](README.es.md) · **Português**
+
+[![CI](https://github.com/Joaquincuevas/ridgehop/actions/workflows/ci.yml/badge.svg)](https://github.com/Joaquincuevas/ridgehop/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/ridgehop)](https://pypi.org/project/ridgehop/)
+[![Licença: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue.svg)](pyproject.toml)
+[![Good first issues](https://img.shields.io/github/issues/Joaquincuevas/ridgehop/good%20first%20issue?color=7057ff&label=good%20first%20issues)](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+<!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
+[![All Contributors](https://img.shields.io/badge/all_contributors-1-orange.svg?style=flat-square)](#contributors-)
+<!-- ALL-CONTRIBUTORS-BADGE:END -->
+
+**Will your LoRa link reach? If not, where to hop.**
+
+Pergunte ao seu agente de IA se o seu enlace LoRa / Meshtastic vai alcançar, e onde colocar o repetidor se não alcançar.
+Terreno real e modelo de propagação real, sem chute.
+
+O ridgehop é um servidor [MCP](https://modelcontextprotocol.io). Ele dá ao Claude (ou a qualquer cliente MCP) o terreno
+do Copernicus GLO-30 (30 m) e o modelo de propagação Longley-Rice / ITM, com presets para todas as regiões e todos os
+modem presets do Meshtastic. Roda no seu computador: sem backend e sem API keys.
+
+![ridgehop respondendo a uma pergunta sobre enlace no Claude Code](docs/demo/demo.gif)
+
+<sub>Uma sessão real do Claude Code usando o ridgehop, reproduzida a partir do log ([`docs/demo/`](docs/demo/)).</sub>
+
+## Como contribuir
+
+O ridgehop é novo e é construído de forma aberta. **Código, documentação, traduções, presets e relatos de enlaces reais
+contam**, e cada pessoa que contribui entra na [tabela de contribuidores](#contribuidores).
+
+- 🟢 [Good first issues](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue): cada uma diz quais
+  arquivos mexer, o critério de aceite e uma dica.
+- ⚡ Sem instalar nada: [![Abrir no GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Joaquincuevas/ridgehop?quickstart=1)
+  (ou um devcontainer local), depois `uv run pytest -m "not network"`.
+- 📡 Não programa? [Relate um enlace real](https://github.com/Joaquincuevas/ridgehop/labels/field-data) (posições,
+  alturas, funcionou?): é o dado mais valioso para a calibração.
+- 🗺️ [ROADMAP.md](ROADMAP.md) · [CONTRIBUTING.md](CONTRIBUTING.md) (em inglês; do zero ao primeiro PR em ~15 min) ·
+  [Discussions](https://github.com/Joaquincuevas/ridgehop/discussions)
+
+## Início rápido
+
+```bash
+git clone https://github.com/Joaquincuevas/ridgehop && cd ridgehop
+claude mcp add ridgehop -- uvx --from "$PWD" ridgehop
+claude "Does a Meshtastic node at -33.4261,-70.6106 reach -33.3497,-70.5178? If not, where do I put a repeater?"
+```
+
+Precisa do [uv](https://docs.astral.sh/uv/). Quando o ridgehop estiver no PyPI, basta `uvx ridgehop` (sem clonar).
+A pergunta pode ser feita em português; o agente responde no idioma da conversa.
+
+## Tools
+
+| Tool | O que responde |
+|---|---|
+| `link_check(a, b, preset \| freq_mhz, tx_power_dbm, antenna_gain_a_dbi, antenna_gain_b_dbi, height_a_m, height_b_m)` | A alcança B? Veredito (`reachable` com margem ≥ 10 dB, `marginal` entre 0 e 10 dB, `unreachable`), margem, perda de percurso ITM, potência recebida, desobstrução da 1.ª zona de Fresnel e cada obstrução (distância, altura acima da linha). O preset dá os valores padrão; parâmetros explícitos os substituem. |
+| `suggest_repeater(a, b, preset, search_radius_km?, max_repeaters?)` | Procura pontos altos em volta do trajeto e ordena os locais para repetidor pelo salto mais fraco dos dois (A→R, R→B). Com `max_repeaters` entre 2 e 4, também monta uma cadeia de repetidores: a menor quantidade que fecha o enlace, salto a salto. |
+| `coverage(point, radius_km, preset, height_m)` | Varredura radial com ITM: área por faixa de margem, ponto alcançável mais distante, um arquivo GeoJSON (um MultiPolygon por faixa) e uma sobreposição PNG transparente opcional. 10 km em ~1 s. |
+| `elevation_profile(a, b, samples)` | Perfil do terreno entre dois pontos. |
+
+Os pontos são `{"lat": …, "lon": …}` (WGS84).
+
+**Presets:**
+- `meshtastic/<REGION>/<MODEM_PRESET>`: todas as regiões do firmware do Meshtastic (US, EU_868, ANZ, IN, BR_902, …) e
+  todos os modem presets (LONG_FAST, LONG_SLOW, MEDIUM_FAST, SHORT_TURBO, …). **O Brasil usa a região `BR_902`**, por
+  exemplo `meshtastic/BR_902/LONG_FAST`. A frequência é o centro da banda; a potência de TX é
+  `min(limite da região, 22 dBm)`, como o firmware faz com `tx_power = 0` nos rádios SX126x.
+- `lorawan/AU915/DR0`–`DR6`.
+- `meshcore/firmware_default`.
+
+Cada valor cita a fonte em [`src/ridgehop/presets.yaml`](src/ridgehop/presets.yaml). A sensibilidade usa a fórmula da
+Semtech com figura de ruído de 6,5 dB, que reproduz a tabela oficial de link budget do Meshtastic
+([teste](tests/test_radio.py)).
+
+Exemplo do que o agente recebe de `link_check` (resumido):
+
+```json
+{
+  "verdict": "unreachable",
+  "margin_db": -20.1,
+  "summary": "unreachable: margin -20.1 dB (terrain blocks the line by 157 m at 8.95 km from A).",
+  "line_of_sight": false,
+  "main_obstruction": {"distance_km": 8.95, "terrain_m": 938.5, "above_line_m": 156.9},
+  "radio": {"preset": "meshtastic/ANZ/LONG_FAST", "frequency_mhz": 921.5, "tx_power_dbm": 22, "sensitivity_dbm": -131.0}
+}
+```
+
+## Teste no Glama
+
+[![ridgehop MCP server](https://glama.ai/mcp/servers/Joaquincuevas/ridgehop/badges/card.svg)](https://glama.ai/mcp/servers/Joaquincuevas/ridgehop)
+
+A [página no Glama](https://glama.ai/mcp/servers/Joaquincuevas/ridgehop) permite ver as tools, conferir a nota de
+qualidade e chamá-las pelo [MCP Inspector](https://glama.ai/mcp/inspector) antes de instalar qualquer coisa.
+
+## Configuração
+
+**Claude Code**
+
+```bash
+claude mcp add ridgehop -- uvx --from /path/to/ridgehop ridgehop   # from a checkout
+claude mcp add ridgehop -- uvx ridgehop                             # once published on PyPI
+```
+
+**Claude Desktop** (`claude_desktop_config.json`)
+
+```json
+{
+  "mcpServers": {
+    "ridgehop": {
+      "command": "uvx",
+      "args": ["--from", "/path/to/ridgehop", "ridgehop"]
+    }
+  }
+}
+```
+
+Com a versão do PyPI, use `"args": ["ridgehop"]`.
+
+A primeira consulta numa área nova baixa um tile de terreno de ~40 MB (1°×1°) para `~/.cache/ridgehop` (dá para mudar
+com `RIDGEHOP_CACHE`). Os arquivos GeoJSON/PNG de cobertura vão para `~/.cache/ridgehop/coverage/`.
+
+## No que é diferente
+
+O ridgehop se chamava **lorascope** antes do primeiro release. Foi renomeado para não ser confundido com dois projetos
+sem relação:
+
+- **[LoRascope · Meshsight](https://github.com/fsaritome/LoRascope-Meshsight)**: um app web para planejar enlaces
+  MeshCore/Meshtastic num mapa (linha de visada, Fresnel, cobertura). Bom se você quer clicar num mapa; o ridgehop não
+  tem interface e é feito para ser chamado por um agente.
+- **[CORIOTLAB/LoRaScope](https://github.com/CORIOTLAB/LoRaScope)**: hardware aberto para mapear cobertura LoRaWAN e
+  medir a qualidade do GNSS. Ele mede a cobertura em campo; o ridgehop a prevê a partir do terreno.
+
+| | ridgehop | [Meshtastic Site Planner](https://site.meshtastic.org) | [CloudRF](https://cloudrf.com) | [SPLAT!](https://www.qsl.net/kd2bd/splat.html) | [Radio Mobile](https://www.ve2dbe.com/english1.html) |
+|---|---|---|---|---|---|
+| Interface | Tools MCP para agentes de IA | App web | App web + API paga | CLI | App de desktop para Windows |
+| Modelo | ITM (Longley-Rice), o mesmo do Site Planner | ITM via SPLAT! | Vários (ITM, ITU, …) | ITM / ITWOM | Longley-Rice |
+| Terreno | Copernicus GLO-30 (DSM de 30 m), baixado automaticamente | SRTM (AWS Terrain Tiles) | Global, alta resolução, clutter | Arquivos SRTM que você prepara | SRTM e outros |
+| Busca de repetidor | ✅ ordena morros pelo salto mais fraco | Ponto mais alto perto de um local | ✅ Best Site Analysis (pago) | ❌ | Manual |
+| Presets do Meshtastic | Todas as regiões e modem presets | Perfis por dispositivo | Genéricos | Manual | Manual |
+| Custo / licença | Grátis, MIT | Grátis, GPL-3 | Comercial | Grátis, GPL-2 | Freeware |
+
+O ridgehop não tenta substituir essas ferramentas. O papel dele é deixar um agente obter uma resposta conferida no meio
+de uma conversa ("esse enlace é viável? qual é o melhor morro?"), em vez de chutar um alcance de memória.
+
+## Precisão e limitações
+
+Conferido com os três recordes terra-terra da página oficial
+[Range Tests](https://meshtastic.org/docs/overview/range-tests/) do Meshtastic ([detalhes](docs/accuracy.md)):
+
+| Recorde | ridgehop vs SPLAT! (Site Planner) | Previsão do ridgehop | Realidade |
+|---|---|---|---|
+| 331 km, Apeninos → Snežnik | −0,05 dB | marginal, +5,7 dB | funcionou |
+| 254 km, Hailstone Butte → West Butte | +0,21 dB | marginal, +4,4 dB | funcionou |
+| 166 km, Karioi → Taranaki | +0,15 dB | reachable, +27,5 dB | funcionou |
+
+- O motor ITM do ridgehop ([itmlogic](https://github.com/edwardoughton/itmlogic), em Python puro) coincide com o
+  `point_to_point_ITM` do SPLAT! (o motor por trás do Meshtastic Site Planner) e com a implementação de referência da
+  NTIA com diferença de até 0,01 dB em perfis reais de Santiago, e de até 0,42 dB em 60 perfis sintéticos. Método:
+  [`tests/README.md`](tests/README.md); registro da decisão: [`docs/decisions.md`](docs/decisions.md).
+- Essa comparação valida o modelo de propagação, não o terreno. O GLO-30 é um modelo de superfície: telhados e copas de
+  árvores entram com resolução de 30 m, mas prédios individuais, perda por vegetação e interferência não são modelados.
+- O limite de 10 dB para `reachable` é uma regra prática, não uma calibração
+  ([#25](https://github.com/Joaquincuevas/ridgehop/issues/25)).
+- Um repetidor por vez; cadeias com vários saltos estão planejadas
+  ([#18](https://github.com/Joaquincuevas/ridgehop/issues/18)).
+
+Trate o resultado como uma previsão e confirme com um teste de alcance.
+
+## Desenvolvimento
+
+```bash
+uv sync
+uv run pytest                     # first run downloads ~80 MB of terrain
+uv run pytest -m "not network"    # offline subset
+uv run ruff check . && uv run ruff format --check .
+uv run python scripts/smoke_stdio.py
+```
+
+Veja o [CONTRIBUTING.md](CONTRIBUTING.md) (em inglês). Good first issues:
+[link](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue).
+
+## Contribuidores
+
+<!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
+<!-- prettier-ignore-start -->
+<!-- markdownlint-disable -->
+<table>
+  <tbody>
+    <tr>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/Joaquincuevas"><img src="https://avatars.githubusercontent.com/u/104908303?v=4&size=80" width="80px" height="80px" alt="Joaquín Cuevas"/><br /><sub><b>Joaquín Cuevas</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=Joaquincuevas" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=Joaquincuevas" title="Documentation">📖</a> <a href="#research-Joaquincuevas" title="Research">🔬</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=Joaquincuevas" title="Tests">⚠️</a> <a href="#maintenance-Joaquincuevas" title="Maintenance">🚧</a> <a href="#data-Joaquincuevas" title="Data">🔣</a></td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- markdownlint-restore -->
+<!-- prettier-ignore-end -->
+
+<!-- ALL-CONTRIBUTORS-LIST:END -->
+
+Quer aparecer aqui? Comece por uma [good first issue](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue).
+
+## Projetos irmãos
+
+- [**clarent**](https://github.com/Joaquincuevas/clarent): métodos clássicos de decisão, otimização e engenharia
+  (TRIZ, Kepner-Tregoe, ACH, SPC…) como ferramentas que calculam, para desenvolvedores e agentes de IA.
+- [**esp32-iot-kit**](https://github.com/Joaquincuevas/esp32-iot-kit): telemetria de ESP32 + DHT22 via MQTT para
+  InfluxDB e Grafana, com o servidor num único comando `docker compose`.
+
+## Atribuição e licenças
+
+- **ridgehop:** MIT ([LICENSE](LICENSE)).
+- **Terreno:** Copernicus DEM GLO-30. *© DLR e.V. 2010-2014 e © Airbus Defence and Space GmbH 2014-2018, fornecido sob
+  o COPERNICUS pela União Europeia e pela ESA; todos os direitos reservados.* Lido em tempo de execução do
+  [AWS Open Data](https://registry.opendata.aws/copernicus-dem/); o ridgehop não redistribui dados de terreno.
+- **Modelo de propagação:** o Irregular Terrain Model (Longley-Rice) da NTIA/ITS. Em tempo de execução o ridgehop usa o
+  [itmlogic](https://github.com/edwardoughton/itmlogic) (MIT). O [código de referência da NTIA](https://github.com/NTIA/itm)
+  (uma obra do governo dos EUA) e o SPLAT! (GPL) são compilados só localmente por `tests/reference/` para validar os
+  resultados; nenhum dos dois é distribuído.
+- Os parâmetros de rádio vêm do firmware e da documentação do Meshtastic, do The Things Stack e do MeshCore, com a fonte
+  citada para cada valor.
+
+Avisos completos: [NOTICE](NOTICE).
