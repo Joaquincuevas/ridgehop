@@ -19,8 +19,8 @@ a deterministic answer instead.
 
 How it works:
 - Terrain: Copernicus GLO-30 (30 m surface model), read from AWS Open Data and cached locally.
-- Propagation: the Longley-Rice / Irregular Terrain Model (ITM), via the pure-Python itmlogic port run with the same
-  conventions as SPLAT!, which is what the Meshtastic Site Planner uses.
+- Propagation: the Longley-Rice / Irregular Terrain Model (ITM), via the pure-Python itmlogic port run with SPLAT!'s
+  conventions, and validated against SPLAT!'s ITM, the engine of the Meshtastic Site Planner.
 - Radio: every Meshtastic region and modem preset taken from the firmware (34 × 16), plus LoRaWAN AU915 and MeshCore.
 - Tools: link_check (margin, Fresnel clearance, obstructions, antenna bearings both ways), suggest_repeater (best
   hilltop, or a chain of up to N repeaters) and coverage (GeoJSON + PNG).
@@ -38,8 +38,8 @@ loss), the 10 dB "reachable" threshold is a rule of thumb, and it's three succes
 love field data (positions, heights, SNR/RSSI, worked or not) in issue #25.
 
 Install: `uvx ridgehop`, or `claude mcp add ridgehop -- uvx ridgehop`. MIT, runs locally, no API keys. It already has
-4 outside contributors (a Portuguese README, CLI flags, antenna bearings, pre-commit), and there are 25 scoped good
-first issues if you want to help.
+4 outside contributors (a Portuguese README, CLI flags, antenna bearings, pre-commit), and there are 25 open good
+first issues if you want to help: https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue
 
 [Disclose here how the project was built, if relevant.]
 ```

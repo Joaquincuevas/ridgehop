@@ -6,7 +6,7 @@ proposal, otherwise email or Discord). Never comment on unrelated threads.
 
 | # | Who | Why | Proposal |
 |---|---|---|---|
-| 1 | Meshtastic Site Planner maintainers (meshtastic/meshtastic-site-planner) | Same ITM engine; their users want quick checks | "Open in Site Planner" links from ridgehop (#20) and reuse of the validation data |
+| 1 | Meshtastic Site Planner maintainers (meshtastic/meshtastic-site-planner) | ridgehop is validated against their engine; their users want quick checks | "Open in Site Planner" links from ridgehop (#20) and reuse of the validation data |
 | 2 | meshtastic/meshtastic-mcp maintainers | Their MCP drives radios, ridgehop plans links | Agents read node positions from meshtastic-mcp and plan with ridgehop (#47) |
 | 3 | Ferit Sari Tomé (fsaritome/LoRascope-Meshsight) | Browser planner for the same problem | Cross-link the projects, compare results on the record links, share the field-data format |
 | 4 | MeshCore developers (meshcore-dev) | MeshCore presets are an open issue (#21) | Confirm regional presets; ask whether they'd link ridgehop from their docs |
@@ -20,7 +20,7 @@ proposal, otherwise email or Discord). Never comment on unrelated threads.
 ## Drafts
 
 **1. Meshtastic Site Planner**
-> Hi! I maintain ridgehop, an MIT MCP server that runs the same ITM model as the Site Planner (I compiled
+> Hi! I maintain ridgehop, an MIT MCP server that implements ITM with SPLAT!'s conventions and is validated against the Site Planner's engine (I compiled
 > `itwom3.0.cpp` to check it: within 0.01 dB on real profiles, ≤ 0.42 dB on synthetic ones) so AI agents can answer "will this link reach?". I'd like
 > ridgehop results to include a ready-to-open Site Planner permalink so people can look at the map. Would you be OK
 > with that, and is `src/permalink.ts` the stable format? Happy to contribute the validation profiles (documented

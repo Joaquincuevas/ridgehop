@@ -20,7 +20,7 @@ def test_record_link(rec):
     e = link.evaluate(
         {"elevation_m": rec["elevation_m"], "step_m": rec["step_m"]}, rec["radio"], rec["height_m"], rec["height_m"]
     )
-    # Same model as the Site Planner within tolerance.
+    # Agrees with the Site Planner's engine (SPLAT!) within tolerance.
     assert abs(e["loss"]["loss_db"] - rec["splat_loss_db"]) <= TOLERANCE_DB
     assert abs(e["margin_db"] - rec["splat_margin_db"]) <= TOLERANCE_DB
     # These links worked in the field, so the prediction must not say "unreachable".

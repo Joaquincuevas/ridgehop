@@ -5,7 +5,7 @@ Publiqué ridgehop v0.1.0. 🎉
 
 El problema: si le preguntas a una IA si tu radio LoRa (Meshtastic) llega de un punto a otro, te contesta algo como "LoRa alcanza unos 10 km". La respuesta real depende del terreno.
 
-ridgehop es un servidor MCP que le da a Claude (o a cualquier agente) terreno real (Copernicus, 30 m) y el modelo de propagación Longley-Rice/ITM, el mismo que usa el Site Planner de Meshtastic. Casos reales en Santiago:
+ridgehop es un servidor MCP que le da a Claude (o a cualquier agente) terreno real (Copernicus, 30 m) y el modelo de propagación Longley-Rice (ITM), validado contra el Site Planner de Meshtastic (diferencia ≤0,01 dB en perfiles de Santiago). Casos reales en Santiago:
 📡 Providencia → Lo Barnechea: no llega (−20 dB), un cerro tapa la línea. También te dice hacia dónde apuntar la antena.
 ⛰️ Encuentra el cerro donde poner un repetidor: +44 dB en ambos saltos.
 🔗 Santiago → Valparaíso: imposible en directo (−58 dB). Con una cadena de 2 repetidores llega, justo (+2,3 dB).

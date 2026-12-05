@@ -8,7 +8,7 @@ publicar. Fuentes de cada número: [SOURCES.md](SOURCES.md).
 ```
 ¡Hola MeshChile! 👋 Soy Joaquín, de Santiago (estudio Ingeniería en la UAndes). Les quiero mostrar ridgehop, una herramienta open source que hice para responder algo que todos nos preguntamos al poner un nodo: "¿llega?".
 
-Es un servidor MCP: se lo agregas a Claude (o a otro agente de IA) y responde con terreno real (Copernicus, 30 m) y el modelo Longley-Rice/ITM, el mismo que usa el Site Planner de Meshtastic. Algunos casos con datos de acá:
+Es un servidor MCP: se lo agregas a Claude (o a otro agente de IA) y responde con terreno real (Copernicus, 30 m) y el modelo Longley-Rice (ITM), validado contra el Site Planner de Meshtastic (diferencia ≤0,01 dB en perfiles de Santiago). Algunos casos con datos de acá:
 
 • Providencia → Lo Barnechea (12 km, antenas a 2 m): no llega, −20 dB, porque un cerro tapa la línea 157 m a los 9 km. Te da también el rumbo para apuntar la antena: 45° de ida y 225° de vuelta.
 • ¿Dónde pongo un repetidor? Encuentra un punto a 1.314 m con +44 dB en ambos saltos.
@@ -21,11 +21,11 @@ Trae todas las regiones y presets de Meshtastic sacados del firmware (Chile = AN
 🎥 Demo: https://github.com/Joaquincuevas/ridgehop/blob/main/docs/demo/demo.gif
 💻 Repo (README en español): https://github.com/Joaquincuevas/ridgehop/blob/main/README.es.md
 
-Ya tiene 4 colaboradores de afuera y 25 issues para empezar a contribuir. Feliz de correrle análisis de cobertura o repetidores a quien lo necesite, por ejemplo para los simulacros de emergencia.
+Ya tiene 4 colaboradores de afuera y varios issues marcados para empezar: https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue. Feliz de correrle análisis de cobertura o repetidores a quien lo necesite, por ejemplo para los simulacros de emergencia.
 ```
 
 ## Versión corta (si el canal pide mensajes breves)
 
 ```
-Hice ridgehop (open source): le preguntas a Claude "¿mi nodo llega de A a B?" y responde con terreno real + el modelo ITM del Site Planner. Sugiere repetidores, da el rumbo de la antena y trae los presets ANZ. `uvx ridgehop`. Busco mediciones de campo (ubicación, altura, ¿se hablan?, SNR) para calibrarlo: https://github.com/Joaquincuevas/ridgehop/issues/25
+Hice ridgehop (open source): le preguntas a Claude "¿mi nodo llega de A a B?" y responde con terreno real + el modelo ITM, validado contra el Site Planner de Meshtastic. Sugiere repetidores, da el rumbo de la antena y trae los presets ANZ. `uvx ridgehop`. Busco mediciones de campo (ubicación, altura, ¿se hablan?, SNR) para calibrarlo: https://github.com/Joaquincuevas/ridgehop/issues/25
 ```

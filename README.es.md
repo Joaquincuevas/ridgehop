@@ -86,7 +86,7 @@ ridgehop se llamaba **lorascope** antes de su primer release. Se renombró para 
 
 - **[LoRascope · Meshsight](https://github.com/fsaritome/LoRascope-Meshsight)**: app web para planificar enlaces MeshCore/Meshtastic sobre un mapa. ridgehop no tiene interfaz; lo usa un agente.
 - **[CORIOTLAB/LoRaScope](https://github.com/CORIOTLAB/LoRaScope)**: hardware abierto para medir cobertura LoRaWAN en terreno. ridgehop la predice a partir del terreno.
-- **Frente al Site Planner de Meshtastic, CloudRF, SPLAT! y Radio Mobile:** ridgehop usa el mismo modelo ITM que el Site Planner y SPLAT!, pero expuesto como tools para agentes, con búsqueda automática de repetidores y presets completos de Meshtastic. No reemplaza esas herramientas: sirve para obtener una respuesta verificada en medio de una conversación. La tabla comparativa completa está en el [README en inglés](README.md#how-it-differs).
+- **Frente al Site Planner de Meshtastic, CloudRF, SPLAT! y Radio Mobile:** ridgehop implementa el modelo ITM (Longley-Rice) por su cuenta, validado contra el motor del Site Planner (SPLAT!) con diferencias de ≤0,01 dB en perfiles de Santiago, y lo expone como tools para agentes, con búsqueda automática de repetidores y presets completos de Meshtastic. No reemplaza esas herramientas: sirve para obtener una respuesta verificada en medio de una conversación. La tabla comparativa completa está en el [README en inglés](README.md#how-it-differs).
 
 ## Precisión y limitaciones
 

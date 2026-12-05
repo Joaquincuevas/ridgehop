@@ -19,6 +19,21 @@ Prepared answers for the comments: [RESPONSES.md](RESPONSES.md).
 The other two repos launch later (clarent from Dec 14, esp32-iot-kit from Jan 4, 2027); their dates are in their own
 `docs/launch/CALENDAR.md`, so two repos are never posted on the same day.
 
+## First 3 hours after each post
+
+Most of a launch happens in the first hours. For Show HN and r/meshtastic (Tue Dec 8, 11:00–14:00 Chile /
+09:00–12:00 ET) keep these open:
+
+- Prepared answers: [RESPONSES.md](RESPONSES.md) (why ITM, vs. the Site Planner, accuracy, without Claude, privacy).
+  Adapt them to the question and never paste them unchanged.
+- Number sources, in case someone asks "where does that come from?": [SOURCES.md](SOURCES.md).
+- Issues board, to link people who offer help or report bugs:
+  - good first issues: https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue
+  - field data / calibration: https://github.com/Joaquincuevas/ridgehop/issues/25
+  - all open issues: https://github.com/Joaquincuevas/ridgehop/issues
+- Turn every bug report or feature idea from the comments into an issue right away, and reply with its link.
+- Reply to every top-level comment within ~15 minutes; a short, honest "good point, opened #N" beats silence.
+
 ## Checklist before each post
 
 - [ ] CI green on main, `uvx ridgehop --version` → 0.1.0.
