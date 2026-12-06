@@ -5,6 +5,9 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Fixed
+- Terrain sampling interpolates across tile boundaries instead of clamping to the edge pixel (#75, @maoji-y).
+
 ## [0.1.0] - 2026-12-05
 
 First public release. Thanks to the first contributors: @SHANNWD, @Aishk12, @Dokaxz and @anjana-cell.
