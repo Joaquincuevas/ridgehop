@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ridgehop import itm, link, radio, terrain
+from ridgehop import export, itm, link, radio, terrain
 
 # (name, min margin dB, max margin dB, RGBA for the PNG)
 BANDS = [
@@ -136,6 +136,7 @@ def coverage(
     radials: int = 120,
     png: bool = False,
     include_geojson: bool = False,
+    kml: bool = False,
 ) -> dict:
     if not 0.5 <= radius_km <= 100:
         raise ValueError("radius_km must be between 0.5 and 100")
@@ -175,6 +176,11 @@ def coverage(
     out["geojson_path"] = str(geojson_path)
     if include_geojson:
         out["geojson"] = geojson
+    if kml:
+        kml_path = stem.with_suffix(".kml")
+        kml_path.write_text(export.geojson_to_kml(geojson, f"ridgehop coverage {point[0]:.5f}, {point[1]:.5f}"))
+        out["kml_path"] = str(kml_path)
+    out["site_planner_url"] = export.site_planner_url(point, r, height_m, rx_height_m, radius_km)
     if png:
         path = stem.with_suffix(".png")
         out["png"] = {"path": str(path), "bounds": render_png(point, margin, bearings, dists, radius_km * 1000, path)}
