@@ -2,6 +2,7 @@ import math
 
 import numpy as np
 import pytest
+from rasterio.transform import Affine, from_bounds
 
 from ridgehop import terrain
 
@@ -46,6 +47,71 @@ def test_great_circle_endpoints():
 def test_same_point_rejected():
     with pytest.raises(ValueError):
         terrain.great_circle((-33.0, -70.0), (-33.0, -70.0), 10)
+
+
+@pytest.mark.parametrize(
+    ("lat", "lon"), [([0.375] * 5, [0.875, 0.9375, 1, 1.0625, 1.125]), ([0.875, 0.9375, 1, 1.0625, 1.125], [0.375] * 5)]
+)
+@pytest.mark.parametrize("present", [True, False])
+def test_bilinear_tile_edge(monkeypatch, lat, lon, present):
+    north, east = math.floor(lat[-1]), math.floor(lon[-1])
+    tiles = {terrain.tile_name(0, 0): (np.full((4, 4), 100.0), from_bounds(0, 0, 1, 1, 4, 4))}
+    if present:
+        tiles[terrain.tile_name(north, east)] = (
+            np.full((4, 4), 200.0),
+            from_bounds(east, north, east + 1, north + 1, 4, 4),
+        )
+    monkeypatch.setattr(terrain, "_load", tiles.get)
+
+    expected = [100, 125, 150, 175, 200] if present else [100, 100, 0, 0, 0]
+    np.testing.assert_allclose(terrain.elevation(lat, lon), expected)
+
+
+def test_bilinear_tile_corner(monkeypatch):
+    tiles = {
+        terrain.tile_name(lat, lon): (
+            np.full((4, 4), 100.0 * (2 * lat + lon)),
+            from_bounds(lon, lat, lon + 1, lat + 1, 4, 4),
+        )
+        for lat in (0, 1)
+        for lon in (0, 1)
+    }
+    monkeypatch.setattr(terrain, "_load", tiles.get)
+
+    assert terrain.elevation(1, 1)[0] == pytest.approx(150)
+
+
+def test_point_registered_tile_uses_south_neighbor_at_boundary(monkeypatch):
+    tiles = {
+        terrain.tile_name(0, 0): (np.full((4, 4), 100.0), Affine(0.25, 0, -0.125, 0, -0.25, 1.125)),
+        terrain.tile_name(-1, 0): (np.full((4, 4), 200.0), Affine(0.25, 0, -0.125, 0, -0.25, 0.125)),
+    }
+    monkeypatch.setattr(terrain, "_load", tiles.get)
+
+    np.testing.assert_allclose(terrain.elevation([0.25, 0.125, 0, -0.125], [0.5] * 4), [100, 150, 200, 200])
+
+
+def test_bilinear_seam_with_different_column_spacing(monkeypatch):
+    tiles = {
+        terrain.tile_name(49, 0): (np.tile([0.0, 4.0, 40.0, 80.0], (4, 1)), from_bounds(0, 49, 1, 50, 4, 4)),
+        terrain.tile_name(50, 0): (np.tile([100.0, 200.0], (4, 1)), from_bounds(0, 50, 1, 51, 2, 4)),
+    }
+    monkeypatch.setattr(terrain, "_load", tiles.get)
+
+    assert terrain.elevation(50, 0.375)[0] == pytest.approx(64.5)
+
+
+def test_bilinear_antimeridian(monkeypatch):
+    tiles = {
+        terrain.tile_name(0, lon): (np.full((4, 4), value), from_bounds(lon, 0, lon + 1, 1, 4, 4))
+        for lon, value in [(179, 100.0), (-180, 200.0)]
+    }
+    monkeypatch.setattr(terrain, "_load", tiles.get)
+
+    np.testing.assert_allclose(
+        terrain.elevation([0.375] * 4, [179.9375, 180, -180, -179.9375]),
+        [125, 150, 150, 175],
+    )
 
 
 @pytest.mark.network
