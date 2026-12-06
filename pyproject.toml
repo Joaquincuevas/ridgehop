@@ -18,7 +18,10 @@ dependencies = [
 ]
 
 [project.scripts]
-ridgehop = "ridgehop.server:main"
+ridgehop = "ridgehop.cli:run"
+
+[project.optional-dependencies]
+meshtastic = ["meshtastic>=2.7"]
 
 [dependency-groups]
 dev = [

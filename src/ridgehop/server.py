@@ -1,6 +1,6 @@
 """ridgehop MCP server (stdio)."""
 
-import logging
+import json
 import sys
 from typing import Annotated, Any
 
@@ -10,14 +10,15 @@ from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, Field
 
 from ridgehop import coverage as cov
-from ridgehop import link, radio, repeater, terrain
+from ridgehop import link, mesh, radio, repeater, terrain
 
 mcp = MCPServer(
     "ridgehop",
     instructions=(
         "LoRa / Meshtastic link planning over real terrain (Copernicus GLO-30) with the ITM / Longley-Rice model. "
-        "Use link_check to know whether a radio reaches from A to B, suggest_repeater when it doesn't, and coverage "
-        "for the area a node covers. Never estimate radio range from memory."
+        "Use link_check to know whether a radio reaches from A to B, suggest_repeater when it doesn't, coverage "
+        "for the area a node covers and mesh_check to analyse a whole mesh of real nodes. "
+        "Never estimate radio range from memory."
     ),
 )
 
@@ -161,6 +162,7 @@ def coverage(
             "can be tens of KB)"
         ),
     ] = False,
+    kml: Annotated[bool, Field(description="Also write a KML file (Google Earth) and return kml_path")] = False,
 ) -> dict[str, Any]:
     """Area a node at `point` covers: radial ITM sweep over real terrain. Returns area stats per margin band
     (reachable >= 10 dB, marginal 0-10 dB), farthest reachable distance, a GeoJSON file with one MultiPolygon per
@@ -175,26 +177,54 @@ def coverage(
         radials=radials,
         png=png,
         include_geojson=include_geojson,
+        kml=kml,
     )
+
+
+class Node(BaseModel):
+    name: str = Field(min_length=1, description="Unique node name")
+    lat: float = Field(ge=-90, le=90)
+    lon: float = Field(ge=-180, le=180)
+    height_m: float | None = Field(None, ge=0, le=3000, description="Antenna height above ground (m); default 2")
+    preset: str | None = Field(None, description="This node's preset; default: the mesh preset")
+
+
+@mcp.tool()
+def mesh_check(
+    nodes: Annotated[list[Node], Field(min_length=2, max_length=mesh.MAX_NODES)],
+    preset: Preset = None,
+    find_repeaters: Annotated[
+        bool, Field(description="For each pair of disconnected groups, search the best repeater that joins them")
+    ] = True,
+    export: Annotated[
+        bool, Field(description="Write GeoJSON, KML and PNG files of the links (coloured by verdict) and return paths")
+    ] = False,
+) -> dict[str, Any]:
+    """Analyse a real mesh: the link between every pair of nodes (verdict and margin), the connected groups (links
+    with margin >= 0 dB), isolated nodes and, for each pair of groups that can't talk, the best repeater site that
+    joins them. Nodes with different presets can't talk to each other."""
+    res = _tool_errors(mesh.mesh_check, [n.model_dump() for n in nodes], preset, bridges=find_repeaters)
+    if export:
+        stem = terrain.cache_dir() / "mesh" / f"mesh_{abs(hash(tuple((n.lat, n.lon) for n in nodes))):x}"
+        stem.parent.mkdir(exist_ok=True)
+        stem.with_suffix(".geojson").write_text(json.dumps(mesh.to_geojson(res)))
+        stem.with_suffix(".kml").write_text(mesh.to_kml(res))
+        png = stem.with_suffix(".png")
+        res["files"] = {
+            "geojson_path": str(stem.with_suffix(".geojson")),
+            "kml_path": str(stem.with_suffix(".kml")),
+            "png": {"path": str(png), "bounds": mesh.render_png(res, png)},
+        }
+    return res
 
 
 def main() -> None:
-    import argparse
-    from importlib.metadata import version
+    """Kept for `python -m ridgehop.server`; the CLI (ridgehop.cli) owns argument parsing."""
+    from ridgehop import cli
 
-    parser = argparse.ArgumentParser(
-        prog="ridgehop",
-        description="LoRa link planning over real terrain using the MCP server.",
-    )
-    parser.add_argument(
-        "--version",
-        action="version",
-        version=f"ridgehop {version('ridgehop')}",
-    )
-    parser.parse_args()
-
-    logging.basicConfig(stream=sys.stderr, level=logging.INFO, format="ridgehop: %(message)s")
-    mcp.run("stdio")
+    code = cli.main()
+    if code:
+        sys.exit(code)
 
 
 if __name__ == "__main__":
