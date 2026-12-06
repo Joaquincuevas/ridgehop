@@ -71,12 +71,40 @@ def _load(name: str):
         return ds.read(1).astype(np.float64), ds.transform
 
 
+def _pixel_axis(coords, origin, step, size):
+    """Allow one sample beyond each end of the tile's pixel centers."""
+    pixel = np.clip((coords - origin) / step - 0.5, -1, size)
+    first = np.minimum(np.floor(pixel).astype(int), size - 1)
+    return first, pixel - first
+
+
+def _interpolate_rows(tile, rows, lons, tile_lat, tile_lon):
+    data, transform = tile
+    width = data.shape[1]
+    x0, fx = _pixel_axis(lons, transform.c, transform.a, width)
+    rows = np.broadcast_to(rows, x0.shape)
+    left = data[rows, np.clip(x0, 0, width - 1)]
+    right = data[rows, np.clip(x0 + 1, 0, width - 1)]
+    # East and west neighbors share the row grid. Use their facing columns.
+    for offset, edge, col, values in (
+        (-1, (x0 < 0) & (fx < 1), -1, left),
+        (1, (x0 + 1 == width) & (fx > 0), 0, right),
+    ):
+        if np.any(edge):
+            neighbor_lon = (tile_lon + offset + 180) % 360 - 180
+            neighbor = _load(tile_name(tile_lat, neighbor_lon))
+            if neighbor is not None:
+                values[edge] = neighbor[0][rows[edge], col]
+    return left * (1 - fx) + right * fx
+
+
 def elevation(lats, lons) -> np.ndarray:
     """Elevación (m sobre el geoide EGM2008) con interpolación bilineal; 0 en océano."""
     lats = np.atleast_1d(np.asarray(lats, dtype=float))
     lons = np.atleast_1d(np.asarray(lons, dtype=float))
     if np.any(np.abs(lats) > 90) or np.any(np.abs(lons) > 180):
         raise ValueError("coordinates out of range")
+    lons = np.where(lons == 180, -180, lons)
     out = np.zeros_like(lats)
     keys = np.array([tile_name(a, o) for a, o in zip(lats, lons, strict=True)])
     for name in np.unique(keys):
@@ -85,18 +113,23 @@ def elevation(lats, lons) -> np.ndarray:
         if tile is None:
             continue
         data, transform = tile
-        # Índices fraccionarios respecto de los centros de píxel (transform sin rotación).
-        cols = (lons[sel] - transform.c) / transform.a
-        rows = (lats[sel] - transform.f) / transform.e
-        # ponytail: clamps to the last pixel at a tile edge (<=30 m off); stitch the neighbour tile (issue #23)
-        x = np.clip(cols - 0.5, 0, data.shape[1] - 1)
-        y = np.clip(rows - 0.5, 0, data.shape[0] - 1)
-        x0 = np.minimum(np.floor(x).astype(int), data.shape[1] - 2)
-        y0 = np.minimum(np.floor(y).astype(int), data.shape[0] - 2)
-        fx, fy = x - x0, y - y0
-        z00, z01 = data[y0, x0], data[y0, x0 + 1]
-        z10, z11 = data[y0 + 1, x0], data[y0 + 1, x0 + 1]
-        out[sel] = (z00 * (1 - fx) + z01 * fx) * (1 - fy) + (z10 * (1 - fx) + z11 * fx) * fy
+        tile_lats, tile_lons = lats[sel], lons[sel]
+        tile_lat, tile_lon = math.floor(tile_lats[0]), math.floor(tile_lons[0])
+        height = data.shape[0]
+        y0, fy = _pixel_axis(tile_lats, transform.f, transform.e, height)
+        top = _interpolate_rows(tile, np.clip(y0, 0, height - 1), tile_lons, tile_lat, tile_lon)
+        bottom = _interpolate_rows(tile, np.clip(y0 + 1, 0, height - 1), tile_lons, tile_lat, tile_lon)
+        # Longitude spacing can change at latitude seams. Interpolate each row on its own grid.
+        for offset, edge, row, values in (
+            (1, (y0 < 0) & (fy < 1), -1, top),
+            (-1, (y0 + 1 == height) & (fy > 0), 0, bottom),
+        ):
+            neighbor_lat = tile_lat + offset
+            if -90 <= neighbor_lat < 90 and np.any(edge):
+                neighbor = _load(tile_name(neighbor_lat, tile_lon))
+                if neighbor is not None:
+                    values[edge] = _interpolate_rows(neighbor, row, tile_lons[edge], neighbor_lat, tile_lon)
+        out[sel] = top * (1 - fy) + bottom * fy
     return out
 
 
