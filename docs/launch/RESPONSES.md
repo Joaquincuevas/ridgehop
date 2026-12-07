@@ -19,8 +19,9 @@ For HN, Reddit and the forums. Adapt the tone, keep the facts. Numbers are sourc
 > coverage. ridgehop is a tool an AI agent (or a script) calls in the middle of a conversation: "does A reach B, and
 > if not, which hilltop?". It returns numbers and a verdict. Other differences: it searches for repeater sites and relay
 > chains, it gives antenna bearings, it uses Copernicus GLO-30 (30 m) instead of SRTM, and it ships every region and
-> modem preset from the firmware. I see them as complements; an "open this in the Site Planner" link is an open issue
-> (#20), and I'd rather integrate than compete.
+> modem preset from the firmware, and it checks a whole mesh at once (`ridgehop mesh`). I see them as complements:
+> `link_check`/`coverage` return a `site_planner_url` (and the CLI prints it with `--site-planner-url`) that opens the
+> same site in the Site Planner, using its documented query parameters. I'd rather integrate than compete.
 
 ## How accurate is it?
 
@@ -36,9 +37,9 @@ For HN, Reddit and the forums. Adapt the tone, keep the facts. Numbers are sourc
 
 > Yes. It's a standard MCP server over stdio, so any MCP client can use it, although I've only tested it with Claude
 > Code/Desktop and the official MCP Python client (that's what the smoke test uses). It's also a plain Python package
-> (`from ridgehop.link import link_check`). A human-friendly CLI (`ridgehop check A B --preset …`) is an open issue
-> (#43). There's no model inside ridgehop: the agent only decides which tool to call; the answer comes from the terrain
-> and ITM.
+> (`from ridgehop.link import link_check`) and, since v0.2.0, a CLI: `ridgehop check A B --preset …`, `repeater`,
+> `coverage`, `profile`, `presets` and `mesh`, with `--json` and exit codes that follow the verdict. There's no model
+> inside ridgehop: the agent only decides which tool to call; the answer comes from the terrain and ITM.
 
 ## Does it send my data to a server?
 

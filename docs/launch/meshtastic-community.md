@@ -20,6 +20,10 @@ terrain and the ITM model instead of guessing ranges. v0.1.0 is on PyPI: `uvx ri
 - `link_check` (margin, Fresnel, obstructions, antenna bearings both ways), `suggest_repeater` (single site or a chain),
   `coverage` (GeoJSON + PNG).
 
+v0.2.0 adds a CLI (`ridgehop check A B --preset …`, exit code = verdict, `--site-planner-url` to open the same site
+in the Site Planner) and `ridgehop mesh`, which checks every pair of your nodes (from a file or your radio over
+USB/TCP) and finds where a repeater would join groups that can't talk.
+
 It's not meant to replace the Site Planner; it's for asking in the middle of a conversation ("which of these three
 rooftops should host the router?"). I'd like range-test data for calibration (issue #25) and corrections to the
 presets if I got your region wrong. I'm also happy to upstream things, e.g. "open in Site Planner" links (#20).
@@ -30,6 +34,6 @@ https://github.com/Joaquincuevas/ridgehop
 ## Discord (short)
 
 ```
-Built an open-source MCP server so Claude/agents can check Meshtastic links over real terrain: ITM validated against the Site Planner's engine (within 0.01 dB of SPLAT! on Santiago profiles), all 34 regions × 16 presets from the firmware, repeater chains and antenna bearings. `uvx ridgehop` (v0.1.0, MIT, local, no keys) → https://github.com/Joaquincuevas/ridgehop
+Built an open-source CLI + MCP server to check Meshtastic links, and whole meshes, over real terrain: ITM validated against the Site Planner's engine (within 0.01 dB of SPLAT! on Santiago profiles), all 34 regions × 16 presets from the firmware, repeater chains and antenna bearings. `uvx ridgehop` (v0.1.0, MIT, local, no keys) → https://github.com/Joaquincuevas/ridgehop
 Looking for range-test data to calibrate it: https://github.com/Joaquincuevas/ridgehop/issues/25 🙏
 ```

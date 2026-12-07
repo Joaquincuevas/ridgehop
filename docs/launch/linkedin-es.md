@@ -12,7 +12,9 @@ ridgehop es un servidor MCP que le da a Claude (o a cualquier agente) terreno re
 
 Lo validé con SPLAT! y con la implementación de referencia de NTIA (diferencias de 0,01 dB en perfiles reales) y con los tres récords oficiales de alcance de Meshtastic (331, 254 y 166 km).
 
-Lo que más me alegra: en su primera semana ya tiene 4 colaboradores externos, con un README en portugués, flags de CLI, rumbos de antena y pre-commit. El README está en inglés, español y portugués.
+Ya va en la v0.2.0, que suma una línea de comandos y "tu malla": le das las ubicaciones de tus nodos y te dice cuáles quedan aislados y dónde poner el repetidor que los une.
+
+Lo que más me alegra: en su primera semana ya tiene 5 colaboradores externos, con un README en portugués, flags de CLI, rumbos de antena, terreno entre tiles y pre-commit. El README está en inglés, español y portugués.
 
 Se instala con `uvx ridgehop` y corre en tu computador, sin cuentas ni API keys.
 

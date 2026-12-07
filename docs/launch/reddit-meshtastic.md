@@ -1,43 +1,44 @@
 # r/meshtastic: Tue Dec 8, 9:00 ET (11:00 Chile)
 
-**Rules:** I could not read the subreddit's rules page from here (reddit blocks automated reads). Public listings show
-the sub uses a **"Self-Promotion"** flair for posts like this. Before posting, open https://www.reddit.com/r/meshtastic/about/rules
-and the sidebar and check: self-promotion allowed with the flair? link vs. text post? any ratio rule? Post as yourself,
-say you built it, and stay in the comments.
+**Rules:** reddit blocks automated reads, so check https://www.reddit.com/r/meshtastic/about/rules and the sidebar
+before posting. Public listings show a **"Self-Promotion"** flair for posts like this. Post as yourself, say you built
+it, and stay in the comments. Numbers: SOURCES.md.
 
-**Post type:** image/video post with `docs/demo/demo.gif` (upload the GIF), or a text post with the GIF link if the sub
-prefers text. **Flair:** Self-Promotion.
+**Post type:** video/image post with `docs/demo/mesh.gif` (upload the file), or text post with the GIF link.
+**Flair:** Self-Promotion.
 
 **Title**
 
 ```
-I built a free tool that tells your AI assistant whether your Meshtastic link will reach, using real terrain
+I built a free tool that checks every link in your Meshtastic mesh over real terrain, and finds where a repeater would join the gaps
 ```
 
 **Body**
 
 ```markdown
-I kept asking AI assistants "will my node reach that hill?" and getting "LoRa does ~10 km". So I built **ridgehop**,
-an open-source (MIT) MCP server that gives Claude (or any MCP client) real terrain (Copernicus 30 m) and the
-Longley-Rice / ITM model, validated against the Meshtastic Site Planner's engine (within 0.01 dB on Santiago profiles).
+Give **ridgehop** your node positions (a JSON/CSV file, or straight from your radio over USB/TCP) and it checks every
+pair over real terrain (Copernicus 30 m) with the Longley-Rice / ITM model, validated against the Site Planner's
+engine (within 0.01 dB on Santiago profiles):
 
-What it answers (real outputs from Santiago, Chile):
-- **link_check**: Providencia → Lo Barnechea, 12 km, 2 m antennas → *unreachable, −20 dB*, a ridge 157 m above the
-  line at 9 km. It also gives the antenna bearings: 45° one way, 225° back.
-- **suggest_repeater**: best hilltop at 1,314 m, +44 dB on both hops. For Santiago → Valparaíso (−58 dB direct) it
-  finds a 2-repeater chain, weakest hop +2.3 dB, honestly "marginal".
-- **coverage**: what a node covers, as GeoJSON + PNG.
+- which links work (reachable / marginal / unreachable, with the margin),
+- which groups of nodes can talk, and which nodes are isolated,
+- the repeater site that would join each pair of groups.
 
-Every Meshtastic region and modem preset is read from the firmware (`meshtastic/EU_868/LONG_FAST`,
-`meshtastic/ANZ/MEDIUM_FAST`, …). I checked it against the three ground records on the official Range Tests page
-(331/254/166 km): all three come out viable.
+On 8 nodes around Santiago, Chile, it finds that San José de Maipo (down in the Cajón del Maipo) can't reach the other
+seven, and proposes a 2,329 m site that joins it with +3.0 dB on the weakest hop: marginal, and it says so.
+Links export as GeoJSON, KML (Google Earth) and PNG, coloured by verdict.
 
-Install: `uvx ridgehop` · `claude mcp add ridgehop -- uvx ridgehop`. Runs locally, no account, no keys.
-GIF: https://github.com/Joaquincuevas/ridgehop/blob/main/docs/demo/demo.gif
-Repo (README in EN/ES/PT-BR): https://github.com/Joaquincuevas/ridgehop
+For single links: `ridgehop check A B --preset meshtastic/EU_868/LONG_FAST` gives the margin, the obstruction and the
+antenna bearings, and `--site-planner-url` opens the same site in the Meshtastic Site Planner. `ridgehop repeater A B`
+ranks hilltops for a repeater (or plans a chain). All regions and modem presets come from the firmware.
+
+Install: `uvx ridgehop` (MIT, runs locally, no account). It's also an MCP server, so Claude and other AI assistants
+can use it instead of guessing ranges.
+GIF: https://github.com/Joaquincuevas/ridgehop/blob/main/docs/demo/mesh.gif
+Repo: https://github.com/Joaquincuevas/ridgehop · write-up: https://joaquincuevas.github.io/ridgehop/posts/itm-lora-range/
 
 What would help most: **range tests**. Two nodes, known positions and antenna heights, worked or not, SNR/RSSI if you
-have it → https://github.com/Joaquincuevas/ridgehop/issues/25. That's how the thresholds get calibrated.
+have it → https://github.com/Joaquincuevas/ridgehop/issues/25
 
-Limits, honestly: 30 m terrain (no buildings or trees one by one), a 10 dB rule-of-thumb threshold, not calibrated yet.
+Limits: 30 m surface model (no separate tree/building loss), 10 dB rule-of-thumb threshold, not calibrated yet.
 ```

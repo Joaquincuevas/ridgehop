@@ -22,7 +22,7 @@ regions and presets from the firmware. The 331/254/166 km range records all come
 
 ```
 4/ v0.1.0, MIT, local, no keys: uvx ridgehop
-4 outside contributors already, 25 good first issues open:
+5 outside contributors already, 27 good first issues open:
 https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue
 #Meshtastic #LoRa #MCP #opensource
 ```
