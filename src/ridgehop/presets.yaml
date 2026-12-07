@@ -22,8 +22,15 @@
 #                  src/deviceProfiles.ts (stock antennas ~2 dBi).
 #   [TTS-AU915]    TheThingsNetwork/lorawan-stack v3.37.0, pkg/band/au_915_928.go: DR0..DR6 (SF/BW, CR 4/5),
 #                  MaxEIRP 30 dBm.
+#   [TTS-US915]    TheThingsNetwork/lorawan-stack v3.37.0, pkg/band/us_902_928_rp2_v1_0_4.go, the LoRa Alliance
+#                  Regional Parameters RP002-1.0.4 US915 uplink table: DR0..DR3 (SF10/9/8/7, 125 kHz) and DR4
+#                  (SF8, 500 kHz), all CR 4/5; DR5/DR6 are LR-FHSS and DR8..DR13 are downlink-only 500 kHz.
+#                  DefaultMaxEIRP 30 dBm.
 #   [TTN-FP]       TheThingsNetwork/lorawan-frequency-plans, AU_915_928_FSB_2 ("used by TTN"; country-codes
 #                  include cl, ar, br, ...): uplinks 916.8-918.2 MHz.
+#   [TTN-FP-US]    TheThingsNetwork/lorawan-frequency-plans, US_902_928_FSB_2 ("used by TTN"; country-codes
+#                  include us, ca, mx, ...): eight 125 kHz uplinks 903.9-905.3 MHz plus the 500 kHz channel at
+#                  904.6 MHz (same centre).
 #   [MC-FW]        meshcore-dev/MeshCore, examples/companion_radio/MyMesh.h: LORA_FREQ 915.0, LORA_BW 250,
 #                  LORA_SF 10, LORA_CR 5, LORA_TX_POWER 20.
 
@@ -112,6 +119,15 @@ lorawan:
         DR4: {sf: 8,  bw_khz: 125}
         DR5: {sf: 7,  bw_khz: 125}
         DR6: {sf: 8,  bw_khz: 500}
+    US915:
+      frequency_mhz: 904.6     # [TTN-FP-US] centre of FSB2 uplinks (903.9-905.3 MHz); the 500 kHz channel is at 904.6
+      max_eirp_dbm: 30         # [TTS-US915] DefaultMaxEIRP 30 dBm
+      data_rates:              # [TTS-US915] uplink only: DR5/DR6 are LR-FHSS, DR8..DR13 are downlink-only
+        DR0: {sf: 10, bw_khz: 125}
+        DR1: {sf: 9,  bw_khz: 125}
+        DR2: {sf: 8,  bw_khz: 125}
+        DR3: {sf: 7,  bw_khz: 125}
+        DR4: {sf: 8,  bw_khz: 500}
   # Other regions: issue #22.
 
 meshcore:

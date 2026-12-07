@@ -108,6 +108,7 @@ Points are `{"lat": …, "lon": …}` (WGS84).
   and every modem preset (LONG_FAST, LONG_SLOW, MEDIUM_FAST, SHORT_TURBO, …). Frequency is the band centre; TX power
   is `min(region limit, 22 dBm)`, like the firmware does with `tx_power = 0` on SX126x radios.
 - `lorawan/AU915/DR0`–`DR6`.
+- `lorawan/US915/DR0`–`DR4` (uplink; DR5/DR6 are LR-FHSS, DR8–DR13 are downlink-only).
 - `meshcore/firmware_default`.
 
 Every value cites its source in [`src/ridgehop/presets.yaml`](src/ridgehop/presets.yaml). Sensitivity uses Semtech's
