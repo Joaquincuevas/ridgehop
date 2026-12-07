@@ -1,0 +1,20 @@
+ridgehop 0.2.0
+$ uvx ridgehop check -33.4261,-70.6106 -33.3497,-70.5178 --preset meshtastic/ANZ/LONG_FAST
+verdict        UNREACHABLE
+margin         -20.1 dB
+distance       12.10 km
+bearings       A→B 45.4°   B→A 225.4°
+line of sight  no, blocked by 157 m
+Fresnel        blocked
+path loss      175.2 dB ITM (line of sight), free space 113 dB
+received       -151.2 dBm vs sensitivity -131.0 dBm
+radio          meshtastic/ANZ/LONG_FAST, 921.500 MHz, 22 dBm
+
+from A    terrain  above line  Fresnel clear
+8.95 km     939 m      +157 m          -570%
+0.27 km     618 m        +1 m           -10%
+11.68 km    836 m        +1 m            -5%
+7.66 km     741 m       -16 m            52%
+7.96 km     745 m       -17 m            57%
+exit code: 2
+checked 2026-12-07T00:06Z from PyPI

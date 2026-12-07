@@ -27,6 +27,8 @@ It runs locally: no backend, no API keys.
 
 <sub>A real Claude Code session using ridgehop, replayed from its log ([`docs/demo/`](docs/demo/)).</sub>
 
+📝 **Read the story:** [Predicting LoRa range over real terrain with ITM, and letting your AI agent do it](https://joaquincuevas.github.io/ridgehop/posts/itm-lora-range/)
+
 ## Contributing
 
 ridgehop is young and built in the open. **Code, docs, translations, presets and real-world link reports all count**,

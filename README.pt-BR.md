@@ -25,6 +25,8 @@ modem presets do Meshtastic. Roda no seu computador: sem backend e sem API keys.
 
 <sub>Uma sessão real do Claude Code usando o ridgehop, reproduzida a partir do log ([`docs/demo/`](docs/demo/)).</sub>
 
+📝 **O artigo (em inglês):** [Predicting LoRa range over real terrain with ITM, and letting your AI agent do it](https://joaquincuevas.github.io/ridgehop/posts/itm-lora-range/)
+
 ## Como contribuir
 
 O ridgehop é novo e é construído de forma aberta. **Código, documentação, traduções, presets e relatos de enlaces reais
