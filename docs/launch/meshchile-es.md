@@ -21,7 +21,7 @@ Trae todas las regiones y presets de Meshtastic sacados del firmware (Chile = AN
 🎥 Demo: https://github.com/Joaquincuevas/ridgehop/blob/main/docs/demo/demo.gif
 💻 Repo (README en español): https://github.com/Joaquincuevas/ridgehop/blob/main/README.es.md
 
-Ya tiene 4 colaboradores de afuera y varios issues marcados para empezar: https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue. Feliz de correrle análisis de cobertura o repetidores a quien lo necesite, por ejemplo para los simulacros de emergencia.
+Ya tiene 5 colaboradores de afuera y varios issues marcados para empezar: https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue. Feliz de correrle análisis de cobertura o repetidores a quien lo necesite, por ejemplo para los simulacros de emergencia.
 ```
 
 ## Versión corta (si el canal pide mensajes breves)
