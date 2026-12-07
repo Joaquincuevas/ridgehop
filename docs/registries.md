@@ -31,7 +31,7 @@ curl "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.Joa
    (Glama often indexes public MCP repos on its own; if it already appears, open it).
 2. On the server page click **Claim**. Glama reads `glama.json` (`maintainers: ["Joaquincuevas"]`) and verifies
    your GitHub login.
-3. In the server settings, keep the Dockerfile build so Glama can start the server and list its 4 tools.
+3. In the server settings, keep the Dockerfile build so Glama can start the server and list its 5 tools.
 
 ## Smithery
 

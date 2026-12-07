@@ -40,13 +40,51 @@ reportes de enlaces reales**, y cada persona que aporta aparece en la [tabla de 
 ## Inicio rápido
 
 ```bash
-uvx ridgehop --version                         # ridgehop 0.1.0, directo desde PyPI
+uvx ridgehop --version                         # ridgehop 0.2.0, directo desde PyPI
 claude mcp add ridgehop -- uvx ridgehop
 claude "¿Un nodo Meshtastic en -33.4261,-70.6106 llega a -33.3497,-70.5178? Si no, ¿dónde pongo un repetidor?"
 ```
 
 Requiere [uv](https://docs.astral.sh/uv/); no hay que clonar nada. ridgehop está en [PyPI](https://pypi.org/project/ridgehop/) y en el
 [registro oficial de MCP](https://registry.modelcontextprotocol.io/v0.1/servers?search=ridgehop).
+
+## CLI
+
+Las mismas respuestas en la terminal, sin IA. `ridgehop` solo sigue levantando el servidor MCP.
+
+```bash
+uvx ridgehop check -33.4261,-70.6106 -33.3497,-70.5178 --preset meshtastic/ANZ/LONG_FAST
+uvx ridgehop repeater A B [--max-repeaters 3] [--radius KM]
+uvx ridgehop coverage -33.4253,-70.6331 --radius 10 --png out.png --kml out.kml [--geojson out.geojson]
+uvx ridgehop profile A B
+uvx ridgehop presets --region ANZ
+```
+
+![ridgehop check y repeater en la terminal](docs/demo/cli.gif)
+
+Las coordenadas van como `lat,lon`. Todos los comandos aceptan `--json` para scripts. El código de salida es el
+veredicto, así que sirve en scripts y CI: **0** reachable, **1** marginal, **2** unreachable, **3** error. `check` y
+`coverage` aceptan `--site-planner-url` para abrir el mismo sitio en el [Site Planner de Meshtastic](https://site.meshtastic.org).
+
+## Tu malla
+
+Dale a ridgehop tus nodos reales y revisa todos los pares: qué enlaces funcionan, qué grupos se hablan, qué nodos
+quedan aislados y dónde poner el repetidor que une cada par de grupos.
+
+```bash
+uvx ridgehop mesh examples/santiago-mesh.json --preset meshtastic/ANZ/LONG_FAST --kml malla.kml --png malla.png
+uvx --from 'ridgehop[meshtastic]' ridgehop mesh --port /dev/ttyUSB0   # lee las posiciones desde tu propia radio
+```
+
+![ridgehop mesh con ocho nodos en Santiago](docs/demo/mesh.gif)
+
+Los nodos vienen de un JSON o CSV (`name, lat, lon`, y opcionalmente `height_m` y `preset`), o de un equipo Meshtastic
+por USB (`--port`) o TCP (`--host`). En el [ejemplo de Santiago](examples/santiago-mesh.json) detecta que San José de
+Maipo, en el Cajón del Maipo, no llega a ninguno de los otros siete nodos, y propone un punto a 2.329 m que lo une con
++3,0 dB (marginal) en el salto más débil ([salida completa](docs/launch/runs/v0.2.0-mesh-santiago.json)). Los enlaces se
+exportan a GeoJSON, KML y PNG, coloreados por veredicto. Hasta 50 nodos por defecto; 50 nodos (1.225 enlaces) tardaron
+~1 s en un portátil ([corrida](docs/launch/runs/v0.2.0-mesh-benchmark-50.json)). Los agentes usan lo mismo con la tool
+`mesh_check`.
 
 ## Tools
 
@@ -56,6 +94,7 @@ Requiere [uv](https://docs.astral.sh/uv/); no hay que clonar nada. ridgehop est�
 | `suggest_repeater(a, b, preset, search_radius_km?, max_repeaters?)` | Busca puntos altos alrededor del trayecto y ordena los sitios para repetidor por el salto más débil (A→R, R→B). Con `max_repeaters` entre 2 y 4 también arma una cadena de repetidores: la menor cantidad que cierra el enlace, salto a salto. |
 | `coverage(point, radius_km, preset, height_m)` | Barrido radial con ITM: área por banda de margen, punto alcanzable más lejano, GeoJSON (un MultiPolygon por banda) y PNG transparente opcional. 10 km en ~1 s. |
 | `elevation_profile(a, b, samples)` | Perfil de terreno entre dos puntos. |
+| `mesh_check(nodes, preset, find_repeaters?, export?)` | Todos los enlaces entre tus nodos (veredicto y margen), los grupos que se hablan, los nodos aislados y el repetidor que une cada par de grupos; GeoJSON/KML/PNG opcional. |
 
 **Presets:**
 - `meshtastic/<REGIÓN>/<MODEM_PRESET>`: todas las regiones del firmware y todos los modem presets. **Chile usa la región `ANZ`**, por ejemplo `meshtastic/ANZ/LONG_FAST`.

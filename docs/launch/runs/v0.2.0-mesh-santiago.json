@@ -1,0 +1,442 @@
+{
+  "summary": "8 nodes, 28 pairs: 14 reachable, 1 marginal, 13 unreachable. 2 separate groups; isolated: San Jos\u00e9 de Maipo. 1 of 1 gaps can be closed with one repeater.",
+  "verdict": "unreachable",
+  "nodes": [
+    {
+      "name": "San Crist\u00f3bal",
+      "lat": -33.4253,
+      "lon": -70.6331,
+      "height_m": 10.0,
+      "preset": null
+    },
+    {
+      "name": "Manquehue",
+      "lat": -33.35082,
+      "lon": -70.58222,
+      "height_m": 3.0,
+      "preset": null
+    },
+    {
+      "name": "Cerro Renca",
+      "lat": -33.3906,
+      "lon": -70.7112,
+      "height_m": 3.0,
+      "preset": null
+    },
+    {
+      "name": "Cerro Chena",
+      "lat": -33.5941,
+      "lon": -70.7428,
+      "height_m": 3.0,
+      "preset": null
+    },
+    {
+      "name": "Santa Luc\u00eda",
+      "lat": -33.44029,
+      "lon": -70.64334,
+      "height_m": 5.0,
+      "preset": null
+    },
+    {
+      "name": "Providencia",
+      "lat": -33.4261,
+      "lon": -70.6106,
+      "height_m": 2.0,
+      "preset": null
+    },
+    {
+      "name": "Lo Barnechea",
+      "lat": -33.3497,
+      "lon": -70.5178,
+      "height_m": 2.0,
+      "preset": null
+    },
+    {
+      "name": "San Jos\u00e9 de Maipo",
+      "lat": -33.6417,
+      "lon": -70.3533,
+      "height_m": 2.0,
+      "preset": null
+    }
+  ],
+  "links": [
+    {
+      "a": "San Crist\u00f3bal",
+      "b": "Manquehue",
+      "verdict": "reachable",
+      "margin_db": 43.7,
+      "distance_km": 9.53,
+      "line_of_sight": true
+    },
+    {
+      "a": "San Crist\u00f3bal",
+      "b": "Cerro Renca",
+      "verdict": "reachable",
+      "margin_db": 45.0,
+      "distance_km": 8.21,
+      "line_of_sight": true
+    },
+    {
+      "a": "San Crist\u00f3bal",
+      "b": "Cerro Chena",
+      "verdict": "reachable",
+      "margin_db": 36.5,
+      "distance_km": 21.35,
+      "line_of_sight": true
+    },
+    {
+      "a": "San Crist\u00f3bal",
+      "b": "Santa Luc\u00eda",
+      "verdict": "reachable",
+      "margin_db": 57.6,
+      "distance_km": 1.92,
+      "line_of_sight": true
+    },
+    {
+      "a": "San Crist\u00f3bal",
+      "b": "Providencia",
+      "verdict": "reachable",
+      "margin_db": 56.9,
+      "distance_km": 2.09,
+      "line_of_sight": true
+    },
+    {
+      "a": "San Crist\u00f3bal",
+      "b": "Lo Barnechea",
+      "verdict": "reachable",
+      "margin_db": 23.5,
+      "distance_km": 13.61,
+      "line_of_sight": false
+    },
+    {
+      "a": "San Crist\u00f3bal",
+      "b": "San Jos\u00e9 de Maipo",
+      "verdict": "unreachable",
+      "margin_db": -70.0,
+      "distance_km": 35.38,
+      "line_of_sight": false
+    },
+    {
+      "a": "Manquehue",
+      "b": "Cerro Renca",
+      "verdict": "reachable",
+      "margin_db": 41.1,
+      "distance_km": 12.77,
+      "line_of_sight": true
+    },
+    {
+      "a": "Manquehue",
+      "b": "Cerro Chena",
+      "verdict": "reachable",
+      "margin_db": 33.3,
+      "distance_km": 30.88,
+      "line_of_sight": true
+    },
+    {
+      "a": "Manquehue",
+      "b": "Santa Luc\u00eda",
+      "verdict": "unreachable",
+      "margin_db": -8.1,
+      "distance_km": 11.45,
+      "line_of_sight": false
+    },
+    {
+      "a": "Manquehue",
+      "b": "Providencia",
+      "verdict": "reachable",
+      "margin_db": 44.4,
+      "distance_km": 8.78,
+      "line_of_sight": true
+    },
+    {
+      "a": "Manquehue",
+      "b": "Lo Barnechea",
+      "verdict": "reachable",
+      "margin_db": 10.1,
+      "distance_km": 5.98,
+      "line_of_sight": false
+    },
+    {
+      "a": "Manquehue",
+      "b": "San Jos\u00e9 de Maipo",
+      "verdict": "unreachable",
+      "margin_db": -66.8,
+      "distance_km": 38.69,
+      "line_of_sight": false
+    },
+    {
+      "a": "Cerro Renca",
+      "b": "Cerro Chena",
+      "verdict": "reachable",
+      "margin_db": 36.0,
+      "distance_km": 22.82,
+      "line_of_sight": true
+    },
+    {
+      "a": "Cerro Renca",
+      "b": "Santa Luc\u00eda",
+      "verdict": "reachable",
+      "margin_db": 44.8,
+      "distance_km": 8.38,
+      "line_of_sight": true
+    },
+    {
+      "a": "Cerro Renca",
+      "b": "Providencia",
+      "verdict": "unreachable",
+      "margin_db": -22.7,
+      "distance_km": 10.14,
+      "line_of_sight": false
+    },
+    {
+      "a": "Cerro Renca",
+      "b": "Lo Barnechea",
+      "verdict": "unreachable",
+      "margin_db": -32.7,
+      "distance_km": 18.53,
+      "line_of_sight": false
+    },
+    {
+      "a": "Cerro Renca",
+      "b": "San Jos\u00e9 de Maipo",
+      "verdict": "unreachable",
+      "margin_db": -65.4,
+      "distance_km": 43.36,
+      "line_of_sight": false
+    },
+    {
+      "a": "Cerro Chena",
+      "b": "Santa Luc\u00eda",
+      "verdict": "reachable",
+      "margin_db": 37.3,
+      "distance_km": 19.43,
+      "line_of_sight": true
+    },
+    {
+      "a": "Cerro Chena",
+      "b": "Providencia",
+      "verdict": "marginal",
+      "margin_db": 9.9,
+      "distance_km": 22.34,
+      "line_of_sight": false
+    },
+    {
+      "a": "Cerro Chena",
+      "b": "Lo Barnechea",
+      "verdict": "unreachable",
+      "margin_db": -22.2,
+      "distance_km": 34.26,
+      "line_of_sight": false
+    },
+    {
+      "a": "Cerro Chena",
+      "b": "San Jos\u00e9 de Maipo",
+      "verdict": "unreachable",
+      "margin_db": -73.9,
+      "distance_km": 36.45,
+      "line_of_sight": false
+    },
+    {
+      "a": "Santa Luc\u00eda",
+      "b": "Providencia",
+      "verdict": "reachable",
+      "margin_db": 35.4,
+      "distance_km": 3.42,
+      "line_of_sight": false
+    },
+    {
+      "a": "Santa Luc\u00eda",
+      "b": "Lo Barnechea",
+      "verdict": "unreachable",
+      "margin_db": -0.1,
+      "distance_km": 15.4,
+      "line_of_sight": false
+    },
+    {
+      "a": "Santa Luc\u00eda",
+      "b": "San Jos\u00e9 de Maipo",
+      "verdict": "unreachable",
+      "margin_db": -69.4,
+      "distance_km": 34.99,
+      "line_of_sight": false
+    },
+    {
+      "a": "Providencia",
+      "b": "Lo Barnechea",
+      "verdict": "unreachable",
+      "margin_db": -20.1,
+      "distance_km": 12.1,
+      "line_of_sight": false
+    },
+    {
+      "a": "Providencia",
+      "b": "San Jos\u00e9 de Maipo",
+      "verdict": "unreachable",
+      "margin_db": -69.6,
+      "distance_km": 33.82,
+      "line_of_sight": false
+    },
+    {
+      "a": "Lo Barnechea",
+      "b": "San Jos\u00e9 de Maipo",
+      "verdict": "unreachable",
+      "margin_db": -69.5,
+      "distance_km": 35.87,
+      "line_of_sight": false
+    }
+  ],
+  "matrix": {
+    "names": [
+      "San Crist\u00f3bal",
+      "Manquehue",
+      "Cerro Renca",
+      "Cerro Chena",
+      "Santa Luc\u00eda",
+      "Providencia",
+      "Lo Barnechea",
+      "San Jos\u00e9 de Maipo"
+    ],
+    "margin_db": [
+      [
+        null,
+        43.7,
+        45.0,
+        36.5,
+        57.6,
+        56.9,
+        23.5,
+        -70.0
+      ],
+      [
+        43.7,
+        null,
+        41.1,
+        33.3,
+        -8.1,
+        44.4,
+        10.1,
+        -66.8
+      ],
+      [
+        45.0,
+        41.1,
+        null,
+        36.0,
+        44.8,
+        -22.7,
+        -32.7,
+        -65.4
+      ],
+      [
+        36.5,
+        33.3,
+        36.0,
+        null,
+        37.3,
+        9.9,
+        -22.2,
+        -73.9
+      ],
+      [
+        57.6,
+        -8.1,
+        44.8,
+        37.3,
+        null,
+        35.4,
+        -0.1,
+        -69.4
+      ],
+      [
+        56.9,
+        44.4,
+        -22.7,
+        9.9,
+        35.4,
+        null,
+        -20.1,
+        -69.6
+      ],
+      [
+        23.5,
+        10.1,
+        -32.7,
+        -22.2,
+        -0.1,
+        -20.1,
+        null,
+        -69.5
+      ],
+      [
+        -70.0,
+        -66.8,
+        -65.4,
+        -73.9,
+        -69.4,
+        -69.6,
+        -69.5,
+        null
+      ]
+    ]
+  },
+  "components": [
+    [
+      "San Crist\u00f3bal",
+      "Manquehue",
+      "Cerro Renca",
+      "Cerro Chena",
+      "Santa Luc\u00eda",
+      "Providencia",
+      "Lo Barnechea"
+    ],
+    [
+      "San Jos\u00e9 de Maipo"
+    ]
+  ],
+  "isolated": [
+    "San Jos\u00e9 de Maipo"
+  ],
+  "bridges": [
+    {
+      "components": [
+        0,
+        1
+      ],
+      "between": [
+        "Cerro Renca",
+        "San Jos\u00e9 de Maipo"
+      ],
+      "direct_margin_db": -65.4,
+      "repeater": {
+        "lat": -33.63804591438763,
+        "lon": -70.38650381569008,
+        "elevation_m": 2329.241319133296,
+        "min_margin_db": 3.0,
+        "verdict": "marginal"
+      }
+    }
+  ],
+  "radio": {
+    "meshtastic/ANZ/LONG_FAST": {
+      "preset": "meshtastic/ANZ/LONG_FAST",
+      "frequency_mhz": 921.5,
+      "spreading_factor": 11,
+      "bandwidth_khz": 250,
+      "tx_power_dbm": 22,
+      "antenna_gain_a_dbi": 2.0,
+      "antenna_gain_b_dbi": 2.0,
+      "cable_loss_db": 2.0,
+      "sensitivity_dbm": -131.02059991327963
+    }
+  },
+  "assumptions": {
+    "connected_if_margin_db_at_least": 0.0,
+    "verdict_thresholds_db": {
+      "reachable": 10.0,
+      "marginal": 0.0
+    },
+    "repeater_height_m": 5.0
+  },
+  "elapsed_s": 0.32,
+  "attribution": "Copernicus DEM GLO-30 \u00a9 DLR e.V. 2010-2014 and \u00a9 Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved."
+}

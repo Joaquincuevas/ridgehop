@@ -44,7 +44,7 @@ and every contributor goes in the [table below](#contributors).
 ## Quickstart
 
 ```bash
-uvx ridgehop --version                         # ridgehop 0.1.0, straight from PyPI
+uvx ridgehop --version                         # ridgehop 0.2.0, straight from PyPI
 claude mcp add ridgehop -- uvx ridgehop
 claude "Does a Meshtastic node at -33.4261,-70.6106 reach -33.3497,-70.5178? If not, where do I put a repeater?"
 ```
@@ -52,14 +52,52 @@ claude "Does a Meshtastic node at -33.4261,-70.6106 reach -33.3497,-70.5178? If 
 Needs [uv](https://docs.astral.sh/uv/); nothing to clone. ridgehop is on [PyPI](https://pypi.org/project/ridgehop/) and in the
 [official MCP registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=ridgehop).
 
+## CLI
+
+The same answers in a terminal, no AI needed. `ridgehop` alone still starts the MCP server.
+
+```bash
+uvx ridgehop check -33.4261,-70.6106 -33.3497,-70.5178 --preset meshtastic/ANZ/LONG_FAST
+uvx ridgehop repeater A B [--max-repeaters 3] [--radius KM]
+uvx ridgehop coverage -33.4253,-70.6331 --radius 10 --png out.png --kml out.kml [--geojson out.geojson]
+uvx ridgehop profile A B
+uvx ridgehop presets --region ANZ
+```
+
+![ridgehop check and repeater in a terminal](docs/demo/cli.gif)
+
+Coordinates are `lat,lon`. Every command takes `--json` for scripts. The exit code is the verdict, so it works in shell
+scripts and CI: **0** reachable, **1** marginal, **2** unreachable, **3** error. `check` and `coverage` take
+`--site-planner-url` to open the same site in the [Meshtastic Site Planner](https://site.meshtastic.org).
+
+## Your mesh
+
+Give ridgehop your real nodes and it checks every pair: which links work, which groups can talk, which nodes are
+isolated, and the repeater site that would join each pair of groups.
+
+```bash
+uvx ridgehop mesh examples/santiago-mesh.json --preset meshtastic/ANZ/LONG_FAST --kml mesh.kml --png mesh.png
+uvx --from 'ridgehop[meshtastic]' ridgehop mesh --port /dev/ttyUSB0   # read the node positions from your own radio
+```
+
+![ridgehop mesh on eight nodes around Santiago](docs/demo/mesh.gif)
+
+Nodes come from a JSON or CSV file (`name, lat, lon`, optional `height_m` and `preset`), or from a Meshtastic device
+over USB (`--port`) or TCP (`--host`). On the [Santiago example](examples/santiago-mesh.json) it finds that San José de
+Maipo, down in the Cajón del Maipo, can't reach the other seven nodes and proposes a 2,329 m site that joins it with a
++3.0 dB (marginal) weakest hop ([full output](docs/launch/runs/v0.2.0-mesh-santiago.json)). Links export as GeoJSON,
+KML and PNG, coloured by verdict. Up to 50 nodes by default; 50 nodes (1,225 links) took about 1 s on a laptop
+([run](docs/launch/runs/v0.2.0-mesh-benchmark-50.json)). Agents get the same through the `mesh_check` tool.
+
 ## Tools
 
 | Tool | What it answers |
 |---|---|
 | `link_check(a, b, preset \| freq_mhz, tx_power_dbm, antenna_gain_a_dbi, antenna_gain_b_dbi, height_a_m, height_b_m)` | Does A reach B? Verdict (`reachable` ≥ 10 dB margin, `marginal` 0–10 dB, `unreachable`), margin, ITM path loss, received power, first Fresnel zone clearance and every obstruction (distance, height above the line). The preset gives defaults; explicit parameters override them. |
 | `suggest_repeater(a, b, preset, search_radius_km?, max_repeaters?)` | Searches high points around the path and ranks repeater sites by the weaker of the two hops (A→R, R→B). With `max_repeaters` 2–4 it also plans a relay chain: the fewest repeaters that close the link, hop by hop. |
-| `coverage(point, radius_km, preset, height_m)` | Radial ITM sweep: area per margin band, farthest reachable point, a GeoJSON file (one MultiPolygon per band) and an optional transparent PNG overlay. 10 km in ~1 s. |
+| `coverage(point, radius_km, preset, height_m)` | Radial ITM sweep: area per margin band, farthest reachable point, a GeoJSON file (one MultiPolygon per band), optional KML and an optional transparent PNG overlay. 10 km in ~1 s. |
 | `elevation_profile(a, b, samples)` | Terrain profile between two points. |
+| `mesh_check(nodes, preset, find_repeaters?, export?)` | Every link between your nodes (verdict and margin), the groups that can talk, isolated nodes and the repeater that joins each pair of groups; optional GeoJSON/KML/PNG. |
 
 Points are `{"lat": …, "lon": …}` (WGS84).
 

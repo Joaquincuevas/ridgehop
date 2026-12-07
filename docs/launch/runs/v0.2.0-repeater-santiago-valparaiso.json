@@ -1,0 +1,164 @@
+{
+  "summary": "No single repeater within 20 km of the path closes the link; try a larger search radius, a taller mast or max_repeaters > 1 for a relay chain. Relay chain with 2 repeaters: marginal, weakest hop margin +2.3 dB.",
+  "direct_link": {
+    "margin_db": -58.10249718063355,
+    "verdict": "unreachable",
+    "line_of_sight": false
+  },
+  "candidates": [
+    {
+      "lat": -33.206996806322834,
+      "lon": -71.05813106255215,
+      "elevation_m": 1863.1091700839947,
+      "min_margin_db": -7.611248329256796,
+      "verdict": "unreachable",
+      "hop_a_to_repeater": {
+        "distance_km": 46.35746634244821,
+        "margin_db": -6.870429367800625,
+        "verdict": "unreachable",
+        "line_of_sight": false
+      },
+      "hop_repeater_to_b": {
+        "distance_km": 56.11454607307413,
+        "margin_db": -7.611248329256796,
+        "verdict": "unreachable",
+        "line_of_sight": false
+      }
+    },
+    {
+      "lat": -33.303848303560635,
+      "lon": -70.99614340188258,
+      "elevation_m": 1998.6553914716173,
+      "min_margin_db": -16.18496517246109,
+      "verdict": "unreachable",
+      "hop_a_to_repeater": {
+        "distance_km": 36.319512226922626,
+        "margin_db": 31.858610923769746,
+        "verdict": "reachable",
+        "line_of_sight": true
+      },
+      "hop_repeater_to_b": {
+        "distance_km": 65.58010202304705,
+        "margin_db": -16.18496517246109,
+        "verdict": "unreachable",
+        "line_of_sight": false
+      }
+    },
+    {
+      "lat": -33.25435318232071,
+      "lon": -70.98581212510432,
+      "elevation_m": 1773.5136169221773,
+      "min_margin_db": -23.558001707175094,
+      "verdict": "unreachable",
+      "hop_a_to_repeater": {
+        "distance_km": 37.8798207941638,
+        "margin_db": -3.7321814514395726,
+        "verdict": "unreachable",
+        "line_of_sight": false
+      },
+      "hop_repeater_to_b": {
+        "distance_km": 64.24302556386125,
+        "margin_db": -23.558001707175094,
+        "verdict": "unreachable",
+        "line_of_sight": false
+      }
+    },
+    {
+      "lat": -33.13597913014118,
+      "lon": -71.13561563838913,
+      "elevation_m": 1716.774089809857,
+      "min_margin_db": -32.107106919356085,
+      "verdict": "unreachable",
+      "hop_a_to_repeater": {
+        "distance_km": 56.71918485463486,
+        "margin_db": -32.107106919356085,
+        "verdict": "unreachable",
+        "line_of_sight": false
+      },
+      "hop_repeater_to_b": {
+        "distance_km": 47.01603616988468,
+        "margin_db": 1.0960275185440196,
+        "verdict": "marginal",
+        "line_of_sight": false
+      }
+    },
+    {
+      "lat": -33.310298314917084,
+      "lon": -71.20276893744784,
+      "elevation_m": 1468.9970839796017,
+      "min_margin_db": -34.65543444368427,
+      "verdict": "unreachable",
+      "hop_a_to_repeater": {
+        "distance_km": 54.426003802423644,
+        "margin_db": -6.005098349801813,
+        "verdict": "unreachable",
+        "line_of_sight": false
+      },
+      "hop_repeater_to_b": {
+        "distance_km": 49.51252649073473,
+        "margin_db": -34.65543444368427,
+        "verdict": "unreachable",
+        "line_of_sight": false
+      }
+    }
+  ],
+  "candidates_evaluated": 60,
+  "radio": {
+    "preset": "meshtastic/ANZ/LONG_FAST",
+    "frequency_mhz": 921.5,
+    "spreading_factor": 11,
+    "bandwidth_khz": 250,
+    "tx_power_dbm": 22,
+    "antenna_gain_a_dbi": 2.0,
+    "antenna_gain_b_dbi": 2.0,
+    "cable_loss_db": 2.0,
+    "sensitivity_dbm": -131.02059991327963
+  },
+  "assumptions": {
+    "search_radius_km": 20.0,
+    "heights_m": {
+      "a": 2.0,
+      "b": 2.0,
+      "repeater": 5.0
+    },
+    "max_repeaters": 3
+  },
+  "attribution": "Copernicus DEM GLO-30 \u00a9 DLR e.V. 2010-2014 and \u00a9 Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.",
+  "chain": {
+    "repeaters": [
+      {
+        "lat": -33.303848303560635,
+        "lon": -70.99614340188258,
+        "elevation_m": 1998.6553914716173
+      },
+      {
+        "lat": -33.206996806322834,
+        "lon": -71.35257245073265,
+        "elevation_m": 895.5183408448686
+      }
+    ],
+    "hops": [
+      {
+        "distance_km": 36.319512226922626,
+        "margin_db": 31.858610923769746,
+        "verdict": "reachable",
+        "line_of_sight": true
+      },
+      {
+        "distance_km": 34.84839585153271,
+        "margin_db": 32.22454577396847,
+        "verdict": "reachable",
+        "line_of_sight": true
+      },
+      {
+        "distance_km": 31.48776175069108,
+        "margin_db": 2.3397607841628485,
+        "verdict": "marginal",
+        "line_of_sight": false
+      }
+    ],
+    "min_margin_db": 2.3397607841628485,
+    "verdict": "marginal",
+    "candidates_evaluated": 80
+  }
+}
