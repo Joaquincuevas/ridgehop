@@ -82,6 +82,31 @@ def test_unknown_preset(bad):
         radio.resolve(bad)
 
 
+def test_lorawan_us915_presets():
+    # RP002-1.0.4 uplink table ([TTS-US915] in presets.yaml): DR0-DR3 on the 125 kHz channels, DR4 on the 500 kHz
+    # channel. DR5/DR6 are LR-FHSS and DR8-DR13 are downlink-only, so they are not uplink presets.
+    drs = [radio.resolve(f"lorawan/US915/DR{i}") for i in range(5)]
+    assert [(r["spreading_factor"], r["bandwidth_khz"]) for r in drs] == [
+        (10, 125),
+        (9, 125),
+        (8, 125),
+        (7, 125),
+        (8, 500),
+    ]
+    # Centre of the FSB2 uplinks TTN uses (903.9-905.3 MHz); the 500 kHz channel sits at the same 904.6 MHz.
+    assert all(r["frequency_mhz"] == pytest.approx(904.6) for r in drs)
+    # Conducted power / EIRP: 22 dBm radio plus 2 dBi antenna stays under the 30 dBm EIRP limit.
+    assert all(r["tx_power_dbm"] + r["antenna_gain_a_dbi"] <= 30 for r in drs)
+    assert all(r["warnings"] == [] for r in drs)
+    assert any("EIRP exceeds" in w for w in radio.resolve("lorawan/US915/DR0", antenna_gain_a_dbi=10)["warnings"])
+
+
+@pytest.mark.parametrize("bad", ["lorawan/US915/DR5", "lorawan/US915/DR8"])
+def test_lorawan_us915_lists_uplink_data_rates_only(bad):
+    with pytest.raises(ValueError, match="unknown preset"):
+        radio.resolve(bad)
+
+
 def test_every_listed_preset_resolves():
     for name in radio.preset_names():
         r = radio.resolve(name)
