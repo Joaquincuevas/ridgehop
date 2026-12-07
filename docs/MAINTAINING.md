@@ -23,6 +23,32 @@ often. This is the routine that does that, in about 2 hours a week.
    to the README's contributors table (`npx @all-contributors/cli add <user> <type>`, or comment
    `@all-contributors please add @user for code` if the bot app is installed).
 
+## Merging external PRs without asking
+
+An external PR can be merged by whoever runs this routine (Joaquín or an assistant acting for him) **only if all of
+these hold**. Check each one against the diff, not the description:
+
+| # | Rule | How to check |
+|---|---|---|
+| 1 | CI is green on every job | `gh pr checks <N>` |
+| 2 | It closes an existing issue | `Closes #N` in the body, and #N was open before the PR |
+| 3 | It only touches the files in that issue's scope | `gh pr diff <N> --name-only` vs the issue's "Files to touch" |
+| 4 | It doesn't change `src/ridgehop/itm.py` or the verdict thresholds | no diff in `itm.py`; `MARGIN_OK_DB`, `FRESNEL_OK` and the coverage `BANDS` unchanged |
+| 5 | It adds no dependency | no change to `[project] dependencies` / `optional-dependencies` in `pyproject.toml` |
+| 6 | It brings tests if it changes code | a change under `src/` comes with a change under `tests/` |
+
+How to merge: fetch the PR into a local branch, `git merge --no-ff` into `main` (never squash, never `--admin`), push.
+The contributor stays the author of their commits.
+
+Then, every time:
+1. **Thank them in the PR** with something specific: what the change makes possible, not just "thanks!".
+2. **Credit them** in the same follow-up commit: `.all-contributorsrc` (+ `npx @all-contributors/cli generate`,
+   which updates the three READMEs) and a line under `## [Unreleased]` in `CHANGELOG.md` with `(#N, @user)`.
+
+**Anything that fails a rule is not merged.** Leave a review comment that says which rule and what would fix it (be
+kind; most fixes are small), and list the PR for Joaquín in the weekly report. Changes to `itm.py`, thresholds,
+dependencies, workflows (`.github/`) or the release process always need his review.
+
 ## Every two weeks: release
 
 Even a small release gives new contributors something to point at.
