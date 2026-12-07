@@ -32,7 +32,7 @@ async def main(spec: str) -> int:
     async with stdio_client(server) as (read, write), ClientSession(read, write) as session:
         await session.initialize()
         names = sorted(t.name for t in (await session.list_tools()).tools)
-        assert names == ["coverage", "elevation_profile", "link_check", "suggest_repeater"], names
+        assert names == ["coverage", "elevation_profile", "link_check", "mesh_check", "suggest_repeater"], names
 
         p = await call(session, "elevation_profile", {"a": SAN_CRISTOBAL, "b": MANQUEHUE, "samples": 50})
         assert len(p["elevations_m"]) == 50 and 9 < p["distance_km"] < 10, p
@@ -50,6 +50,11 @@ async def main(spec: str) -> int:
         c = await call(session, "coverage", {"point": SAN_CRISTOBAL, "radius_km": 3, "preset": ANZ, "png": True})
         assert c["stats"]["reachable"]["area_km2"] > 0 and Path(c["png"]["path"]).exists(), c
         print(f"coverage: {c['summary']}")
+
+        nodes = [{"name": "San Cristobal", **SAN_CRISTOBAL, "height_m": 10}, {"name": "Manquehue", **MANQUEHUE}]
+        m = await call(session, "mesh_check", {"nodes": nodes, "preset": ANZ})
+        assert m["components"] == [["San Cristobal", "Manquehue"]] and m["links"][0]["verdict"] == "reachable", m
+        print(f"mesh_check: {m['summary']}")
 
         bad = await session.call_tool("link_check", {"a": SAN_CRISTOBAL, "b": MANQUEHUE, "preset": "no_such"})
         assert bad.is_error and "unknown preset" in bad.content[0].text, bad.content

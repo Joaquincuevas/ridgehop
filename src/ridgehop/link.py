@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from ridgehop import itm, radio, terrain
+from ridgehop import export, itm, radio, terrain
 
 K_FACTOR = 4 / 3  # standard effective Earth radius factor
 C_M_S = 299_792_458.0
@@ -137,5 +137,6 @@ def link_check(
             "heights_m": {"a": height_a_m, "b": height_b_m},
             "profile_points": len(z),
         },
+        "site_planner_url": export.site_planner_url(a, r, height_a_m, height_b_m, prof["distance_m"] / 1000 + 1),
         "attribution": terrain.ATTRIBUTION,
     }

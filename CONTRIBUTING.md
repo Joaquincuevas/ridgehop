@@ -47,11 +47,14 @@ Questions are contributions too.
 MCP client (Claude, Cursor, …)
         │ JSON-RPC over stdio
         ▼
-server.py ── 4 tools: elevation_profile · link_check · suggest_repeater · coverage
+cli.py ──── subcommands (check, repeater, coverage, profile, presets, mesh); no command → MCP server
+server.py ── 5 tools: elevation_profile · link_check · suggest_repeater · coverage · mesh_check
    │           (pydantic-validated inputs; ValueError → readable ToolError)
    ├── link.py       link_check(): profile → ITM loss → margin → verdict; geometry(): line of sight + Fresnel
    ├── repeater.py   suggest_repeater(): grid of high points around A–B, 1 repeater or a chain (widest-path search)
-   └── coverage.py   coverage(): radial ITM sweep → margin grid → GeoJSON bands + optional PNG (stdlib zlib)
+   ├── coverage.py   coverage(): radial ITM sweep → margin grid → GeoJSON bands + optional PNG (stdlib zlib)
+   ├── mesh.py       mesh_check(): every pair of nodes → groups (union-find) → repeaters between groups
+   └── export.py     KML and Meshtastic Site Planner links
             │
             ├── radio.py + presets.yaml   preset name + overrides → frequency, TX power, gains, sensitivity
             ├── terrain.py                Copernicus GLO-30 tiles from AWS (cached in ~/.cache/ridgehop), bilinear

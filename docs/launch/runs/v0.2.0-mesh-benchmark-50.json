@@ -1,0 +1,8 @@
+{
+ "what": "50 random nodes over Santiago (seed 0), real GLO-30 terrain, tiles already cached, no repeater search",
+ "machine": "macOS-26.6.2-arm64-arm-64bit",
+ "python": "3.12.13",
+ "links": 1225,
+ "elapsed_s": 0.98,
+ "summary": "50 nodes, 1225 pairs: 229 reachable, 95 marginal, 901 unreachable. 2 separate groups; isolated: n13."
+}

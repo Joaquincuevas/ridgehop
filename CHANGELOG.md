@@ -5,6 +5,19 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-07
+
+### Added
+- Command line: `ridgehop check`, `repeater`, `coverage`, `profile` and `presets`, with coloured tables, `--json` and
+  exit codes that follow the verdict (0 reachable, 1 marginal, 2 unreachable, 3 error). `ridgehop` with no arguments
+  still starts the MCP server.
+- Your mesh: `ridgehop mesh` and the `mesh_check` tool check every pair of nodes from a JSON/CSV file or a Meshtastic
+  device (`ridgehop[meshtastic]`), report the connected groups and isolated nodes, and find the repeater that joins each
+  pair of groups. GeoJSON, KML and PNG export; example in `examples/santiago-mesh.json`.
+- KML export for coverage (#19).
+- `site_planner_url` in `link_check` and `coverage` (and `--site-planner-url` in the CLI) opens the same site in the
+  Meshtastic Site Planner (#20).
+
 ### Fixed
 - Terrain sampling interpolates across tile boundaries instead of clamping to the edge pixel (#75, @maoji-y).
 
@@ -32,5 +45,6 @@ First public release. Thanks to the first contributors: @SHANNWD, @Aishk12, @Dok
 ### Contributors
 @Joaquincuevas, @SHANNWD, @Aishk12, @Dokaxz, @anjana-cell
 
-[Unreleased]: https://github.com/Joaquincuevas/ridgehop/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/Joaquincuevas/ridgehop/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Joaquincuevas/ridgehop/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Joaquincuevas/ridgehop/releases/tag/v0.1.0

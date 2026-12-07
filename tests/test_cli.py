@@ -1,0 +1,192 @@
+import argparse
+import csv
+import json
+
+import numpy as np
+import pytest
+
+from ridgehop import cli, mesh, terrain
+
+PROVIDENCIA = "-33.4261,-70.6106"
+LO_BARNECHEA = "-33.3497,-70.5178"
+ANZ = "meshtastic/ANZ/LONG_FAST"
+
+
+@pytest.fixture
+def flat_terrain(monkeypatch):
+    """Flat ground at 500 m everywhere: no network, predictable geometry."""
+    monkeypatch.setattr(terrain, "elevation", lambda lats, lons: np.full(np.shape(np.atleast_1d(lats)), 500.0))
+    mesh._profile.cache_clear()
+    yield
+    mesh._profile.cache_clear()
+
+
+def run(capsys, *argv):
+    code = cli.main(list(argv))
+    out = capsys.readouterr()
+    return code, out.out, out.err
+
+
+def test_coords_accepts_negative_lat_lon():
+    assert cli.coords(" -33.4253, -70.6331") == (-33.4253, -70.6331)
+    for bad in ("x", "-33.4", "-95,10", "10,200"):
+        with pytest.raises(argparse.ArgumentTypeError):
+            cli.coords(bad)
+
+
+def test_check_exit_code_follows_verdict(flat_terrain, capsys):
+    # Flat ground: 2 km is reachable, 60 km with 2 m antennas is not.
+    code, out, _ = run(capsys, "check", "-33.40,-70.60", "-33.41,-70.62", "--preset", ANZ)
+    assert code == cli.EXIT["reachable"] and "REACHABLE" in out and "bearings" in out
+    code, _, _ = run(capsys, "check", "-33.40,-70.60", "-33.95,-70.60", "--preset", ANZ)
+    assert code == cli.EXIT["unreachable"]
+
+
+def test_check_json_and_overrides(flat_terrain, capsys):
+    code, out, _ = run(
+        capsys, "check", "-33.40,-70.60", "-33.41,-70.62", "--json", "--power", "10", "--gain-a", "5", "--height-a", "8"
+    )
+    d = json.loads(out)
+    assert d["radio"]["tx_power_dbm"] == 10 and d["radio"]["antenna_gain_a_dbi"] == 5
+    assert d["assumptions"]["heights_m"]["a"] == 8
+    assert d["site_planner_url"].startswith("https://site.meshtastic.org/?lat=-33.4&")
+    assert code == cli.EXIT[d["verdict"]]
+
+
+def test_errors_exit_3(flat_terrain, capsys):
+    assert run(capsys, "check", "-33.40,-70.60", "-33.40,-70.60")[0] == cli.EXIT_ERROR  # same point
+    assert run(capsys, "check", "-33.40,-70.60", "-33.41,-70.62", "--preset", "nope")[0] == cli.EXIT_ERROR
+    assert run(capsys, "presets", "--region", "ATLANTIS")[0] == cli.EXIT_ERROR
+
+
+def test_bad_arguments_exit_3(monkeypatch):
+    monkeypatch.setattr("sys.argv", ["ridgehop", "check", "1,2", "x"])
+    with pytest.raises(SystemExit) as e:
+        cli.run()
+    assert e.value.code == cli.EXIT_ERROR
+
+
+def test_presets_region(capsys):
+    code, out, _ = run(capsys, "presets", "--region", "anz")
+    names = out.split()
+    assert code == 0 and ANZ in names and all(n.startswith("meshtastic/ANZ/") for n in names)
+    code, out, _ = run(capsys, "presets", "--json")
+    assert len(json.loads(out)["presets"]) > 500
+
+
+def test_profile(flat_terrain, capsys):
+    code, out, _ = run(capsys, "profile", "-33.40,-70.60", "-33.41,-70.62", "--samples", "50", "--json")
+    d = json.loads(out)
+    assert code == 0 and len(d["elevations_m"]) == 50 and d["max_m"] == 500
+
+
+def test_coverage_writes_files(flat_terrain, capsys, tmp_path):
+    files = {k: tmp_path / f"c.{k}" for k in ("png", "geojson", "kml")}
+    code, out, _ = run(
+        capsys,
+        "coverage",
+        "-33.40,-70.60",
+        "--radius",
+        "3",
+        "--radials",
+        "16",
+        "--site-planner-url",
+        *[x for k, p in files.items() for x in (f"--{k}", str(p))],
+    )
+    assert code == 0 and "Site Planner: https://site.meshtastic.org/?" in out
+    assert files["png"].read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
+    assert json.loads(files["geojson"].read_text())["type"] == "FeatureCollection"
+    kml = files["kml"].read_text()
+    assert kml.startswith("<?xml") and "<Polygon>" in kml and "#reachable" in kml
+
+
+def test_repeater(flat_terrain, capsys):
+    code, out, _ = run(capsys, "repeater", "-33.40,-70.60", "-33.50,-70.60", "--radius", "2", "--json")
+    d = json.loads(out)
+    assert d["candidates"] and code == cli.EXIT[d["candidates"][0]["verdict"]]
+
+
+def _write_nodes(tmp_path, nodes, kind):
+    if kind == "json":
+        p = tmp_path / "nodes.json"
+        p.write_text(json.dumps({"nodes": nodes}))
+    else:
+        p = tmp_path / "nodes.csv"
+        with p.open("w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=["name", "lat", "lon", "height_m"])
+            w.writeheader()
+            w.writerows(nodes)
+    return p
+
+
+@pytest.mark.parametrize("kind", ["json", "csv"])
+def test_mesh_groups_and_isolated(flat_terrain, capsys, tmp_path, kind):
+    nodes = [
+        {"name": "a", "lat": -33.40, "lon": -70.60, "height_m": 5},
+        {"name": "b", "lat": -33.41, "lon": -70.61, "height_m": ""},
+        {"name": "c", "lat": -33.42, "lon": -70.60, "height_m": 3},
+        {"name": "far", "lat": -34.40, "lon": -70.60, "height_m": 2},  # ~110 km away on flat ground
+    ]
+    p = _write_nodes(tmp_path, nodes, kind)
+    out_files = {k: tmp_path / f"m.{k}" for k in ("geojson", "kml", "png")}
+    code, out, _ = run(
+        capsys,
+        "mesh",
+        str(p),
+        "--no-repeaters",
+        "--json",
+        *[x for k, v in out_files.items() for x in (f"--{k}", str(v))],
+    )
+    d = json.loads(out)
+    assert d["components"] == [["a", "b", "c"], ["far"]] and d["isolated"] == ["far"]
+    assert code == cli.EXIT["unreachable"] and len(d["links"]) == 6
+    assert d["matrix"]["margin_db"][0][0] is None and d["matrix"]["margin_db"][0][1] == d["matrix"]["margin_db"][1][0]
+    assert d["nodes"][1]["height_m"] == 2.0
+    fc = json.loads(out_files["geojson"].read_text())
+    assert sum(f["geometry"]["type"] == "LineString" for f in fc["features"]) == 6
+    assert "<LineString>" in out_files["kml"].read_text()
+    assert out_files["png"].read_bytes()[:4] == b"\x89PNG"
+
+
+def test_mesh_bridges_and_presets(flat_terrain):
+    nodes = [
+        {"name": "a", "lat": -33.40, "lon": -70.60},
+        {"name": "b", "lat": -33.41, "lon": -70.61},
+        {"name": "c", "lat": -33.45, "lon": -70.60, "preset": "meshtastic/ANZ/SHORT_FAST"},
+    ]
+    d = mesh.mesh_check(nodes, ANZ)
+    assert {lk["verdict"] for lk in d["links"] if "c" in (lk["a"], lk["b"])} == {"incompatible"}
+    assert d["components"] == [["a", "b"], ["c"]] and len(d["bridges"]) == 1
+    assert d["bridges"][0]["between"][1] == "c"
+
+
+def test_mesh_validation():
+    with pytest.raises(ValueError, match="unique"):
+        mesh.mesh_check([{"name": "x", "lat": 0, "lon": 0}, {"name": "x", "lat": 0, "lon": 1}])
+    with pytest.raises(ValueError, match="limit"):
+        mesh.mesh_check([{"lat": 0, "lon": i / 100} for i in range(5)], max_nodes=4)
+    with pytest.raises(ValueError, match="numeric"):
+        mesh.normalize([{"name": "x", "lat": "north"}])
+
+
+def test_mesh_benchmark_50_nodes(flat_terrain):
+    """50 nodes = 1225 links; prints the time (the README quotes it)."""
+    rng = np.random.default_rng(0)
+    nodes = [{"name": f"n{i}", "lat": -33.6 + rng.random() * 0.4, "lon": -70.8 + rng.random() * 0.4} for i in range(50)]
+    d = mesh.mesh_check(nodes, ANZ, bridges=False)
+    print(f"\nmesh benchmark: 50 nodes, {len(d['links'])} links in {d['elapsed_s']:.2f} s")
+    assert len(d["links"]) == 1225 and d["elapsed_s"] < 60
+
+
+@pytest.mark.network
+def test_cli_check_santiago(capsys):
+    code, out, _ = run(capsys, "check", PROVIDENCIA, LO_BARNECHEA, "--preset", ANZ)
+    assert code == cli.EXIT["unreachable"] and "157 m" in out
+
+
+@pytest.mark.network
+def test_santiago_mesh_example(capsys):
+    code, out, _ = run(capsys, "mesh", "examples/santiago-mesh.json", "--preset", ANZ, "--json")
+    d = json.loads(out)
+    assert d["isolated"] == ["San José de Maipo"] and len(d["components"]) == 2
+    assert d["bridges"][0]["repeater"]["verdict"] != "unreachable"

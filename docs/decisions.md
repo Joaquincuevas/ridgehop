@@ -40,3 +40,21 @@ Margen = potencia recibida − sensibilidad.
 - **unreachable:** margen < 0 dB.
 
 Los 10 dB son una regla práctica de margen de desvanecimiento, no un valor medido. TODO: calibrar con enlaces reales (Semana 4 del plan).
+
+## D4. CLI sin `rich`: argparse + colores ANSI de la librería estándar — 2026-12-06
+
+**Contexto.** v0.2.0 agrega subcomandos (`check`, `repeater`, `coverage`, `profile`, `presets`, `mesh`) con salida en tabla y colores por veredicto.
+
+| Opción | Qué agrega al `uvx ridgehop` | Veredicto |
+|---|---|---|
+| `rich` | `rich` + `pygments` + `markdown-it-py` + `mdurl`; ninguna viene hoy en el árbol de dependencias (`uv tree`) | ❌ |
+| `click`/`typer` | `click` ya llega con `mcp`, pero `typer` suma `rich` igual | ❌ |
+| argparse + ANSI | nada | ✅ |
+
+**Decisión.** argparse y códigos ANSI propios (`cli.py`, ~10 líneas para tablas y colores). Los colores se apagan si stdout no es una terminal o si existe `NO_COLOR`. La salida "bonita" es una tabla alineada, que es lo que se necesita; `--json` entrega el resultado completo para scripts. Si algún día hace falta algo que ANSI no resuelve (barras de progreso, tablas con ajuste de línea), `rich` es el reemplazo natural.
+
+**Códigos de salida.** 0 reachable, 1 marginal, 2 unreachable, 3 error (incluye errores de argumentos, que argparse saca con 2 por defecto). En `repeater` cuenta la mejor opción encontrada; en `coverage`, si hay algún área reachable; en `mesh`, 0 si la malla está conectada con enlaces reachable, 1 si depende de alguno marginal, 2 si queda partida.
+
+## D5. `mesh`: una evaluación ITM por par, sin paralelizar — 2026-12-06
+
+ITM con un perfil de 1000 puntos tarda ~0,2 ms (medido en un portátil); lo que domina es leer el terreno. 50 nodos son 1225 pares, así que no hace falta paralelizar. Cada par se evalúa una vez (ITM es recíproco y ambos extremos usan el mismo preset y ganancias), y los perfiles quedan en un `lru_cache` para que volver a correr la malla tras mover un nodo reutilice los pares que no cambiaron. Nodos con presets distintos no se hablan (`incompatible`). Para unir dos grupos se busca repetidor entre el par de nodos con el mejor margen directo entre ellos (el "casi enlace"), con `suggest_repeater`.

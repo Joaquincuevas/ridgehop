@@ -1,0 +1,13 @@
+{
+  "description": "Eight nodes around Santiago, Chile: four hilltop sites (summits located on Copernicus GLO-30) and four nodes at street level in the city and the Cajón del Maipo. Heights are antenna heights above ground. Run: ridgehop mesh examples/santiago-mesh.json --preset meshtastic/ANZ/LONG_FAST",
+  "nodes": [
+    {"name": "San Cristóbal", "lat": -33.4253, "lon": -70.6331, "height_m": 10},
+    {"name": "Manquehue", "lat": -33.35082, "lon": -70.58222, "height_m": 3},
+    {"name": "Cerro Renca", "lat": -33.3906, "lon": -70.7112, "height_m": 3},
+    {"name": "Cerro Chena", "lat": -33.5941, "lon": -70.7428, "height_m": 3},
+    {"name": "Santa Lucía", "lat": -33.44029, "lon": -70.64334, "height_m": 5},
+    {"name": "Providencia", "lat": -33.4261, "lon": -70.6106, "height_m": 2},
+    {"name": "Lo Barnechea", "lat": -33.3497, "lon": -70.5178, "height_m": 2},
+    {"name": "San José de Maipo", "lat": -33.6417, "lon": -70.3533, "height_m": 2}
+  ]
+}
