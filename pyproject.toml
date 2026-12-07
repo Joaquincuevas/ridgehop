@@ -1,6 +1,6 @@
 [project]
 name = "ridgehop"
-version = "0.1.0"
+version = "0.2.0"
 description = "Will your LoRa link reach? If not, where to hop. MCP server with real terrain (Copernicus GLO-30) and ITM."
 readme = "README.md"
 license = "MIT"
