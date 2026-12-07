@@ -77,6 +77,17 @@
         "code",
         "test"
       ]
+    },
+    {
+      "login": "mir-ashiq",
+      "name": "Ashiq Hussain Mir",
+      "avatar_url": "https://github.com/mir-ashiq.png",
+      "profile": "https://github.com/mir-ashiq",
+      "contributions": [
+        "code",
+        "data",
+        "test"
+      ]
     }
   ]
 }

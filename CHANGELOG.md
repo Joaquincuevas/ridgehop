@@ -5,6 +5,9 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Added
+- LoRaWAN US915 presets, uplink DR0–DR4 (#86, @mir-ashiq).
+
 ## [0.2.0] - 2026-12-07
 
 ### Added

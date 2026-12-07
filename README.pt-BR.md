@@ -108,6 +108,7 @@ Os pontos são `{"lat": …, "lon": …}` (WGS84).
   exemplo `meshtastic/BR_902/LONG_FAST`. A frequência é o centro da banda; a potência de TX é
   `min(limite da região, 22 dBm)`, como o firmware faz com `tx_power = 0` nos rádios SX126x.
 - `lorawan/AU915/DR0`–`DR6`.
+- `lorawan/US915/DR0`–`DR4` (uplink; DR5/DR6 são LR-FHSS e DR8–DR13 são só de descida).
 - `meshcore/firmware_default`.
 
 Cada valor cita a fonte em [`src/ridgehop/presets.yaml`](src/ridgehop/presets.yaml). A sensibilidade usa a fórmula da
@@ -235,6 +236,7 @@ Veja o [CONTRIBUTING.md](CONTRIBUTING.md) (em inglês). Good first issues:
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/SHANNWD"><img src="https://avatars.githubusercontent.com/u/167665311?v=4&size=80" width="80px" height="80px" alt="SHANN"/><br /><sub><b>SHANN</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=SHANNWD" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=SHANNWD" title="Tests">⚠️</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/Dokaxz"><img src="https://avatars.githubusercontent.com/u/128160409?v=4&size=80" width="80px" height="80px" alt="Dokaxz"/><br /><sub><b>Dokaxz</b></sub></a><br /><a href="#translation-Dokaxz" title="Translation">🌍</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/maoji-y"><img src="https://avatars.githubusercontent.com/u/255648417?v=4&size=80" width="80px" height="80px" alt="maoji-y"/><br /><sub><b>maoji-y</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=maoji-y" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=maoji-y" title="Tests">⚠️</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/mir-ashiq"><img src="https://github.com/mir-ashiq.png?size=80" width="80px" height="80px" alt="Ashiq Hussain Mir"/><br /><sub><b>Ashiq Hussain Mir</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=mir-ashiq" title="Code">💻</a> <a href="#data-mir-ashiq" title="Data">🔣</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=mir-ashiq" title="Tests">⚠️</a></td>
     </tr>
   </tbody>
 </table>

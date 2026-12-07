@@ -101,6 +101,7 @@ exportan a GeoJSON, KML y PNG, coloreados por veredicto. Hasta 50 nodos por defe
 **Presets:**
 - `meshtastic/<REGIÓN>/<MODEM_PRESET>`: todas las regiones del firmware y todos los modem presets. **Chile usa la región `ANZ`**, por ejemplo `meshtastic/ANZ/LONG_FAST`.
 - `lorawan/AU915/DR0`–`DR6` (TTN Chile usa AU915 FSB2).
+- `lorawan/US915/DR0`–`DR4` (uplink; DR5/DR6 son LR-FHSS y DR8–DR13 son solo de bajada).
 - `meshcore/firmware_default`.
 
 Cada valor cita su fuente en [`src/ridgehop/presets.yaml`](src/ridgehop/presets.yaml).
@@ -160,6 +161,7 @@ Es una predicción: confírmala con una prueba de alcance.
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/SHANNWD"><img src="https://avatars.githubusercontent.com/u/167665311?v=4&size=80" width="80px" height="80px" alt="SHANN"/><br /><sub><b>SHANN</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=SHANNWD" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=SHANNWD" title="Tests">⚠️</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/Dokaxz"><img src="https://avatars.githubusercontent.com/u/128160409?v=4&size=80" width="80px" height="80px" alt="Dokaxz"/><br /><sub><b>Dokaxz</b></sub></a><br /><a href="#translation-Dokaxz" title="Translation">🌍</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/maoji-y"><img src="https://avatars.githubusercontent.com/u/255648417?v=4&size=80" width="80px" height="80px" alt="maoji-y"/><br /><sub><b>maoji-y</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=maoji-y" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=maoji-y" title="Tests">⚠️</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/mir-ashiq"><img src="https://github.com/mir-ashiq.png?size=80" width="80px" height="80px" alt="Ashiq Hussain Mir"/><br /><sub><b>Ashiq Hussain Mir</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=mir-ashiq" title="Code">💻</a> <a href="#data-mir-ashiq" title="Data">🔣</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=mir-ashiq" title="Tests">⚠️</a></td>
     </tr>
   </tbody>
 </table>
