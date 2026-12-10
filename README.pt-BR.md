@@ -83,7 +83,7 @@ uvx --from 'ridgehop[meshtastic]' ridgehop mesh --port /dev/ttyUSB0   # lê as p
 
 ![ridgehop mesh com oito nós em Santiago](docs/demo/mesh.gif)
 
-Os nós vêm de um arquivo JSON ou CSV (`name, lat, lon`, e opcionalmente `height_m` e `preset`), ou de um dispositivo
+Os nós vêm de um arquivo JSON ou CSV (`name, lat, lon`, e opcionalmente `height_m` e `preset`; também aceita `latitude`, `longitude` e `lng`, sem diferenciar maiúsculas, e se vierem as duas formas vale `lat`/`lon`), ou de um dispositivo
 Meshtastic por USB (`--port`) ou TCP (`--host`). No [exemplo de Santiago](examples/santiago-mesh.json), ele detecta que
 San José de Maipo, no Cajón del Maipo, não alcança nenhum dos outros sete nós e propõe um ponto a 2.329 m que o une com
 +3,0 dB (marginal) no salto mais fraco ([saída completa](docs/launch/runs/v0.2.0-mesh-santiago.json)). Os enlaces são
@@ -99,6 +99,7 @@ num notebook ([execução](docs/launch/runs/v0.2.0-mesh-benchmark-50.json)). Age
 | `coverage(point, radius_km, preset, height_m)` | Varredura radial com ITM: área por faixa de margem, ponto alcançável mais distante, um arquivo GeoJSON (um MultiPolygon por faixa) e uma sobreposição PNG transparente opcional. 10 km em ~1 s. |
 | `elevation_profile(a, b, samples)` | Perfil do terreno entre dois pontos. |
 | `mesh_check(nodes, preset, find_repeaters?, export?)` | Todos os enlaces entre os seus nós (veredito e margem), os grupos que se comunicam, os nós isolados e o repetidor que une cada par de grupos; GeoJSON/KML/PNG opcional. |
+| `list_presets(filter?)` | Nomes de presets para o parâmetro `preset`. Sem filtro: só os nomes, agrupados por família; com filtro (substring, p. ex. `EU_868`): frequência, largura de banda, spreading factor e sensibilidade de cada resultado. |
 
 Os pontos são `{"lat": …, "lon": …}` (WGS84).
 
@@ -237,6 +238,10 @@ Veja o [CONTRIBUTING.md](CONTRIBUTING.md) (em inglês). Good first issues:
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/Dokaxz"><img src="https://avatars.githubusercontent.com/u/128160409?v=4&size=80" width="80px" height="80px" alt="Dokaxz"/><br /><sub><b>Dokaxz</b></sub></a><br /><a href="#translation-Dokaxz" title="Translation">🌍</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/maoji-y"><img src="https://avatars.githubusercontent.com/u/255648417?v=4&size=80" width="80px" height="80px" alt="maoji-y"/><br /><sub><b>maoji-y</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=maoji-y" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=maoji-y" title="Tests">⚠️</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/mir-ashiq"><img src="https://github.com/mir-ashiq.png?size=80" width="80px" height="80px" alt="Ashiq Hussain Mir"/><br /><sub><b>Ashiq Hussain Mir</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=mir-ashiq" title="Code">💻</a> <a href="#data-mir-ashiq" title="Data">🔣</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=mir-ashiq" title="Tests">⚠️</a></td>
+    </tr>
+    <tr>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/TheNinoDev"><img src="https://github.com/TheNinoDev.png?size=80" width="80px" height="80px" alt="TheNinoDev"/><br /><sub><b>TheNinoDev</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=TheNinoDev" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=TheNinoDev" title="Tests">⚠️</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=TheNinoDev" title="Documentation">📖</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/ktwu1997"><img src="https://github.com/ktwu1997.png?size=80" width="80px" height="80px" alt="ktwu1997"/><br /><sub><b>ktwu1997</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=ktwu1997" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=ktwu1997" title="Tests">⚠️</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=ktwu1997" title="Documentation">📖</a></td>
     </tr>
   </tbody>
 </table>
