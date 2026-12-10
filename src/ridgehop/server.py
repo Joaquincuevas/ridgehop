@@ -18,6 +18,7 @@ mcp = MCPServer(
         "LoRa / Meshtastic link planning over real terrain (Copernicus GLO-30) with the ITM / Longley-Rice model. "
         "Use link_check to know whether a radio reaches from A to B, suggest_repeater when it doesn't, coverage "
         "for the area a node covers and mesh_check to analyse a whole mesh of real nodes. "
+        "Use list_presets to find a preset name instead of guessing it. "
         "Never estimate radio range from memory."
     ),
 )
@@ -33,7 +34,7 @@ Preset = Annotated[
     Field(
         description="Radio preset, e.g. meshtastic/US/LONG_FAST, meshtastic/EU_868/MEDIUM_FAST, "
         "meshtastic/ANZ/LONG_FAST (Chile, Australia, NZ), lorawan/AU915/DR2, meshcore/firmware_default. "
-        f"Default: {radio.DEFAULT_PRESET}."
+        f"Default: {radio.DEFAULT_PRESET}. list_presets lists every name."
     ),
 ]
 Height = Annotated[float, Field(ge=0, le=3000, description="Antenna height above ground (m)")]
@@ -179,6 +180,19 @@ def coverage(
         include_geojson=include_geojson,
         kml=kml,
     )
+
+
+@mcp.tool()
+def list_presets(
+    filter: Annotated[
+        str | None,
+        Field(description="Case-insensitive substring of the preset name, e.g. EU_868, LONG_FAST, lorawan/AU915"),
+    ] = None,
+) -> dict[str, Any]:
+    """Radio preset names for the `preset` parameter of the other tools. Without a filter: names only, grouped by
+    family (meshtastic, lorawan, meshcore). With a filter: every preset whose name contains it (at most
+    100), each with frequency_mhz, bandwidth_khz, spreading_factor and sensitivity_dbm."""
+    return _tool_errors(radio.list_presets, filter)
 
 
 class Node(BaseModel):

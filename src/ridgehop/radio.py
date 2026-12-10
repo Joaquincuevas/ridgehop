@@ -7,6 +7,7 @@ from importlib.resources import files
 import yaml
 
 DEFAULT_PRESET = "meshtastic/US/LONG_FAST"
+MAX_LISTED_PRESETS = 100
 
 
 @functools.cache
@@ -28,6 +29,45 @@ def preset_names() -> list[str]:
     names += [f"lorawan/{r}/{dr}" for r, v in d["lorawan"]["regions"].items() for dr in v["data_rates"]]
     names += [f"meshcore/{n}" for n in d["meshcore"]]
     return names
+
+
+def list_presets(filter: str | None = None) -> dict:
+    """Without a filter: preset names grouped by family, names only. With one: the presets whose name contains it
+    (case-insensitive; "-" and " " match "_"), with frequency, bandwidth, spreading factor and sensitivity."""
+    query = (filter or "").strip().lower().replace("-", "_").replace(" ", "_")
+    if not query:
+        d = data()
+        return {
+            "families": {
+                "meshtastic": {
+                    "name_format": "meshtastic/<region>/<modem_preset>",
+                    "regions": list(d["meshtastic"]["regions"]),
+                    "modem_presets": list(d["meshtastic"]["modem_presets"]),
+                },
+                "lorawan": {
+                    "name_format": "lorawan/<region>/<data_rate>",
+                    "regions": {r: list(v["data_rates"]) for r, v in d["lorawan"]["regions"].items()},
+                },
+                "meshcore": {"name_format": "meshcore/<preset>", "presets": list(d["meshcore"])},
+            },
+            "count": len(preset_names()),
+        }
+    names = [n for n in preset_names() if query in n.lower()]
+    if not names:
+        raise ValueError(f"no preset name contains '{filter.strip()}'; call without a filter to list the families")
+    presets = []
+    for name in names[:MAX_LISTED_PRESETS]:
+        r = resolve(name)
+        presets.append(
+            {
+                "name": name,
+                "frequency_mhz": round(r["frequency_mhz"], 4),
+                "bandwidth_khz": r["bandwidth_khz"],
+                "spreading_factor": r["spreading_factor"],
+                "sensitivity_dbm": round(r["sensitivity_dbm"], 1),
+            }
+        )
+    return {"presets": presets, "count": len(names), "truncated": len(names) > MAX_LISTED_PRESETS}
 
 
 def _base(preset: str) -> dict:
