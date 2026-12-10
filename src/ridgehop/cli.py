@@ -20,6 +20,7 @@ EXIT = {"reachable": 0, "marginal": 1, "unreachable": 2}
 EXIT_ERROR = 3
 COORD = re.compile(r"^\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?\s*$")
 COLORS = {"reachable": "32", "marginal": "33", "unreachable": "31", "incompatible": "90", "bold": "1", "dim": "2"}
+_color = True  # main() sets it from --no-color
 
 
 def coords(s: str) -> tuple[float, float]:
@@ -33,7 +34,7 @@ def coords(s: str) -> tuple[float, float]:
 
 
 def _paint(text: str, style: str) -> str:
-    if not sys.stdout.isatty() or os.environ.get("NO_COLOR"):
+    if not _color or not sys.stdout.isatty() or os.environ.get("NO_COLOR"):
         return text
     return f"\033[{COLORS.get(style, '0')}m{text}\033[0m"
 
@@ -289,6 +290,7 @@ def parser() -> argparse.ArgumentParser:
     sub = ap.add_subparsers(dest="command", metavar="command")
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--json", action="store_true", help="print the full result as JSON")
+    common.add_argument("--no-color", action="store_true", help="no colours, even on a terminal")
 
     p = sub.add_parser("check", parents=[common], help="will A reach B?")
     p.add_argument("a", type=coords)
@@ -352,6 +354,8 @@ def main(argv: list[str] | None = None) -> int:
     # argparse reads "-33.4,-70.6" as an option; a leading space makes it a positional and coords() strips it.
     argv = [" " + a if COORD.match(a) else a for a in argv]
     args = parser().parse_args(argv)
+    global _color
+    _color = not getattr(args, "no_color", False)
     if args.command is None:
         from ridgehop import server
 

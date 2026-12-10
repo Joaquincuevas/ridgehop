@@ -190,3 +190,29 @@ def test_santiago_mesh_example(capsys):
     d = json.loads(out)
     assert d["isolated"] == ["San José de Maipo"] and len(d["components"]) == 2
     assert d["bridges"][0]["repeater"]["verdict"] != "unreachable"
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["check", " -33.40,-70.60", " -33.41,-70.62"],
+        ["repeater", " -33.40,-70.60", " -33.41,-70.62"],
+        ["coverage", " -33.40,-70.60"],
+        ["profile", " -33.40,-70.60", " -33.41,-70.62"],
+        ["presets"],
+        ["mesh", "nodes.json"],
+    ],
+)
+def test_every_subcommand_accepts_no_color(argv):
+    assert cli.parser().parse_args([*argv, "--no-color"]).no_color is True
+    assert cli.parser().parse_args(argv).no_color is False
+
+
+def test_no_color_on_a_terminal(flat_terrain, capsys, monkeypatch):
+    monkeypatch.delenv("NO_COLOR", raising=False)
+    monkeypatch.setattr("sys.stdout.isatty", lambda: True)
+    args = ("check", "-33.40,-70.60", "-33.41,-70.62", "--preset", ANZ)
+    assert "\033[" in run(capsys, *args)[1]
+    code, out, _ = run(capsys, *args, "--no-color")
+    assert code == cli.EXIT["reachable"] and "REACHABLE" in out and "\033[" not in out
+    assert "\033[" in run(capsys, *args)[1]  # the flag does not stick to the next call
