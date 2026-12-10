@@ -3,7 +3,7 @@
 ```bash
 uv run pytest                      # todo (la primera vez descarga 2 tiles GLO-30, ~80 MB, a ~/.cache/ridgehop)
 uv run pytest -m "not network"     # solo lo que no necesita red
-uv run python scripts/smoke_stdio.py   # levanta `uvx --from . ridgehop` y llama las 5 tools por stdio
+uv run python scripts/smoke_stdio.py   # levanta `uvx --from . ridgehop` y llama las 6 tools por stdio
 ```
 
 ## Comparación contra el Site Planner de Meshtastic (SPLAT!) y NTIA

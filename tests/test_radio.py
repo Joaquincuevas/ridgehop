@@ -111,3 +111,59 @@ def test_every_listed_preset_resolves():
     for name in radio.preset_names():
         r = radio.resolve(name)
         assert -150 < r["sensitivity_dbm"] < -100, name
+
+
+def test_list_presets_without_filter_groups_names_by_family():
+    res = radio.list_presets()
+    fams = res["families"]
+    assert set(fams) == {"meshtastic", "lorawan", "meshcore"}
+    assert "EU_868" in fams["meshtastic"]["regions"] and "LONG_FAST" in fams["meshtastic"]["modem_presets"]
+    assert fams["lorawan"]["regions"]["US915"] == ["DR0", "DR1", "DR2", "DR3", "DR4"]
+    assert fams["meshcore"]["presets"] == ["firmware_default"]
+    assert res["count"] == len(radio.preset_names())
+    # names only: no radio numbers, and small enough for an agent's context
+    assert "frequency_mhz" not in str(res) and len(str(res)) < 3000
+    m = fams["meshtastic"]
+    assert len(m["regions"]) * len(m["modem_presets"]) + 12 + 1 == res["count"]
+
+
+@pytest.mark.parametrize("empty", [None, "", "   "])
+def test_list_presets_empty_filter_is_no_filter(empty):
+    assert radio.list_presets(empty) == radio.list_presets()
+
+
+def test_list_presets_filter_returns_numbers():
+    res = radio.list_presets("meshtastic/EU_868/LONG_FAST")
+    assert res["count"] == 1 and res["truncated"] is False
+    (p,) = res["presets"]
+    assert set(p) == {"name", "frequency_mhz", "bandwidth_khz", "spreading_factor", "sensitivity_dbm"}
+    r = radio.resolve("meshtastic/EU_868/LONG_FAST")
+    assert p["name"] == "meshtastic/EU_868/LONG_FAST"
+    assert p["frequency_mhz"] == pytest.approx(r["frequency_mhz"]) and p["spreading_factor"] == 11
+    assert p["bandwidth_khz"] == 250 and p["sensitivity_dbm"] == pytest.approx(r["sensitivity_dbm"], abs=0.05)
+
+
+@pytest.mark.parametrize("spelling", ["EU_868", "eu_868", " Eu_868 ", "eu-868", "eu 868"])
+def test_list_presets_filter_is_a_case_insensitive_substring(spelling):
+    res = radio.list_presets(spelling)
+    names = [p["name"] for p in res["presets"]]
+    assert names and all("/EU_868/" in n for n in names)
+    assert res["count"] == len(names) == len(radio.list_presets()["families"]["meshtastic"]["modem_presets"])
+
+
+def test_list_presets_filter_spans_families():
+    names = [p["name"] for p in radio.list_presets("DR4")["presets"]]
+    assert "lorawan/US915/DR4" in names and all(n.startswith("lorawan/") for n in names)
+    assert [p["name"] for p in radio.list_presets("meshcore")["presets"]] == ["meshcore/firmware_default"]
+
+
+def test_list_presets_caps_long_results():
+    res = radio.list_presets("meshtastic")
+    assert res["count"] == len([n for n in radio.preset_names() if n.startswith("meshtastic/")])
+    assert res["truncated"] is True and len(res["presets"]) == radio.MAX_LISTED_PRESETS < res["count"]
+
+
+@pytest.mark.parametrize("bad", ["no_such", "LONG_FASTER", "lorawan/XX"])
+def test_list_presets_no_match(bad):
+    with pytest.raises(ValueError, match="no preset"):
+        radio.list_presets(bad)
