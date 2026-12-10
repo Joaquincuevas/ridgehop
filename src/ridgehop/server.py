@@ -79,6 +79,13 @@ def link_check(
     tx_power_dbm: Annotated[float | None, Field(description="Override the preset TX power (dBm)")] = None,
     antenna_gain_a_dbi: Annotated[float | None, Field(description="Antenna gain at A (dBi); default 2")] = None,
     antenna_gain_b_dbi: Annotated[float | None, Field(description="Antenna gain at B (dBi); default 2")] = None,
+    cable_loss_db: Annotated[
+        float | None, Field(ge=0, le=20, description="Total cable and connector loss (dB); default 2")
+    ] = None,
+    sensitivity_dbm: Annotated[
+        float | None,
+        Field(ge=-150, le=-100, description="Override the receiver sensitivity (dBm); default: from the preset modem"),
+    ] = None,
     height_a_m: Height = 2.0,
     height_b_m: Height = 2.0,
 ) -> dict[str, Any]:
@@ -95,6 +102,8 @@ def link_check(
         tx_power_dbm=tx_power_dbm,
         antenna_gain_a_dbi=antenna_gain_a_dbi,
         antenna_gain_b_dbi=antenna_gain_b_dbi,
+        cable_loss_db=cable_loss_db,
+        sensitivity_dbm=sensitivity_dbm,
         height_a_m=height_a_m,
         height_b_m=height_b_m,
     )

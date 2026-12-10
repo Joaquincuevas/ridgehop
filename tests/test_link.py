@@ -1,7 +1,10 @@
+import asyncio
+
 import numpy as np
 import pytest
+from mcp.server.mcpserver.exceptions import ToolError
 
-from ridgehop import link, radio, terrain
+from ridgehop import link, radio, server, terrain
 
 SAN_CRISTOBAL = (-33.4253, -70.6331)  # summit, Virgin statue
 MANQUEHUE = (-33.35082, -70.58222)  # summit in GLO-30
@@ -10,10 +13,11 @@ LO_BARNECHEA = (-33.3497, -70.5178)  # Lo Barnechea village
 ANZ = "meshtastic/ANZ/LONG_FAST"  # Chile uses Meshtastic's ANZ region
 
 
-def test_link_check_reports_bearings_in_both_directions(monkeypatch):
-    def flat_profile(a, b, samples):
-        return {"elevation_m": np.zeros(101), "step_m": 100.0, "distance_m": 10_000.0}
+def flat_profile(a, b, samples):
+    return {"elevation_m": np.zeros(101), "step_m": 100.0, "distance_m": 10_000.0}
 
+
+def test_link_check_reports_bearings_in_both_directions(monkeypatch):
     monkeypatch.setattr(terrain, "profile", flat_profile)
     result = link.link_check((60, 0), (60, 90), ANZ)
     assert result["bearing_a_to_b_deg"] == 49.1
@@ -64,6 +68,76 @@ def test_budget_arithmetic_and_overrides():
     )
     assert louder["margin_db"] == pytest.approx(base["margin_db"] + 7)
     assert louder["radio"]["tx_power_dbm"] == r["tx_power_dbm"] + 3
+
+
+def test_cable_loss_and_sensitivity_overrides(monkeypatch):
+    monkeypatch.setattr(terrain, "profile", flat_profile)
+    r = radio.resolve(ANZ)
+    base = link.link_check((60, 0), (60, 0.2), ANZ)
+    assert base["radio"]["cable_loss_db"] == r["cable_loss_db"]
+
+    lossier = link.link_check((60, 0), (60, 0.2), ANZ, cable_loss_db=r["cable_loss_db"] + 3)
+    assert lossier["margin_db"] == pytest.approx(base["margin_db"] - 3, abs=1e-9)
+    assert lossier["received_power_dbm"] == pytest.approx(base["received_power_dbm"] - 3, abs=1e-9)
+    assert lossier["radio"]["cable_loss_db"] == r["cable_loss_db"] + 3
+
+    better = link.link_check((60, 0), (60, 0.2), ANZ, sensitivity_dbm=-140)
+    assert better["margin_db"] == pytest.approx(base["margin_db"] + r["sensitivity_dbm"] + 140, abs=1e-9)
+    assert better["received_power_dbm"] == pytest.approx(base["received_power_dbm"], abs=1e-9)
+    assert better["radio"]["sensitivity_dbm"] == -140
+
+    no_cable = link.link_check((60, 0), (60, 0.2), ANZ, cable_loss_db=0)
+    assert no_cable["radio"]["cable_loss_db"] == 0
+    assert no_cable["margin_db"] == pytest.approx(base["margin_db"] + r["cable_loss_db"], abs=1e-9)
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"cable_loss_db": -1},
+        {"cable_loss_db": 20.1},
+        {"cable_loss_db": float("nan")},
+        {"sensitivity_dbm": -150.1},
+        {"sensitivity_dbm": -99},
+        {"sensitivity_dbm": float("nan")},
+    ],
+)
+def test_cable_loss_and_sensitivity_out_of_range(kwargs):
+    with pytest.raises(ValueError, match=next(iter(kwargs))):
+        link.link_check(SAN_CRISTOBAL, MANQUEHUE, ANZ, **kwargs)
+
+
+def _call_tool(**args):
+    return asyncio.run(
+        server.mcp.call_tool("link_check", {"a": {"lat": 60, "lon": 0}, "b": {"lat": 60, "lon": 0.2}, **args})
+    )
+
+
+@pytest.mark.parametrize(
+    "args", [{"cable_loss_db": 0, "sensitivity_dbm": -150}, {"cable_loss_db": 20, "sensitivity_dbm": -100}]
+)
+def test_link_check_tool_accepts_cable_loss_and_sensitivity(monkeypatch, args):
+    monkeypatch.setattr(terrain, "profile", flat_profile)
+    res = _call_tool(preset=ANZ, **args)
+    assert not res.is_error
+    assert res.structured_content["radio"]["cable_loss_db"] == args["cable_loss_db"]
+    assert res.structured_content["radio"]["sensitivity_dbm"] == args["sensitivity_dbm"]
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        {"cable_loss_db": -0.5},
+        {"cable_loss_db": 21},
+        {"cable_loss_db": float("nan")},
+        {"sensitivity_dbm": -151},
+        {"sensitivity_dbm": -90},
+    ],
+)
+def test_link_check_tool_rejects_out_of_range_cable_loss_and_sensitivity(monkeypatch, args):
+    monkeypatch.setattr(terrain, "profile", flat_profile)
+    with pytest.raises(ToolError, match=next(iter(args))):
+        _call_tool(preset=ANZ, **args)
 
 
 @pytest.mark.network
