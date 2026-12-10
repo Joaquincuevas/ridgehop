@@ -21,20 +21,23 @@ PNG_COLORS = {"reachable": (24, 152, 80, 255), "marginal": (254, 196, 79, 255), 
 
 def _node(raw: dict, i: int) -> dict:
     try:
-        lat, lon = float(raw["lat"]), float(raw["lon"])
-    except (KeyError, TypeError, ValueError) as e:
+        row = {str(k).strip().lower(): v for k, v in raw.items()}
+        lat = row.get("lat", row.get("latitude"))
+        lon = row.get("lon", row.get("longitude", row.get("lng")))
+        lat, lon = float(lat), float(lon)
+    except (AttributeError, KeyError, TypeError, ValueError) as e:
         raise ValueError(f"node {i + 1}: needs numeric lat and lon") from e
     if not (-90 <= lat <= 90 and -180 <= lon <= 180):
         raise ValueError(f"node {i + 1}: lat/lon out of range")
-    h = raw.get("height_m")
+    h = row.get("height_m")
     h = 2.0 if h in (None, "") else float(h)
     link._check_height(h, f"node {i + 1} height_m")
     return {
-        "name": str(raw.get("name") or f"node{i + 1}"),
+        "name": str(row.get("name") or f"node{i + 1}"),
         "lat": lat,
         "lon": lon,
         "height_m": h,
-        "preset": raw.get("preset") or None,
+        "preset": row.get("preset") or None,
     }
 
 
@@ -47,7 +50,10 @@ def normalize(nodes: list[dict]) -> list[dict]:
 
 
 def load(path: str | Path) -> list[dict]:
-    """Nodes from a JSON file (a list, or {"nodes": [...]}) or a CSV with columns name,lat,lon[,height_m][,preset]."""
+    """Nodes from a JSON file (a list, or {"nodes": [...]}) or a CSV with columns name,lat,lon[,height_m][,preset].
+
+    Coordinate names are case-insensitive; latitude, longitude and lng are accepted as aliases of lat and lon.
+    """
     path = Path(path)
     text = path.read_text(encoding="utf-8")
     if path.suffix.lower() == ".csv":

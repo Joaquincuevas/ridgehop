@@ -84,11 +84,13 @@ uvx --from 'ridgehop[meshtastic]' ridgehop mesh --port /dev/ttyUSB0   # read the
 
 ![ridgehop mesh on eight nodes around Santiago](docs/demo/mesh.gif)
 
-Nodes come from a JSON or CSV file (`name, lat, lon`, optional `height_m` and `preset`), or from a Meshtastic device
-over USB (`--port`) or TCP (`--host`). On the [Santiago example](examples/santiago-mesh.json) it finds that San José de
-Maipo, down in the Cajón del Maipo, can't reach the other seven nodes and proposes a 2,329 m site that joins it with a
-+3.0 dB (marginal) weakest hop ([full output](docs/launch/runs/v0.2.0-mesh-santiago.json)). Links export as GeoJSON,
-KML and PNG, coloured by verdict. Up to 50 nodes by default; 50 nodes (1,225 links) took about 1 s on a laptop
+Nodes come from a JSON or CSV file (`name, lat, lon`, optional `height_m` and `preset`; `latitude`, `longitude`
+and `lng` are accepted as aliases, case-insensitive, and `lat`/`lon` win when both spellings are present), or
+from a Meshtastic device over USB (`--port`) or TCP (`--host`). On the
+[Santiago example](examples/santiago-mesh.json) it finds that San José de Maipo, down in the Cajón del Maipo, can't
+reach the other seven nodes and proposes a 2,329 m site that joins it with a +3.0 dB (marginal) weakest hop
+([full output](docs/launch/runs/v0.2.0-mesh-santiago.json)). Links export as GeoJSON, KML and PNG, coloured by
+verdict. Up to 50 nodes by default; 50 nodes (1,225 links) took about 1 s on a laptop
 ([run](docs/launch/runs/v0.2.0-mesh-benchmark-50.json)). Agents get the same through the `mesh_check` tool.
 
 ## Tools
