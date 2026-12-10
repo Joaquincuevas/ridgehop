@@ -95,7 +95,7 @@ KML and PNG, coloured by verdict. Up to 50 nodes by default; 50 nodes (1,225 lin
 
 | Tool | What it answers |
 |---|---|
-| `link_check(a, b, preset \| freq_mhz, tx_power_dbm, antenna_gain_a_dbi, antenna_gain_b_dbi, height_a_m, height_b_m)` | Does A reach B? Verdict (`reachable` ≥ 10 dB margin, `marginal` 0–10 dB, `unreachable`), margin, ITM path loss, received power, first Fresnel zone clearance and every obstruction (distance, height above the line). The preset gives defaults; explicit parameters override them. |
+| `link_check(a, b, preset \| freq_mhz, tx_power_dbm, antenna_gain_a_dbi, antenna_gain_b_dbi, cable_loss_db, sensitivity_dbm, height_a_m, height_b_m)` | Does A reach B? Verdict (`reachable` ≥ 10 dB margin, `marginal` 0–10 dB, `unreachable`), margin, ITM path loss, received power, first Fresnel zone clearance and every obstruction (distance, height above the line). The preset gives defaults; explicit parameters override them. |
 | `suggest_repeater(a, b, preset, search_radius_km?, max_repeaters?)` | Searches high points around the path and ranks repeater sites by the weaker of the two hops (A→R, R→B). With `max_repeaters` 2–4 it also plans a relay chain: the fewest repeaters that close the link, hop by hop. |
 | `coverage(point, radius_km, preset, height_m)` | Radial ITM sweep: area per margin band, farthest reachable point, a GeoJSON file (one MultiPolygon per band), optional KML and an optional transparent PNG overlay. 10 km in ~1 s. |
 | `elevation_profile(a, b, samples)` | Terrain profile between two points. |

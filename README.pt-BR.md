@@ -94,7 +94,7 @@ num notebook ([execução](docs/launch/runs/v0.2.0-mesh-benchmark-50.json)). Age
 
 | Tool | O que responde |
 |---|---|
-| `link_check(a, b, preset \| freq_mhz, tx_power_dbm, antenna_gain_a_dbi, antenna_gain_b_dbi, height_a_m, height_b_m)` | A alcança B? Veredito (`reachable` com margem ≥ 10 dB, `marginal` entre 0 e 10 dB, `unreachable`), margem, perda de percurso ITM, potência recebida, desobstrução da 1.ª zona de Fresnel e cada obstrução (distância, altura acima da linha). O preset dá os valores padrão; parâmetros explícitos os substituem. |
+| `link_check(a, b, preset \| freq_mhz, tx_power_dbm, antenna_gain_a_dbi, antenna_gain_b_dbi, cable_loss_db, sensitivity_dbm, height_a_m, height_b_m)` | A alcança B? Veredito (`reachable` com margem ≥ 10 dB, `marginal` entre 0 e 10 dB, `unreachable`), margem, perda de percurso ITM, potência recebida, desobstrução da 1.ª zona de Fresnel e cada obstrução (distância, altura acima da linha). O preset dá os valores padrão; parâmetros explícitos os substituem. |
 | `suggest_repeater(a, b, preset, search_radius_km?, max_repeaters?)` | Procura pontos altos em volta do trajeto e ordena os locais para repetidor pelo salto mais fraco dos dois (A→R, R→B). Com `max_repeaters` entre 2 e 4, também monta uma cadeia de repetidores: a menor quantidade que fecha o enlace, salto a salto. |
 | `coverage(point, radius_km, preset, height_m)` | Varredura radial com ITM: área por faixa de margem, ponto alcançável mais distante, um arquivo GeoJSON (um MultiPolygon por faixa) e uma sobreposição PNG transparente opcional. 10 km em ~1 s. |
 | `elevation_profile(a, b, samples)` | Perfil do terreno entre dois pontos. |
