@@ -11,7 +11,7 @@ Want to help with something here? Comment on the issue. Items marked 🟢 are go
 - [x] `link_check`, `suggest_repeater` (one repeater or a chain), `coverage`, `elevation_profile`
 - [x] Every Meshtastic region and modem preset, sourced from the firmware
 - [x] Validation against SPLAT! (Site Planner) and NTIA, and against the documented Meshtastic range records
-- [ ] PyPI release, official MCP registry, Glama and Smithery listings
+- [ ] PyPI release, official MCP registry, Glama and Smithery listings (manifests aligned in `server.json`, `smithery.yaml`, `glama.json`, and `docs/registries.md`)
 
 ## Next: v0.2, easier to use and to trust (early 2027)
 

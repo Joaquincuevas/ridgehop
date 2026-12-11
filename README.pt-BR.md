@@ -260,6 +260,12 @@ Quer aparecer aqui? Comece por uma [good first issue](https://github.com/Joaquin
 - [**esp32-iot-kit**](https://github.com/Joaquincuevas/esp32-iot-kit): telemetria de ESP32 + DHT22 via MQTT para
   InfluxDB e Grafana, com o servidor num único comando `docker compose`.
 
+## Registros e diretórios
+
+Os manifestos alinhados estão em [`server.json`](server.json) (Official MCP Registry: PyPI + GHCR OCI),
+[`smithery.yaml`](smithery.yaml) e [`glama.json`](glama.json), com entradas prontas para diretórios em
+[`docs/registries.md`](docs/registries.md).
+
 ## Atribuição e licenças
 
 - **ridgehop:** MIT ([LICENSE](LICENSE)).
