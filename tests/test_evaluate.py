@@ -1,4 +1,5 @@
 import json
+import shlex
 import shutil
 from pathlib import Path
 
@@ -99,10 +100,12 @@ def test_png_is_deterministic(tmp_path):
 
 def test_cli_evaluate_writes_report(flat_terrain, tmp_path, capsys):
     out = tmp_path / "report.md"
-    png = tmp_path / "img" / "chart.png"
+    png = tmp_path / "img" / "my chart.png"
     png.parent.mkdir()
     assert cli.main(["evaluate", str(DATA), "--report", str(out), "--png", str(png)]) == 0
-    assert png.read_bytes()[:4] == b"\x89PNG" and "](img/chart.png)" in out.read_text()
+    text = out.read_text()
+    assert png.read_bytes()[:4] == b"\x89PNG" and "](<img/my chart.png>)" in text
+    assert f"--png {shlex.quote(str(png))}" in text
     assert "independent sites (preliminary)" in capsys.readouterr().out
     assert out.read_text().startswith("# Accuracy report (preliminary)")
     assert cli.main(["evaluate", str(DATA), "--json"]) == 0

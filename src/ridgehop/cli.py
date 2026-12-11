@@ -8,6 +8,7 @@ import json
 import logging
 import os
 import re
+import shlex
 import shutil
 import sys
 from importlib.metadata import version
@@ -225,8 +226,8 @@ def cmd_profile(args) -> int:
 
 def cmd_evaluate(args) -> int:
     s = ev.run(args.path)
-    cmd = f"ridgehop evaluate {args.path}" + "".join(
-        f" --{k} {v}" for k, v in (("report", args.report), ("png", args.png)) if v
+    cmd = f"ridgehop evaluate {shlex.quote(args.path)}" + "".join(
+        f" --{k} {shlex.quote(v)}" for k, v in (("report", args.report), ("png", args.png)) if v
     )
     if args.png:
         ev.render_png(s, args.png)
