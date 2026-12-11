@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>__LEAFLET_CSS__</style>
+<style>
+:root{--bg:#f8fafc;--fg:#0f172a;--muted:#475569;--card:#fff;--border:#cbd5e1;--map-bg:#e2e8f0;--accent:#0d9488}[data-theme="dark"]{--bg:#0f172a;--fg:#f1f5f9;--muted:#94a3b8;--card:#1e293b;--border:#334155;--map-bg:#1e293b;--accent:#14b8a6}
+*{box-sizing:border-box}body{margin:0;height:100dvh;display:flex;flex-direction:column;font:14px/1.4 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--fg)}header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--border)}
+.brand{font-weight:700}.badge{padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;color:#fff;text-transform:uppercase}.badge.reachable{background:#1a9850}.badge.marginal{background:#d97706}.badge.unreachable{background:#d72c2c}.summary{flex:1 1 240px;font-size:13px;color:var(--muted)}.actions{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+.btn{border:1px solid var(--border);background:var(--bg);color:var(--fg);padding:5px 10px;border-radius:6px;font-size:12px;cursor:pointer;text-decoration:none}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}#map{flex:1 1 auto;min-height:220px;background:var(--map-bg)}[data-theme="dark"] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9)}
+[data-theme="dark"] .leaflet-popup-content-wrapper,[data-theme="dark"] .leaflet-popup-tip,[data-theme="dark"] .leaflet-control-layers{background:var(--card);color:var(--fg)}.leaflet-control-layers-toggle{background-image:none!important;display:flex!important;align-items:center;justify-content:center;font-weight:700;color:var(--fg)}.leaflet-control-layers-toggle::after{content:"≡";font-size:18px}
+.rh-pop table{border-collapse:collapse;margin-top:4px;font-size:12px}.rh-pop th{text-align:left;padding:1px 8px 1px 0;color:var(--muted);font-weight:500}.rh-marker{display:flex;align-items:center;justify-content:center;border-radius:999px;color:#fff;font:700 11px/1 system-ui,sans-serif;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+#profile-wrap{background:var(--card);border-top:1px solid var(--border);padding:6px 12px}#profile-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);margin-bottom:4px}#profile-svg{width:100%;height:130px;display:block}.legend{background:var(--card);color:var(--fg);padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-size:11px;line-height:1.6}.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;padding:6px 12px;font-size:11px;color:var(--muted);background:var(--card);border-top:1px solid var(--border)}footer code{background:var(--bg);padding:1px 5px;border-radius:4px;border:1px solid var(--border);color:var(--fg)}@media(max-width:640px){header{padding:6px 8px}.summary{font-size:12px}#profile-svg{height:105px}}
+</style>
+</head>
+<body>
+<header><span class="brand">ridgehop</span><span id="verdict" class="badge"></span><span id="summary" class="summary"></span><div class="actions"><a id="sp-btn" class="btn primary" target="_blank" rel="noopener" style="display:none">Open in Meshtastic Site Planner</a><button id="theme-btn" class="btn" type="button">Dark</button></div></header>
+<div id="map"></div>
+<section id="profile-wrap" style="display:none"><div id="profile-head"><span>Elevation profile &amp; 1st Fresnel zone (k=4/3)</span><span id="profile-readout"></span></div><svg id="profile-svg" viewBox="0 0 800 130" preserveAspectRatio="none"></svg></section>
+<footer><span id="attr"></span><span>Install: <code id="install-cmd"></code></span></footer>
+<script id="ridgehop-data" type="application/json">__DATA_JSON__</script>
+<script>__LEAFLET_JS__</script>
+<script>
+(()=>{
+const D=JSON.parse(document.getElementById("ridgehop-data").textContent),C={reachable:"#1a9850",marginal:"#f59e0b",unreachable:"#d72c2c",incompatible:"#6b7280"};
+const root=document.documentElement,tBtn=document.getElementById("theme-btn"),setTheme=t=>{root.dataset.theme=t;tBtn.textContent=t==="dark"?"Light":"Dark";};
+setTheme(window.matchMedia&&window.matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");tBtn.onclick=()=>setTheme(root.dataset.theme==="dark"?"light":"dark");
+const vb=document.getElementById("verdict");vb.textContent=D.verdict;vb.classList.add(D.verdict);document.getElementById("summary").textContent=D.summary;document.getElementById("install-cmd").textContent=D.install_cmd||"uvx ridgehop";
+if(D.site_planner_url){const a=document.getElementById("sp-btn");a.href=D.site_planner_url;a.style.display="";}
+document.getElementById("attr").textContent=[D.attribution.terrain,D.attribution.model,D.tiles.attribution,"Leaflet (BSD-2)"].filter(Boolean).join(" · ");
+const map=L.map("map",{zoomControl:true,attributionControl:false}),blank="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
+if(D.tiles&&D.tiles.url)L.tileLayer(D.tiles.url,{maxZoom:19,errorTileUrl:blank}).addTo(map);
+const bounds=[],overlays={};
+if(D.coverage&&D.coverage.features){for(const band of["reachable","marginal"]){const feats=D.coverage.features.filter(f=>f.properties&&f.properties.band===band);if(!feats.length)continue;const grp=L.geoJSON({type:"FeatureCollection",features:feats},{style:{color:C[band],weight:1,fillColor:C[band],fillOpacity:.45}}).addTo(map);overlays[band==="reachable"?"Reachable (≥10 dB)":"Marginal (0–10 dB)"]=grp;const b=grp.getBounds();if(b.isValid())bounds.push(b);}}
+if(D.links&&D.links.length){for(const v of["unreachable","incompatible","marginal","reachable"]){const ls=D.links.filter(l=>l.verdict===v);if(!ls.length)continue;const grp=L.layerGroup();for(const l of ls){const pl=L.polyline(l.coords,{color:C[v]||"#666",weight:v==="reachable"?3:2.5,opacity:v==="unreachable"?.65:.9,dashArray:l.dashed?"6 6":null}).bindPopup(l.popup).addTo(grp);bounds.push(pl.getBounds());}grp.addTo(map);overlays[v+" links"]=grp;}}
+const mGrp=L.layerGroup().addTo(map),mColor={endpoint:"#0f766e",node:"#1e293b",repeater:"#2563eb",obstruction:"#dc2626"};
+for(const m of D.markers||[]){const txt=m.label.length<=3?m.label:"●",sz=m.kind==="obstruction"?22:26,ic=L.divIcon({className:"",html:`<div class="rh-marker" style="width:${sz}px;height:${sz}px;background:${mColor[m.kind]||"#334155"}">${txt}</div>`,iconSize:[sz,sz],iconAnchor:[sz/2,sz/2]});const mk=L.marker([m.lat,m.lon],{icon:ic}).bindPopup(m.popup).addTo(mGrp);if(m.label.length>3)mk.bindTooltip(m.label,{direction:"top",offset:[0,-10]});bounds.push(L.latLngBounds([[m.lat,m.lon],[m.lat,m.lon]]));}
+overlays["Markers"]=mGrp;if(Object.keys(overlays).length>1)L.control.layers(null,overlays,{collapsed:true}).addTo(map);
+const leg=L.control({position:"bottomleft"});leg.onAdd=()=>{const d=L.DomUtil.create("div","legend");d.innerHTML=`<div><span class="sw" style="background:${C.reachable}"></span>Reachable ≥10 dB</div><div><span class="sw" style="background:${C.marginal}"></span>Marginal 0–10 dB</div><div><span class="sw" style="background:${C.unreachable}"></span>Unreachable &lt;0 dB</div>`;return d;};leg.addTo(map);
+if(bounds.length){let all=bounds[0];for(const b of bounds.slice(1))all=all.extend(b);map.fitBounds(all.pad(.12));}
+if(D.profile){document.getElementById("profile-wrap").style.display="";const P=D.profile,svg=document.getElementById("profile-svg"),ro=document.getElementById("profile-readout"),W=800,H=130,pad=14,n=P.d_km.length,eff=P.terrain_m.map((v,i)=>v+P.bulge_m[i]);const ys=[...eff,...P.line_m,...P.line_m.map((v,i)=>v+P.fresnel_m[i]),...P.line_m.map((v,i)=>v-P.fresnel_m[i])],yMin=Math.min(...ys)-15,yMax=Math.max(...ys)+15,xMax=P.distance_km||1;const X=x=>pad+(x/xMax)*(W-2*pad),Y=y=>H-pad-((y-yMin)/(yMax-yMin||1))*(H-2*pad),poly=arr=>arr.map((y,i)=>`${X(P.d_km[i]).toFixed(1)},${Y(y).toFixed(1)}`).join(" ");const fUp=P.line_m.map((v,i)=>v+P.fresnel_m[i]),fDn=P.line_m.map((v,i)=>v-P.fresnel_m[i]),f60=P.line_m.map((v,i)=>v-.6*P.fresnel_m[i]),fPoly=poly(fUp)+" "+fDn.map((y,i)=>`${X(P.d_km[n-1-i]).toFixed(1)},${Y(fDn[n-1-i]).toFixed(1)}`).join(" "),tArea=`${X(0).toFixed(1)},${H-pad} ${poly(eff)} ${X(xMax).toFixed(1)},${H-pad}`;let obsEl="";if(P.obstruction){const oi=Math.min(n-1,Math.round(P.obstruction.distance_km/xMax*(n-1)));obsEl=`<circle cx="${X(P.obstruction.distance_km).toFixed(1)}" cy="${Y(P.obstruction.terrain_m+(P.bulge_m[oi]||0)).toFixed(1)}" r="5" fill="#dc2626" stroke="#fff" stroke-width="1.5"/>`;}svg.innerHTML=`<polygon points="${fPoly}" fill="#0ea5e9" fill-opacity=".18"/><polyline points="${poly(f60)}" fill="none" stroke="#0284c7" stroke-width="1" stroke-dasharray="4 3"/><polygon points="${tArea}" fill="#64748b" fill-opacity=".45"/><polyline points="${poly(eff)}" fill="none" stroke="#334155" stroke-width="1.5"/><polyline points="${poly(P.line_m)}" fill="none" stroke="${C[D.verdict]||"#0f766e"}" stroke-width="2"/>${obsEl}`;svg.onmousemove=e=>{const r=svg.getBoundingClientRect(),i=Math.round(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*(n-1));ro.textContent=`${P.d_km[i].toFixed(2)} km · terrain ${P.terrain_m[i].toFixed(0)} m · LOS ${P.line_m[i].toFixed(0)} m · F1 ±${P.fresnel_m[i].toFixed(0)} m`;};}
+})();
+</script>
+</body>
+</html>
