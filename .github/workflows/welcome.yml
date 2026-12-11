@@ -14,12 +14,15 @@ jobs:
   welcome:
     runs-on: ubuntu-latest
     steps:
-      # Only posts a comment; it never checks out or runs code from the PR.
       - uses: actions/first-interaction@v3
         with:
-          issue_message: |
-            Thanks for opening your first issue in ridgehop, @${{ github.actor }}! 👋
-            A maintainer usually replies within 48 hours. Meanwhile, the [contributing guide](https://github.com/Joaquincuevas/ridgehop/blob/main/CONTRIBUTING.md) explains how issues are triaged, and the [good first issues](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue) are the fastest way to a first PR.
-          pr_message: |
-            Thanks for your first pull request to ridgehop, @${{ github.actor }}! 🎉
-            A maintainer will review it within 48 hours. Please check the [contributing guide](https://github.com/Joaquincuevas/ridgehop/blob/main/CONTRIBUTING.md) (tests, commit style, `Closes #N`). Once it's merged you'll be added to the contributors table in the README.
+          issue_message: >-
+            Welcome, and thanks for your first issue here! A maintainer replies within a few days. If you'd like to
+            fix something yourself, comment "I'd like to take this" on any free
+            [good first issue](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue) and it is
+            assigned to you; [CONTRIBUTING](https://github.com/Joaquincuevas/ridgehop/blob/main/CONTRIBUTING.md)
+            gets you from zero to a first PR in 15 minutes.
+          pr_message: >-
+            Welcome, and thanks for your first PR here! CI runs Ruff and the offline tests; a maintainer reviews within
+            a few days. Once it is merged you go in the contributors table, and the CHANGELOG names you. Questions are
+            welcome in the PR or in [Discussions](https://github.com/Joaquincuevas/ridgehop/discussions).

@@ -127,6 +127,9 @@ The default template fits code changes. For the four kinds below, open the PR fr
 - Tests that download terrain are marked `@pytest.mark.network`.
 - **Never write to stdout** from library code: the MCP server talks JSON-RPC over stdio. Log to stderr.
 - **No GPL code in the package.** SPLAT! is only compiled locally by the reference script.
+- **Claims.** Comment "I'd like to take this" (or `/claim`) on a free issue and it is assigned to you right away. A
+  claim with no activity for 14 days (no comment, no linked PR) is released so someone else can take it; you can
+  claim it again any time. An open PR that references the issue keeps the claim. See `scripts/claims.py`.
 
 ## Recognition
 
