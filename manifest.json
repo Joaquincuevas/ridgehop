@@ -1,0 +1,55 @@
+{
+  "manifest_version": "0.4",
+  "name": "ridgehop",
+  "display_name": "ridgehop",
+  "version": "0.2.0",
+  "description": "Will your LoRa link reach? If not, where to hop. Real terrain (Copernicus GLO-30) + ITM for Meshtastic and LoRa.",
+  "author": {
+    "name": "Joaquín Cuevas",
+    "email": "jjcuevas@miuandes.cl",
+    "url": "https://github.com/Joaquincuevas"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Joaquincuevas/ridgehop.git"
+  },
+  "homepage": "https://joaquincuevas.github.io/ridgehop/",
+  "documentation": "https://joaquincuevas.github.io/ridgehop/install/",
+  "support": "https://github.com/Joaquincuevas/ridgehop/issues",
+  "server": {
+    "type": "uv",
+    "entry_point": "src/ridgehop/server.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": ["run", "--directory", "${__dirname}", "ridgehop"],
+      "env": {
+        "RIDGEHOP_CACHE": "${user_config.cache_dir}"
+      }
+    }
+  },
+  "tools": [
+    {"name": "link_check", "description": "Check whether a LoRa link reaches over real terrain using ITM."},
+    {"name": "suggest_repeater", "description": "Find the best repeater site or relay chain between two points."},
+    {"name": "coverage", "description": "Compute radial ITM coverage polygons and optional PNG/KML."},
+    {"name": "elevation_profile", "description": "Sample a Copernicus GLO-30 terrain elevation profile."},
+    {"name": "mesh_check", "description": "Analyse pairwise links, connected groups, and bridging repeaters for a mesh."},
+    {"name": "list_presets", "description": "List available Meshtastic, LoRaWAN, and MeshCore radio presets."}
+  ],
+  "compatibility": {
+    "platforms": ["darwin", "linux", "win32"],
+    "runtimes": {
+      "python": ">=3.10"
+    }
+  },
+  "user_config": {
+    "cache_dir": {
+      "type": "directory",
+      "title": "Terrain cache directory",
+      "description": "Directory for cached Copernicus GLO-30 tiles and coverage exports.",
+      "required": false,
+      "default": "${HOME}/.cache/ridgehop"
+    }
+  },
+  "keywords": ["lora", "meshtastic", "rf", "itm", "terrain", "radio", "mcp"],
+  "license": "MIT"
+}

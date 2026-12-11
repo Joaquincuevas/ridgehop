@@ -138,6 +138,14 @@ qualidade e chamá-las pelo [MCP Inspector](https://glama.ai/mcp/inspector) ante
 
 ## Configuração
 
+[![Instalar no Cursor](https://img.shields.io/badge/Cursor-Install_MCP-000000?logo=cursor&logoColor=white)](https://cursor.com/en/install-mcp?name=ridgehop&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJyaWRnZWhvcCJdfQ%3D%3D)
+[![Instalar no VS Code](https://img.shields.io/badge/VS_Code-Install_MCP-007ACC?logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=ridgehop&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22ridgehop%22%5D%7D)
+[![Guia de instalação](https://img.shields.io/badge/Install_guide-8_clients-009688)](https://joaquincuevas.github.io/ridgehop/install/)
+
+Para instalação em um clique no **Claude Desktop** (pacote `.mcpb`), gere `dist/ridgehop.mcpb` com
+`uv run python scripts/build_mcpb.py` (a partir de `manifest.json`) e abra o arquivo. Configurações verificadas para
+Claude Desktop, Claude Code, Cursor, VS Code, Cline, Zed, Gemini CLI e Codex CLI em [docs/site/install.md](docs/site/install.md).
+
 **Claude Code**
 
 ```bash

@@ -109,6 +109,14 @@ Cada valor cita su fuente en [`src/ridgehop/presets.yaml`](src/ridgehop/presets.
 
 ## Configuración
 
+[![Instalar en Cursor](https://img.shields.io/badge/Cursor-Install_MCP-000000?logo=cursor&logoColor=white)](https://cursor.com/en/install-mcp?name=ridgehop&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJyaWRnZWhvcCJdfQ%3D%3D)
+[![Instalar en VS Code](https://img.shields.io/badge/VS_Code-Install_MCP-007ACC?logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=ridgehop&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22ridgehop%22%5D%7D)
+[![Guía de instalación](https://img.shields.io/badge/Install_guide-8_clients-009688)](https://joaquincuevas.github.io/ridgehop/install/)
+
+Para instalación en un clic en **Claude Desktop** (paquete `.mcpb`), genera `dist/ridgehop.mcpb` con
+`uv run python scripts/build_mcpb.py` (desde `manifest.json`) y ábrelo. Configuraciones verificadas para Claude Desktop,
+Claude Code, Cursor, VS Code, Cline, Zed, Gemini CLI y Codex CLI en [docs/site/install.md](docs/site/install.md).
+
 **Claude Code:** `claude mcp add ridgehop -- uvx ridgehop` (para desarrollar desde un clon: `uvx --from /ruta/a/ridgehop ridgehop`).
 
 **Claude Desktop** (`claude_desktop_config.json`):

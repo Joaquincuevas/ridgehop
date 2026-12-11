@@ -25,6 +25,7 @@ markdown_extensions:
   - pymdownx.superfences
 nav:
   - Home: index.md
+  - Install: install.md
   - "Predicting LoRa range over real terrain with ITM": posts/itm-lora-range.md
   - Español:
       - Inicio: es/index.md
