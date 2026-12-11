@@ -117,7 +117,12 @@ def elevation(lats, lons) -> np.ndarray:
         groups = [(int(tile_la[0]), int(tile_lo[0]), slice(None))]
     else:
         uniq, inv = np.unique(np.column_stack((tile_la, tile_lo)), axis=0, return_inverse=True)
-        groups = [(int(u[0]), int(u[1]), inv == idx) for idx, u in enumerate(uniq)]
+        order = np.argsort(inv, kind="mergesort")
+        counts = np.bincount(inv, minlength=len(uniq))
+        offsets = np.concatenate(([0], np.cumsum(counts)))
+        groups = [
+            (int(uniq[idx, 0]), int(uniq[idx, 1]), order[offsets[idx] : offsets[idx + 1]]) for idx in range(len(uniq))
+        ]
     for tile_lat, tile_lon, sel in groups:
         tile = _load(_tile_name_int(tile_lat, tile_lon))
         if tile is None:
