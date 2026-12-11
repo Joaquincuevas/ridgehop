@@ -1,11 +1,12 @@
 """Node loading: coordinate aliases and validation messages."""
 
 import csv
+import importlib
 import json
 
 import pytest
 
-from ridgehop import mesh
+mesh = importlib.import_module("ridgehop.mesh")
 
 
 def _write_nodes(tmp_path, rows, kind):

@@ -3,7 +3,7 @@ name: Pages
 on:
   push:
     branches: [main]
-    paths: [docs/site/**, mkdocs.yml, .github/workflows/pages.yml]
+    paths: [docs/site/**, mkdocs.yml, src/ridgehop/__init__.py, .github/workflows/pages.yml]
   workflow_dispatch:
 
 permissions:
@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
-      - run: uvx --with mkdocs-material==9.6.23 mkdocs build --strict
+      - run: uvx --with mkdocs-material==9.6.23 --with "mkdocstrings[python]==0.29.1" mkdocs build --strict
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site

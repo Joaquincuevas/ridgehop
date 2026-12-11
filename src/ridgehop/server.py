@@ -1,5 +1,6 @@
 """ridgehop MCP server (stdio)."""
 
+import importlib
 import json
 import sys
 from typing import Annotated, Any
@@ -9,8 +10,10 @@ from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, Field
 
-from ridgehop import coverage as cov
-from ridgehop import link, mesh, radio, repeater, terrain
+from ridgehop import link, radio, repeater, terrain
+
+cov = importlib.import_module("ridgehop.coverage")
+mesh = importlib.import_module("ridgehop.mesh")
 
 mcp = MCPServer(
     "ridgehop",
