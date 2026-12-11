@@ -25,6 +25,8 @@ Keep `server.json` (`version` and PyPI `version`) aligned with `pyproject.toml` 
 
 ### `wong2/awesome-mcp-servers`
 
+This list does not take pull requests; submit through the form on its website instead.
+
 - Repo: <https://github.com/wong2/awesome-mcp-servers>
 - Suggested category: **Location & Mapping**
 - Entry:
@@ -52,7 +54,20 @@ Keep `server.json` (`version` and PyPI `version`) aligned with `pyproject.toml` 
 
 ## Web directories
 
-- **Official MCP Registry** (<https://registry.modelcontextprotocol.io>): publish via `mcp-publisher publish` using `server.json` after tagging a release on PyPI and GHCR.
+- **Official MCP Registry** (<https://registry.modelcontextprotocol.io>): published automatically by the `mcp-registry` job in `release.yml` (GitHub OIDC) on every `v*` tag, after the PyPI upload. The PyPI README carries `mcp-name: io.github.Joaquincuevas/ridgehop` so the registry can verify ownership. The commands below are the manual fallback if that job fails.
 - **Glama** (<https://glama.ai/mcp/servers>): submit `https://github.com/Joaquincuevas/ridgehop`; ownership is verified via `glama.json`.
 - **Smithery** (<https://smithery.ai>): submit `https://github.com/Joaquincuevas/ridgehop`; build and config are read from `Dockerfile` and `smithery.yaml`.
 - **PulseMCP** (<https://www.pulsemcp.com/servers>) and **MCP.so** (<https://mcp.so>): submit the GitHub URL with the short description from `server.json`.
+
+## Claiming Glama and Smithery (maintainer, once)
+
+**Glama.** The listing was first indexed as "lorascope", the pre-rename name.
+
+1. Open https://glama.ai/mcp/servers/Joaquincuevas/ridgehop and click **Claim**. Glama checks `glama.json`
+   (`maintainers: ["Joaquincuevas"]`) against your GitHub login.
+2. Rename the listing to ridgehop, sync it from GitHub and keep the Dockerfile build, so Glama can start the server
+   and list its six tools.
+
+**Smithery.** Sign in with GitHub, then **Add server → Import from GitHub → Joaquincuevas/ridgehop**. Smithery builds
+the `Dockerfile` and starts the server with `smithery.yaml` (stdio; optional `cacheDir` and `offline`). The Tools tab
+should list `link_check`, `suggest_repeater`, `coverage`, `elevation_profile`, `mesh_check` and `list_presets`.
