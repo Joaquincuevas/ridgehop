@@ -225,8 +225,7 @@ Veja o [CONTRIBUTING.md](CONTRIBUTING.md) (em inglês). Good first issues:
 
 ## Contribuidores
 
-Há templates de PR para presets, casos do atlas ([docs/atlas](docs/atlas/README.md)), relatos de campo
-([docs/field-data](docs/field-data/README.md)) e traduções: [CONTRIBUTING.md](CONTRIBUTING.md#pr-templates).
+Há templates de PR para presets, casos do atlas, relatos de campo e traduções: [CONTRIBUTING.md](CONTRIBUTING.md#pr-templates).
 
 <!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
 <!-- prettier-ignore-start -->

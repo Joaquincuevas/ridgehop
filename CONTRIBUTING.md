@@ -80,15 +80,13 @@ server.py ── 6 tools: elevation_profile · link_check · suggest_repeater ·
 | new output format (KML, Site Planner link…) | `src/ridgehop/coverage.py` / `link.py` |
 | terrain sources or caching | `src/ridgehop/terrain.py`, `tests/test_terrain.py` |
 | docs, translations, examples | `README*.md`, `docs/` |
-| atlas case / field report | `docs/atlas/`, `docs/field-data/links.csv` |
+| atlas case / field report | `docs/atlas/cases.yaml`, `data/field-reports/` |
 
 ## Not a coder? Very welcome
 
 - **Field reports.** Two nodes, known positions and antenna heights, and whether they talk (SNR/RSSI if you have it).
-  Add a row to [docs/field-data/links.csv](docs/field-data/README.md), or open an issue with the `field-data` label if
-  you'd rather not touch git. This is the most valuable thing for calibrating ridgehop.
-- **Atlas cases.** A real place and one question, answered with a saved ridgehop run: [docs/atlas](docs/atlas/README.md).
-- **Translations** of the README (Spanish and Brazilian Portuguese exist; other languages are welcome).
+  Open an issue with the `field-data` label. This is the most valuable thing for calibrating ridgehop.
+- **Translations** of the README (Spanish exists; Portuguese and German are open issues).
 - **Preset checks.** Is your region right? Every value in `presets.yaml` cites a source you can verify.
 
 ### PR templates
@@ -99,10 +97,10 @@ The default template fits code changes. For the four kinds below, open the PR fr
 
 | Your PR | Template | Label |
 |---|---|---|
-| a region or modem preset | `preset.md` | `region-preset` |
-| an atlas case | `atlas-case.md` | `atlas-case` |
-| a field report | `field-report.md` | `field-data` |
-| a translation | `translation.md` | `translation` |
+| a region or modem preset | [`preset.md`](.github/PULL_REQUEST_TEMPLATE/preset.md) | `region-preset` |
+| an atlas case | [`atlas-case.md`](.github/PULL_REQUEST_TEMPLATE/atlas-case.md) | `atlas-case` |
+| a field report | [`field-report.md`](.github/PULL_REQUEST_TEMPLATE/field-report.md) | `field-data` |
+| a translation | [`translation.md`](.github/PULL_REQUEST_TEMPLATE/translation.md) | `translation` |
 
 ## Ground rules
 

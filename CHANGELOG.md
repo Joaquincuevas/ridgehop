@@ -8,9 +8,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 ### Added
 - `list_presets` MCP tool to discover preset names (#90, @ktwu1997).
 - `link_check` accepts `cable_loss_db` and `sensitivity_dbm` overrides (#89, @ktwu1997).
-- PR templates for presets, atlas cases, field reports and translations; `docs/atlas/` with a first case
-  (Providencia → Lo Barnechea) and `docs/field-data/links.csv`, both checked offline by `tests/test_atlas.py` and
-  `tests/test_field_data.py`.
+- PR templates for presets, atlas cases, field reports and translations, listed in CONTRIBUTING with the label each
+  one gets.
 - `--no-color` flag on every CLI subcommand (#88, @ktwu1997).
 - `mesh` accepts `latitude`, `longitude` and `lng` as coordinate aliases in CSV and JSON (#87, @TheNinoDev).
 - LoRaWAN US915 presets, uplink DR0–DR4 (#86, @mir-ashiq).

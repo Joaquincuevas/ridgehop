@@ -1,14 +1,14 @@
 ## Atlas case
 
-<!-- One real place, one question. Link the issue: Closes #N -->
+<!-- One real link, one question. Link the issue: Closes #N -->
 
-Place and question: <!-- e.g. "Can two hilltops 40 km apart talk on LONG_FAST?" -->
+Link and question: <!-- e.g. "Do two nodes 12 km apart in Santiago talk directly?" -->
 
 ## Checklist
 
-- [ ] New file `docs/atlas/<slug>.md` following [docs/atlas/README.md](../../docs/atlas/README.md)
-- [ ] The exact command is in the case, and its full output is saved in `docs/atlas/runs/<slug>.json`
-- [ ] Every number in the case appears in that output (no rounding beyond one decimal, no numbers from memory)
-- [ ] The case is linked from the table in `docs/atlas/README.md`
-- [ ] `uv run pytest -m "not network"` (`tests/test_atlas.py` checks the links)
+- [ ] One new entry in `docs/atlas/cases.yaml`, with the fields described at the top of that file
+- [ ] `source` (and `source_url` if there is one) says where the coordinates come from
+- [ ] `reality` is only set if someone tried the link on the ground (`worked` or `failed`); otherwise `untested`
+- [ ] `uv run python scripts/build_atlas.py` ran, and its saved run under `docs/launch/runs/atlas/` is in the PR
+- [ ] `uv run ruff check . && uv run ruff format --check . && uv run pytest -m "not network"`
 - [ ] CHANGELOG `[Unreleased]` has a line with your handle
