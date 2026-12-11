@@ -299,15 +299,15 @@ def render_png(s: dict, path: str | Path) -> None:
         img[dash[(dash // 4) % 2 == 0], px(db)] = link_color(name)
     img[y0, x0 : x1 + 1] = INK
     img[y1 : y0 + 1, x0] = INK
-    for r in s["rows"]:
-        y = y1 + 2 if r["worked"] else y0 - 8
-        img[y : y + 7, px(r["margin_db"])] = link_color("reachable" if r["worked"] else "unreachable")
     yy, xx = np.mgrid[0:PNG_H, 0:PNG_W]
     for c in s["calibration"]:
         x = px(c["mean_margin_db"])
         lo, hi = c["ci95"]
         img[py(hi) : py(lo) + 1, x - 1 : x + 2] = BLUE
         img[(xx - x) ** 2 + (yy - py(c["rate"])) ** 2 <= 25] = BLUE
+    for r in s["rows"]:
+        y = y1 + 2 if r["worked"] else y0 - 8
+        img[y : y + 7, px(r["margin_db"])] = link_color("reachable" if r["worked"] else "unreachable")
     _write_png(Path(path), img)
 
 
