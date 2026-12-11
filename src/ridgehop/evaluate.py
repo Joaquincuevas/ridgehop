@@ -69,7 +69,7 @@ def independent(reps: list[dict]) -> int:
     def site(p: dict) -> int:
         q = (p["lat"], p["lon"])
         for i, s in enumerate(sites):
-            if terrain.great_circle(s, q, 2)[2] <= SAME_SITE_M:
+            if s == q or terrain.great_circle(s, q, 2)[2] <= SAME_SITE_M:
                 return i
         sites.append(q)
         parent.append(len(parent))
@@ -99,13 +99,17 @@ def confusion(rows: list[dict], threshold_db: float) -> dict:
     }
 
 
+def _finite(x: float) -> float | None:
+    return x if math.isfinite(x) else None
+
+
 def calibration(rows: list[dict]) -> list[dict]:
-    """Observed success rate per predicted-margin bin."""
+    """Observed success rate per predicted-margin bin; open ends are None so the result stays valid JSON."""
     out = []
     for lo, hi in zip(CALIBRATION_EDGES_DB[:-1], CALIBRATION_EDGES_DB[1:], strict=True):
         sel = [r for r in rows if lo <= r["margin_db"] < hi]
         if sel:
-            out.append({"from_db": lo, "to_db": hi, **_rate(sum(r["worked"] for r in sel), len(sel))})
+            out.append({"from_db": _finite(lo), "to_db": _finite(hi), **_rate(sum(r["worked"] for r in sel), len(sel))})
     return out
 
 
@@ -154,9 +158,7 @@ def pct(x: dict) -> str:
 
 def _bin(c: dict) -> str:
     lo, hi = c["from_db"], c["to_db"]
-    return (
-        f"< {hi:+.0f} dB" if lo == -math.inf else f"≥ {lo:+.0f} dB" if hi == math.inf else f"{lo:+.0f} to {hi:+.0f} dB"
-    )
+    return f"< {hi:+.0f} dB" if lo is None else f"≥ {lo:+.0f} dB" if hi is None else f"{lo:+.0f} to {hi:+.0f} dB"
 
 
 def _name(x: dict) -> str:
