@@ -6,6 +6,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- Offline property tests (`tests/test_properties.py`) covering link reciprocity/symmetry and antenna-height monotonicity, plus regression pins against the `docs/accuracy.md` results table (`tests/test_accuracy.py`).
 - `list_presets` MCP tool to discover preset names (#90, @ktwu1997).
 - `link_check` accepts `cable_loss_db` and `sensitivity_dbm` overrides (#89, @ktwu1997).
 - `--no-color` flag on every CLI subcommand (#88, @ktwu1997).
