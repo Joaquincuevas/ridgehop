@@ -132,15 +132,18 @@ def fetch_tiles(lat: float, lon: float, radius_km: float) -> dict:
     }
 
 
+_TILE_GLOB = "Copernicus_DSM_COG_10_[NS][0-9][0-9]_00_[EW][0-9][0-9][0-9]_00_DEM"
+
+
 def cache_info() -> dict:
     """Return metadata for locally cached terrain tiles."""
     cdir = cache_dir()
     tiles, total_bytes = [], 0
-    for p in sorted(cdir.glob("Copernicus_*.tif")):
+    for p in sorted(cdir.glob(f"{_TILE_GLOB}.tif")):
         st = p.stat()
         tiles.append({"name": p.stem, "size_bytes": st.st_size, "mtime": st.st_mtime})
         total_bytes += st.st_size
-    missing_markers = len(list(cdir.glob("Copernicus_*.missing")))
+    missing_markers = len(list(cdir.glob(f"{_TILE_GLOB}.missing")))
     return {
         "cache_dir": str(cdir),
         "tile_count": len(tiles),
@@ -157,7 +160,7 @@ def clear_cache(*, older_than_days: float | None = None) -> dict:
     cdir = cache_dir()
     cutoff = None if older_than_days is None else time.time() - older_than_days * 86400.0
     removed, freed_bytes, remaining = 0, 0, 0
-    for p in sorted(list(cdir.glob("Copernicus_*.tif")) + list(cdir.glob("Copernicus_*.missing"))):
+    for p in sorted(list(cdir.glob(f"{_TILE_GLOB}.tif")) + list(cdir.glob(f"{_TILE_GLOB}.missing"))):
         st = p.stat()
         if cutoff is not None and st.st_mtime >= cutoff:
             if p.suffix == ".tif":
