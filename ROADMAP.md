@@ -30,7 +30,7 @@ Want to help with something here? Comment on the issue. Items marked 🟢 are go
 
 Easier first PRs and credit for every kind of help. Each item lands in its own PR.
 
-- [ ] Zero to first PR in 15 minutes, measured from a clean clone (CONTRIBUTING)
+- [x] Zero to first PR in 15 minutes, measured from a clean clone (CONTRIBUTING)
 
 - [x] PR templates for presets, atlas cases, field reports and translations
 
