@@ -30,7 +30,7 @@ modem presets do Meshtastic. Roda no seu computador: sem backend e sem API keys.
 ## Como contribuir
 
 O ridgehop é novo e é construído de forma aberta. **Código, documentação, traduções, presets e relatos de enlaces reais
-contam**, e cada pessoa que contribui entra na [tabela de contribuidores](#contribuidores).
+contam** (use o modelo [Add your region](https://github.com/Joaquincuevas/ridgehop/issues/new?template=add_region.yml) para propor um enlace em `docs/atlas/cases.yaml`), e cada pessoa que contribui entra na [tabela de contribuidores](#contribuidores).
 
 - 🟢 [Good first issues](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue): cada uma diz quais
   arquivos mexer, o critério de aceite e uma dica.
