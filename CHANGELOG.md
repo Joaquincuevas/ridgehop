@@ -19,7 +19,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
   READMEs and that the badge count matches.
 
 ### Contributors
-@ktwu1997, @TheNinoDev, @mir-ashiq, @suirindo, @upasanaraut07
+@ktwu1997, @TheNinoDev, @mir-ashiq, @flaviomartil, @sharvilshimpi27-gif, @suirindo, @upasanaraut07
 
 ### Changed
 - ROADMAP marks v0.1 and v0.2 as done and lists what is in `main` but not released yet; the READMEs no longer
