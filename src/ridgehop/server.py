@@ -43,7 +43,7 @@ Height = Annotated[float, Field(ge=0, le=3000, description="Antenna height above
 def _tool_errors(fn, *args, **kwargs):
     try:
         return fn(*args, **kwargs)
-    except ValueError as e:
+    except (ValueError, terrain.OfflineError) as e:
         raise ToolError(str(e)) from e
 
 
@@ -89,6 +89,9 @@ def link_check(
     ] = None,
     height_a_m: Height = 2.0,
     height_b_m: Height = 2.0,
+    clutter: Annotated[
+        bool, Field(description="Experimental: apply ESA WorldCover 10 m terminal clutter loss (off by default)")
+    ] = False,
 ) -> dict[str, Any]:
     """Will a LoRa radio at A reach B? ITM path loss over real terrain, received power, margin over sensitivity,
     first Fresnel zone clearance, obstructions and a verdict: reachable (margin >= 10 dB), marginal (0-10 dB)
@@ -107,7 +110,17 @@ def link_check(
         sensitivity_dbm=sensitivity_dbm,
         height_a_m=height_a_m,
         height_b_m=height_b_m,
+        clutter=clutter,
     )
+
+
+class Candidate(BaseModel):
+    lat: float = Field(ge=-90, le=90)
+    lon: float = Field(ge=-180, le=180)
+    height_m: float | None = Field(
+        None, ge=0, le=3000, description="Site antenna height (m); default repeater_height_m"
+    )
+    name: str | None = Field(None, description="Optional label echoed back in results")
 
 
 @mcp.tool()
@@ -136,10 +149,14 @@ def suggest_repeater(
             "slower, use it for long links such as across a mountain range",
         ),
     ] = 1,
+    candidates: Annotated[
+        list[Candidate] | None,
+        Field(description="Optional known candidate sites with per-site height_m; skips grid search when given"),
+    ] = None,
 ) -> dict[str, Any]:
-    """When A can't reach B: search high points around the path and return the best repeater sites, ranked by the
-    weaker of the two hops (A->repeater, repeater->B), each with its margin and verdict. With max_repeaters > 1 it
-    also returns `chain`: the relay chain with the fewest repeaters that closes the link, hop by hop."""
+    """When A can't reach B: search high points around the path (or evaluate explicit candidate sites with per-site
+    antenna heights) and return the best repeater sites, ranked by the weaker of the two hops (A->repeater,
+    repeater->B). With max_repeaters > 1 it also returns `chain`."""
     return _tool_errors(
         repeater.suggest_repeater,
         (a.lat, a.lon),
@@ -151,6 +168,7 @@ def suggest_repeater(
         repeater_height_m=repeater_height_m,
         max_results=max_results,
         max_repeaters=max_repeaters,
+        candidates=[c.model_dump() for c in candidates] if candidates is not None else None,
     )
 
 
@@ -219,14 +237,25 @@ def mesh_check(
     find_repeaters: Annotated[
         bool, Field(description="For each pair of disconnected groups, search the best repeater that joins them")
     ] = True,
+    plan_new: Annotated[
+        int, Field(ge=0, le=mesh.MAX_PLAN_NEW, description="Suggest up to N next-node sites to grow the mesh (0 = off)")
+    ] = 0,
+    explain: Annotated[bool, Field(description="Include reproducible reasons for each planned site")] = False,
     export: Annotated[
         bool, Field(description="Write GeoJSON, KML and PNG files of the links (coloured by verdict) and return paths")
     ] = False,
 ) -> dict[str, Any]:
     """Analyse a real mesh: the link between every pair of nodes (verdict and margin), the connected groups (links
     with margin >= 0 dB), isolated nodes and, for each pair of groups that can't talk, the best repeater site that
-    joins them. Nodes with different presets can't talk to each other."""
-    res = _tool_errors(mesh.mesh_check, [n.model_dump() for n in nodes], preset, bridges=find_repeaters)
+    joins them. With plan_new > 0, suggests where to place the next nodes to maximise connectivity and coverage."""
+    res = _tool_errors(
+        mesh.mesh_check,
+        [n.model_dump() for n in nodes],
+        preset,
+        bridges=find_repeaters,
+        plan_new=plan_new,
+        explain=explain,
+    )
     if export:
         stem = terrain.cache_dir() / "mesh" / f"mesh_{abs(hash(tuple((n.lat, n.lon) for n in nodes))):x}"
         stem.parent.mkdir(exist_ok=True)
