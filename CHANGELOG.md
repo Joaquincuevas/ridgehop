@@ -12,6 +12,15 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
   95% Wilson intervals, calibration by margin and RSSI error; `--report` writes the Markdown accuracy report (#25).
 - Offline property tests (`tests/test_properties.py`) covering link reciprocity/symmetry and antenna-height monotonicity, plus regression pins against the `docs/accuracy.md` results table (`tests/test_accuracy.py`).
 - Reproducible 1280×640 repository social preview image (`docs/assets/social-preview.png` via `scripts/build_repo_social.py`) and "Add your region" issue form (`.github/ISSUE_TEMPLATE/add_region.yml`) pointing to `docs/atlas/cases.yaml`.
+- Vectorized tile grouping in `terrain.elevation`, batched `terrain.profiles_batch`, and a compact symmetric LRU profile cache in `mesh_check`, with measured 50/200/500-node benchmarks in `docs/launch/runs/mesh-scale-benchmark.json`.
+- Offline field workflow and tile cache management: `ridgehop tiles fetch --around LAT,LON --radius KM`,
+  `ridgehop tiles list`, `ridgehop tiles clear [--older-than DAYS]`, and `--offline` / `RIDGEHOP_OFFLINE=1`.
+- Aligned MCP registry metadata across `server.json` (PyPI `uvx`, `RIDGEHOP_CACHE`, `RIDGEHOP_OFFLINE`),
+  `smithery.yaml`, and `glama.json`, plus directory and awesome-MCP entries in `docs/registries.md`.
+- Visibility-aware candidate scoring for repeater and relay-chain search, plus brute-force quality benchmarks in `docs/launch/runs/repeater-chain-benchmark.json` (#18).
+- Per-site antenna heights via `suggest_repeater(..., candidates=[{lat, lon, height_m?, name?}])` (#15).
+- Experimental, off-by-default terminal clutter loss (`link_check(..., clutter=True)` / `ridgehop check --clutter`) backed by ESA WorldCover 10 m v200 (CC BY 4.0) (#16).
+- Next-node mesh planning via `ridgehop mesh --plan --max-new N --explain` and `mesh_check(plan_new=..., explain=...)`, ranking candidate sites by connected nodes and new covered area with reproducible justifications.
 - `ridgehop presets --details`: frequency, SF, bandwidth, TX power and sensitivity per preset (#91, @maoji-y).
 - GLO-30 vs SRTM terrain-source comparison in `docs/accuracy.md`, with a reproducible script (#144, @flaviomartil).
 - The bug report form asks for the `ridgehop --version` output (#145, @sharvilshimpi27-gif).
