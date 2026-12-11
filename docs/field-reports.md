@@ -40,7 +40,7 @@ The validator also checks that `a` and `b` differ, that `packets_received ≤ pa
   `notes` is for a short line in your own words.
 - **Cite and license every report.** `source.license` is the SPDX id of the source's license (`CC-BY-4.0`, …),
   `not-stated` when the page gives none, or `own-measurement` for your own data, which is then published under this
-  repository's license.
+  repository's license. `source.url` is required unless the data is your own measurement.
 - **Say what you guessed.** If a value is not stated by the source (a height read from a photo, a position placed on a
   map), list it in `estimated`, for example `["a.height_m", "radio.tx_power_dbm"]`. Fields you leave out of `radio`
   take the preset value.

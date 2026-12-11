@@ -57,7 +57,9 @@
     "source": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["url", "license"],
+      "required": ["license"],
+      "if": {"properties": {"license": {"const": "own-measurement"}}},
+      "else": {"required": ["url"]},
       "properties": {
         "url": {"type": "string", "pattern": "^https?://"},
         "archive_url": {"type": "string", "pattern": "^https?://"},
