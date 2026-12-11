@@ -121,7 +121,16 @@ Cada valor cita su fuente en [`src/ridgehop/presets.yaml`](src/ridgehop/presets.
 }
 ```
 
-La primera consulta en una zona nueva descarga un tile de terreno de ~40 MB a `~/.cache/ridgehop`.
+La primera consulta en una zona nueva descarga un tile de terreno de ~40 MB a `~/.cache/ridgehop` (cambia con `RIDGEHOP_CACHE`).
+
+**Uso offline en terreno y gestión de caché:**
+
+```bash
+uvx ridgehop tiles fetch --around -33.45,-70.65 --radius 50   # pre-descarga tiles antes de salir a terreno
+uvx ridgehop check -33.4261,-70.6106 -33.3497,-70.5178 --offline   # o RIDGEHOP_OFFLINE=1
+uvx ridgehop tiles list                                      # ver tiles en caché y uso de disco
+uvx ridgehop tiles clear [--older-than 30]                   # limpiar caché completa o por antigüedad
+```
 
 ## En qué se diferencia
 

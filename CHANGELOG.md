@@ -6,6 +6,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
+- Offline field workflow and tile cache management: `ridgehop tiles fetch --around LAT,LON --radius KM`,
+  `ridgehop tiles list`, `ridgehop tiles clear [--older-than DAYS]`, and `--offline` / `RIDGEHOP_OFFLINE=1`.
 - `list_presets` MCP tool to discover preset names (#90, @ktwu1997).
 - `link_check` accepts `cable_loss_db` and `sensitivity_dbm` overrides (#89, @ktwu1997).
 - `--no-color` flag on every CLI subcommand (#88, @ktwu1997).

@@ -165,6 +165,15 @@ From a checkout, use `"args": ["--from", "/path/to/ridgehop", "ridgehop"]`.
 The first query in a new area downloads one ~40 MB terrain tile (1°×1°) to `~/.cache/ridgehop`
 (override with `RIDGEHOP_CACHE`). Coverage GeoJSON/PNG files go to `~/.cache/ridgehop/coverage/`.
 
+**Offline field use & cache management:**
+
+```bash
+uvx ridgehop tiles fetch --around -33.45,-70.65 --radius 50   # pre-download tiles before going offline
+uvx ridgehop check -33.4261,-70.6106 -33.3497,-70.5178 --offline   # or RIDGEHOP_OFFLINE=1
+uvx ridgehop tiles list                                      # inspect cached tiles and disk usage
+uvx ridgehop tiles clear [--older-than 30]                   # prune or empty the tile cache
+```
+
 ## How it differs
 
 ridgehop was called **lorascope** before its first release. It was renamed so it wouldn't be confused with two

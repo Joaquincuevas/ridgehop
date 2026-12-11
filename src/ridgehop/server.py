@@ -43,7 +43,7 @@ Height = Annotated[float, Field(ge=0, le=3000, description="Antenna height above
 def _tool_errors(fn, *args, **kwargs):
     try:
         return fn(*args, **kwargs)
-    except ValueError as e:
+    except (ValueError, terrain.OfflineError) as e:
         raise ToolError(str(e)) from e
 
 
