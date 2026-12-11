@@ -4,7 +4,10 @@ import math
 from importlib.metadata import version
 from pathlib import Path
 
+import numpy as np
+
 from ridgehop import link, radio, reports, terrain
+from ridgehop.coverage import _write_png
 
 THRESHOLDS_DB = (-10.0, -5.0, 0.0, 5.0, 10.0, 15.0, 20.0)
 CALIBRATION_EDGES_DB = (-math.inf, -20.0, -10.0, 0.0, 10.0, 20.0, 30.0, math.inf)
@@ -109,7 +112,9 @@ def calibration(rows: list[dict]) -> list[dict]:
     for lo, hi in zip(CALIBRATION_EDGES_DB[:-1], CALIBRATION_EDGES_DB[1:], strict=True):
         sel = [r for r in rows if lo <= r["margin_db"] < hi]
         if sel:
-            out.append({"from_db": _finite(lo), "to_db": _finite(hi), **_rate(sum(r["worked"] for r in sel), len(sel))})
+            mean = sum(r["margin_db"] for r in sel) / len(sel)
+            k = sum(r["worked"] for r in sel)
+            out.append({"from_db": _finite(lo), "to_db": _finite(hi), "mean_margin_db": mean, **_rate(k, len(sel))})
     return out
 
 
@@ -169,7 +174,7 @@ def _opt(v: float | None, unit: str) -> str:
     return "" if v is None else f"{v:+.1f} {unit}"
 
 
-def markdown(s: dict, command: str) -> str:
+def markdown(s: dict, command: str, png: str | None = None) -> str:
     """The accuracy report as Markdown; the same input gives the same text."""
     t = s["thresholds_db"]
     head = "Accuracy report (preliminary)" if s["preliminary"] else "Accuracy report"
@@ -190,6 +195,18 @@ def markdown(s: dict, command: str) -> str:
         "Intervals are 95% Wilson score intervals. Links that share an endpoint (within "
         f"{SAME_SITE_M:.0f} m) count as one independent site. Terrain: Copernicus GLO-30.",
         "",
+        *(
+            [
+                f"![Observed success rate against predicted margin, with 95% Wilson intervals](<{png}>)",
+                "",
+                "Blue: share of links that worked per margin bin, with its 95% interval. Ticks: each report, "
+                "at the top if it worked and at the bottom if it failed. Dashed lines: the marginal (0 dB) and "
+                "reachable thresholds.",
+                "",
+            ]
+            if png
+            else []
+        ),
         "## Verdict vs outcome",
         "",
         "| verdict | links that worked |",
@@ -235,3 +252,66 @@ def markdown(s: dict, command: str) -> str:
         for x in s["rows"]
     ]
     return "\n".join(out) + "\n"
+
+
+PNG_W, PNG_H, PAD_L, PAD_R, PAD_T, PAD_B = 640, 360, 44, 16, 16, 30
+X_DB = (-40.0, 40.0)
+BLUE, GREY, INK = (40, 90, 200, 255), (225, 225, 225, 255), (60, 60, 60, 255)
+# 3x5 pixel digits and signs for the axis labels, row by row.
+GLYPHS = {
+    "0": "111101101101111", "1": "010110010010111", "2": "111001111100111", "3": "111001111001111",
+    "4": "101101111001001", "5": "111100111001111", "6": "111100111101111", "7": "111001001001001",
+    "8": "111101111101111", "9": "111101111001111", "-": "000000111000000", "+": "000010111010000",
+    "%": "101001010100101",
+}  # fmt: skip
+
+
+def _text(img: np.ndarray, s: str, x: int, y: int, k: int = 2) -> None:
+    for i, ch in enumerate(s):
+        bits = np.array([int(b) for b in GLYPHS[ch]], dtype=bool).reshape(5, 3)
+        block = np.kron(bits, np.ones((k, k), dtype=bool))
+        ys, xs = np.nonzero(block)
+        img[np.clip(y + ys, 0, PNG_H - 1), np.clip(x + i * 4 * k + xs, 0, PNG_W - 1)] = INK
+
+
+def render_png(s: dict, path: str | Path) -> None:
+    """Calibration chart: observed success rate per margin bin (Wilson 95%) over a strip of every report."""
+    img = np.full((PNG_H, PNG_W, 4), 255, dtype=np.uint8)
+    x0, x1, y0, y1 = PAD_L, PNG_W - PAD_R, PNG_H - PAD_B, PAD_T
+
+    def px(db: float) -> int:
+        f = (min(max(db, X_DB[0]), X_DB[1]) - X_DB[0]) / (X_DB[1] - X_DB[0])
+        return round(x0 + f * (x1 - x0))
+
+    def py(p: float) -> int:
+        return round(y0 + p * (y1 - y0))
+
+    for db in range(int(X_DB[0]), int(X_DB[1]) + 1, 10):
+        img[y1 : y0 + 1, px(db)] = GREY
+        label = f"{db:+d}" if db else "0"
+        _text(img, label, px(db) - len(label) * 4, y0 + 8)
+    for p in (0.0, 0.25, 0.5, 0.75, 1.0):
+        img[py(p), x0 : x1 + 1] = GREY
+    for p, label in ((0.0, "0%"), (0.5, "50%"), (1.0, "100%")):
+        _text(img, label, x0 - 6 - len(label) * 8, py(p) - 5)
+    for db, name in ((s["thresholds_db"]["marginal"], "marginal"), (s["thresholds_db"]["reachable"], "reachable")):
+        dash = np.arange(y1, y0 + 1)
+        img[dash[(dash // 4) % 2 == 0], px(db)] = link_color(name)
+    img[y0, x0 : x1 + 1] = INK
+    img[y1 : y0 + 1, x0] = INK
+    yy, xx = np.mgrid[0:PNG_H, 0:PNG_W]
+    for c in s["calibration"]:
+        x = px(c["mean_margin_db"])
+        lo, hi = c["ci95"]
+        img[py(hi) : py(lo) + 1, x - 1 : x + 2] = BLUE
+        img[(xx - x) ** 2 + (yy - py(c["rate"])) ** 2 <= 25] = BLUE
+    for r in s["rows"]:
+        y = y1 + 2 if r["worked"] else y0 - 8
+        img[y : y + 7, px(r["margin_db"])] = link_color("reachable" if r["worked"] else "unreachable")
+    _write_png(Path(path), img)
+
+
+def link_color(verdict: str) -> tuple[int, int, int, int]:
+    return {"reachable": (24, 152, 80, 255), "marginal": (230, 160, 30, 255), "unreachable": (215, 44, 44, 255)}[
+        verdict
+    ]

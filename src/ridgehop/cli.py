@@ -8,6 +8,7 @@ import json
 import logging
 import os
 import re
+import shlex
 import shutil
 import sys
 from importlib.metadata import version
@@ -243,9 +244,14 @@ def cmd_profile(args) -> int:
 
 def cmd_evaluate(args) -> int:
     s = ev.run(args.path)
-    cmd = f"ridgehop evaluate {args.path}" + (f" --report {args.report}" if args.report else "")
+    cmd = f"ridgehop evaluate {shlex.quote(args.path)}" + "".join(
+        f" --{k} {shlex.quote(v)}" for k, v in (("report", args.report), ("png", args.png)) if v
+    )
+    if args.png:
+        ev.render_png(s, args.png)
     if args.report:
-        Path(args.report).write_text(ev.markdown(s, cmd), encoding="utf-8")
+        png = args.png and os.path.relpath(Path(args.png).resolve(), Path(args.report).resolve().parent)
+        Path(args.report).write_text(ev.markdown(s, cmd, png), encoding="utf-8")
     label = " (preliminary)" if s["preliminary"] else ""
     rows = [
         [f"{c['threshold_db']:+.0f} dB", str(c["tp"]), str(c["fp"]), str(c["fn"]), str(c["tn"])]
@@ -489,6 +495,7 @@ def parser() -> argparse.ArgumentParser:
     p = sub.add_parser("evaluate", parents=[common], help="compare predictions with observed field reports")
     p.add_argument("path", nargs="?", default="data/field-reports", help="directory of field reports, or one file")
     p.add_argument("--report", metavar="FILE", help="write the accuracy report as Markdown")
+    p.add_argument("--png", metavar="FILE", help="write the calibration chart as PNG")
     p.set_defaults(func=cmd_evaluate)
 
     p = sub.add_parser("presets", parents=[common], help="list radio presets")

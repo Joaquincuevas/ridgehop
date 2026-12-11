@@ -82,7 +82,7 @@ uvx ridgehop repeater A B [--max-repeaters 3] [--radius KM] [--html repeater.htm
 uvx ridgehop coverage -33.4253,-70.6331 --radius 10 --html cov.html [--png out.png] [--kml out.kml] [--geojson out.geojson]
 uvx ridgehop profile A B
 uvx ridgehop presets --region ANZ
-uvx ridgehop evaluate data/field-reports --report docs/accuracy-report.md
+uvx ridgehop evaluate data/field-reports --report docs/accuracy-report.md --png docs/accuracy-report.png
 ```
 
 ![ridgehop check and repeater in a terminal](docs/demo/cli.gif)

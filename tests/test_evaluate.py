@@ -1,4 +1,5 @@
 import json
+import shlex
 import shutil
 from pathlib import Path
 
@@ -87,9 +88,24 @@ def test_run_rejects_invalid_reports(tmp_path):
         ev.run(tmp_path)
 
 
+def test_png_is_deterministic(tmp_path):
+    rows = [row(m, m > 0, f"r{m}") | {"source": None} for m in (-30, -5, 2, 12, 35)]
+    s = ev.summarize(rows, 5)
+    ev.render_png(s, tmp_path / "a.png")
+    ev.render_png(s, tmp_path / "b.png")
+    data = (tmp_path / "a.png").read_bytes()
+    assert data[:8] == b"\x89PNG\r\n\x1a\n" and data == (tmp_path / "b.png").read_bytes()
+    assert int.from_bytes(data[16:20], "big") == ev.PNG_W and int.from_bytes(data[20:24], "big") == ev.PNG_H
+
+
 def test_cli_evaluate_writes_report(flat_terrain, tmp_path, capsys):
     out = tmp_path / "report.md"
-    assert cli.main(["evaluate", str(DATA), "--report", str(out)]) == 0
+    png = tmp_path / "img" / "my chart.png"
+    png.parent.mkdir()
+    assert cli.main(["evaluate", str(DATA), "--report", str(out), "--png", str(png)]) == 0
+    text = out.read_text()
+    assert png.read_bytes()[:4] == b"\x89PNG" and "](<img/my chart.png>)" in text
+    assert f"--png {shlex.quote(str(png))}" in text
     assert "independent sites (preliminary)" in capsys.readouterr().out
     assert out.read_text().startswith("# Accuracy report (preliminary)")
     assert cli.main(["evaluate", str(DATA), "--json"]) == 0
