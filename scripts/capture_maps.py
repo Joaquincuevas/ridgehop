@@ -30,12 +30,15 @@ def plan_captures(
     if mobile:
         suffix += "-mobile"
     plans: list[tuple[Path, Path]] = []
+    seen: dict[str, int] = {}
     for src in inputs:
-        if src.is_dir():
-            for child in sorted(src.glob("*.html")):
-                plans.append((child, out_dir / f"{child.stem}{suffix}.png"))
-        else:
-            plans.append((src, out_dir / f"{src.stem}{suffix}.png"))
+        files = sorted(src.glob("*.html")) if src.is_dir() else [src]
+        for child in files:
+            base = f"{child.stem}{suffix}"
+            n = seen.get(base, 0) + 1
+            seen[base] = n
+            name = f"{base}.png" if n == 1 else f"{base}-{n}.png"
+            plans.append((child, out_dir / name))
     return plans
 
 
@@ -75,7 +78,7 @@ def capture_html(
         )
         page = context.new_page()
         page.goto(uri, wait_until="domcontentloaded")
-        page.wait_for_selector("#map .leaflet-pane", timeout=10_000)
+        page.wait_for_selector("#map.leaflet-container", state="visible", timeout=10_000)
         if not offline:
             try:
                 page.wait_for_load_state("networkidle", timeout=8_000)
