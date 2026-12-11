@@ -13,6 +13,7 @@ def test_server_json_aligned_with_package():
     pkg_ver = version("ridgehop")
     data = json.loads((ROOT / "server.json").read_text(encoding="utf-8"))
     assert data["name"] == "io.github.Joaquincuevas/ridgehop"
+    assert len(data["description"]) <= 100
     assert data["version"] == pkg_ver
     assert data["repository"]["url"] == "https://github.com/Joaquincuevas/ridgehop"
     assert data["websiteUrl"] == "https://joaquincuevas.github.io/ridgehop/"
