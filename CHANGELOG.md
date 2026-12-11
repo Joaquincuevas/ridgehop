@@ -11,7 +11,6 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - `ridgehop evaluate`: predicted vs observed over the field reports, with a confusion matrix per margin threshold,
   95% Wilson intervals, calibration by margin and RSSI error; `--report` writes the Markdown accuracy report and `--png`
   a calibration chart (#25).
-  95% Wilson intervals, calibration by margin and RSSI error; `--report` writes the Markdown accuracy report (#25).
 - `ridgehop presets --details`: frequency, SF, bandwidth, TX power and sensitivity per preset (#91, @maoji-y).
 - GLO-30 vs SRTM terrain-source comparison in `docs/accuracy.md`, with a reproducible script (#144, @flaviomartil).
 - The bug report form asks for the `ridgehop --version` output (#145, @sharvilshimpi27-gif).
