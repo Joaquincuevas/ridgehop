@@ -128,6 +128,25 @@
       "contributions": [
         "bug"
       ]
+    },
+    {
+      "login": "sharvilshimpi27-gif",
+      "name": "sharvilshimpi27-gif",
+      "avatar_url": "https://github.com/sharvilshimpi27-gif.png",
+      "profile": "https://github.com/sharvilshimpi27-gif",
+      "contributions": [
+        "doc"
+      ]
+    },
+    {
+      "login": "flaviomartil",
+      "name": "Flavio Martil",
+      "avatar_url": "https://github.com/flaviomartil.png",
+      "profile": "https://github.com/flaviomartil",
+      "contributions": [
+        "research",
+        "doc"
+      ]
     }
   ]
 }
