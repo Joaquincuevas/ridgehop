@@ -1,0 +1,4 @@
+# Link atlas cases for scripts/build_atlas.py. Editing this file rebuilds GitHub Pages automatically.
+# Required fields: slug, name, region (CL/US/EU/ANZ/BR/IN), a [lat, lon], b [lat, lon], preset, source.
+# Optional: source_url, height_a_m, height_b_m, freq_mhz, tx_power_dbm, antenna_gain_a_dbi, antenna_gain_b_dbi, reality, notes.
+cases: []

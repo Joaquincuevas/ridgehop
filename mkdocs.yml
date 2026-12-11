@@ -33,7 +33,11 @@ nav:
   - Home: index.md
   - API Reference: api.md
   - Install: install.md
+  - Link Atlas: atlas/index.md
   - "Predicting LoRa range over real terrain with ITM": posts/itm-lora-range.md
   - Español:
       - Inicio: es/index.md
+      - Atlas de enlaces: es/atlas/index.md
       - "Predecir el alcance LoRa sobre terreno real con ITM": es/posts/itm-alcance-lora.md
+  - Português:
+      - Atlas de enlaces: pt-BR/atlas/index.md
