@@ -10,7 +10,7 @@
 [![Validated on 16 reports (preliminary)](https://img.shields.io/badge/validated%20on-16%20reports%20%28preliminary%29-yellow)](docs/accuracy-report.md)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
-[![All Contributors](https://img.shields.io/badge/all_contributors-5-orange.svg?style=flat-square)](#contributors-)
+[![All Contributors](https://img.shields.io/badge/all_contributors-13-orange.svg?style=flat-square)](#contributors-)
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
 
 **Will your LoRa link reach? If not, where to hop.**
@@ -31,16 +31,19 @@ modem presets do Meshtastic. Roda no seu computador: sem backend e sem API keys.
 ## Como contribuir
 
 O ridgehop é novo e é construído de forma aberta. **Código, documentação, traduções, presets e relatos de enlaces reais
-contam**, e cada pessoa que contribui entra na [tabela de contribuidores](#contribuidores).
+contam** (use o modelo [Add your region](https://github.com/Joaquincuevas/ridgehop/issues/new?template=add_region.yml) para propor um enlace em `docs/atlas/cases.yaml`), e cada pessoa que contribui entra na [tabela de contribuidores](#contribuidores).
 
 - 🟢 [Good first issues](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue): cada uma diz quais
-  arquivos mexer, o critério de aceite e uma dica.
+  arquivos mexer, o critério de aceite e uma dica. Comente "I'd like to take this" e ela fica atribuída a você; depois
+  de 14 dias sem atividade, ela é liberada.
+- 📊 Os tempos de resposta são públicos: a issue fixada [Weekly report](https://github.com/Joaquincuevas/ridgehop/labels/weekly-report) lista os PRs
+  abertos, o tempo até a primeira revisão e as issues sem resposta, e é atualizada toda segunda-feira.
 - ⚡ Sem instalar nada: [![Abrir no GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Joaquincuevas/ridgehop?quickstart=1)
   (ou um devcontainer local), depois `uv run pytest -m "not network"`.
 - 📡 Não programa? [Relate um enlace real](https://github.com/Joaquincuevas/ridgehop/issues/new?template=field_data.yml) (posições, alturas, funcionou?) ou adicione um
   JSON como no [guia de relatos de campo](docs/field-reports.md): é o dado mais valioso para a calibração.
   O [dataset](data/field-reports) começa com uma campanha de medição pública no Funchal (Madeira) e um recorde do Meshtastic.
-- 🗺️ [ROADMAP.md](ROADMAP.md) · [CONTRIBUTING.md](CONTRIBUTING.md) (em inglês; do zero ao primeiro PR em ~15 min) ·
+- 🗺️ [ROADMAP.md](ROADMAP.md) · [CONTRIBUTING.md](CONTRIBUTING.md) (em inglês; do zero ao primeiro PR em 15 minutos, [medido](docs/launch/runs/2026-12-11-first-pr-walkthrough.txt)) ·
   [Discussions](https://github.com/Joaquincuevas/ridgehop/discussions)
 
 ## Início rápido
@@ -214,8 +217,8 @@ Conferido com os três recordes terra-terra da página oficial
   árvores entram com resolução de 30 m, mas prédios individuais, perda por vegetação e interferência não são modelados.
 - O limite de 10 dB para `reachable` é uma regra prática, não uma calibração
   ([#25](https://github.com/Joaquincuevas/ridgehop/issues/25)).
-- Um repetidor por vez; cadeias com vários saltos estão planejadas
-  ([#18](https://github.com/Joaquincuevas/ridgehop/issues/18)).
+- O `suggest_repeater` encadeia no máximo 4 repetidores (`max_repeaters`), e todos os locais candidatos usam a mesma
+  altura de antena ([#15](https://github.com/Joaquincuevas/ridgehop/issues/15)).
 
 Trate o resultado como uma previsão e confirme com um teste de alcance.
 
@@ -234,6 +237,8 @@ Veja o [CONTRIBUTING.md](CONTRIBUTING.md) (em inglês). Good first issues:
 
 ## Contribuidores
 
+Há templates de PR para presets, casos do atlas, relatos de campo e traduções: [CONTRIBUTING.md](CONTRIBUTING.md#pr-templates).
+
 <!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
 <!-- prettier-ignore-start -->
 <!-- markdownlint-disable -->
@@ -251,8 +256,10 @@ Veja o [CONTRIBUTING.md](CONTRIBUTING.md) (em inglês). Good first issues:
     <tr>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/TheNinoDev"><img src="https://github.com/TheNinoDev.png?size=80" width="80px" height="80px" alt="TheNinoDev"/><br /><sub><b>TheNinoDev</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=TheNinoDev" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=TheNinoDev" title="Tests">⚠️</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=TheNinoDev" title="Documentation">📖</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/ktwu1997"><img src="https://github.com/ktwu1997.png?size=80" width="80px" height="80px" alt="ktwu1997"/><br /><sub><b>ktwu1997</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=ktwu1997" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=ktwu1997" title="Tests">⚠️</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=ktwu1997" title="Documentation">📖</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/suirindo"><img src="https://avatars.githubusercontent.com/u/45725946?v=4&size=80" width="80px" height="80px" alt="Tomohiro Iida"/><br /><sub><b>Tomohiro Iida</b></sub></a><br /><a href="#ideas-suirindo" title="Ideas, Planning, & Feedback">🤔</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/upasanaraut07"><img src="https://avatars.githubusercontent.com/u/228177353?v=4&size=80" width="80px" height="80px" alt="upasanaraut07"/><br /><sub><b>upasanaraut07</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/issues?q=author%3Aupasanaraut07" title="Bug reports">🐛</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/sharvilshimpi27-gif"><img src="https://github.com/sharvilshimpi27-gif.png?size=80" width="80px" height="80px" alt="sharvilshimpi27-gif"/><br /><sub><b>sharvilshimpi27-gif</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=sharvilshimpi27-gif" title="Documentation">📖</a></td>
-      <td align="center" valign="top" width="14.28%"><a href="https://github.com/flaviomartil"><img src="https://github.com/flaviomartil.png?size=80" width="80px" height="80px" alt="Flavio Martil"/><br /><sub><b>Flavio Martil</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=flaviomartil" title="Research">🔬</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=flaviomartil" title="Documentation">📖</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/flaviomartil"><img src="https://github.com/flaviomartil.png?size=80" width="80px" height="80px" alt="Flavio Martil"/><br /><sub><b>Flavio Martil</b></sub></a><br /><a href="#research-flaviomartil" title="Research">🔬</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=flaviomartil" title="Documentation">📖</a></td>
     </tr>
   </tbody>
 </table>
@@ -262,7 +269,8 @@ Veja o [CONTRIBUTING.md](CONTRIBUTING.md) (em inglês). Good first issues:
 
 <!-- ALL-CONTRIBUTORS-LIST:END -->
 
-Quer aparecer aqui? Comece por uma [good first issue](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue).
+Toda ajuda ganha uma linha: código, documentação, dados, traduções, ideias e relatos de bugs. Quer aparecer aqui?
+Comece por uma [good first issue](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue).
 
 ## Projetos irmãos
 
