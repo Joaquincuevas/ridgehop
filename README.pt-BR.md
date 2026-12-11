@@ -47,8 +47,8 @@ contam** (use o modelo [Add your region](https://github.com/Joaquincuevas/ridgeh
   abertos, o tempo até a primeira revisão e as issues sem resposta, e é atualizada toda segunda-feira.
 - ⚡ Sem instalar nada: [![Abrir no GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Joaquincuevas/ridgehop?quickstart=1)
   (ou um devcontainer local), depois `uv run pytest -m "not network"`.
-- 📡 Não programa? [Relate um enlace real](https://github.com/Joaquincuevas/ridgehop/labels/field-data) (posições,
-  alturas, funcionou?): é o dado mais valioso para a calibração.
+- 📡 Não programa? [Relate um enlace real](https://github.com/Joaquincuevas/ridgehop/issues/new?template=field_data.yml) (posições, alturas, funcionou?) ou adicione um
+  JSON como no [guia de relatos de campo](docs/field-reports.md): é o dado mais valioso para a calibração.
 - 🗺️ [ROADMAP.md](ROADMAP.md) · [CONTRIBUTING.md](CONTRIBUTING.md) (em inglês; do zero ao primeiro PR em 15 minutos, [medido](docs/launch/runs/2026-12-11-first-pr-walkthrough.txt)) ·
   [Discussions](https://github.com/Joaquincuevas/ridgehop/discussions)
 

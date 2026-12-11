@@ -23,6 +23,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - Multi-arch Docker image workflow publishing to GHCR on `v*` tags, with Docker stdio and HTTP run instructions (#61).
 - MCPB bundle manifest (`manifest.json`) and builder (`scripts/build_mcpb.py`) for one-click Claude Desktop install.
 - Verified multi-client Install guide (`docs/site/install.md`) for Claude Desktop, Claude Code, Cursor, VS Code, Cline, Zed, Gemini CLI, and Codex CLI, plus one-click install buttons in READMEs (#55).
+- Field reports: one JSON file per observed link in `data/field-reports/`, a schema, `scripts/validate_reports.py`
+  (run in CI), a field report issue form and a guide in `docs/field-reports.md` (#39).
 - `ridgehop presets --details`: frequency, SF, bandwidth, TX power and sensitivity per preset (#91, @maoji-y).
 - GLO-30 vs SRTM terrain-source comparison in `docs/accuracy.md`, with a reproducible script (#144, @flaviomartil).
 - The bug report form asks for the `ridgehop --version` output (#145, @sharvilshimpi27-gif).

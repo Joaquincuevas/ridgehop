@@ -101,7 +101,9 @@ server.py ── 6 tools: elevation_profile · link_check · suggest_repeater ·
 ## Not a coder? Very welcome
 
 - **Field reports.** Two nodes, known positions and antenna heights, and whether they talk (SNR/RSSI if you have it).
-  Open an issue with the `field-data` label. This is the most valuable thing for calibrating ridgehop.
+  Open a [field report issue](https://github.com/Joaquincuevas/ridgehop/issues/new?template=field_data.yml) or add a
+  JSON file as described in [docs/field-reports.md](docs/field-reports.md). This is the most valuable thing for
+  calibrating ridgehop.
 - **Translations** of the README (Spanish exists; Portuguese and German are open issues).
 - **Preset checks.** Is your region right? Every value in `presets.yaml` cites a source you can verify.
 

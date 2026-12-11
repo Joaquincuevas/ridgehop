@@ -1,0 +1,15 @@
+{
+  "id": "meshtastic-254km-hailstone-west-butte",
+  "a": {"name": "Hailstone Butte, AB", "lat": 50.21014, "lon": -114.456, "height_m": 2},
+  "b": {"name": "West Butte, MT", "lat": 48.92749, "lon": -111.54013, "height_m": 2},
+  "radio": {"preset": "meshtastic/US/LONG_FAST", "antenna_gain_a_dbi": 5.8, "antenna_gain_b_dbi": 2},
+  "observed": {"worked": true, "direction": "both"},
+  "estimated": ["a.height_m", "b.height_m"],
+  "source": {
+    "url": "https://meshtastic.discourse.group/t/practical-range-test-results/692/137",
+    "archive_url": "https://web.archive.org/web/20250102052417/https://meshtastic.discourse.group/t/practical-range-test-results/692/137",
+    "license": "not-stated",
+    "attribution": "kboxlabs"
+  },
+  "notes": "Ground record listed on meshtastic.org/docs/overview/range-tests. Traceroute and acknowledged messages."
+}

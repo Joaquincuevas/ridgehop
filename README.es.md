@@ -45,8 +45,8 @@ reportes de enlaces reales** (usa la plantilla [Add your region](https://github.
 - 📊 Los tiempos de respuesta son públicos: el issue fijado [Weekly report](https://github.com/Joaquincuevas/ridgehop/labels/weekly-report) lista los PRs
   abiertos, el tiempo hasta la primera revisión y los issues sin respuesta, y se actualiza cada lunes.
 - ⚡ Sin instalar nada: [![Abrir en GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Joaquincuevas/ridgehop?quickstart=1)
-- 📡 ¿No programas? [Reporta un enlace real](https://github.com/Joaquincuevas/ridgehop/labels/field-data): es el dato
-  más valioso para calibrar. Los nodos de MeshChile sirven.
+- 📡 ¿No programas? [Reporta un enlace real](https://github.com/Joaquincuevas/ridgehop/issues/new?template=field_data.yml) o agrega un JSON como en la
+  [guía de reportes de campo](docs/field-reports.md): es el dato más valioso para calibrar. Los nodos de MeshChile sirven.
 - 🗺️ [ROADMAP.md](ROADMAP.md) · [CONTRIBUTING.md](CONTRIBUTING.md) (en inglés; de cero a tu primer PR en 15 minutos, [medido](docs/launch/runs/2026-12-11-first-pr-walkthrough.txt)) ·
   [Discussions](https://github.com/Joaquincuevas/ridgehop/discussions)
 

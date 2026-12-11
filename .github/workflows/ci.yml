@@ -16,6 +16,8 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.2
       - run: uv run --only-group dev ruff check .
       - run: uv run --only-group dev ruff format --check .
+      - name: Validate field reports
+        run: uv run python scripts/validate_reports.py
 
   test:
     runs-on: ubuntu-latest

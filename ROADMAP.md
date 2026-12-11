@@ -31,6 +31,7 @@ Want to help with something here? Comment on the issue. Items marked 🟢 are go
 - [x] Next-node planning: `ridgehop mesh --plan --max-new N --explain` and `mesh_check(plan_new=…)` (#65)
 - [x] Python library API (`import ridgehop`), API reference on the site and three Colab notebooks
 - [x] Install guide for Claude Desktop, Claude Code, Cursor and other clients, and a one-click MCPB bundle (#55)
+- [x] Field report format, validator and issue form, so anyone can contribute real link data (#39, [guide](docs/field-reports.md))
 
 ## Contributor experience
 
