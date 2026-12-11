@@ -38,12 +38,14 @@ nav:
   - "Predicting LoRa range over real terrain with ITM": posts/itm-lora-range.md
   - "ITM in 10 minutes": posts/itm-in-10-minutes.md
   - "Why the highest hill is not the best repeater site": posts/why-highest-hill-is-not-best-repeater.md
+  - "LoRa range myths vs terrain": posts/lora-range-myths-vs-terrain.md
   - Español:
       - Inicio: es/index.md
       - Atlas de enlaces: es/atlas/index.md
       - "Predecir el alcance LoRa sobre terreno real con ITM": es/posts/itm-alcance-lora.md
       - "ITM en 10 minutos": es/posts/itm-en-10-minutos.md
       - "Por qué el cerro más alto no es el mejor repetidor": es/posts/por-que-el-cerro-mas-alto-no-es-el-mejor-repetidor.md
+      - "Mitos del alcance LoRa frente al terreno": es/posts/mitos-alcance-lora-vs-terreno.md
   - Português:
       - Início: pt-BR/index.md
       - Atlas de enlaces: pt-BR/atlas/index.md

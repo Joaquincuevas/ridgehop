@@ -21,6 +21,7 @@ claude mcp add ridgehop -- uvx ridgehop
 - **Post:** [Predicting LoRa range over real terrain with ITM, and letting your AI agent do it](posts/itm-lora-range.md)
 - **Guide:** [ITM in 10 minutes](posts/itm-in-10-minutes.md)
 - **Guide:** [Why the highest hill is not the best repeater site](posts/why-highest-hill-is-not-best-repeater.md)
+- **Guide:** [LoRa range myths vs terrain](posts/lora-range-myths-vs-terrain.md)
 - **Code, docs and issues:** [github.com/Joaquincuevas/ridgehop](https://github.com/Joaquincuevas/ridgehop)
 - **Package:** [pypi.org/project/ridgehop](https://pypi.org/project/ridgehop/)
 - [Español](es/index.md)

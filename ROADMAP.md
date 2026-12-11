@@ -39,6 +39,7 @@ Want to help with something here? Comment on the issue. Items marked 🟢 are go
 - [x] Site in Portuguese, Open Graph cards and SEO metadata for every page
 - [x] Guide: "ITM in 10 minutes" (EN/ES), every number from a saved run
 - [x] Guide: "Why the highest hill is not the best repeater site" (EN/ES)
+- [x] Guide: "LoRa range myths vs terrain" (EN/ES)
 
 ## Contributor experience
 
