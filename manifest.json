@@ -45,9 +45,8 @@
     "cache_dir": {
       "type": "directory",
       "title": "Terrain cache directory",
-      "description": "Directory for cached Copernicus GLO-30 tiles and coverage exports.",
-      "required": false,
-      "default": "${HOME}/.cache/ridgehop"
+      "description": "Directory for cached Copernicus GLO-30 tiles and coverage exports (defaults to ~/.cache/ridgehop).",
+      "required": false
     }
   },
   "keywords": ["lora", "meshtastic", "rf", "itm", "terrain", "radio", "mcp"],
