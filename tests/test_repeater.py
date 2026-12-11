@@ -126,9 +126,24 @@ def test_grid_visibility_prefers_exposed_peak_over_shadowed_cell():
     z[10, 10] = 150.0  # exposed peak
     z[3, 3] = 160.0  # wall blocking (4, 4) from one side
     z[4, 4] = 150.0  # same height as peak, but shadowed by (3, 3)
+    z[0, 0] = 150.0  # corner cell with unsampled outward rays
     vis = repeater._grid_visibility(z, reach=4)
     assert vis[10, 10] == pytest.approx(1.0)
     assert vis[4, 4] < vis[10, 10]
+    assert vis[0, 0] < vis[10, 10]  # unsampled directions do not count as clear
+
+
+def test_high_points_only_queries_corridor_cells(monkeypatch):
+    queried = []
+
+    def fake_elev(lats, lons):
+        queried.append(len(lats))
+        return np.zeros(len(lats))
+
+    monkeypatch.setattr(terrain, "elevation", fake_elev)
+    repeater._high_points((0.0, 0.0), (0.1, 0.1), radius_m=2000.0, max_candidates=2)
+    # Initial grid query must skip corner cells outside the diagonal corridor.
+    assert queried[0] < repeater.GRID_POINTS * repeater.GRID_POINTS
 
 
 def test_widest_path_matches_brute_force_on_small_graphs():

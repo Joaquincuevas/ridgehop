@@ -37,11 +37,12 @@ def _distance_to_segment(px, py, bx, by):
 
 
 def _grid_visibility(z_grid: np.ndarray, reach: int = 8) -> np.ndarray:
-    """Fraction of 8 compass rays around each grid cell that stay at or below the cell's elevation."""
+    """Fraction of 8 compass rays around each grid cell with samples that stay at or below the cell's elevation."""
     h, w = z_grid.shape
-    clear = np.zeros_like(z_grid, dtype=float)
+    clear = np.zeros((h, w), dtype=float)
     for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1)):
         ray_clear = np.ones((h, w), dtype=bool)
+        ray_sampled = np.zeros((h, w), dtype=bool)
         for s in range(1, reach + 1):
             r0, r1 = max(0, -s * dy), min(h, h - s * dy)
             c0, c1 = max(0, -s * dx), min(w, w - s * dx)
@@ -49,8 +50,10 @@ def _grid_visibility(z_grid: np.ndarray, reach: int = 8) -> np.ndarray:
                 break
             src = z_grid[r0:r1, c0:c1]
             dst = z_grid[r0 + s * dy : r1 + s * dy, c0 + s * dx : c1 + s * dx]
-            ray_clear[r0:r1, c0:c1] &= dst <= src
-        clear += ray_clear
+            valid = ~np.isnan(src) & ~np.isnan(dst)
+            ray_sampled[r0:r1, c0:c1] |= valid
+            ray_clear[r0:r1, c0:c1] &= (~valid) | (dst <= src)
+        clear += ray_clear & ray_sampled
     return clear / 8.0
 
 
@@ -61,11 +64,13 @@ def _high_points(a, b, radius_m: float, max_candidates: int = MAX_CANDIDATES) ->
     xs = np.linspace(min(0, bx) - radius_m, max(0, bx) + radius_m, GRID_POINTS)
     ys = np.linspace(min(0, by) - radius_m, max(0, by) + radius_m, GRID_POINTS)
     gx, gy = np.meshgrid(xs, ys)
-    lats, lons = _to_latlon(gx, gy, lat0, lon0)
-    z_grid = terrain.elevation(lats.ravel(), lons.ravel()).reshape(gx.shape)
-    vis_grid = _grid_visibility(z_grid)
     inside = _distance_to_segment(gx, gy, bx, by) <= radius_m
-    gx, gy, z, vis = gx[inside], gy[inside], z_grid[inside], vis_grid[inside]
+    lats, lons = _to_latlon(gx[inside], gy[inside], lat0, lon0)
+    z = terrain.elevation(lats, lons)
+    z_grid = np.full(gx.shape, np.nan)
+    z_grid[inside] = z
+    vis = _grid_visibility(z_grid)[inside]
+    gx, gy = gx[inside], gy[inside]
     z_span = float(z.max() - z.min()) if len(z) else 0.0
     score = ((z - z.min()) / z_span if z_span > 0 else np.zeros_like(z)) + 0.5 * vis
 
