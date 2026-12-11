@@ -10,6 +10,16 @@ Attribution required:
    provided under COPERNICUS by the European Union and ESA; all rights reserved."
 No terrain data is redistributed with this package.
 
+Land cover data (optional, experimental)
+----------------------------------------
+ESA WorldCover 10 m 2021 v200, read at runtime from AWS Open Data
+(https://registry.opendata.aws/esa-worldcover/) only when `clutter=True`.
+License: Creative Commons Attribution 4.0 International (CC BY 4.0).
+Attribution required:
+  "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data
+   (2021) processed by ESA WorldCover consortium."
+No land-cover data is redistributed with this package.
+
 Propagation model
 -----------------
 itmlogic (https://github.com/edwardoughton/itmlogic), MIT License,

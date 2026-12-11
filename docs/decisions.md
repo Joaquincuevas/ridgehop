@@ -58,3 +58,9 @@ Los 10 dB son una regla práctica de margen de desvanecimiento, no un valor medi
 ## D5. `mesh`: una evaluación ITM por par, sin paralelizar — 2026-12-06
 
 ITM con un perfil de 1000 puntos tarda ~0,2 ms (medido en un portátil); lo que domina es leer el terreno. 50 nodos son 1225 pares, así que no hace falta paralelizar. Cada par se evalúa una vez (ITM es recíproco y ambos extremos usan el mismo preset y ganancias), y los perfiles quedan en un `lru_cache` para que volver a correr la malla tras mover un nodo reutilice los pares que no cambiaron. Nodos con presets distintos no se hablan (`incompatible`). Para unir dos grupos se busca repetidor entre el par de nodos con el mejor margen directo entre ellos (el "casi enlace"), con `suggest_repeater`.
+
+## D6. Experimental clutter loss: ESA WorldCover 10 m, opt-in only — 2026-12-11
+
+**Context.** Copernicus GLO-30 is a 30 m DSM that includes tree canopy and buildings as elevation, but handheld terminals inside forest or urban canyons experience extra local attenuation (#16).
+
+**Decision.** Add an optional, off-by-default (`clutter=False`) terminal clutter model in `src/ridgehop/clutter.py` using [ESA WorldCover 10 m v200 (2021)](https://esa-worldcover.org) (CC BY 4.0, streamed as 3°×3° COGs from AWS Open Data and cached locally under `~/.cache/ridgehop/worldcover/`). Tree cover and mangroves use ITU-R P.833-inspired frequency scaling (`(f/900)^0.39`), built-up uses ITU-R P.2108-inspired scaling (`(f/900)^0.25`), and loss tapers linearly to 0 dB once the antenna exceeds typical canopy/building height (15 m / 12 m). Default predictions remain unchanged until calibrated with field measurements (#25).

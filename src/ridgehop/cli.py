@@ -77,7 +77,13 @@ def _radio_overrides(args) -> dict:
 
 def cmd_check(args) -> int:
     r = link.link_check(
-        args.a, args.b, args.preset, height_a_m=args.height_a, height_b_m=args.height_b, **_radio_overrides(args)
+        args.a,
+        args.b,
+        args.preset,
+        height_a_m=args.height_a,
+        height_b_m=args.height_b,
+        clutter=args.clutter,
+        **_radio_overrides(args),
     )
     m = r["main_obstruction"]
     rows = [
@@ -367,6 +373,7 @@ def parser() -> argparse.ArgumentParser:
     _radio_args(p)
     p.add_argument("--height-a", type=float, default=2.0, help="antenna height at A above ground (m, default 2)")
     p.add_argument("--height-b", type=float, default=2.0, help="antenna height at B above ground (m, default 2)")
+    p.add_argument("--clutter", action="store_true", help="experimental: apply ESA WorldCover 10 m clutter loss")
     p.add_argument("--site-planner-url", action="store_true", help="print a Meshtastic Site Planner link for A")
     p.set_defaults(func=cmd_check)
 

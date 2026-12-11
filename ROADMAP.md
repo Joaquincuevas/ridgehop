@@ -63,7 +63,7 @@ Easier first PRs and credit for every kind of help. Each item lands in its own P
   preset and antenna height.
 - **Mesh planning** (#65): combined coverage of several nodes and where a new node adds the most.
 - **Map viewer** (#48): a self-contained HTML map for every result.
-- **Clutter / land cover** (#16) and per-site antenna heights (#15).
+- [x] **Clutter / land cover** (#16, experimental opt-in via ESA WorldCover 10 m CC BY 4.0) and per-site antenna heights (#15).
 - **Remote MCP** over Streamable HTTP (#46).
 - End-to-end comparison with the Site Planner's own SRTM terrain (#24).
 

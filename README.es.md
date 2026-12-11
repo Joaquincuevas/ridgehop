@@ -95,8 +95,8 @@ exportan a GeoJSON, KML y PNG, coloreados por veredicto. Hasta 50 nodos por defe
 
 | Tool | Qué responde |
 |---|---|
-| `link_check(a, b, preset \| freq_mhz, tx_power_dbm, antenna_gain_a_dbi, antenna_gain_b_dbi, cable_loss_db, sensitivity_dbm, height_a_m, height_b_m)` | ¿A llega a B? Veredicto (`reachable` con margen ≥ 10 dB, `marginal` entre 0 y 10 dB, `unreachable`), margen, pérdida ITM, potencia recibida, despeje de la 1.ª zona de Fresnel y cada obstrucción. El preset da los valores por defecto y los parámetros explícitos lo sobrescriben. |
-| `suggest_repeater(a, b, preset, search_radius_km?, max_repeaters?)` | Busca puntos altos y visibles alrededor del trayecto y ordena los sitios para repetidor por el salto más débil (A→R, R→B). Con `max_repeaters` entre 2 y 4 arma una cadena que maximiza el peor salto ([benchmark](docs/launch/runs/repeater-chain-benchmark.json)). |
+| `link_check(a, b, preset \| freq_mhz, tx_power_dbm, antenna_gain_a_dbi, antenna_gain_b_dbi, cable_loss_db, sensitivity_dbm, height_a_m, height_b_m, clutter?)` | ¿A llega a B? Veredicto (`reachable` con margen ≥ 10 dB, `marginal` entre 0 y 10 dB, `unreachable`), margen, pérdida ITM, potencia recibida, Fresnel, obstrucciones y pérdida experimental por vegetación/edificación con ESA WorldCover (`clutter=True`, CC BY 4.0, desactivada por defecto). |
+| `suggest_repeater(a, b, preset, search_radius_km?, max_repeaters?, candidates?)` | Busca puntos altos y visibles alrededor del trayecto (o evalúa `candidates` explícitos con `height_m` y `name` por sitio) y los ordena por el salto más débil (A→R, R→B). Con `max_repeaters` entre 2 y 4 arma una cadena que maximiza el peor salto ([benchmark](docs/launch/runs/repeater-chain-benchmark.json)). |
 | `coverage(point, radius_km, preset, height_m)` | Barrido radial con ITM: área por banda de margen, punto alcanzable más lejano, GeoJSON (un MultiPolygon por banda) y PNG transparente opcional. 10 km en ~1 s. |
 | `elevation_profile(a, b, samples)` | Perfil de terreno entre dos puntos. |
 | `mesh_check(nodes, preset, find_repeaters?, export?)` | Todos los enlaces entre tus nodos (veredicto y margen), los grupos que se hablan, los nodos aislados y el repetidor que une cada par de grupos; GeoJSON/KML/PNG opcional. Los perfiles de terreno vectorizados y cacheados simétricamente escalan a 50 / 200 / 500 nodos en 0.53 s / 8.42 s / 56.03 s en frío y 0.39 s / 6.50 s / 41.57 s en caliente ([benchmark](docs/launch/runs/mesh-scale-benchmark.json)). |
@@ -157,7 +157,7 @@ Verificado con los tres récords tierra-tierra de la página oficial
 - El motor ITM coincide con el de SPLAT! (el del Site Planner) y con la implementación de referencia de NTIA, con diferencias de hasta 0.01 dB en perfiles reales de Santiago ([método](tests/README.md)).
 - Eso valida el modelo, no el terreno. GLO-30 es un modelo de superficie de 30 m y no modela edificios individuales, follaje ni interferencia.
 - El umbral de 10 dB para `reachable` es una regla práctica, no una calibración ([#25](https://github.com/Joaquincuevas/ridgehop/issues/25)).
-- `suggest_repeater` encadena como máximo 4 repetidores (`max_repeaters`), y todos los sitios candidatos usan la misma altura de antena ([#15](https://github.com/Joaquincuevas/ridgehop/issues/15)).
+- `suggest_repeater` encadena como máximo 4 repetidores (`max_repeaters`). Los sitios que encuentra solo usan `repeater_height_m`; pasa `candidates` para darle a cada sitio su propia altura.
 
 Es una predicción: confírmala con una prueba de alcance.
 
