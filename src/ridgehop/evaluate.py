@@ -197,7 +197,7 @@ def markdown(s: dict, command: str, png: str | None = None) -> str:
         "",
         *(
             [
-                f"![Observed success rate against predicted margin, with 95% Wilson intervals]({png})",
+                f"![Observed success rate against predicted margin, with 95% Wilson intervals](<{png}>)",
                 "",
                 "Blue: share of links that worked per margin bin, with its 95% interval. Ticks: each report, "
                 "at the top if it worked and at the bottom if it failed. Dashed lines: the marginal (0 dB) and "
