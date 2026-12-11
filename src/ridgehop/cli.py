@@ -14,7 +14,7 @@ from importlib.metadata import version
 from pathlib import Path
 
 from ridgehop import coverage as cov
-from ridgehop import link, mesh, radio, repeater, terrain
+from ridgehop import link, mesh, radio, repeater, terrain, viewer
 
 EXIT = {"reachable": 0, "marginal": 1, "unreachable": 2}
 EXIT_ERROR = 3
@@ -116,6 +116,10 @@ def cmd_check(args) -> int:
         out += "\n" + _paint(f"warning: {w}", "marginal")
     if args.site_planner_url:
         out += f"\n\nSite Planner: {r['site_planner_url']}"
+    if args.html:
+        viewer.write_html(viewer.render_check(args.a, args.b, r), args.html)
+        r["html_path"] = args.html
+        out += f"\n\n{_kv([('HTML', args.html)])}"
     _emit(args, r, out)
     return EXIT[r["verdict"]]
 
@@ -154,6 +158,10 @@ def cmd_repeater(args) -> int:
         out += f"\n\nRelay chain via {sites}\n" + _table(
             hops, ["", "distance", "margin dB", "verdict"], [h["verdict"] for h in chain["hops"]]
         )
+    if args.html:
+        viewer.write_html(viewer.render_repeater(args.a, args.b, s), args.html)
+        s["html_path"] = args.html
+        out += f"\n\n{_kv([('HTML', args.html)])}"
     _emit(args, s, out)
     best = [c["min_margin_db"] for c in s["candidates"]] + ([chain["min_margin_db"]] if chain else [])
     return EXIT[link.verdict(max(best))] if best else EXIT["unreachable"]
@@ -185,6 +193,10 @@ def cmd_coverage(args) -> int:
     files = [("GeoJSON", args.geojson or c["geojson_path"])]
     files += [("KML", args.kml)] if args.kml else []
     files += [("PNG", args.png)] if args.png else []
+    if args.html:
+        viewer.write_html(viewer.render_coverage(args.point, c), args.html)
+        c["html_path"] = args.html
+        files.append(("HTML", args.html))
     out += "\n\n" + _kv(files)
     if args.site_planner_url:
         out += f"\n\nSite Planner: {c['site_planner_url']}"
@@ -246,6 +258,9 @@ def cmd_mesh(args) -> int:
         Path(args.kml).write_text(mesh.to_kml(res))
     if args.png:
         res["png"] = {"path": args.png, "bounds": mesh.render_png(res, Path(args.png))}
+    if args.html:
+        viewer.write_html(viewer.render_mesh(res), args.html)
+        res["html_path"] = args.html
     rows = [
         [f"{lk['a']} ↔ {lk['b']}", "" if lk["distance_km"] is None else f"{lk['distance_km']:.1f}"]
         + ["" if lk["margin_db"] is None else f"{lk['margin_db']:+.1f}", lk["verdict"]]
@@ -267,6 +282,8 @@ def cmd_mesh(args) -> int:
                 )
             )
             out += f"\n  {b['between'][0]} ↔ {b['between'][1]}: {where}"
+    if args.html:
+        out += f"\n\n{_kv([('HTML', args.html)])}"
     _emit(args, res, out)
     return EXIT[res["verdict"]]
 
@@ -299,6 +316,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--height-a", type=float, default=2.0, help="antenna height at A above ground (m, default 2)")
     p.add_argument("--height-b", type=float, default=2.0, help="antenna height at B above ground (m, default 2)")
     p.add_argument("--site-planner-url", action="store_true", help="print a Meshtastic Site Planner link for A")
+    p.add_argument("--html", metavar="FILE", help="write a self-contained interactive HTML map")
     p.set_defaults(func=cmd_check)
 
     p = sub.add_parser("repeater", parents=[common], help="where to put a repeater (or a chain) between A and B")
@@ -310,6 +328,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--height-a", type=float, default=2.0)
     p.add_argument("--height-b", type=float, default=2.0)
     p.add_argument("--repeater-height", type=float, default=5.0)
+    p.add_argument("--html", metavar="FILE", help="write a self-contained interactive HTML map")
     p.set_defaults(func=cmd_repeater)
 
     p = sub.add_parser("coverage", parents=[common], help="area a node covers")
@@ -322,6 +341,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--png", metavar="FILE", help="write a transparent PNG overlay")
     p.add_argument("--geojson", metavar="FILE", help="write the coverage bands as GeoJSON")
     p.add_argument("--kml", metavar="FILE", help="write the coverage bands as KML (Google Earth)")
+    p.add_argument("--html", metavar="FILE", help="write a self-contained interactive HTML map")
     p.add_argument("--site-planner-url", action="store_true", help="print a Meshtastic Site Planner link")
     p.set_defaults(func=cmd_coverage)
 
@@ -345,6 +365,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--geojson", metavar="FILE", help="links and nodes as GeoJSON")
     p.add_argument("--kml", metavar="FILE", help="links and nodes as KML")
     p.add_argument("--png", metavar="FILE", help="links coloured by verdict as a PNG")
+    p.add_argument("--html", metavar="FILE", help="write a self-contained interactive HTML map")
     p.set_defaults(func=cmd_mesh)
     return ap
 

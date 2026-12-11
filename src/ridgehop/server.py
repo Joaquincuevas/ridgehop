@@ -10,7 +10,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, Field
 
 from ridgehop import coverage as cov
-from ridgehop import link, mesh, radio, repeater, terrain
+from ridgehop import link, mesh, radio, repeater, terrain, viewer
 
 mcp = MCPServer(
     "ridgehop",
@@ -89,12 +89,13 @@ def link_check(
     ] = None,
     height_a_m: Height = 2.0,
     height_b_m: Height = 2.0,
+    html: Annotated[bool, Field(description="Write a self-contained interactive HTML map and return html_path")] = True,
 ) -> dict[str, Any]:
     """Will a LoRa radio at A reach B? ITM path loss over real terrain, received power, margin over sensitivity,
     first Fresnel zone clearance, obstructions and a verdict: reachable (margin >= 10 dB), marginal (0-10 dB)
     or unreachable. The preset gives defaults; explicit parameters override them.
     Returns initial bearings in both directions, clockwise from true north."""
-    return _tool_errors(
+    res = _tool_errors(
         link.link_check,
         (a.lat, a.lon),
         (b.lat, b.lon),
@@ -108,6 +109,13 @@ def link_check(
         height_a_m=height_a_m,
         height_b_m=height_b_m,
     )
+    if html:
+        key = f"{a.lat},{a.lon}|{b.lat},{b.lon}|{res['radio']['preset']}|{height_a_m}|{height_b_m}"
+        path = viewer.write_html(
+            viewer.render_check((a.lat, a.lon), (b.lat, b.lon), res), viewer.default_html_path("check", key)
+        )
+        res["html_path"] = str(path)
+    return res
 
 
 @mcp.tool()
@@ -136,11 +144,12 @@ def suggest_repeater(
             "slower, use it for long links such as across a mountain range",
         ),
     ] = 1,
+    html: Annotated[bool, Field(description="Write a self-contained interactive HTML map and return html_path")] = True,
 ) -> dict[str, Any]:
     """When A can't reach B: search high points around the path and return the best repeater sites, ranked by the
     weaker of the two hops (A->repeater, repeater->B), each with its margin and verdict. With max_repeaters > 1 it
     also returns `chain`: the relay chain with the fewest repeaters that closes the link, hop by hop."""
-    return _tool_errors(
+    res = _tool_errors(
         repeater.suggest_repeater,
         (a.lat, a.lon),
         (b.lat, b.lon),
@@ -152,6 +161,13 @@ def suggest_repeater(
         max_results=max_results,
         max_repeaters=max_repeaters,
     )
+    if html:
+        key = f"{a.lat},{a.lon}|{b.lat},{b.lon}|{res['radio']['preset']}|{max_repeaters}|{search_radius_km}"
+        path = viewer.write_html(
+            viewer.render_repeater((a.lat, a.lon), (b.lat, b.lon), res), viewer.default_html_path("repeater", key)
+        )
+        res["html_path"] = str(path)
+    return res
 
 
 @mcp.tool()
@@ -173,11 +189,12 @@ def coverage(
         ),
     ] = False,
     kml: Annotated[bool, Field(description="Also write a KML file (Google Earth) and return kml_path")] = False,
+    html: Annotated[bool, Field(description="Write a self-contained interactive HTML map and return html_path")] = True,
 ) -> dict[str, Any]:
     """Area a node at `point` covers: radial ITM sweep over real terrain. Returns area stats per margin band
     (reachable >= 10 dB, marginal 0-10 dB), farthest reachable distance, a GeoJSON file with one MultiPolygon per
     band and an optional PNG overlay."""
-    return _tool_errors(
+    res = _tool_errors(
         cov.coverage,
         (point.lat, point.lon),
         radius_km,
@@ -189,6 +206,13 @@ def coverage(
         include_geojson=include_geojson,
         kml=kml,
     )
+    if html:
+        key = f"{point.lat},{point.lon}|{radius_km}|{res['radio']['preset']}|{height_m}|{rx_height_m}"
+        path = viewer.write_html(
+            viewer.render_coverage((point.lat, point.lon), res), viewer.default_html_path("coverage", key)
+        )
+        res["html_path"] = str(path)
+    return res
 
 
 @mcp.tool()
@@ -222,6 +246,7 @@ def mesh_check(
     export: Annotated[
         bool, Field(description="Write GeoJSON, KML and PNG files of the links (coloured by verdict) and return paths")
     ] = False,
+    html: Annotated[bool, Field(description="Write a self-contained interactive HTML map and return html_path")] = True,
 ) -> dict[str, Any]:
     """Analyse a real mesh: the link between every pair of nodes (verdict and margin), the connected groups (links
     with margin >= 0 dB), isolated nodes and, for each pair of groups that can't talk, the best repeater site that
@@ -238,6 +263,10 @@ def mesh_check(
             "kml_path": str(stem.with_suffix(".kml")),
             "png": {"path": str(png), "bounds": mesh.render_png(res, png)},
         }
+    if html:
+        key = "|".join(f"{n.name}:{n.lat},{n.lon}" for n in nodes) + f"|{preset}"
+        path = viewer.write_html(viewer.render_mesh(res), viewer.default_html_path("mesh", key))
+        res["html_path"] = str(path)
     return res
 
 
