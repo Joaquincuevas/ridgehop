@@ -79,6 +79,13 @@ def _check_height(h: float, name: str) -> None:
         raise ValueError(f"{name} must be between 0 and 3000 m above ground")
 
 
+def _check_rx_overrides(cable_loss_db: float | None, sensitivity_dbm: float | None) -> None:
+    if cable_loss_db is not None and not 0 <= cable_loss_db <= 20:
+        raise ValueError("cable_loss_db must be between 0 and 20 dB")
+    if sensitivity_dbm is not None and not -150 <= sensitivity_dbm <= -100:
+        raise ValueError("sensitivity_dbm must be between -150 and -100 dBm")
+
+
 def link_check(
     a,
     b,
@@ -88,18 +95,23 @@ def link_check(
     tx_power_dbm: float | None = None,
     antenna_gain_a_dbi: float | None = None,
     antenna_gain_b_dbi: float | None = None,
+    cable_loss_db: float | None = None,
+    sensitivity_dbm: float | None = None,
     height_a_m: float = 2.0,
     height_b_m: float = 2.0,
     samples: int | None = None,
 ) -> dict:
     _check_height(height_a_m, "height_a_m")
     _check_height(height_b_m, "height_b_m")
+    _check_rx_overrides(cable_loss_db, sensitivity_dbm)
     r = radio.resolve(
         preset,
         freq_mhz=freq_mhz,
         tx_power_dbm=tx_power_dbm,
         antenna_gain_a_dbi=antenna_gain_a_dbi,
         antenna_gain_b_dbi=antenna_gain_b_dbi,
+        sensitivity_dbm_override=sensitivity_dbm,
+        cable_loss_db=cable_loss_db,
     )
     prof = terrain.profile(a, b, samples)
     e = evaluate(prof, r, height_a_m, height_b_m)

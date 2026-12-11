@@ -32,7 +32,20 @@ async def main(spec: str) -> int:
     async with stdio_client(server) as (read, write), ClientSession(read, write) as session:
         await session.initialize()
         names = sorted(t.name for t in (await session.list_tools()).tools)
-        assert names == ["coverage", "elevation_profile", "link_check", "mesh_check", "suggest_repeater"], names
+        assert names == [
+            "coverage",
+            "elevation_profile",
+            "link_check",
+            "list_presets",
+            "mesh_check",
+            "suggest_repeater",
+        ], names
+
+        f = await call(session, "list_presets", {})
+        assert ANZ.split("/")[1] in f["families"]["meshtastic"]["regions"], f
+        lp = await call(session, "list_presets", {"filter": "anz/long_fast"})
+        assert [p["name"] for p in lp["presets"]] == [ANZ] and lp["presets"][0]["spreading_factor"] == 11, lp
+        print(f"list_presets: {f['count']} presets, {ANZ} at {lp['presets'][0]['frequency_mhz']} MHz")
 
         p = await call(session, "elevation_profile", {"a": SAN_CRISTOBAL, "b": MANQUEHUE, "samples": 50})
         assert len(p["elevations_m"]) == 50 and 9 < p["distance_km"] < 10, p

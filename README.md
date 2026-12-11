@@ -84,22 +84,25 @@ uvx --from 'ridgehop[meshtastic]' ridgehop mesh --port /dev/ttyUSB0   # read the
 
 ![ridgehop mesh on eight nodes around Santiago](docs/demo/mesh.gif)
 
-Nodes come from a JSON or CSV file (`name, lat, lon`, optional `height_m` and `preset`), or from a Meshtastic device
-over USB (`--port`) or TCP (`--host`). On the [Santiago example](examples/santiago-mesh.json) it finds that San José de
-Maipo, down in the Cajón del Maipo, can't reach the other seven nodes and proposes a 2,329 m site that joins it with a
-+3.0 dB (marginal) weakest hop ([full output](docs/launch/runs/v0.2.0-mesh-santiago.json)). Links export as GeoJSON,
-KML and PNG, coloured by verdict. Up to 50 nodes by default; 50 nodes (1,225 links) took about 1 s on a laptop
+Nodes come from a JSON or CSV file (`name, lat, lon`, optional `height_m` and `preset`; `latitude`, `longitude`
+and `lng` are accepted as aliases, case-insensitive, and `lat`/`lon` win when both spellings are present), or
+from a Meshtastic device over USB (`--port`) or TCP (`--host`). On the
+[Santiago example](examples/santiago-mesh.json) it finds that San José de Maipo, down in the Cajón del Maipo, can't
+reach the other seven nodes and proposes a 2,329 m site that joins it with a +3.0 dB (marginal) weakest hop
+([full output](docs/launch/runs/v0.2.0-mesh-santiago.json)). Links export as GeoJSON, KML and PNG, coloured by
+verdict. Up to 50 nodes by default; 50 nodes (1,225 links) took about 1 s on a laptop
 ([run](docs/launch/runs/v0.2.0-mesh-benchmark-50.json)). Agents get the same through the `mesh_check` tool.
 
 ## Tools
 
 | Tool | What it answers |
 |---|---|
-| `link_check(a, b, preset \| freq_mhz, tx_power_dbm, antenna_gain_a_dbi, antenna_gain_b_dbi, height_a_m, height_b_m)` | Does A reach B? Verdict (`reachable` ≥ 10 dB margin, `marginal` 0–10 dB, `unreachable`), margin, ITM path loss, received power, first Fresnel zone clearance and every obstruction (distance, height above the line). The preset gives defaults; explicit parameters override them. |
+| `link_check(a, b, preset \| freq_mhz, tx_power_dbm, antenna_gain_a_dbi, antenna_gain_b_dbi, cable_loss_db, sensitivity_dbm, height_a_m, height_b_m)` | Does A reach B? Verdict (`reachable` ≥ 10 dB margin, `marginal` 0–10 dB, `unreachable`), margin, ITM path loss, received power, first Fresnel zone clearance and every obstruction (distance, height above the line). The preset gives defaults; explicit parameters override them. |
 | `suggest_repeater(a, b, preset, search_radius_km?, max_repeaters?)` | Searches high points around the path and ranks repeater sites by the weaker of the two hops (A→R, R→B). With `max_repeaters` 2–4 it also plans a relay chain: the fewest repeaters that close the link, hop by hop. |
 | `coverage(point, radius_km, preset, height_m)` | Radial ITM sweep: area per margin band, farthest reachable point, a GeoJSON file (one MultiPolygon per band), optional KML and an optional transparent PNG overlay. 10 km in ~1 s. |
 | `elevation_profile(a, b, samples)` | Terrain profile between two points. |
 | `mesh_check(nodes, preset, find_repeaters?, export?)` | Every link between your nodes (verdict and margin), the groups that can talk, isolated nodes and the repeater that joins each pair of groups; optional GeoJSON/KML/PNG. |
+| `list_presets(filter?)` | Preset names for the `preset` parameter. No filter: names only, grouped by family; with a filter (substring, e.g. `EU_868`): frequency, bandwidth, spreading factor and sensitivity of each match. |
 
 Points are `{"lat": …, "lon": …}` (WGS84).
 
@@ -237,6 +240,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Good first issues:
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/Dokaxz"><img src="https://avatars.githubusercontent.com/u/128160409?v=4&size=80" width="80px" height="80px" alt="Dokaxz"/><br /><sub><b>Dokaxz</b></sub></a><br /><a href="#translation-Dokaxz" title="Translation">🌍</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/maoji-y"><img src="https://avatars.githubusercontent.com/u/255648417?v=4&size=80" width="80px" height="80px" alt="maoji-y"/><br /><sub><b>maoji-y</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=maoji-y" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=maoji-y" title="Tests">⚠️</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/mir-ashiq"><img src="https://github.com/mir-ashiq.png?size=80" width="80px" height="80px" alt="Ashiq Hussain Mir"/><br /><sub><b>Ashiq Hussain Mir</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=mir-ashiq" title="Code">💻</a> <a href="#data-mir-ashiq" title="Data">🔣</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=mir-ashiq" title="Tests">⚠️</a></td>
+    </tr>
+    <tr>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/TheNinoDev"><img src="https://github.com/TheNinoDev.png?size=80" width="80px" height="80px" alt="TheNinoDev"/><br /><sub><b>TheNinoDev</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=TheNinoDev" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=TheNinoDev" title="Tests">⚠️</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=TheNinoDev" title="Documentation">📖</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/ktwu1997"><img src="https://github.com/ktwu1997.png?size=80" width="80px" height="80px" alt="ktwu1997"/><br /><sub><b>ktwu1997</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=ktwu1997" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=ktwu1997" title="Tests">⚠️</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=ktwu1997" title="Documentation">📖</a></td>
     </tr>
   </tbody>
 </table>

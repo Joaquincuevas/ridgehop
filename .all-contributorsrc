@@ -88,6 +88,28 @@
         "data",
         "test"
       ]
+    },
+    {
+      "login": "TheNinoDev",
+      "name": "TheNinoDev",
+      "avatar_url": "https://github.com/TheNinoDev.png",
+      "profile": "https://github.com/TheNinoDev",
+      "contributions": [
+        "code",
+        "test",
+        "doc"
+      ]
+    },
+    {
+      "login": "ktwu1997",
+      "name": "ktwu1997",
+      "avatar_url": "https://github.com/ktwu1997.png",
+      "profile": "https://github.com/ktwu1997",
+      "contributions": [
+        "code",
+        "test",
+        "doc"
+      ]
     }
   ]
 }

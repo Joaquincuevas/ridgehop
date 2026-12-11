@@ -80,7 +80,7 @@ uvx --from 'ridgehop[meshtastic]' ridgehop mesh --port /dev/ttyUSB0   # lee las 
 
 ![ridgehop mesh con ocho nodos en Santiago](docs/demo/mesh.gif)
 
-Los nodos vienen de un JSON o CSV (`name, lat, lon`, y opcionalmente `height_m` y `preset`), o de un equipo Meshtastic
+Los nodos vienen de un JSON o CSV (`name, lat, lon`, y opcionalmente `height_m` y `preset`; también acepta `latitude`, `longitude` y `lng`, sin distinguir mayúsculas, y si vienen ambas formas gana `lat`/`lon`), o de un equipo Meshtastic
 por USB (`--port`) o TCP (`--host`). En el [ejemplo de Santiago](examples/santiago-mesh.json) detecta que San José de
 Maipo, en el Cajón del Maipo, no llega a ninguno de los otros siete nodos, y propone un punto a 2.329 m que lo une con
 +3,0 dB (marginal) en el salto más débil ([salida completa](docs/launch/runs/v0.2.0-mesh-santiago.json)). Los enlaces se
@@ -92,11 +92,12 @@ exportan a GeoJSON, KML y PNG, coloreados por veredicto. Hasta 50 nodos por defe
 
 | Tool | Qué responde |
 |---|---|
-| `link_check(a, b, preset \| freq_mhz, tx_power_dbm, antenna_gain_a_dbi, antenna_gain_b_dbi, height_a_m, height_b_m)` | ¿A llega a B? Veredicto (`reachable` con margen ≥ 10 dB, `marginal` entre 0 y 10 dB, `unreachable`), margen, pérdida ITM, potencia recibida, despeje de la 1.ª zona de Fresnel y cada obstrucción. El preset da los valores por defecto y los parámetros explícitos lo sobrescriben. |
+| `link_check(a, b, preset \| freq_mhz, tx_power_dbm, antenna_gain_a_dbi, antenna_gain_b_dbi, cable_loss_db, sensitivity_dbm, height_a_m, height_b_m)` | ¿A llega a B? Veredicto (`reachable` con margen ≥ 10 dB, `marginal` entre 0 y 10 dB, `unreachable`), margen, pérdida ITM, potencia recibida, despeje de la 1.ª zona de Fresnel y cada obstrucción. El preset da los valores por defecto y los parámetros explícitos lo sobrescriben. |
 | `suggest_repeater(a, b, preset, search_radius_km?, max_repeaters?)` | Busca puntos altos alrededor del trayecto y ordena los sitios para repetidor por el salto más débil (A→R, R→B). Con `max_repeaters` entre 2 y 4 también arma una cadena de repetidores: la menor cantidad que cierra el enlace, salto a salto. |
 | `coverage(point, radius_km, preset, height_m)` | Barrido radial con ITM: área por banda de margen, punto alcanzable más lejano, GeoJSON (un MultiPolygon por banda) y PNG transparente opcional. 10 km en ~1 s. |
 | `elevation_profile(a, b, samples)` | Perfil de terreno entre dos puntos. |
 | `mesh_check(nodes, preset, find_repeaters?, export?)` | Todos los enlaces entre tus nodos (veredicto y margen), los grupos que se hablan, los nodos aislados y el repetidor que une cada par de grupos; GeoJSON/KML/PNG opcional. |
+| `list_presets(filter?)` | Nombres de presets para el parámetro `preset`. Sin filtro: solo los nombres, agrupados por familia; con filtro (subcadena, p. ej. `EU_868`): frecuencia, ancho de banda, spreading factor y sensibilidad de cada coincidencia. |
 
 **Presets:**
 - `meshtastic/<REGIÓN>/<MODEM_PRESET>`: todas las regiones del firmware y todos los modem presets. **Chile usa la región `ANZ`**, por ejemplo `meshtastic/ANZ/LONG_FAST`.
@@ -162,6 +163,10 @@ Es una predicción: confírmala con una prueba de alcance.
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/Dokaxz"><img src="https://avatars.githubusercontent.com/u/128160409?v=4&size=80" width="80px" height="80px" alt="Dokaxz"/><br /><sub><b>Dokaxz</b></sub></a><br /><a href="#translation-Dokaxz" title="Translation">🌍</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/maoji-y"><img src="https://avatars.githubusercontent.com/u/255648417?v=4&size=80" width="80px" height="80px" alt="maoji-y"/><br /><sub><b>maoji-y</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=maoji-y" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=maoji-y" title="Tests">⚠️</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/mir-ashiq"><img src="https://github.com/mir-ashiq.png?size=80" width="80px" height="80px" alt="Ashiq Hussain Mir"/><br /><sub><b>Ashiq Hussain Mir</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=mir-ashiq" title="Code">💻</a> <a href="#data-mir-ashiq" title="Data">🔣</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=mir-ashiq" title="Tests">⚠️</a></td>
+    </tr>
+    <tr>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/TheNinoDev"><img src="https://github.com/TheNinoDev.png?size=80" width="80px" height="80px" alt="TheNinoDev"/><br /><sub><b>TheNinoDev</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=TheNinoDev" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=TheNinoDev" title="Tests">⚠️</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=TheNinoDev" title="Documentation">📖</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/ktwu1997"><img src="https://github.com/ktwu1997.png?size=80" width="80px" height="80px" alt="ktwu1997"/><br /><sub><b>ktwu1997</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=ktwu1997" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=ktwu1997" title="Tests">⚠️</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=ktwu1997" title="Documentation">📖</a></td>
     </tr>
   </tbody>
 </table>
