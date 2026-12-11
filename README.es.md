@@ -49,6 +49,7 @@ reportes de enlaces reales** (usa la plantilla [Add your region](https://github.
 - 📡 ¿No programas? [Reporta un enlace real](https://github.com/Joaquincuevas/ridgehop/issues/new?template=field_data.yml) o agrega un JSON como en la
   [guía de reportes de campo](docs/field-reports.md): es el dato más valioso para calibrar. Los nodos de MeshChile sirven.
   El [dataset](data/field-reports) parte con una campaña de medición pública en Funchal (Madeira) y un récord de Meshtastic.
+  Explora 18 casos regionales, con la fuente de cada coordenada, en [`docs/atlas/cases.yaml`](docs/atlas/cases.yaml).
 - 🗺️ [ROADMAP.md](ROADMAP.md) · [CONTRIBUTING.md](CONTRIBUTING.md) (en inglés; de cero a tu primer PR en 15 minutos, [medido](docs/launch/runs/2026-12-11-first-pr-walkthrough.txt)) ·
   [Discussions](https://github.com/Joaquincuevas/ridgehop/discussions)
 

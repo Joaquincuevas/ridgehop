@@ -35,6 +35,7 @@ Want to help with something here? Comment on the issue. Items marked 🟢 are go
 - [x] First public field reports: 15 links from the Funchal (Madeira) LoRa campaign and one Meshtastic record; more regions wanted (#39)
 - [x] [Accuracy report](docs/accuracy-report.md) on the field reports, regenerated nightly on real terrain (preliminary until 30 independent sites)
 - [x] Link atlas generator (`scripts/build_atlas.py`) that rebuilds the site from `docs/atlas/cases.yaml` (#42)
+- [x] 18 regional atlas cases (CL, US, EU, ANZ, BR, IN) with saved runs (#42)
 
 ## Contributor experience
 

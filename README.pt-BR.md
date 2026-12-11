@@ -51,6 +51,7 @@ contam** (use o modelo [Add your region](https://github.com/Joaquincuevas/ridgeh
 - 📡 Não programa? [Relate um enlace real](https://github.com/Joaquincuevas/ridgehop/issues/new?template=field_data.yml) (posições, alturas, funcionou?) ou adicione um
   JSON como no [guia de relatos de campo](docs/field-reports.md): é o dado mais valioso para a calibração.
   O [dataset](data/field-reports) começa com uma campanha de medição pública no Funchal (Madeira) e um recorde do Meshtastic.
+  Veja 18 casos regionais, com a fonte de cada coordenada, em [`docs/atlas/cases.yaml`](docs/atlas/cases.yaml).
 - 🗺️ [ROADMAP.md](ROADMAP.md) · [CONTRIBUTING.md](CONTRIBUTING.md) (em inglês; do zero ao primeiro PR em 15 minutos, [medido](docs/launch/runs/2026-12-11-first-pr-walkthrough.txt)) ·
   [Discussions](https://github.com/Joaquincuevas/ridgehop/discussions)
 

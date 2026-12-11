@@ -53,6 +53,7 @@ and every contributor goes in the [table below](#contributors).
 - 📡 No code? [Report a real link](https://github.com/Joaquincuevas/ridgehop/issues/new?template=field_data.yml) (positions, heights, did it work?), or add one JSON
   file as in the [field report guide](docs/field-reports.md); it is the most valuable data for calibration.
   The [dataset](data/field-reports) starts with a public measurement campaign in Funchal (Madeira) and a Meshtastic record.
+  Browse 18 regional link cases, with the source of every coordinate, in [`docs/atlas/cases.yaml`](docs/atlas/cases.yaml).
 - 🗺️ [ROADMAP.md](ROADMAP.md) · [CONTRIBUTING.md](CONTRIBUTING.md) (zero to first PR in 15 minutes, [measured](docs/launch/runs/2026-12-11-first-pr-walkthrough.txt)) ·
   [Discussions](https://github.com/Joaquincuevas/ridgehop/discussions)
 
