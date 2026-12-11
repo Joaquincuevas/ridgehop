@@ -83,6 +83,7 @@ quais nós ficam isolados e onde colocar o repetidor que une cada par de grupos.
 
 ```bash
 uvx ridgehop mesh examples/santiago-mesh.json --preset meshtastic/ANZ/LONG_FAST --kml malha.kml --png malha.png
+uvx ridgehop mesh examples/santiago-mesh.json --plan --max-new 3 --explain
 uvx --from 'ridgehop[meshtastic]' ridgehop mesh --port /dev/ttyUSB0   # lê as posições do seu próprio rádio
 ```
 
@@ -99,11 +100,11 @@ num notebook ([execução](docs/launch/runs/v0.2.0-mesh-benchmark-50.json)). Age
 
 | Tool | O que responde |
 |---|---|
-| `link_check(a, b, preset \| freq_mhz, tx_power_dbm, antenna_gain_a_dbi, antenna_gain_b_dbi, cable_loss_db, sensitivity_dbm, height_a_m, height_b_m)` | A alcança B? Veredito (`reachable` com margem ≥ 10 dB, `marginal` entre 0 e 10 dB, `unreachable`), margem, perda de percurso ITM, potência recebida, desobstrução da 1.ª zona de Fresnel e cada obstrução (distância, altura acima da linha). O preset dá os valores padrão; parâmetros explícitos os substituem. |
-| `suggest_repeater(a, b, preset, search_radius_km?, max_repeaters?)` | Procura pontos altos em volta do trajeto e ordena os locais para repetidor pelo salto mais fraco dos dois (A→R, R→B). Com `max_repeaters` entre 2 e 4, também monta uma cadeia de repetidores: a menor quantidade que fecha o enlace, salto a salto. |
+| `link_check(a, b, preset \| freq_mhz, tx_power_dbm, antenna_gain_a_dbi, antenna_gain_b_dbi, cable_loss_db, sensitivity_dbm, height_a_m, height_b_m, clutter?)` | A alcança B? Veredito (`reachable` ≥ 10 dB, `marginal` 0–10 dB, `unreachable`), margem, perda ITM, potência recebida, Fresnel, obstruções e perda experimental por vegetação/construções com ESA WorldCover (`clutter=True`, CC BY 4.0, desativada por padrão). |
+| `suggest_repeater(a, b, preset, search_radius_km?, max_repeaters?, candidates?)` | Procura pontos altos e visíveis em volta do trajeto (ou avalia `candidates` explícitos com `height_m` e `name` por local) e ordena pelo salto mais fraco (A→R, R→B). Com `max_repeaters` entre 2 e 4, monta uma cadeia que maximiza o pior salto ([benchmark](docs/launch/runs/repeater-chain-benchmark.json)). |
 | `coverage(point, radius_km, preset, height_m)` | Varredura radial com ITM: área por faixa de margem, ponto alcançável mais distante, um arquivo GeoJSON (um MultiPolygon por faixa) e uma sobreposição PNG transparente opcional. 10 km em ~1 s. |
 | `elevation_profile(a, b, samples)` | Perfil do terreno entre dois pontos. |
-| `mesh_check(nodes, preset, find_repeaters?, export?)` | Todos os enlaces entre os seus nós (veredito e margem), os grupos que se comunicam, os nós isolados e o repetidor que une cada par de grupos; GeoJSON/KML/PNG opcional. |
+| `mesh_check(nodes, preset, find_repeaters?, plan_new?, explain?, export?)` | Todos os enlaces entre os seus nós (veredito e margem), grupos conectados, nós isolados, repetidores entre grupos e sugestão dos próximos nós (`plan_new`, `explain`) maximizando conectividade e cobertura; GeoJSON/KML/PNG opcional. Perfis de terreno vetorizados e em cache simétrico escalam para 50 / 200 / 500 nós em 0,53 s / 8,42 s / 56,03 s a frio e 0,39 s / 6,50 s / 41,57 s a quente ([benchmark](docs/launch/runs/mesh-scale-benchmark.json)). |
 | `list_presets(filter?)` | Nomes de presets para o parâmetro `preset`. Sem filtro: só os nomes, agrupados por família; com filtro (substring, p. ex. `EU_868`): frequência, largura de banda, spreading factor e sensibilidade de cada resultado. |
 
 Os pontos são `{"lat": …, "lon": …}` (WGS84).
@@ -168,6 +169,15 @@ De um checkout, use `"args": ["--from", "/path/to/ridgehop", "ridgehop"]`.
 A primeira consulta numa área nova baixa um tile de terreno de ~40 MB (1°×1°) para `~/.cache/ridgehop` (dá para mudar
 com `RIDGEHOP_CACHE`). Os arquivos GeoJSON/PNG de cobertura vão para `~/.cache/ridgehop/coverage/`.
 
+**Uso offline em campo e gestão de cache:**
+
+```bash
+uvx ridgehop tiles fetch --around -33.45,-70.65 --radius 50   # pré-baixa tiles antes de ir a campo
+uvx ridgehop check -33.4261,-70.6106 -33.3497,-70.5178 --offline   # ou RIDGEHOP_OFFLINE=1
+uvx ridgehop tiles list                                      # listar tiles em cache e espaço usado
+uvx ridgehop tiles clear [--older-than 30]                   # limpar cache total ou por idade
+```
+
 ## No que é diferente
 
 O ridgehop se chamava **lorascope** antes do primeiro release. Foi renomeado para não ser confundido com dois projetos
@@ -210,8 +220,8 @@ Conferido com os três recordes terra-terra da página oficial
   árvores entram com resolução de 30 m, mas prédios individuais, perda por vegetação e interferência não são modelados.
 - O limite de 10 dB para `reachable` é uma regra prática, não uma calibração
   ([#25](https://github.com/Joaquincuevas/ridgehop/issues/25)).
-- O `suggest_repeater` encadeia no máximo 4 repetidores (`max_repeaters`), e todos os locais candidatos usam a mesma
-  altura de antena ([#15](https://github.com/Joaquincuevas/ridgehop/issues/15)).
+- O `suggest_repeater` encadeia no máximo 4 repetidores (`max_repeaters`). Os locais que ele encontra sozinho usam
+  `repeater_height_m`; passe `candidates` para dar a cada local a sua própria altura.
 
 Trate o resultado como uma previsão e confirme com um teste de alcance.
 
@@ -271,6 +281,12 @@ Comece por uma [good first issue](https://github.com/Joaquincuevas/ridgehop/labe
   (TRIZ, Kepner-Tregoe, ACH, SPC…) como ferramentas que calculam, para desenvolvedores e agentes de IA.
 - [**esp32-iot-kit**](https://github.com/Joaquincuevas/esp32-iot-kit): telemetria de ESP32 + DHT22 via MQTT para
   InfluxDB e Grafana, com o servidor num único comando `docker compose`.
+
+## Registros e diretórios
+
+Os manifestos alinhados estão em [`server.json`](server.json) (Official MCP Registry),
+[`smithery.yaml`](smithery.yaml) e [`glama.json`](glama.json), com entradas prontas para diretórios em
+[`docs/registries.md`](docs/registries.md).
 
 ## Atribuição e licenças
 

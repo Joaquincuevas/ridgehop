@@ -84,6 +84,7 @@ isolated, and the repeater site that would join each pair of groups.
 
 ```bash
 uvx ridgehop mesh examples/santiago-mesh.json --preset meshtastic/ANZ/LONG_FAST --kml mesh.kml --png mesh.png
+uvx ridgehop mesh examples/santiago-mesh.json --plan --max-new 3 --explain
 uvx --from 'ridgehop[meshtastic]' ridgehop mesh --port /dev/ttyUSB0   # read the node positions from your own radio
 ```
 
@@ -102,11 +103,11 @@ verdict. Up to 50 nodes by default; 50 nodes (1,225 links) took about 1 s on a l
 
 | Tool | What it answers |
 |---|---|
-| `link_check(a, b, preset \| freq_mhz, tx_power_dbm, antenna_gain_a_dbi, antenna_gain_b_dbi, cable_loss_db, sensitivity_dbm, height_a_m, height_b_m)` | Does A reach B? Verdict (`reachable` ≥ 10 dB margin, `marginal` 0–10 dB, `unreachable`), margin, ITM path loss, received power, first Fresnel zone clearance and every obstruction (distance, height above the line). The preset gives defaults; explicit parameters override them. |
-| `suggest_repeater(a, b, preset, search_radius_km?, max_repeaters?)` | Searches high points around the path and ranks repeater sites by the weaker of the two hops (A→R, R→B). With `max_repeaters` 2–4 it also plans a relay chain: the fewest repeaters that close the link, hop by hop. |
+| `link_check(a, b, preset \| freq_mhz, tx_power_dbm, antenna_gain_a_dbi, antenna_gain_b_dbi, cable_loss_db, sensitivity_dbm, height_a_m, height_b_m, clutter?)` | Does A reach B? Verdict (`reachable` ≥ 10 dB margin, `marginal` 0–10 dB, `unreachable`), margin, ITM path loss, received power, first Fresnel zone clearance, obstructions, and optional experimental ESA WorldCover clutter loss (`clutter=True`, off by default). |
+| `suggest_repeater(a, b, preset, search_radius_km?, max_repeaters?, candidates?)` | Searches high, visible points around the path (or scores explicit `candidates` with per-site `height_m` and `name`) and ranks repeater sites by the weaker of the two hops (A→R, R→B). With `max_repeaters` 2–4 it plans a relay chain maximising the weakest hop ([benchmark](docs/launch/runs/repeater-chain-benchmark.json)). |
 | `coverage(point, radius_km, preset, height_m)` | Radial ITM sweep: area per margin band, farthest reachable point, a GeoJSON file (one MultiPolygon per band), optional KML and an optional transparent PNG overlay. 10 km in ~1 s. |
 | `elevation_profile(a, b, samples)` | Terrain profile between two points. |
-| `mesh_check(nodes, preset, find_repeaters?, export?)` | Every link between your nodes (verdict and margin), the groups that can talk, isolated nodes and the repeater that joins each pair of groups; optional GeoJSON/KML/PNG. |
+| `mesh_check(nodes, preset, find_repeaters?, plan_new?, explain?, export?)` | Every link between your nodes (verdict and margin), connected groups, isolated nodes, repeaters joining groups, and optional next-node placement (`plan_new`, `explain`) maximising connectivity and covered area; optional GeoJSON/KML/PNG. Vectorized, symmetrically cached terrain profiles scale to 50 / 200 / 500 nodes in 0.53 s / 8.42 s / 56.03 s cold and 0.39 s / 6.50 s / 41.57 s warm ([benchmark](docs/launch/runs/mesh-scale-benchmark.json)). |
 | `list_presets(filter?)` | Preset names for the `preset` parameter. No filter: names only, grouped by family; with a filter (substring, e.g. `EU_868`): frequency, bandwidth, spreading factor and sensitivity of each match. |
 
 Points are `{"lat": …, "lon": …}` (WGS84).
@@ -170,6 +171,15 @@ From a checkout, use `"args": ["--from", "/path/to/ridgehop", "ridgehop"]`.
 The first query in a new area downloads one ~40 MB terrain tile (1°×1°) to `~/.cache/ridgehop`
 (override with `RIDGEHOP_CACHE`). Coverage GeoJSON/PNG files go to `~/.cache/ridgehop/coverage/`.
 
+**Offline field use & cache management:**
+
+```bash
+uvx ridgehop tiles fetch --around -33.45,-70.65 --radius 50   # pre-download tiles before going offline
+uvx ridgehop check -33.4261,-70.6106 -33.3497,-70.5178 --offline   # or RIDGEHOP_OFFLINE=1
+uvx ridgehop tiles list                                      # inspect cached tiles and disk usage
+uvx ridgehop tiles clear [--older-than 30]                   # prune or empty the tile cache
+```
+
 ## How it differs
 
 ridgehop was called **lorascope** before its first release. It was renamed so it wouldn't be confused with two
@@ -212,8 +222,8 @@ Checked on the three ground-to-ground records in Meshtastic's official
   canopy are included at 30 m resolution, while individual buildings, foliage loss and interference are not modeled.
 - The 10 dB `reachable` threshold is a rule of thumb, not a calibration
   ([#25](https://github.com/Joaquincuevas/ridgehop/issues/25)).
-- `suggest_repeater` chains at most 4 repeaters (`max_repeaters`), and every candidate site uses the same antenna
-  height ([#15](https://github.com/Joaquincuevas/ridgehop/issues/15)).
+- `suggest_repeater` chains at most 4 repeaters (`max_repeaters`). Sites it finds on its own all use
+  `repeater_height_m`; pass `candidates` to give each site its own height.
 
 Treat the output as a prediction and confirm with a range test.
 
@@ -274,12 +284,21 @@ Every kind of help gets a row: code, docs, data, translations, ideas and bug rep
 - [**esp32-iot-kit**](https://github.com/Joaquincuevas/esp32-iot-kit): ESP32 + DHT22 telemetry over MQTT into
   InfluxDB and Grafana, with the server stack in one `docker compose` command.
 
+## Registries
+
+Aligned MCP registry manifests live in [`server.json`](server.json) (Official MCP Registry),
+[`smithery.yaml`](smithery.yaml), and [`glama.json`](glama.json), with ready-to-submit directory entries in
+[`docs/registries.md`](docs/registries.md).
+
 ## Attribution and licenses
 
 - **ridgehop:** MIT ([LICENSE](LICENSE)).
 - **Terrain:** Copernicus DEM GLO-30. *© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided
   under COPERNICUS by the European Union and ESA; all rights reserved.* Read at runtime from
   [AWS Open Data](https://registry.opendata.aws/copernicus-dem/); ridgehop does not redistribute terrain data.
+- **Land cover (experimental, opt-in):** ESA WorldCover 10 m 2021 v200. *© ESA WorldCover project 2021 / Contains
+  modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium* (CC BY 4.0). Read at runtime from
+  [AWS Open Data](https://registry.opendata.aws/esa-worldcover/) only when `clutter=True`.
 - **Propagation model:** the Irregular Terrain Model (Longley-Rice) by NTIA/ITS. At runtime ridgehop uses
   [itmlogic](https://github.com/edwardoughton/itmlogic) (MIT). The [NTIA reference code](https://github.com/NTIA/itm)
   (a U.S. Government work) and SPLAT! (GPL) are compiled only locally by `tests/reference/` to validate results;

@@ -142,3 +142,19 @@ def test_profile_default_spacing_matches_dem():
     assert 25 <= p["step_m"] <= 35
     assert len(p["elevation_m"]) == len(p["lats"])
     assert np.argmax(p["elevation_m"]) >= len(p["elevation_m"]) - 3  # el Manquehue es el extremo más alto
+
+
+def test_profiles_batch_matches_single_profile(monkeypatch):
+    def hill(lats, lons):
+        return 100.0 + 50.0 * np.sin(np.asarray(lats) * 10.0) + 30.0 * np.cos(np.asarray(lons) * 10.0)
+
+    monkeypatch.setattr(terrain, "elevation", hill)
+    pairs = [((0.0, 0.0), (0.05, 0.03)), ((0.02, -0.04), (-0.01, 0.02))]
+    batched = terrain.profiles_batch(pairs)
+    assert terrain.profiles_batch([]) == []
+    assert len(batched) == len(pairs)
+    for (a, b), bp in zip(pairs, batched, strict=True):
+        sp = terrain.profile(a, b)
+        assert bp["distance_m"] == pytest.approx(sp["distance_m"])
+        assert bp["step_m"] == pytest.approx(sp["step_m"])
+        np.testing.assert_allclose(bp["elevation_m"], sp["elevation_m"])
