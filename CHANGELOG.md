@@ -8,6 +8,9 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 ### Added
 - Stable top-level Python library API (`import ridgehop`: `check_link`, `suggest_repeater`, `coverage`, `mesh`),
   auto-generated API reference (`mkdocstrings`), and 3 Colab-ready notebooks in `notebooks/`.
+- `ridgehop presets --details`: frequency, SF, bandwidth, TX power and sensitivity per preset (#91, @maoji-y).
+- GLO-30 vs SRTM terrain-source comparison in `docs/accuracy.md`, with a reproducible script (#144, @flaviomartil).
+- The bug report form asks for the `ridgehop --version` output (#145, @sharvilshimpi27-gif).
 - `list_presets` MCP tool to discover preset names (#90, @ktwu1997).
 - `link_check` accepts `cable_loss_db` and `sensitivity_dbm` overrides (#89, @ktwu1997).
 - `--no-color` flag on every CLI subcommand (#88, @ktwu1997).
