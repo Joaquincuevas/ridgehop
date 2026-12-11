@@ -39,6 +39,7 @@ def _broken(tmp_path, change) -> list[str]:
         (lambda r: r["radio"].update(preset="nope/XX/FAST"), "radio.preset"),
         (lambda r: r.update(date="2023-13-01"), "date"),
         (lambda r: r.update(comment="copied text"), "Additional properties"),
+        (lambda r: r["source"].pop("url"), "'url' is a required property"),
     ],
 )
 def test_rejects(tmp_path, change, msg):
@@ -49,3 +50,18 @@ def test_invalid_json(tmp_path):
     shutil.copy(DATA / reports.SCHEMA, tmp_path)
     (tmp_path / "bad.json").write_text("{")
     assert reports.load(tmp_path)[1][0].startswith("bad: invalid JSON")
+
+
+def test_nan_is_not_json(tmp_path):
+    shutil.copy(DATA / reports.SCHEMA, tmp_path)
+    text = (DATA / f"{EXAMPLE}.json").read_text().replace('"lat": 50.21014', '"lat": NaN')
+    (tmp_path / f"{EXAMPLE}.json").write_text(text)
+    assert "invalid JSON" in reports.load(tmp_path)[1][0]
+
+
+def test_own_measurement_needs_no_url_and_no_schema_copy(tmp_path):
+    rep = json.loads((DATA / f"{EXAMPLE}.json").read_text())
+    rep["source"] = {"license": "own-measurement"}
+    (tmp_path / f"{EXAMPLE}.json").write_text(json.dumps(rep))
+    ok, errs = reports.load(tmp_path / f"{EXAMPLE}.json")
+    assert errs == [] and len(ok) == 1
