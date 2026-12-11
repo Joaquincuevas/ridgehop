@@ -110,7 +110,21 @@ def link_check(
         height_b_m=height_b_m,
     )
     if html:
-        key = f"{a.lat},{a.lon}|{b.lat},{b.lon}|{res['radio']['preset']}|{height_a_m}|{height_b_m}"
+        key = json.dumps(
+            {
+                "a": (a.lat, a.lon),
+                "b": (b.lat, b.lon),
+                "preset": res["radio"]["preset"],
+                "tx_power_dbm": tx_power_dbm,
+                "antenna_gain_a_dbi": antenna_gain_a_dbi,
+                "antenna_gain_b_dbi": antenna_gain_b_dbi,
+                "cable_loss_db": cable_loss_db,
+                "sensitivity_dbm": sensitivity_dbm,
+                "height_a_m": height_a_m,
+                "height_b_m": height_b_m,
+            },
+            sort_keys=True,
+        )
         path = viewer.write_html(
             viewer.render_check((a.lat, a.lon), (b.lat, b.lon), res), viewer.default_html_path("check", key)
         )
@@ -162,7 +176,20 @@ def suggest_repeater(
         max_repeaters=max_repeaters,
     )
     if html:
-        key = f"{a.lat},{a.lon}|{b.lat},{b.lon}|{res['radio']['preset']}|{max_repeaters}|{search_radius_km}"
+        key = json.dumps(
+            {
+                "a": (a.lat, a.lon),
+                "b": (b.lat, b.lon),
+                "preset": res["radio"]["preset"],
+                "search_radius_km": search_radius_km,
+                "height_a_m": height_a_m,
+                "height_b_m": height_b_m,
+                "repeater_height_m": repeater_height_m,
+                "max_results": max_results,
+                "max_repeaters": max_repeaters,
+            },
+            sort_keys=True,
+        )
         path = viewer.write_html(
             viewer.render_repeater((a.lat, a.lon), (b.lat, b.lon), res), viewer.default_html_path("repeater", key)
         )
@@ -207,7 +234,17 @@ def coverage(
         kml=kml,
     )
     if html:
-        key = f"{point.lat},{point.lon}|{radius_km}|{res['radio']['preset']}|{height_m}|{rx_height_m}"
+        key = json.dumps(
+            {
+                "point": (point.lat, point.lon),
+                "radius_km": radius_km,
+                "preset": res["radio"]["preset"],
+                "height_m": height_m,
+                "rx_height_m": rx_height_m,
+                "radials": radials,
+            },
+            sort_keys=True,
+        )
         path = viewer.write_html(
             viewer.render_coverage((point.lat, point.lon), res), viewer.default_html_path("coverage", key)
         )
@@ -264,7 +301,10 @@ def mesh_check(
             "png": {"path": str(png), "bounds": mesh.render_png(res, png)},
         }
     if html:
-        key = "|".join(f"{n.name}:{n.lat},{n.lon}" for n in nodes) + f"|{preset}"
+        key = json.dumps(
+            {"nodes": [n.model_dump() for n in nodes], "preset": preset, "find_repeaters": find_repeaters},
+            sort_keys=True,
+        )
         path = viewer.write_html(viewer.render_mesh(res), viewer.default_html_path("mesh", key))
         res["html_path"] = str(path)
     return res
