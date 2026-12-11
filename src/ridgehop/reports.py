@@ -8,6 +8,7 @@ import jsonschema
 from ridgehop import radio
 
 SCHEMA = "schema.json"
+DATASET = Path(__file__).resolve().parent.parent.parent / "data" / "field-reports"
 
 
 def files(path: str | Path) -> list[Path]:
@@ -21,7 +22,8 @@ def files(path: str | Path) -> list[Path]:
 
 def validator(path: str | Path) -> jsonschema.Draft202012Validator:
     p = Path(path)
-    schema = json.loads(((p if p.is_dir() else p.parent) / SCHEMA).read_text(encoding="utf-8"))
+    here = (p if p.is_dir() else p.parent) / SCHEMA
+    schema = json.loads((here if here.is_file() else DATASET / SCHEMA).read_text(encoding="utf-8"))
     return jsonschema.Draft202012Validator(schema, format_checker=jsonschema.FormatChecker())
 
 
@@ -48,14 +50,18 @@ def check(rep: dict, name: str, v: jsonschema.Draft202012Validator) -> list[str]
     return errs
 
 
+def _reject(name: str):
+    raise ValueError(f"{name} is not valid JSON")
+
+
 def load(path: str | Path) -> tuple[list[dict], list[str]]:
     """Valid reports and the error messages for the invalid ones, from a directory or a single file."""
     v = validator(path)
     reps, errs = [], []
     for f in files(path):
         try:
-            rep = json.loads(f.read_text(encoding="utf-8"))
-        except json.JSONDecodeError as e:
+            rep = json.loads(f.read_text(encoding="utf-8"), parse_constant=_reject)
+        except (json.JSONDecodeError, ValueError) as e:
             errs.append(f"{f.stem}: invalid JSON: {e}")
             continue
         found = check(rep, f.stem, v)
