@@ -145,13 +145,24 @@ def summarize(rows: list[dict], n_independent: int) -> dict:
     }
 
 
+def _round(x, digits: int = 6):
+    """Round floats so the committed run does not change with CPU-level float noise."""
+    if isinstance(x, float):
+        return round(x, digits)
+    if isinstance(x, dict):
+        return {k: _round(v, digits) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return type(x)(_round(v, digits) for v in x)
+    return x
+
+
 def run(path: str | Path, profile=terrain.profile) -> dict:
     reps, errs = reports.load(path)
     if errs:
         raise ValueError("invalid field reports:\n" + "\n".join(errs))
     if not reps:
         raise ValueError(f"no field reports in {path}")
-    return summarize([predict(rep, profile) for rep in reps], independent(reps))
+    return _round(summarize([predict(rep, profile) for rep in reps], independent(reps)))
 
 
 def pct(x: dict) -> str:
