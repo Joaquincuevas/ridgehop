@@ -38,7 +38,7 @@ def report(g: str, row: list[str]) -> dict:
     rssi = [x for x in map(number, row[6:14]) if x is not None]
     snr = [x for x in map(number, row[14:22]) if x is not None]
     d, m, y = row[1][:10].split("/")
-    obs = {"worked": bool(rssi), "direction": "b_to_a", "packets_sent": 8, "packets_received": len(rssi)}
+    obs = {"worked": bool(rssi), "direction": "both", "packets_sent": 8, "packets_received": len(rssi)}
     if rssi:
         obs |= {"rssi_dbm": statistics.median(rssi), "snr_db": statistics.median(snr)}
     return {
@@ -56,7 +56,11 @@ def report(g: str, row: list[str]) -> dict:
         },
         "observed": obs,
         "source": SOURCE,
-        "notes": "SF12, 125 kHz, CR 4/5, 14 dBm, 1 dBi antennas. RSSI and SNR are medians of the received packets.",
+        "notes": (
+            "SF12, 125 kHz, CR 4/5, 14 dBm, 1 dBi antennas. Each sample is an uplink and the gateway's reply; "
+            "both logs have gaps in the same places, so a sample counts only when both arrived. "
+            "RSSI and SNR are uplink medians."
+        ),
     }
 
 
