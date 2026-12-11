@@ -27,8 +27,8 @@ Paste these into GitHub's saved replies (Settings → Saved replies) or copy the
 **Claiming an issue**
 > It's yours, @user! 🎉 I've assigned it to you. If you get stuck, ask here or in Discussions; draft PRs are welcome early. If plans change, just say so and I'll unassign it, no problem.
 
-**Stale claim (after 14 days of silence)**
-> Hi @user, are you still working on this? No pressure. If I don't hear back in 7 days I'll unassign it so someone else can pick it up, and you're welcome to reclaim it later.
+**Stale claim**: no reply needed. `.github/workflows/claims.yml` unassigns claims after 14 days without activity
+and leaves a friendly comment; it also assigns whoever comments "I'd like to take this" on a free issue.
 
 **Duplicate**
 > Thanks! This is tracked in #N, so I'll close this one. Please add any extra details there.
