@@ -76,7 +76,7 @@ def _popup(title: str, rows: dict[str, str]) -> str:
 
 
 def _mk(pt, label: str, kind: str, title: str, rows: dict[str, str]) -> dict:
-    return {"lat": pt[0], "lon": pt[1], "label": label, "kind": kind, "popup": _popup(title, rows)}
+    return {"lat": pt[0], "lon": pt[1], "label": html.escape(label), "kind": kind, "popup": _popup(title, rows)}
 
 
 def _ln(a, b, verdict: str, margin, dist, dashed: bool, title: str, rows: dict[str, str]) -> dict:
@@ -294,7 +294,8 @@ def render_repeater(a, b, result: dict, prof: dict | None = None, *, tiles: str 
 def render_mesh(result: dict, *, tiles: str | None = None) -> str:
     """Build an interactive HTML map for a mesh_check result."""
     pos = {nd["name"]: (nd["lat"], nd["lon"]) for nd in result["nodes"]}
-    n0, r0 = result["nodes"][0], next(iter(result["radio"].values()))
+    n0 = result["nodes"][0]
+    r0 = result["radio"].get(n0.get("preset"), next(iter(result["radio"].values())))
     sp_url = export.site_planner_url((n0["lat"], n0["lon"]), r0, n0["height_m"], 2.0, 25, n0["name"])
     markers = [
         _mk(
