@@ -8,14 +8,35 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 ### Added
 - Stable top-level Python library API (`import ridgehop`: `check_link`, `suggest_repeater`, `coverage`, `mesh`),
   auto-generated API reference (`mkdocstrings`), and 3 Colab-ready notebooks in `notebooks/`.
+- Offline property tests (`tests/test_properties.py`) covering link reciprocity/symmetry and antenna-height monotonicity, plus regression pins against the `docs/accuracy.md` results table (`tests/test_accuracy.py`).
+- Reproducible 1280×640 repository social preview image (`docs/assets/social-preview.png` via `scripts/build_repo_social.py`) and "Add your region" issue form (`.github/ISSUE_TEMPLATE/add_region.yml`) pointing to `docs/atlas/cases.yaml`.
 - `ridgehop presets --details`: frequency, SF, bandwidth, TX power and sensitivity per preset (#91, @maoji-y).
 - GLO-30 vs SRTM terrain-source comparison in `docs/accuracy.md`, with a reproducible script (#144, @flaviomartil).
 - The bug report form asks for the `ridgehop --version` output (#145, @sharvilshimpi27-gif).
 - `list_presets` MCP tool to discover preset names (#90, @ktwu1997).
+- CONTRIBUTING: zero to first PR in 15 minutes, with a step budget and `scripts/first_pr_walkthrough.sh`, which
+  times the commands from a clean clone (16 s measured, [run log](docs/launch/runs/2026-12-11-first-pr-walkthrough.txt)).
 - `link_check` accepts `cable_loss_db` and `sensitivity_dbm` overrides (#89, @ktwu1997).
+- PR templates for presets, atlas cases, field reports and translations, listed in CONTRIBUTING with the label each
+  one gets.
 - `--no-color` flag on every CLI subcommand (#88, @ktwu1997).
+- Claims workflow: "I'd like to take this" assigns a free issue; claims with no activity for 14 days are released.
+  The welcome message for first issues and PRs now points to CONTRIBUTING. Uses only `GITHUB_TOKEN`.
 - `mesh` accepts `latitude`, `longitude` and `lng` as coordinate aliases in CSV and JSON (#87, @TheNinoDev).
 - LoRaWAN US915 presets, uplink DR0–DR4 (#86, @mir-ashiq).
+- Contributors table: @suirindo (ideas: the Madeira measurement campaign for calibration, #25) and @upasanaraut07
+  (bug: claims were not assigned automatically, #61). A test checks that everyone named here has a row in the three
+  READMEs and that the badge count matches.
+- Weekly report in a pinned issue, updated every Monday by `.github/workflows/weekly-report.yml` with only
+  `GITHUB_TOKEN`: `scripts/weekly_report.sh` now also lists open PRs, time to first review, unanswered issues (bot
+  replies don't count) and good first issues missing a section.
+
+### Contributors
+@ktwu1997, @TheNinoDev, @mir-ashiq, @flaviomartil, @sharvilshimpi27-gif, @suirindo, @upasanaraut07
+
+### Changed
+- ROADMAP marks v0.1 and v0.2 as done and lists what is in `main` but not released yet; the READMEs no longer
+  say multi-hop chains are planned (they shipped in v0.1).
 
 ## [0.2.0] - 2026-12-07
 
@@ -32,6 +53,9 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ### Fixed
 - Terrain sampling interpolates across tile boundaries instead of clamping to the edge pixel (#75, @maoji-y).
+
+### Contributors
+@Joaquincuevas, @maoji-y
 
 ## [0.1.0] - 2026-12-05
 

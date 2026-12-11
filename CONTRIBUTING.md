@@ -4,21 +4,35 @@ Thanks for helping! ridgehop answers "will this LoRa link reach, and if not, whe
 a real propagation model. Code, docs, translations, presets and **field measurements** all count, and every kind of
 contribution goes in the contributors table in the README.
 
-## From zero to your first PR (~15 minutes)
+## From zero to your first PR in 15 minutes
+
+The commands below take **16 seconds** on a machine with nothing installed (measured from a clean clone with an empty
+home directory: [run log](docs/launch/runs/2026-12-11-first-pr-walkthrough.txt), re-run it with
+`scripts/first_pr_walkthrough.sh`). The rest of the 15 minutes is for you: reading the issue and making the change.
+Downloads are about 350 MB the first time (Python and the dependencies), so a slow connection adds a few minutes.
+
+| Step | What you do | Budget |
+|---|---|---|
+| 1 | Pick an issue and claim it | 3 min |
+| 2 | Fork, clone, `uv sync` | 2 min |
+| 3 | Run the offline tests | 1 min |
+| 4 | Make the change and run the checks | 7 min |
+| 5 | Push and open the PR | 2 min |
 
 1. **Pick an issue.** Browse [good first issues](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue).
-   Each one lists the files to touch, acceptance criteria and a hint. Comment *"I'd like to take this"* and it's
-   yours. No need to wait for an answer to start.
+   Each one lists the files to touch, acceptance criteria, a hint and an estimated time. Comment *"I'd like to take
+   this"* and it's yours. No need to wait for an answer to start.
 2. **Get a dev environment.** Pick one:
    - **Codespaces / devcontainer (nothing to install):**
      [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Joaquincuevas/ridgehop?quickstart=1)
      The container installs [uv](https://docs.astral.sh/uv/) and the dependencies, then runs the offline tests.
-   - **Local:** install uv, then
+   - **Local:** fork the repo on GitHub (or `gh repo fork Joaquincuevas/ridgehop --clone`), then
      ```bash
-     git clone https://github.com/<you>/ridgehop && cd ridgehop   # your fork
-     uv sync
+     curl -LsSf https://astral.sh/uv/install.sh | sh                # skip if you already have uv
+     git clone https://github.com/<you>/ridgehop && cd ridgehop     # your fork
+     uv sync                                                         # also downloads Python if you need it
      ```
-     Optional: To automatically run Ruff checks before each commit, install the pre-commit hooks:
+     Optional: to run Ruff before each commit, install the pre-commit hooks:
 
      ```bash
      uvx pre-commit install
@@ -26,17 +40,19 @@ contribution goes in the contributors table in the README.
 
 3. **Run the tests: one command.**
    ```bash
-   uv run pytest -m "not network"   # ~2 s, no downloads
+   uv run pytest -m "not network"   # ~6 s, no downloads
    uv run pytest                    # everything; the first run downloads ~80 MB of terrain to ~/.cache/ridgehop
    ```
-4. **Make the change** on a branch (`git switch -c fix/short-name`), add or adjust a test, then:
+4. **Make the change** on a branch (`git switch -c fix/short-name`), add or adjust a test, then run what CI runs:
    ```bash
-   uv run ruff check . && uv run ruff format .
+   uv run ruff check . && uv run ruff format --check . && uv run pytest -m "not network"
    uv run python scripts/smoke_stdio.py   # if a tool's inputs/outputs changed: runs the real MCP server over stdio
    ```
-5. **Open the PR.** Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`,
-   `test:`) and write `Closes #N` in the description. CI runs ruff, pytest on Python 3.10–3.13 and the stdio smoke
-   test. You'll get a review within 48 hours.
+   `uv run ruff format .` fixes the formatting for you.
+5. **Open the PR.** `git push -u origin fix/short-name`, then open the PR against `main`. Use
+   [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `test:`) and write
+   `Closes #N` in the description. CI runs ruff, pytest on Python 3.10–3.13 and the stdio smoke test. You'll get a
+   review within 48 hours.
 
 Stuck? Ask in the issue or in [Discussions → Q&A](https://github.com/Joaquincuevas/ridgehop/discussions/categories/q-a).
 Questions are contributions too.
@@ -80,6 +96,7 @@ server.py ── 6 tools: elevation_profile · link_check · suggest_repeater ·
 | new output format (KML, Site Planner link…) | `src/ridgehop/coverage.py` / `link.py` |
 | terrain sources or caching | `src/ridgehop/terrain.py`, `tests/test_terrain.py` |
 | docs, translations, examples | `README*.md`, `docs/` |
+| atlas case / field report | `docs/atlas/cases.yaml`, `data/field-reports/` |
 
 ## Not a coder? Very welcome
 
@@ -87,6 +104,19 @@ server.py ── 6 tools: elevation_profile · link_check · suggest_repeater ·
   Open an issue with the `field-data` label. This is the most valuable thing for calibrating ridgehop.
 - **Translations** of the README (Spanish exists; Portuguese and German are open issues).
 - **Preset checks.** Is your region right? Every value in `presets.yaml` cites a source you can verify.
+
+### PR templates
+
+The default template fits code changes. For the four kinds below, open the PR from GitHub's compare page and add
+`&template=<file>` to its URL, e.g.
+`https://github.com/Joaquincuevas/ridgehop/compare/main...you:your-branch?expand=1&template=preset.md`.
+
+| Your PR | Template | Label |
+|---|---|---|
+| a region or modem preset | [`preset.md`](.github/PULL_REQUEST_TEMPLATE/preset.md) | `region-preset` |
+| an atlas case | [`atlas-case.md`](.github/PULL_REQUEST_TEMPLATE/atlas-case.md) | `atlas-case` |
+| a field report | [`field-report.md`](.github/PULL_REQUEST_TEMPLATE/field-report.md) | `field-data` |
+| a translation | [`translation.md`](.github/PULL_REQUEST_TEMPLATE/translation.md) | `translation` |
 
 ## Ground rules
 
@@ -97,11 +127,16 @@ server.py ── 6 tools: elevation_profile · link_check · suggest_repeater ·
 - Tests that download terrain are marked `@pytest.mark.network`.
 - **Never write to stdout** from library code: the MCP server talks JSON-RPC over stdio. Log to stderr.
 - **No GPL code in the package.** SPLAT! is only compiled locally by the reference script.
+- **Claims.** Comment "I'd like to take this" (or `/claim`) on a free issue and it is assigned to you right away. A
+  claim with no activity for 14 days (no comment, no linked PR) is released so someone else can take it; you can
+  claim it again any time. An open PR that references the issue keeps the claim. See `scripts/claims.py`.
 
 ## Recognition
 
-Every merged contribution (code, docs, translations, data, bug reports with a reproduction) gets you in the
-[contributors table](README.md#contributors) via [all-contributors](https://allcontributors.org). Release notes thank
-every contributor by name.
+Every contribution gets you a row in the [contributors table](README.md#contributors) via
+[all-contributors](https://allcontributors.org): code, docs, data, translations, and also ideas and bug reports that
+shaped an issue or a fix, even without a PR. The CHANGELOG names the author of every change and each release lists
+everyone who helped. `tests/test_contributors.py` checks that everyone named in the CHANGELOG has a row in the three
+READMEs.
 
 By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
