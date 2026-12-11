@@ -1,16 +1,4 @@
-# Link atlas cases for scripts/build_atlas.py.
-# Adding a new entry here rebuilds the site automatically in GitHub Pages.
-#
-# Schema per entry:
-#   slug: unique URL slug (e.g. cl-providencia-lo-barnechea)
-#   name: human-readable link title
-#   region: region code (CL, US, EU, ANZ, BR, IN)
-#   a: [lat, lon]
-#   b: [lat, lon]
-#   preset: ridgehop preset name (e.g. meshtastic/ANZ/LONG_FAST)
-#   source: citation for coordinates or field report
-#   source_url: optional URL for the source
-#   height_a_m / height_b_m: optional antenna heights (default 2.0)
-#   reality: optional field outcome (worked, failed, untested)
-#   notes: optional short context shown on the case page
+# Link atlas cases for scripts/build_atlas.py. Editing this file rebuilds GitHub Pages automatically.
+# Required fields: slug, name, region (CL/US/EU/ANZ/BR/IN), a [lat, lon], b [lat, lon], preset, source.
+# Optional: source_url, height_a_m, height_b_m, freq_mhz, tx_power_dbm, antenna_gain_a_dbi, antenna_gain_b_dbi, reality, notes.
 cases: []

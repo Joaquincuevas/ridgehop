@@ -11,20 +11,19 @@ from typing import Any
 import numpy as np
 import yaml
 
-from ridgehop import coverage, link
+from ridgehop import coverage, link, terrain
 
 ROOT = Path(__file__).resolve().parents[1]
-REPO_BLOB = "https://github.com/Joaquincuevas/ridgehop/blob/main"
 VERDICT_RGBA = {
     "reachable": np.array([24, 152, 80, 255], dtype=np.uint8),
     "marginal": np.array([217, 138, 12, 255], dtype=np.uint8),
     "unreachable": np.array([204, 44, 44, 255], dtype=np.uint8),
 }
 REGION_NAMES = {
-    "CL": ("Chile", "Chile", "Chile"),
-    "US": ("United States & Canada", "Estados Unidos y Canadá", "Estados Unidos e Canadá"),
+    "CL": ("Chile",) * 3,
+    "US": ("US & Canada", "EE. UU. y Canadá", "EUA e Canadá"),
     "EU": ("Europe", "Europa", "Europa"),
-    "ANZ": ("Australia & New Zealand", "Australia y Nueva Zelanda", "Austrália e Nova Zelândia"),
+    "ANZ": ("Australia & NZ", "Australia y NZ", "Austrália e NZ"),
     "BR": ("Brazil", "Brasil", "Brasil"),
     "IN": ("India", "India", "Índia"),
 }
@@ -89,10 +88,39 @@ def cli_command(case: dict[str, Any]) -> str:
     return " ".join(parts + ["--json"])
 
 
+def _run_matches_case(case: dict[str, Any], run: dict[str, Any]) -> bool:
+    r, a = run.get("radio", {}), run.get("assumptions", {})
+    heights = a.get("heights_m", {})
+    if r.get("preset") != case["preset"]:
+        return False
+    if heights and (
+        abs(heights.get("a", 2.0) - case.get("height_a_m", 2.0)) > 1e-6
+        or abs(heights.get("b", 2.0) - case.get("height_b_m", 2.0)) > 1e-6
+    ):
+        return False
+    dist_km = terrain.great_circle(tuple(case["a"]), tuple(case["b"]), 2)[2] / 1000.0
+    bearing = terrain.bearing_deg(tuple(case["a"]), tuple(case["b"]))
+    if (
+        abs(float(run.get("distance_km", -1.0)) - dist_km) > 0.2
+        or abs(float(run.get("bearing_a_to_b_deg", -999.0)) - bearing) > 0.5
+    ):
+        return False
+    for k, rk in (
+        ("freq_mhz", "frequency_mhz"),
+        ("tx_power_dbm", "tx_power_dbm"),
+        ("sensitivity_dbm", "sensitivity_dbm"),
+    ):
+        if case.get(k) is not None and abs(float(r.get(rk, 0.0)) - float(case[k])) > 0.05:
+            return False
+    return True
+
+
 def resolve_run(case: dict[str, Any], runs_dir: Path, *, refresh: bool = False) -> tuple[dict[str, Any], Path]:
     run_path = runs_dir / f"{case['slug']}.json"
     if run_path.exists() and not refresh:
-        return json.loads(run_path.read_text(encoding="utf-8")), run_path
+        cached = json.loads(run_path.read_text(encoding="utf-8"))
+        if _run_matches_case(case, cached):
+            return cached, run_path
     kwargs = {k: case[k] for k in LINK_KEYS if case.get(k) is not None}
     res = link.link_check(tuple(case["a"]), tuple(case["b"]), case["preset"], **kwargs)
     runs_dir.mkdir(parents=True, exist_ok=True)
@@ -102,36 +130,30 @@ def resolve_run(case: dict[str, Any], runs_dir: Path, *, refresh: bool = False) 
 
 def write_geojson(case: dict[str, Any], run: dict[str, Any], path: Path) -> None:
     a, b = case["a"], case["b"]
-    props = {
-        "name": case["name"],
-        "region": case["region"],
-        "preset": case["preset"],
+    props = {k: case[k] for k in ("name", "region", "preset")}
+    props |= {
         "verdict": run["verdict"],
         "margin_db": round(run["margin_db"], 2),
         "distance_km": round(run["distance_km"], 2),
     }
-    fc = {
-        "type": "FeatureCollection",
-        "features": [
-            {
-                "type": "Feature",
-                "properties": props,
-                "geometry": {"type": "LineString", "coordinates": [[a[1], a[0]], [b[1], b[0]]]},
-            },
-            {
-                "type": "Feature",
-                "properties": {"name": "Site A", "elevation_m": round(run["elevation_a_m"], 1)},
-                "geometry": {"type": "Point", "coordinates": [a[1], a[0]]},
-            },
-            {
-                "type": "Feature",
-                "properties": {"name": "Site B", "elevation_m": round(run["elevation_b_m"], 1)},
-                "geometry": {"type": "Point", "coordinates": [b[1], b[0]]},
-            },
-        ],
-    }
+    pts = [("Site A", a, run["elevation_a_m"]), ("Site B", b, run["elevation_b_m"])]
+    feats = [
+        {
+            "type": "Feature",
+            "properties": props,
+            "geometry": {"type": "LineString", "coordinates": [[a[1], a[0]], [b[1], b[0]]]},
+        }
+    ]
+    feats += [
+        {
+            "type": "Feature",
+            "properties": {"name": n, "elevation_m": round(z, 1)},
+            "geometry": {"type": "Point", "coordinates": [p[1], p[0]]},
+        }
+        for n, p, z in pts
+    ]
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(fc, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps({"type": "FeatureCollection", "features": feats}, indent=2) + "\n", encoding="utf-8")
 
 
 def render_profile_png(run: dict[str, Any], path: Path, width: int = 720, height: int = 260) -> None:
@@ -161,8 +183,9 @@ def render_profile_png(run: dict[str, Any], path: Path, width: int = 720, height
         img[max(pad_y, y - 1) : min(height - pad_y, y + 2), x] = [71, 85, 105, 255]
 
     color = VERDICT_RGBA.get(run["verdict"], VERDICT_RGBA["marginal"])
-    x0, y0 = to_xy(0.0, float(run["elevation_a_m"]))
-    x1, y1 = to_xy(dist, float(run["elevation_b_m"]))
+    heights = run.get("assumptions", {}).get("heights_m", {})
+    x0, y0 = to_xy(0.0, float(run["elevation_a_m"]) + float(heights.get("a", 2.0)))
+    x1, y1 = to_xy(dist, float(run["elevation_b_m"]) + float(heights.get("b", 2.0)))
     for i in range(plot_w):
         t = i / max(plot_w - 1, 1)
         x, y = int(round(x0 + t * (x1 - x0))), int(round(y0 + t * (y1 - y0)))
@@ -197,7 +220,7 @@ def render_case_md(case: dict[str, Any], run: dict[str, Any], run_rel: str) -> s
         f"# Will it reach? {case['name']}\n\n"
         f'!!! {admon} "Verdict: {verdict.upper()} ({run["margin_db"]:+.1f} dB)"\n    {run["summary"]}\n\n'
         f"## Exact command\n\n```bash\n{cli_command(case)}\n```\n\n"
-        f"Saved JSON run: [`{run_rel}`]({REPO_BLOB}/{run_rel})\n\n"
+        f"Saved JSON run: [`{case['slug']}.json`](assets/{case['slug']}.json) (`{run_rel}`)\n\n"
         f"## Measured result\n\n| Metric | Value |\n|---|---|\n"
         f"| Region | `{case['region']}` |\n"
         f"| Preset | `{r['preset']}` ({r['frequency_mhz']:.3f} MHz, {r['tx_power_dbm']:g} dBm) |\n"
@@ -207,7 +230,8 @@ def render_case_md(case: dict[str, Any], run: dict[str, Any], run_rel: str) -> s
         f"| Received vs sensitivity | {run['received_power_dbm']:.1f} dBm vs {r['sensitivity_dbm']:.1f} dBm |\n"
         f"| Line of sight / Fresnel | {los} / {fresnel} |\n"
         f"| Site Planner | [Open in Meshtastic Site Planner]({run['site_planner_url']}) |\n{reality}"
-        f"\n## Profile and map data\n\n![Elevation clearance profile for {case['name']}](assets/{case['slug']}.png)\n\n"
+        f"\n## Profile and map data\n\n"
+        f"![Clearance summary (endpoints and obstructions) for {case['name']}](assets/{case['slug']}.png)\n\n"
         f"Download GeoJSON: [`{case['slug']}.geojson`](assets/{case['slug']}.geojson)\n{notes}\n"
         f"## Source and honesty notes\n\n"
         f"- **Source:** {src}\n"
@@ -248,13 +272,16 @@ def build_atlas(cases_yaml: Path, runs_dir: Path, site_dir: Path, *, refresh: bo
         run_rel = run_path.relative_to(ROOT).as_posix() if run_path.is_relative_to(ROOT) else run_path.as_posix()
         render_profile_png(run, assets_dir / f"{case['slug']}.png")
         write_geojson(case, run, assets_dir / f"{case['slug']}.geojson")
+        (assets_dir / f"{case['slug']}.json").write_text(
+            json.dumps(run, indent=2, default=float) + "\n", encoding="utf-8"
+        )
         (atlas_dir / f"{case['slug']}.md").write_text(render_case_md(case, run, run_rel), encoding="utf-8")
         entries.append((case, run))
-    for lang, out in [
+    for lang, out in (
         ("en", atlas_dir / "index.md"),
-        ("es", site_dir / "es" / "atlas" / "index.md"),
-        ("pt-BR", site_dir / "pt-BR" / "atlas" / "index.md"),
-    ]:
+        ("es", site_dir / "es/atlas/index.md"),
+        ("pt-BR", site_dir / "pt-BR/atlas/index.md"),
+    ):
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(render_index_md(lang, entries), encoding="utf-8")
     return len(entries)
