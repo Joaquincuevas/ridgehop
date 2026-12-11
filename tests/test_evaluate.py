@@ -83,6 +83,13 @@ def test_run_rounds_away_float_noise():
     assert ev._round({"a": [1.0000000001, (2.1234564999, 3)], "b": "x"}) == {"a": [1.0, (2.123456, 3)], "b": "x"}
 
 
+def test_rounded_margin_drives_verdict_and_confusion(flat_terrain, monkeypatch):
+    monkeypatch.setattr(ev.link, "evaluate", lambda *a: {"margin_db": 9.9999996, "verdict": "marginal"})
+    p = ev.predict(report("edge", (40.0, -3.0), (40.01, -3.0)))
+    assert p["margin_db"] == 10.0 and p["verdict"] == "reachable"
+    assert ev.confusion([p], 10.0)["tp"] == 1
+
+
 def test_run_rejects_invalid_reports(tmp_path):
     shutil.copy(DATA / "schema.json", tmp_path)
     with pytest.raises(ValueError, match="no field reports"):
