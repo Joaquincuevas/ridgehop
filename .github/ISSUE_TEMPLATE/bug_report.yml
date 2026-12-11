@@ -26,7 +26,8 @@ body:
     id: version
     attributes:
       label: ridgehop version / commit
-      placeholder: "0.1.0 or a commit hash"
+      description: Run `ridgehop --version` (or `uvx ridgehop --version`) and paste the output.
+      placeholder: ridgehop 0.2.0
     validations:
       required: true
   - type: input
