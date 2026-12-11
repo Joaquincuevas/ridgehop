@@ -26,6 +26,8 @@ markdown_extensions:
 nav:
   - Home: index.md
   - "Predicting LoRa range over real terrain with ITM": posts/itm-lora-range.md
+  - "Why the highest hill is not the best repeater site": posts/why-highest-hill-is-not-best-repeater.md
   - Español:
       - Inicio: es/index.md
       - "Predecir el alcance LoRa sobre terreno real con ITM": es/posts/itm-alcance-lora.md
+      - "Por qué el cerro más alto no es el mejor repetidor": es/posts/por-que-el-cerro-mas-alto-no-es-el-mejor-repetidor.md
