@@ -21,10 +21,7 @@
     "entry_point": "src/ridgehop/server.py",
     "mcp_config": {
       "command": "uv",
-      "args": ["run", "--directory", "${__dirname}", "ridgehop"],
-      "env": {
-        "RIDGEHOP_CACHE": "${user_config.cache_dir}"
-      }
+      "args": ["run", "--directory", "${__dirname}", "ridgehop"]
     }
   },
   "tools": [
@@ -39,14 +36,6 @@
     "platforms": ["darwin", "linux", "win32"],
     "runtimes": {
       "python": ">=3.10"
-    }
-  },
-  "user_config": {
-    "cache_dir": {
-      "type": "directory",
-      "title": "Terrain cache directory",
-      "description": "Directory for cached Copernicus GLO-30 tiles and coverage exports (defaults to ~/.cache/ridgehop).",
-      "required": false
     }
   },
   "keywords": ["lora", "meshtastic", "rf", "itm", "terrain", "radio", "mcp"],

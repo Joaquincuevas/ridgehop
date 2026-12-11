@@ -23,8 +23,7 @@ ATTRIBUTION = (
 
 
 def cache_dir() -> Path:
-    raw = os.environ.get("RIDGEHOP_CACHE", "").strip()
-    path = Path(os.path.expandvars(raw)).expanduser() if raw else Path.home() / ".cache" / "ridgehop"
+    path = Path(os.environ.get("RIDGEHOP_CACHE", Path.home() / ".cache" / "ridgehop"))
     path.mkdir(parents=True, exist_ok=True)
     return path
 
