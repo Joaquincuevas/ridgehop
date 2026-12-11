@@ -8,6 +8,9 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 ### Added
 - Per-site antenna heights via `suggest_repeater(..., candidates=[{lat, lon, height_m?, name?}])` (#15).
 - Experimental, off-by-default terminal clutter loss (`link_check(..., clutter=True)` / `ridgehop check --clutter`) backed by ESA WorldCover 10 m v200 (CC BY 4.0) (#16).
+- `ridgehop presets --details`: frequency, SF, bandwidth, TX power and sensitivity per preset (#91, @maoji-y).
+- GLO-30 vs SRTM terrain-source comparison in `docs/accuracy.md`, with a reproducible script (#144, @flaviomartil).
+- The bug report form asks for the `ridgehop --version` output (#145, @sharvilshimpi27-gif).
 - `list_presets` MCP tool to discover preset names (#90, @ktwu1997).
 - `link_check` accepts `cable_loss_db` and `sensitivity_dbm` overrides (#89, @ktwu1997).
 - `--no-color` flag on every CLI subcommand (#88, @ktwu1997).
