@@ -39,7 +39,12 @@ markers = ["network: necesita descargar tiles de Copernicus (se cachean en ~/.ca
 
 [tool.uv]
 # Sin esto, `uvx --from .` reutiliza un build viejo aunque cambie el código.
-cache-keys = [{ file = "pyproject.toml" }, { file = "src/**/*.py" }, { file = "src/**/*.yaml" }]
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "src/**/*.py" },
+    { file = "src/**/*.yaml" },
+    { file = "src/ridgehop/assets/*" },
+]
 
 [tool.ruff]
 line-length = 120

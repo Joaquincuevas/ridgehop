@@ -33,3 +33,10 @@ Telecommunication Sciences (NTIA/ITS). The NTIA reference implementation
 subject to copyright protection in the United States; NTIA grants a worldwide
 royalty-free right to use and distribute it. It is used only by the test
 reference script (tests/reference/), not shipped in this package.
+
+Interactive map viewer
+----------------------
+Leaflet 1.9.4 (https://leafletjs.com), BSD-2-Clause License,
+Copyright (c) 2010-2023, Volodymyr Agafonkin,
+Copyright (c) 2010-2011, CloudMade.
+Vendored in src/ridgehop/assets/ (full license in src/ridgehop/assets/LICENSE.leaflet).
