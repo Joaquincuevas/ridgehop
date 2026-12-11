@@ -114,8 +114,10 @@ The default template fits code changes. For the four kinds below, open the PR fr
 
 ## Recognition
 
-Every merged contribution (code, docs, translations, data, bug reports with a reproduction) gets you in the
-[contributors table](README.md#contributors) via [all-contributors](https://allcontributors.org). Release notes thank
-every contributor by name.
+Every contribution gets you a row in the [contributors table](README.md#contributors) via
+[all-contributors](https://allcontributors.org): code, docs, data, translations, and also ideas and bug reports that
+shaped an issue or a fix, even without a PR. The CHANGELOG names the author of every change and each release lists
+everyone who helped. `tests/test_contributors.py` checks that everyone named in the CHANGELOG has a row in the three
+READMEs.
 
 By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
