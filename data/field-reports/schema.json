@@ -7,17 +7,9 @@
   "additionalProperties": false,
   "required": ["id", "a", "b", "radio", "observed", "source"],
   "properties": {
-    "id": {
-      "description": "Unique slug, equal to the file name without .json.",
-      "type": "string",
-      "pattern": "^[a-z0-9][a-z0-9-]{2,79}$"
-    },
+    "id": {"description": "Unique slug, equal to the file name without .json.", "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{2,79}$"},
     "date": {"description": "Day the link was observed (YYYY-MM-DD).", "type": "string", "format": "date"},
-    "campaign": {
-      "description": "Shared slug for reports from the same measurement campaign or network.",
-      "type": "string",
-      "pattern": "^[a-z0-9][a-z0-9-]{2,79}$"
-    },
+    "campaign": {"description": "Shared slug for reports from the same measurement campaign or network.", "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{2,79}$"},
     "a": {"$ref": "#/$defs/endpoint"},
     "b": {"$ref": "#/$defs/endpoint"},
     "radio": {
