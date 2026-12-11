@@ -7,6 +7,7 @@
 [![Licencia: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue.svg)](pyproject.toml)
 [![Good first issues](https://img.shields.io/github/issues/Joaquincuevas/ridgehop/good%20first%20issue?color=7057ff&label=good%20first%20issues)](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue)
+[![Validated on 16 reports (preliminary)](https://img.shields.io/badge/validated%20on-16%20reports%20%28preliminary%29-yellow)](docs/accuracy-report.md)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
 [![All Contributors](https://img.shields.io/badge/all_contributors-5-orange.svg?style=flat-square)](#contributors-)
@@ -134,6 +135,12 @@ ridgehop se llamaba **lorascope** antes de su primer release. Se renombró para 
 - **Frente al Site Planner de Meshtastic, CloudRF, SPLAT! y Radio Mobile:** ridgehop implementa el modelo ITM (Longley-Rice) por su cuenta, validado contra el motor del Site Planner (SPLAT!) con diferencias de ≤0,01 dB en perfiles de Santiago, y lo expone como tools para agentes, con búsqueda automática de repetidores y presets completos de Meshtastic. No reemplaza esas herramientas: sirve para obtener una respuesta verificada en medio de una conversación. La tabla comparativa completa está en el [README en inglés](README.md#how-it-differs).
 
 ## Precisión y limitaciones
+
+**Validado con 16 reportes (preliminar).** El [informe de precisión](docs/accuracy-report.md) compara cada
+[reporte de campo](data/field-reports) con la predicción de ridgehop: los enlaces predichos `reachable` funcionaron 10 de
+11 veces (intervalo de 95%: 62–98%). Los 16 reportes vienen de solo 2 sitios independientes, así que los umbrales por
+defecto no cambian hasta tener al menos 30. Un [job nocturno](.github/workflows/accuracy.yml) regenera el informe sobre
+terreno real ([corrida](docs/launch/runs/field-reports-accuracy.json)).
 
 Verificado con los tres récords tierra-tierra de la página oficial
 [Range Tests](https://meshtastic.org/docs/overview/range-tests/) de Meshtastic ([detalle](docs/accuracy.md)):

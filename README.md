@@ -9,6 +9,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue.svg)](pyproject.toml)
 [![Good first issues](https://img.shields.io/github/issues/Joaquincuevas/ridgehop/good%20first%20issue?color=7057ff&label=good%20first%20issues)](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue)
+[![Validated on 16 reports (preliminary)](https://img.shields.io/badge/validated%20on-16%20reports%20%28preliminary%29-yellow)](docs/accuracy-report.md)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
 [![All Contributors](https://img.shields.io/badge/all_contributors-5-orange.svg?style=flat-square)](#contributors-)
@@ -191,6 +192,12 @@ ridgehop does not try to replace these tools. Its job is to let an agent get a c
 conversation ("is this link viable? where's the best hill?"), instead of guessing a range from memory.
 
 ## Accuracy and limitations
+
+**Validated on 16 reports (preliminary).** The [accuracy report](docs/accuracy-report.md) compares every
+[field report](data/field-reports) with ridgehop's prediction: links predicted `reachable` worked 10 of 11 times (95%
+interval 62–98%). The 16 reports come from only 2 independent sites, so the default thresholds stay as they are until
+there are at least 30. A [nightly job](.github/workflows/accuracy.yml) regenerates the report on real terrain
+([run](docs/launch/runs/field-reports-accuracy.json)).
 
 Checked on the three ground-to-ground records in Meshtastic's official
 [Range Tests](https://meshtastic.org/docs/overview/range-tests/) page ([details](docs/accuracy.md)):

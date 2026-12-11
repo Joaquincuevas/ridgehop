@@ -24,6 +24,7 @@ Want to help with something here? Comment on the issue. Items marked 🟢 are go
 - [x] Field report format, validator and form, so anyone can contribute real link data (#39,
   [guide](docs/field-reports.md))
 - [x] First public reports: 15 links from the Funchal campaign and one Meshtastic record; more regions wanted (#39)
+- [x] [Accuracy report](docs/accuracy-report.md) regenerated nightly on real terrain (preliminary until 30 independent sites)
 
 ## Later: v0.3+, planning real meshes
 

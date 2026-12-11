@@ -7,6 +7,7 @@
 [![Licença: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue.svg)](pyproject.toml)
 [![Good first issues](https://img.shields.io/github/issues/Joaquincuevas/ridgehop/good%20first%20issue?color=7057ff&label=good%20first%20issues)](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue)
+[![Validated on 16 reports (preliminary)](https://img.shields.io/badge/validated%20on-16%20reports%20%28preliminary%29-yellow)](docs/accuracy-report.md)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
 [![All Contributors](https://img.shields.io/badge/all_contributors-5-orange.svg?style=flat-square)](#contributors-)
@@ -189,6 +190,12 @@ O ridgehop não tenta substituir essas ferramentas. O papel dele é deixar um ag
 de uma conversa ("esse enlace é viável? qual é o melhor morro?"), em vez de chutar um alcance de memória.
 
 ## Precisão e limitações
+
+**Validado com 16 relatos (preliminar).** O [relatório de precisão](docs/accuracy-report.md) compara cada
+[relato de campo](data/field-reports) com a previsão do ridgehop: os enlaces previstos como `reachable` funcionaram 10
+de 11 vezes (intervalo de 95%: 62–98%). Os 16 relatos vêm de apenas 2 sítios independentes, então os limiares padrão
+não mudam até haver pelo menos 30. Um [job noturno](.github/workflows/accuracy.yml) regenera o relatório sobre terreno
+real ([execução](docs/launch/runs/field-reports-accuracy.json)).
 
 Conferido com os três recordes terra-terra da página oficial
 [Range Tests](https://meshtastic.org/docs/overview/range-tests/) do Meshtastic ([detalhes](docs/accuracy.md)):
