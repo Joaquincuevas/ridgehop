@@ -30,6 +30,7 @@ Want to help with something here? Comment on the issue. Items marked 🟢 are go
 - [x] Registry manifests aligned: `RIDGEHOP_OFFLINE` and `uvx` in `server.json`, cache and offline options in `smithery.yaml`
 - [x] Next-node planning: `ridgehop mesh --plan --max-new N --explain` and `mesh_check(plan_new=…)` (#65)
 - [x] Python library API (`import ridgehop`), API reference on the site and three Colab notebooks
+- [x] Install guide for Claude Desktop, Claude Code, Cursor and other clients, and a one-click MCPB bundle (#55)
 
 ## Contributor experience
 

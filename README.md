@@ -48,13 +48,20 @@ and every contributor goes in the [table below](#contributors).
 
 ## Quickstart
 
+[![Install in Cursor](https://img.shields.io/badge/Cursor-Install_MCP-000000?logo=cursor&logoColor=white)](https://cursor.com/en/install-mcp?name=ridgehop&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJyaWRnZWhvcCJdfQ%3D%3D)
+[![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_MCP-007ACC?logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=ridgehop&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22ridgehop%22%5D%7D)
+[![All MCP clients](https://img.shields.io/badge/Install_guide-8_clients-009688)](https://joaquincuevas.github.io/ridgehop/install/)
+
 ```bash
 uvx ridgehop --version                         # ridgehop 0.2.0, straight from PyPI
 claude mcp add ridgehop -- uvx ridgehop
 claude "Does a Meshtastic node at -33.4261,-70.6106 reach -33.3497,-70.5178? If not, where do I put a repeater?"
 ```
 
-Needs [uv](https://docs.astral.sh/uv/); nothing to clone. ridgehop is on [PyPI](https://pypi.org/project/ridgehop/) and in the
+Needs [uv](https://docs.astral.sh/uv/); nothing to clone. For **Claude Desktop** one-click install, build the `.mcpb`
+bundle with `uv run python scripts/build_mcpb.py` (from `manifest.json`) and open `dist/ridgehop.mcpb`. Verified
+configs for Claude Desktop, Claude Code, Cursor, VS Code, Cline, Zed, Gemini CLI, and Codex CLI are in the
+[Install guide](docs/site/install.md). ridgehop is on [PyPI](https://pypi.org/project/ridgehop/) and in the
 [official MCP registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=ridgehop).
 
 ## CLI

@@ -21,6 +21,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
   auto-generated API reference (`mkdocstrings`), and 3 Colab-ready notebooks in `notebooks/`.
 - Streamable HTTP MCP transport via `ridgehop --transport http --port N` (and `--http` shorthand), bound to `127.0.0.1` by default (#46).
 - Multi-arch Docker image workflow publishing to GHCR on `v*` tags, with Docker stdio and HTTP run instructions (#61).
+- MCPB bundle manifest (`manifest.json`) and builder (`scripts/build_mcpb.py`) for one-click Claude Desktop install.
+- Verified multi-client Install guide (`docs/site/install.md`) for Claude Desktop, Claude Code, Cursor, VS Code, Cline, Zed, Gemini CLI, and Codex CLI, plus one-click install buttons in READMEs (#55).
 - `ridgehop presets --details`: frequency, SF, bandwidth, TX power and sensitivity per preset (#91, @maoji-y).
 - GLO-30 vs SRTM terrain-source comparison in `docs/accuracy.md`, with a reproducible script (#144, @flaviomartil).
 - The bug report form asks for the `ridgehop --version` output (#145, @sharvilshimpi27-gif).
