@@ -26,6 +26,8 @@ markdown_extensions:
 nav:
   - Home: index.md
   - "Predicting LoRa range over real terrain with ITM": posts/itm-lora-range.md
+  - "ITM in 10 minutes": posts/itm-in-10-minutes.md
   - Español:
       - Inicio: es/index.md
       - "Predecir el alcance LoRa sobre terreno real con ITM": es/posts/itm-alcance-lora.md
+      - "ITM en 10 minutos": es/posts/itm-en-10-minutos.md

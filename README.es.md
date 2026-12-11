@@ -24,7 +24,7 @@ presets de Meshtastic. Corre en tu computador: no hay backend ni API keys.
 
 <sub>Una sesión real de Claude Code usando ridgehop, reproducida desde su log ([`docs/demo/`](docs/demo/)).</sub>
 
-📝 **El artículo:** [Predecir el alcance LoRa sobre terreno real con ITM, y dejar que tu agente de IA lo haga](https://joaquincuevas.github.io/ridgehop/es/posts/itm-alcance-lora/)
+📝 **El artículo:** [Predecir el alcance LoRa sobre terreno real con ITM, y dejar que tu agente de IA lo haga](https://joaquincuevas.github.io/ridgehop/es/posts/itm-alcance-lora/) · [ITM en 10 minutos](https://joaquincuevas.github.io/ridgehop/es/posts/itm-en-10-minutos/)
 
 ## Contribuir
 
