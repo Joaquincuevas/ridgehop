@@ -50,7 +50,7 @@ def test_confusion_counts_against_threshold():
 def test_calibration_bins_by_margin():
     rows = [row(-25, False), row(-15, False), row(-12, True), row(25, True), row(40, True)]
     bins = {(c["from_db"], c["to_db"]): (c["k"], c["n"]) for c in ev.calibration(rows)}
-    assert bins == {(-np.inf, -20.0): (0, 1), (-20.0, -10.0): (1, 2), (20.0, 30.0): (1, 1), (30.0, np.inf): (1, 1)}
+    assert bins == {(None, -20.0): (0, 1), (-20.0, -10.0): (1, 2), (20.0, 30.0): (1, 1), (30.0, None): (1, 1)}
 
 
 def test_links_sharing_an_endpoint_count_once():
@@ -59,6 +59,7 @@ def test_links_sharing_an_endpoint_count_once():
         report("a", gw, (32.70, -16.80)),
         report("b", (32.6501, -16.9001), (32.60, -16.95)),  # ~15 m from gw: same site
         report("c", (40.0, -3.0), (40.1, -3.1)),
+        report("d", gw, (32.55, -16.85)),  # exactly the same gateway
     ]
     assert ev.independent(reps) == 2
 
