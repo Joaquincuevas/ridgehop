@@ -151,6 +151,8 @@ Es una predicción: confírmala con una prueba de alcance.
 
 ## Contribuidores
 
+Hay plantillas de PR para presets, casos del atlas, reportes de campo y traducciones: [CONTRIBUTING.md](CONTRIBUTING.md#pr-templates).
+
 <!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
 <!-- prettier-ignore-start -->
 <!-- markdownlint-disable -->

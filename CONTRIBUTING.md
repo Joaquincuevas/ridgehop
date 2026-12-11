@@ -80,6 +80,7 @@ server.py ── 6 tools: elevation_profile · link_check · suggest_repeater ·
 | new output format (KML, Site Planner link…) | `src/ridgehop/coverage.py` / `link.py` |
 | terrain sources or caching | `src/ridgehop/terrain.py`, `tests/test_terrain.py` |
 | docs, translations, examples | `README*.md`, `docs/` |
+| atlas case / field report | `docs/atlas/cases.yaml`, `data/field-reports/` |
 
 ## Not a coder? Very welcome
 
@@ -87,6 +88,19 @@ server.py ── 6 tools: elevation_profile · link_check · suggest_repeater ·
   Open an issue with the `field-data` label. This is the most valuable thing for calibrating ridgehop.
 - **Translations** of the README (Spanish exists; Portuguese and German are open issues).
 - **Preset checks.** Is your region right? Every value in `presets.yaml` cites a source you can verify.
+
+### PR templates
+
+The default template fits code changes. For the four kinds below, open the PR from GitHub's compare page and add
+`&template=<file>` to its URL, e.g.
+`https://github.com/Joaquincuevas/ridgehop/compare/main...you:your-branch?expand=1&template=preset.md`.
+
+| Your PR | Template | Label |
+|---|---|---|
+| a region or modem preset | [`preset.md`](.github/PULL_REQUEST_TEMPLATE/preset.md) | `region-preset` |
+| an atlas case | [`atlas-case.md`](.github/PULL_REQUEST_TEMPLATE/atlas-case.md) | `atlas-case` |
+| a field report | [`field-report.md`](.github/PULL_REQUEST_TEMPLATE/field-report.md) | `field-data` |
+| a translation | [`translation.md`](.github/PULL_REQUEST_TEMPLATE/translation.md) | `translation` |
 
 ## Ground rules
 
