@@ -19,7 +19,7 @@ def at(day, hour=12):
 
 
 def pr(number, who, day, state="OPEN", reviews=(), comments=()):
-    nodes = lambda xs: {"nodes": [{"createdAt": t, "author": a} for a, t in xs]}  # noqa: E731
+    nodes = lambda key, xs: {"nodes": [{key: t, "author": a} for a, t in xs]}  # noqa: E731
     return {
         "number": number,
         "title": f"PR {number}",
@@ -27,8 +27,8 @@ def pr(number, who, day, state="OPEN", reviews=(), comments=()):
         "isDraft": False,
         "createdAt": at(day),
         "author": user(who),
-        "reviews": nodes(reviews),
-        "comments": nodes(comments),
+        "reviews": nodes("submittedAt", reviews),
+        "comments": nodes("createdAt", comments),
     }
 
 
@@ -49,7 +49,8 @@ REPO = {
     "open": {
         "nodes": [
             pr(1, "ana", 12, reviews=[(user("owner"), at(12, 18))]),  # reviewed after 6 h
-            pr(2, "bo", 13, comments=[(BOT, at(13, 13)), (user("bo"), at(13, 14))]),  # bot and self don't count
+            # bot, self and a review not submitted yet don't count
+            pr(2, "bo", 13, reviews=[(user("owner"), None)], comments=[(BOT, at(13, 13)), (user("bo"), at(13, 14))]),
         ]
     },
     "recent": {

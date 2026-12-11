@@ -31,12 +31,9 @@ def human(actor: dict | None) -> str | None:
 
 def first_review(pr: dict) -> datetime | None:
     author = human(pr.get("author"))
-    times = [
-        ts(n["createdAt"])
-        for kind in ("reviews", "comments")
-        for n in pr[kind]["nodes"]
-        if human(n.get("author")) not in (None, author)
-    ]
+    nodes = [(n.get("submittedAt"), n) for n in pr["reviews"]["nodes"]]  # a pending review has no submittedAt
+    nodes += [(n["createdAt"], n) for n in pr["comments"]["nodes"]]
+    times = [ts(t) for t, n in nodes if t and human(n.get("author")) not in (None, author)]
     return min(times, default=None)
 
 

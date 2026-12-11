@@ -43,7 +43,7 @@ query='query($o: String!, $n: String!) { repository(owner: $o, name: $n) {
     comments(first: 30) { nodes { author { __typename login } } } } } } }
 fragment pr on PullRequestConnection { nodes {
   number title state isDraft createdAt author { __typename login }
-  reviews(first: 20) { nodes { createdAt author { __typename login } } }
+  reviews(first: 20) { nodes { submittedAt author { __typename login } } }
   comments(first: 20) { nodes { createdAt author { __typename login } } } } }'
 for repo in "${repos[@]}"; do
   echo; echo "## $repo"; echo
