@@ -1,6 +1,6 @@
 ---
 title: Por qué el cerro más alto no es el mejor sitio para un repetidor
-description: Comparación medida con Longley-Rice (ITM) sobre terreno Copernicus GLO-30: por qué una cumbre de 2.726 m falla y una ladera de 1.523 m entrega +40.7 dB.
+description: "Comparación medida con Longley-Rice (ITM) sobre terreno Copernicus GLO-30: por qué una cumbre de 2.726 m falla y una ladera de 1.523 m entrega +40.7 dB."
 ---
 
 # Por qué el cerro más alto no es el mejor sitio para un repetidor
