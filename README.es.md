@@ -79,7 +79,7 @@ import ridgehop
 link = ridgehop.check_link((-33.4261, -70.6106), (-33.3497, -70.5178), preset="meshtastic/ANZ/LONG_FAST")
 ```
 
-Funciones estables (`check_link`, `suggest_repeater`, `coverage`, `mesh`) en la
+Funciones estables (`check_link`, `suggest_repeater`, `coverage_map`, `check_mesh`) en la
 [referencia de la API](https://joaquincuevas.github.io/ridgehop/api/), con notebooks para Colab en [`notebooks/`](notebooks/).
 
 ## Tu malla

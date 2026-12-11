@@ -1,4 +1,3 @@
-import importlib
 import json
 import math
 import time
@@ -6,9 +5,7 @@ import time
 import numpy as np
 import pytest
 
-from ridgehop import radio, terrain
-
-coverage = importlib.import_module("ridgehop.coverage")
+from ridgehop import coverage, radio, terrain
 
 SAN_CRISTOBAL = (-33.4253, -70.6331)
 ANZ = "meshtastic/ANZ/LONG_FAST"

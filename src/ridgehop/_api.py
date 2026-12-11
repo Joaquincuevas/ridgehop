@@ -1,15 +1,12 @@
 """Stable Python library API for ridgehop."""
 
-from importlib.metadata import version
-
 from ridgehop.coverage import coverage as _coverage
 from ridgehop.link import link_check as _link_check
 from ridgehop.mesh import MAX_BRIDGES, MAX_NODES
 from ridgehop.mesh import mesh_check as _mesh_check
 from ridgehop.repeater import suggest_repeater as _suggest_repeater
 
-__version__ = version("ridgehop")
-__all__ = ["__version__", "check_link", "coverage", "mesh", "suggest_repeater"]
+__all__ = ["check_link", "check_mesh", "coverage_map", "suggest_repeater"]
 
 
 # fmt: off
@@ -18,7 +15,7 @@ def check_link(
     freq_mhz: float | None = None, tx_power_dbm: float | None = None,
     antenna_gain_a_dbi: float | None = None, antenna_gain_b_dbi: float | None = None,
     cable_loss_db: float | None = None, sensitivity_dbm: float | None = None,
-    height_a_m: float = 2.0, height_b_m: float = 2.0, samples: int | None = None,
+    height_a_m: float = 2.0, height_b_m: float = 2.0, samples: int | None = None, clutter: bool = False,
 ) -> dict:
     """Evaluate a point-to-point LoRa link over terrain using ITM.
 
@@ -35,6 +32,7 @@ def check_link(
         height_a_m: Antenna height at ``a`` in metres.
         height_b_m: Antenna height at ``b`` in metres.
         samples: Terrain profile sample count.
+        clutter: Apply the experimental ESA WorldCover terminal clutter loss (off by default).
 
     Returns:
         Dict with ``verdict``, ``margin_db``, ``itm_loss_db``, ``line_of_sight``, and ``radio``.
@@ -42,13 +40,14 @@ def check_link(
     return _link_check(a, b, preset, freq_mhz=freq_mhz, tx_power_dbm=tx_power_dbm,
                        antenna_gain_a_dbi=antenna_gain_a_dbi, antenna_gain_b_dbi=antenna_gain_b_dbi,
                        cable_loss_db=cable_loss_db, sensitivity_dbm=sensitivity_dbm,
-                       height_a_m=height_a_m, height_b_m=height_b_m, samples=samples)
+                       height_a_m=height_a_m, height_b_m=height_b_m, samples=samples, clutter=clutter)
 
 
 def suggest_repeater(
     a: tuple[float, float], b: tuple[float, float], preset: str | None = None, *,
     search_radius_km: float | None = None, height_a_m: float = 2.0, height_b_m: float = 2.0,
     repeater_height_m: float = 5.0, max_results: int = 5, max_repeaters: int = 1,
+    candidates: list[dict] | None = None,
 ) -> dict:
     """Rank repeater sites (or a multi-hop relay chain) between ``a`` and ``b``.
 
@@ -62,16 +61,18 @@ def suggest_repeater(
         repeater_height_m: Repeater mast height in metres.
         max_results: Maximum single-repeater candidates (1 to 20).
         max_repeaters: Maximum relay hops (1 for single, 2 to 4 for a chain).
+        candidates: Explicit sites to score instead of searching, each ``{lat, lon, height_m, name?}``.
 
     Returns:
         Dict with ``summary``, ``direct_link``, ranked ``candidates``, and ``chain``.
     """
     return _suggest_repeater(a, b, preset, search_radius_km=search_radius_km, height_a_m=height_a_m,
                              height_b_m=height_b_m, repeater_height_m=repeater_height_m,
-                             max_results=max_results, max_repeaters=max_repeaters)
+                             max_results=max_results, max_repeaters=max_repeaters,
+                             candidates=candidates)
 
 
-def coverage(
+def coverage_map(
     point: tuple[float, float], radius_km: float = 10.0, preset: str | None = None, *,
     height_m: float = 2.0, rx_height_m: float = 2.0, radials: int = 120,
     png: bool = False, include_geojson: bool = False, kml: bool = False,
@@ -96,9 +97,10 @@ def coverage(
                      radials=radials, png=png, include_geojson=include_geojson, kml=kml)
 
 
-def mesh(
+def check_mesh(
     nodes: list[dict], preset: str | None = None, *, max_nodes: int = MAX_NODES,
     bridges: bool = True, max_bridges: int = MAX_BRIDGES, repeater_height_m: float = 5.0,
+    plan_new: int = 0, explain: bool = False,
 ) -> dict:
     """Analyse pairwise links, connected groups, and bridging repeaters for a mesh.
 
@@ -108,11 +110,15 @@ def mesh(
         max_nodes: Safety cap on node count.
         bridges: Search for a repeater joining each pair of disconnected groups.
         max_bridges: Maximum disconnected group pairs to bridge.
-        repeater_height_m: Mast height in metres for candidate bridging repeaters.
+        repeater_height_m: Mast height in metres for candidate bridging repeaters and planned nodes.
+        plan_new: Suggest up to this many new node sites (0 to 10; 0 = no planning).
+        explain: Include the reason for each planned site.
 
     Returns:
-        Dict with ``summary``, ``verdict``, ``links``, ``matrix``, ``components``, ``isolated``, and ``bridges``.
+        Dict with ``summary``, ``verdict``, ``links``, ``matrix``, ``components``, ``isolated``, ``bridges``
+        and, with ``plan_new``, ``plan``.
     """
     return _mesh_check(nodes, preset, max_nodes=max_nodes, bridges=bridges,
-                       max_bridges=max_bridges, repeater_height_m=repeater_height_m)
+                       max_bridges=max_bridges, repeater_height_m=repeater_height_m,
+                       plan_new=plan_new, explain=explain)
 # fmt: on

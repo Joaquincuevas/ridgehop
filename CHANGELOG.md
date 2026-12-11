@@ -17,7 +17,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - Per-site antenna heights via `suggest_repeater(..., candidates=[{lat, lon, height_m?, name?}])` (#15).
 - Experimental, off-by-default terminal clutter loss (`link_check(..., clutter=True)` / `ridgehop check --clutter`) backed by ESA WorldCover 10 m v200 (CC BY 4.0) (#16).
 - Next-node mesh planning via `ridgehop mesh --plan --max-new N --explain` and `mesh_check(plan_new=..., explain=...)`, ranking candidate sites by connected nodes and new covered area with reproducible justifications.
-- Stable top-level Python library API (`import ridgehop`: `check_link`, `suggest_repeater`, `coverage`, `mesh`),
+- Stable top-level Python library API (`import ridgehop`: `check_link`, `suggest_repeater`, `coverage_map`, `check_mesh`),
   auto-generated API reference (`mkdocstrings`), and 3 Colab-ready notebooks in `notebooks/`.
 - `ridgehop presets --details`: frequency, SF, bandwidth, TX power and sensitivity per preset (#91, @maoji-y).
 - GLO-30 vs SRTM terrain-source comparison in `docs/accuracy.md`, with a reproducible script (#144, @flaviomartil).
