@@ -1,0 +1,42 @@
+name: Weekly report
+
+# Every Monday: scripts/weekly_report.sh for this repo (open PRs, time to first review, unanswered issues, good first
+# issues missing a section) replaces the body of the pinned "Weekly report" issue. Only the workflow's GITHUB_TOKEN is
+# used; the traffic columns need push access, so they show "-" here.
+on:
+  schedule:
+    - cron: "17 11 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+concurrency: weekly-report
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts
+      - run: scripts/weekly_report.sh "${{ github.repository_owner }}" "${{ github.event.repository.name }}" > report.md
+      - name: Update the pinned issue
+        run: |
+          {
+            echo "Updated $(date -u +%Y-%m-%d) by [this run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})."
+            echo
+            cat report.md
+          } > body.md
+          n=$(gh issue list --state open --limit 200 --json number,title -q '[.[] | select(.title == "Weekly report")][0].number // empty')
+          if [ -z "$n" ]; then
+            n=$(gh issue create --title "Weekly report" --body-file body.md | grep -o '[0-9]*$')
+          else
+            gh issue edit "$n" --body-file body.md
+          fi
+          gh issue pin "$n" || echo "::warning::Could not pin #$n; pin it by hand once."

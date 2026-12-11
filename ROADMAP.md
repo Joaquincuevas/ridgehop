@@ -38,7 +38,7 @@ Easier first PRs and credit for every kind of help. Each item lands in its own P
 
 - [ ] Contributors table checked against the CHANGELOG for every kind of contribution
 
-- [ ] Weekly report in a pinned issue: open PRs, unanswered issues, time to first review
+- [x] Weekly report in a pinned issue: open PRs, unanswered issues, time to first review
 
 ## Next: v0.3, more radios and regions, and docs for newcomers
 

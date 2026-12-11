@@ -33,6 +33,8 @@ reportes de enlaces reales**, y cada persona que aporta aparece en la [tabla de 
 
 - 🟢 [Good first issues](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue): cada uno dice qué
   archivos tocar, el criterio de aceptación y una pista.
+- 📊 Los tiempos de respuesta son públicos: el issue fijado [Weekly report](https://github.com/Joaquincuevas/ridgehop/issues?q=is%3Aissue+is%3Aopen+in%3Atitle+%22Weekly+report%22) lista los PRs
+  abiertos, el tiempo hasta la primera revisión y los issues sin respuesta, y se actualiza cada lunes.
 - ⚡ Sin instalar nada: [![Abrir en GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Joaquincuevas/ridgehop?quickstart=1)
 - 📡 ¿No programas? [Reporta un enlace real](https://github.com/Joaquincuevas/ridgehop/labels/field-data): es el dato
   más valioso para calibrar. Los nodos de MeshChile sirven.

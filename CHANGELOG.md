@@ -11,6 +11,9 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - `--no-color` flag on every CLI subcommand (#88, @ktwu1997).
 - `mesh` accepts `latitude`, `longitude` and `lng` as coordinate aliases in CSV and JSON (#87, @TheNinoDev).
 - LoRaWAN US915 presets, uplink DR0–DR4 (#86, @mir-ashiq).
+- Weekly report in a pinned issue, updated every Monday by `.github/workflows/weekly-report.yml` with only
+  `GITHUB_TOKEN`: `scripts/weekly_report.sh` now also lists open PRs, time to first review, unanswered issues (bot
+  replies don't count) and good first issues missing a section.
 
 ### Changed
 - ROADMAP marks v0.1 and v0.2 as done and lists what is in `main` but not released yet; the READMEs no longer

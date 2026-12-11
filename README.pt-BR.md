@@ -34,6 +34,8 @@ contam**, e cada pessoa que contribui entra na [tabela de contribuidores](#contr
 
 - 🟢 [Good first issues](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue): cada uma diz quais
   arquivos mexer, o critério de aceite e uma dica.
+- 📊 Os tempos de resposta são públicos: a issue fixada [Weekly report](https://github.com/Joaquincuevas/ridgehop/issues?q=is%3Aissue+is%3Aopen+in%3Atitle+%22Weekly+report%22) lista os PRs
+  abertos, o tempo até a primeira revisão e as issues sem resposta, e é atualizada toda segunda-feira.
 - ⚡ Sem instalar nada: [![Abrir no GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Joaquincuevas/ridgehop?quickstart=1)
   (ou um devcontainer local), depois `uv run pytest -m "not network"`.
 - 📡 Não programa? [Relate um enlace real](https://github.com/Joaquincuevas/ridgehop/labels/field-data) (posições,
