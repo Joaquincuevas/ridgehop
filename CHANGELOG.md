@@ -6,7 +6,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
-- Aligned MCP registry metadata across `server.json` (PyPI + GHCR OCI, `RIDGEHOP_CACHE`, `RIDGEHOP_OFFLINE`),
+- Aligned MCP registry metadata across `server.json` (PyPI `uvx`, `RIDGEHOP_CACHE`, `RIDGEHOP_OFFLINE`),
   `smithery.yaml`, and `glama.json`, plus directory and awesome-MCP entries in `docs/registries.md`.
 - `list_presets` MCP tool to discover preset names (#90, @ktwu1997).
 - `link_check` accepts `cable_loss_db` and `sensitivity_dbm` overrides (#89, @ktwu1997).

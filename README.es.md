@@ -185,7 +185,7 @@ Es una predicción: confírmala con una prueba de alcance.
 
 ## Registros y directorios
 
-Los manifiestos alineados están en [`server.json`](server.json) (Official MCP Registry: PyPI + GHCR OCI),
+Los manifiestos alineados están en [`server.json`](server.json) (Official MCP Registry),
 [`smithery.yaml`](smithery.yaml) y [`glama.json`](glama.json), con entradas listas para directorios en
 [`docs/registries.md`](docs/registries.md).
 

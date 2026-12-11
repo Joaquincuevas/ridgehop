@@ -6,11 +6,11 @@ This document tracks the aligned registry manifests in this repository and ready
 
 | Registry | File | Key fields |
 |---|---|---|
-| Official MCP Registry | `server.json` | `io.github.Joaquincuevas/ridgehop`, PyPI (`uvx`) + OCI (`ghcr.io/joaquincuevas/ridgehop`), `RIDGEHOP_CACHE`, `RIDGEHOP_OFFLINE` |
+| Official MCP Registry | `server.json` | `io.github.Joaquincuevas/ridgehop`, PyPI (`uvx`), `RIDGEHOP_CACHE`, `RIDGEHOP_OFFLINE` |
 | Smithery | `smithery.yaml` | `stdio` start command, optional `cacheDir` (`RIDGEHOP_CACHE`) and `offline` (`RIDGEHOP_OFFLINE`) |
 | Glama | `glama.json` | `maintainers: ["Joaquincuevas"]` (validated against `https://glama.ai/mcp/schemas/server.json`) |
 
-Keep `server.json` (`version`, PyPI `version`, and OCI image tag) aligned with `pyproject.toml` on every release. `tests/test_registries.py` checks this automatically.
+Keep `server.json` (`version` and PyPI `version`) aligned with `pyproject.toml` on every release. `tests/test_registries.py` checks this automatically. Once the GHCR image is publicly published with the `io.modelcontextprotocol.server.name` OCI label, an `oci` package entry can be added to `server.json`.
 
 ## Awesome-MCP lists (one-line entries)
 

@@ -30,25 +30,6 @@
           "isRequired": false
         }
       ]
-    },
-    {
-      "registryType": "oci",
-      "identifier": "ghcr.io/joaquincuevas/ridgehop:0.2.0",
-      "transport": {
-        "type": "stdio"
-      },
-      "environmentVariables": [
-        {
-          "name": "RIDGEHOP_CACHE",
-          "description": "Directory for cached terrain tiles and coverage outputs (default /tmp/ridgehop in container)",
-          "isRequired": false
-        },
-        {
-          "name": "RIDGEHOP_OFFLINE",
-          "description": "Set to 1 to use cached terrain tiles only without downloading from Copernicus",
-          "isRequired": false
-        }
-      ]
     }
   ]
 }

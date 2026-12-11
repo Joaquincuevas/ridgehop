@@ -262,7 +262,7 @@ Quer aparecer aqui? Comece por uma [good first issue](https://github.com/Joaquin
 
 ## Registros e diretórios
 
-Os manifestos alinhados estão em [`server.json`](server.json) (Official MCP Registry: PyPI + GHCR OCI),
+Os manifestos alinhados estão em [`server.json`](server.json) (Official MCP Registry),
 [`smithery.yaml`](smithery.yaml) e [`glama.json`](glama.json), com entradas prontas para diretórios em
 [`docs/registries.md`](docs/registries.md).
 
