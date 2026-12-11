@@ -26,6 +26,20 @@ Want to help with something here? Comment on the issue. Items marked 🟢 are go
 - [x] `list_presets` tool (#31), `cable_loss_db` and `sensitivity_dbm` overrides (#33), `--no-color` (#79)
 - [x] LoRaWAN US915 (#50); `latitude` / `longitude` aliases in mesh files (#80)
 
+## Contributor experience
+
+Easier first PRs and credit for every kind of help. Each item lands in its own PR.
+
+- [ ] Zero to first PR in 15 minutes, measured from a clean clone (CONTRIBUTING)
+
+- [ ] PR templates for presets, atlas cases, field reports and translations
+
+- [ ] Claims released after 14 days without activity, welcome for first-time contributors
+
+- [ ] Contributors table checked against the CHANGELOG for every kind of contribution
+
+- [ ] Weekly report in a pinned issue: open PRs, unanswered issues, time to first review
+
 ## Next: v0.3, more radios and regions, and docs for newcomers
 
 - 🟢 Country aliases like `meshtastic/CL/…` (#34); `presets --details` (#83)
