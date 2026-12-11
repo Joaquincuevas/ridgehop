@@ -23,6 +23,7 @@ Want to help with something here? Comment on the issue. Items marked 🟢 are go
 - Human CLI `ridgehop check …` (#43), custom coverage bands with a legend (#44)
 - [x] Field report format, validator and form, so anyone can contribute real link data (#39,
   [guide](docs/field-reports.md))
+- [x] First public reports: 15 links from the Funchal campaign and one Meshtastic record; more regions wanted (#39)
 
 ## Later: v0.3+, planning real meshes
 

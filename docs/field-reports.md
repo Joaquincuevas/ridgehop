@@ -47,3 +47,15 @@ The validator also checks that `a` and `b` differ, that `packets_received ≤ pa
   map), list it in `estimated`, for example `["a.height_m", "radio.tx_power_dbm"]`. Fields you leave out of `radio`
   take the preset value.
 - **One file per link.** Reports from the same campaign or network share a `campaign` slug.
+
+## Sources in the dataset
+
+| Campaign | Reports | License | How they were picked |
+|---|---|---|---|
+| Meshtastic range record, Alberta–Montana | 1 | not stated | The record listed in the Meshtastic range-test docs. Heights are estimated. |
+| [Funchal, Madeira](https://doi.org/10.17632/79vh7wnwhg.2) (Azevedo and Mendonça, Universidade da Madeira) | 15 | CC BY 4.0 | [`scripts/import_funchal.py`](../scripts/import_funchal.py): per gateway, the uplink locations at the 10th, 30th, 50th, 70th and 90th distance percentile. |
+
+The Funchal links use SF12 at 125 kHz, so they take the `lorawan/AU915/DR0` preset (same spreading factor and
+bandwidth) with the campaign's frequency and 14 dBm power; ridgehop has no EU868 preset yet (#49). The reports are a
+fixed sample of the campaign, converted to this format; each gateway link counts 8 packets, and RSSI and SNR are the
+medians of the packets received.

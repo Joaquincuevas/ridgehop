@@ -1,0 +1,11 @@
+{
+  "id": "funchal-ga-0111",
+  "date": "2025-03-21",
+  "campaign": "funchal-2025",
+  "a": {"name": "Gateway A", "lat": 32.6586745, "lon": -16.9241067, "height_m": 27},
+  "b": {"name": "location 0111", "lat": 32.6642339, "lon": -16.9296743, "height_m": 3},
+  "radio": {"preset": "lorawan/AU915/DR0", "frequency_mhz": 868.1, "tx_power_dbm": 14, "antenna_gain_a_dbi": 1, "antenna_gain_b_dbi": 1},
+  "observed": {"worked": true, "direction": "b_to_a", "packets_sent": 8, "packets_received": 7, "rssi_dbm": -97.0, "snr_db": -4.0},
+  "source": {"url": "https://doi.org/10.17632/79vh7wnwhg.2", "license": "CC-BY-4.0", "attribution": "Joaquim Azevedo and Fábio Mendonça, Universidade da Madeira"},
+  "notes": "SF12, 125 kHz, CR 4/5, 14 dBm, 1 dBi antennas. RSSI and SNR are medians of the received packets."
+}
