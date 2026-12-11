@@ -61,7 +61,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ### Fixed
 - `ridgehop evaluate` rounds its numbers to 6 decimals, so the nightly accuracy run no longer fails on float noise
-  between machines (around 1e-10 dB).
+  between machines (around 1e-10 dB). Verdicts, confusion matrices and calibration use the rounded margin, so they
+  match the published rows.
 
 ### Contributors
 @ktwu1997, @TheNinoDev, @mir-ashiq, @flaviomartil, @sharvilshimpi27-gif, @suirindo, @upasanaraut07
