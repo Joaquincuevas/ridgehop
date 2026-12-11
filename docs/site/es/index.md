@@ -14,6 +14,7 @@ claude mcp add ridgehop -- uvx ridgehop
 ![ridgehop check y repeater en la terminal](https://raw.githubusercontent.com/Joaquincuevas/ridgehop/main/docs/demo/cli.gif)
 
 - **Artículo:** [Predecir el alcance LoRa sobre terreno real con ITM, y dejar que tu agente de IA lo haga](posts/itm-alcance-lora.md)
+- **Guía:** [Mitos del alcance LoRa frente al terreno](posts/mitos-alcance-lora-vs-terreno.md)
 - **Código y issues:** [github.com/Joaquincuevas/ridgehop](https://github.com/Joaquincuevas/ridgehop) (README en español)
 - **Paquete:** [pypi.org/project/ridgehop](https://pypi.org/project/ridgehop/)
 - [English](../index.md)

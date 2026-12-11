@@ -26,6 +26,8 @@ markdown_extensions:
 nav:
   - Home: index.md
   - "Predicting LoRa range over real terrain with ITM": posts/itm-lora-range.md
+  - "LoRa range myths vs terrain": posts/lora-range-myths-vs-terrain.md
   - Español:
       - Inicio: es/index.md
       - "Predecir el alcance LoRa sobre terreno real con ITM": es/posts/itm-alcance-lora.md
+      - "Mitos del alcance LoRa frente al terreno": es/posts/mitos-alcance-lora-vs-terreno.md
