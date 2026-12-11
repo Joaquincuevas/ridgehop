@@ -224,7 +224,7 @@ def _plan_next_nodes(
     for c in cands:
         ms = []
         for nd in active:
-            if (nd["preset"] or default_preset) != plan_preset:
+            if radios[nd["preset"] or default_preset]["preset"] != r["preset"]:
                 ms.append(float("nan"))
                 continue
             prof = _profile((c["lat"], c["lon"]), (nd["lat"], nd["lon"]))
