@@ -22,7 +22,7 @@ Paste these into GitHub's saved replies (Settings → Saved replies) or copy the
 > Thanks for the report! I can reproduce it and labeled it `<area>`. If you'd like to fix it yourself, the relevant code is in `<path>`. Comment here and I'll assign it to you.
 
 **Need more info**
-> Thanks! To dig in I need: the exact command or tool call, the full output or error, and your version (`uvx ridgehop --version` or the commit hash). I'll close this in 14 days if we can't reproduce it, and reopen it as soon as there's more info.
+> Thanks! To dig in I need: the exact command or tool call, the full output or error, and the output of `ridgehop --version` (or `uvx ridgehop --version`). I'll close this in 14 days if we can't reproduce it, and reopen it as soon as there's more info.
 
 **Claiming an issue**
 > It's yours, @user! 🎉 I've assigned it to you. If you get stuck, ask here or in Discussions; draft PRs are welcome early. If plans change, just say so and I'll unassign it, no problem.
