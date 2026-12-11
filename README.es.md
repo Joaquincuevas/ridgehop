@@ -145,6 +145,7 @@ Verificado con los tres récords tierra-tierra de la página oficial
 - El motor ITM coincide con el de SPLAT! (el del Site Planner) y con la implementación de referencia de NTIA, con diferencias de hasta 0.01 dB en perfiles reales de Santiago ([método](tests/README.md)).
 - Eso valida el modelo, no el terreno. GLO-30 es un modelo de superficie de 30 m y no modela edificios individuales, follaje ni interferencia.
 - El umbral de 10 dB para `reachable` es una regla práctica, no una calibración ([#25](https://github.com/Joaquincuevas/ridgehop/issues/25)).
+- `suggest_repeater` encadena como máximo 4 repetidores (`max_repeaters`), y todos los sitios candidatos usan la misma altura de antena ([#15](https://github.com/Joaquincuevas/ridgehop/issues/15)).
 
 Es una predicción: confírmala con una prueba de alcance.
 
