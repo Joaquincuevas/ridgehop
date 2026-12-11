@@ -4,6 +4,7 @@ Exit codes follow the verdict so scripts and CI can use them: 0 reachable, 1 mar
 """
 
 import argparse
+import importlib
 import json
 import logging
 import os
@@ -13,8 +14,10 @@ import sys
 from importlib.metadata import version
 from pathlib import Path
 
-from ridgehop import coverage as cov
-from ridgehop import link, mesh, radio, repeater, terrain
+from ridgehop import link, radio, repeater, terrain
+
+cov = importlib.import_module("ridgehop.coverage")
+mesh = importlib.import_module("ridgehop.mesh")
 
 EXIT = {"reachable": 0, "marginal": 1, "unreachable": 2}
 EXIT_ERROR = 3

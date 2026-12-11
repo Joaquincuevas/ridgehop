@@ -1,3 +1,8 @@
-"""ridgehop: ¿alcanza mi radio LoRa de A a B? Servidor MCP con terreno real e ITM."""
+"""Stable Python library API for ridgehop."""
 
-__version__ = "0.1.0"
+from importlib.metadata import version
+
+from ridgehop._api import check_link, coverage, mesh, suggest_repeater
+
+__version__ = version("ridgehop")
+__all__ = ["__version__", "check_link", "coverage", "mesh", "suggest_repeater"]

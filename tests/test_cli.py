@@ -1,11 +1,14 @@
 import argparse
 import csv
+import importlib
 import json
 
 import numpy as np
 import pytest
 
-from ridgehop import cli, mesh, radio, terrain
+from ridgehop import cli, radio, terrain
+
+mesh = importlib.import_module("ridgehop.mesh")
 
 PROVIDENCIA = "-33.4261,-70.6106"
 LO_BARNECHEA = "-33.3497,-70.5178"

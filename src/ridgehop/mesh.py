@@ -9,7 +9,8 @@ from pathlib import Path
 
 import numpy as np
 
-from ridgehop import coverage, export, link, radio, repeater, terrain
+from ridgehop import export, link, radio, repeater, terrain
+from ridgehop.coverage import _write_png
 
 MAX_NODES = 50
 MAX_BRIDGES = 10
@@ -587,5 +588,5 @@ def render_png(result: dict, path: Path, size: int = PNG_SIZE) -> dict:
     for r in reps:  # suggested repeaters: blue squares
         x, y = px(r["lat"], r["lon"])
         rgba[(abs(xx - x) <= 6) & (abs(yy - y) <= 6)] = (37, 99, 235, 255)
-    coverage._write_png(path, rgba)
+    _write_png(path, rgba)
     return {"south": south, "north": north, "west": west, "east": east}

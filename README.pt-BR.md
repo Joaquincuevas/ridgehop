@@ -74,6 +74,17 @@ Coordenadas no formato `lat,lon`. Todos os comandos aceitam `--json` para script
 então funciona em scripts e CI: **0** reachable, **1** marginal, **2** unreachable, **3** erro. `check` e `coverage`
 aceitam `--site-planner-url` para abrir o mesmo local no [Site Planner do Meshtastic](https://site.meshtastic.org).
 
+## API Python
+
+```python
+import ridgehop
+
+link = ridgehop.check_link((-33.4261, -70.6106), (-33.3497, -70.5178), preset="meshtastic/ANZ/LONG_FAST")
+```
+
+Funções estáveis (`check_link`, `suggest_repeater`, `coverage`, `mesh`) na
+[referência da API](https://joaquincuevas.github.io/ridgehop/api/), com notebooks para Colab em [`notebooks/`](notebooks/).
+
 ## Sua malha
 
 Dê ao ridgehop os seus nós reais e ele verifica todos os pares: quais enlaces funcionam, quais grupos se comunicam,

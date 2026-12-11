@@ -75,6 +75,17 @@ Coordinates are `lat,lon`. Every command takes `--json` for scripts. The exit co
 scripts and CI: **0** reachable, **1** marginal, **2** unreachable, **3** error. `check` and `coverage` take
 `--site-planner-url` to open the same site in the [Meshtastic Site Planner](https://site.meshtastic.org).
 
+## Python API
+
+```python
+import ridgehop
+
+link = ridgehop.check_link((-33.4261, -70.6106), (-33.3497, -70.5178), preset="meshtastic/ANZ/LONG_FAST")
+```
+
+Stable top-level functions (`check_link`, `suggest_repeater`, `coverage`, `mesh`) are documented in the
+[API reference](https://joaquincuevas.github.io/ridgehop/api/), with Colab-ready notebooks in [`notebooks/`](notebooks/).
+
 ## Your mesh
 
 Give ridgehop your real nodes and it checks every pair: which links work, which groups can talk, which nodes are
