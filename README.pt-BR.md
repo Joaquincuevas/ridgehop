@@ -166,6 +166,15 @@ De um checkout, use `"args": ["--from", "/path/to/ridgehop", "ridgehop"]`.
 A primeira consulta numa área nova baixa um tile de terreno de ~40 MB (1°×1°) para `~/.cache/ridgehop` (dá para mudar
 com `RIDGEHOP_CACHE`). Os arquivos GeoJSON/PNG de cobertura vão para `~/.cache/ridgehop/coverage/`.
 
+**Uso offline em campo e gestão de cache:**
+
+```bash
+uvx ridgehop tiles fetch --around -33.45,-70.65 --radius 50   # pré-baixa tiles antes de ir a campo
+uvx ridgehop check -33.4261,-70.6106 -33.3497,-70.5178 --offline   # ou RIDGEHOP_OFFLINE=1
+uvx ridgehop tiles list                                      # listar tiles em cache e espaço usado
+uvx ridgehop tiles clear [--older-than 30]                   # limpar cache total ou por idade
+```
+
 ## No que é diferente
 
 O ridgehop se chamava **lorascope** antes do primeiro release. Foi renomeado para não ser confundido com dois projetos

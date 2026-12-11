@@ -5,6 +5,7 @@ import logging
 import math
 import os
 import tempfile
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -20,6 +21,20 @@ ATTRIBUTION = (
     "Copernicus DEM GLO-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, "
     "provided under COPERNICUS by the European Union and ESA; all rights reserved."
 )
+_offline = False
+
+
+class OfflineError(OSError):
+    """Raised when a required terrain tile is missing from the local cache in offline mode."""
+
+
+def set_offline(enabled: bool) -> None:
+    global _offline
+    _offline = bool(enabled)
+
+
+def is_offline() -> bool:
+    return _offline or os.environ.get("RIDGEHOP_OFFLINE", "").strip().lower() in ("1", "true", "yes", "on")
 
 
 def cache_dir() -> Path:
@@ -47,6 +62,11 @@ def _fetch(name: str) -> Path | None:
         return path
     if missing.exists():
         return None
+    if is_offline():
+        raise OfflineError(
+            f"offline mode: tile {name} is not cached in {cache_dir()}. "
+            "Run `ridgehop tiles fetch --around LAT,LON --radius KM` before going offline."
+        )
     url = f"{BUCKET}/{name}/{name}.tif"
     log.info("descargando %s", url)
     try:
@@ -61,6 +81,100 @@ def _fetch(name: str) -> Path | None:
             return None
         raise
     return path
+
+
+def tiles_in_radius(lat: float, lon: float, radius_km: float) -> list[str]:
+    """Return sorted 1°×1° Copernicus tile names intersecting the radius around (lat, lon)."""
+    if not (-90.0 <= lat <= 90.0 and -180.0 <= lon <= 180.0):
+        raise ValueError(f"invalid coordinates: ({lat}, {lon})")
+    if not (0 < radius_km <= 500):
+        raise ValueError(f"radius_km must be in (0, 500], got {radius_km}")
+    dlat = radius_km / 111.32
+    lat_min = max(-90, math.floor(lat - dlat))
+    lat_max = min(89, math.floor(lat + dlat))
+    cos_lat = max(math.cos(math.radians(min(abs(lat) + dlat, 89.9))), 1e-6)
+    dlon = min(180.0, radius_km / (111.32 * cos_lat))
+    lon_start, lon_end = math.floor(lon - dlon), math.floor(lon + dlon)
+    names: set[str] = set()
+    for la in range(lat_min, lat_max + 1):
+        for lo in range(lon_start, lon_end + 1):
+            names.add(tile_name(la, ((lo + 180) % 360) - 180))
+    return sorted(names)
+
+
+def fetch_tiles(lat: float, lon: float, radius_km: float) -> dict:
+    """Pre-download all Copernicus GLO-30 tiles within radius_km of (lat, lon)."""
+    if is_offline():
+        raise OfflineError("cannot fetch tiles while offline mode is enabled")
+    names = tiles_in_radius(lat, lon, radius_km)
+    cdir = cache_dir()
+    downloaded, cached, ocean = [], [], []
+    total_bytes = 0
+    for name in names:
+        tif = cdir / f"{name}.tif"
+        if tif.exists():
+            cached.append(name)
+            total_bytes += tif.stat().st_size
+            continue
+        if (cdir / f"{name}.missing").exists():
+            ocean.append(name)
+            continue
+        res = _fetch(name)
+        if res is None:
+            ocean.append(name)
+        else:
+            downloaded.append(name)
+            total_bytes += res.stat().st_size
+    return {
+        "tiles": names,
+        "downloaded": downloaded,
+        "cached": cached,
+        "ocean": ocean,
+        "cache_dir": str(cdir),
+        "total_bytes": total_bytes,
+    }
+
+
+_TILE_GLOB = "Copernicus_DSM_COG_10_[NS][0-9][0-9]_00_[EW][0-9][0-9][0-9]_00_DEM"
+
+
+def cache_info() -> dict:
+    """Return metadata for locally cached terrain tiles."""
+    cdir = cache_dir()
+    tiles, total_bytes = [], 0
+    for p in sorted(cdir.glob(f"{_TILE_GLOB}.tif")):
+        st = p.stat()
+        tiles.append({"name": p.stem, "size_bytes": st.st_size, "mtime": st.st_mtime})
+        total_bytes += st.st_size
+    missing_markers = len(list(cdir.glob(f"{_TILE_GLOB}.missing")))
+    return {
+        "cache_dir": str(cdir),
+        "tile_count": len(tiles),
+        "missing_markers": missing_markers,
+        "total_bytes": total_bytes,
+        "tiles": tiles,
+    }
+
+
+def clear_cache(*, older_than_days: float | None = None) -> dict:
+    """Delete cached terrain tiles (all, or those older than older_than_days)."""
+    if older_than_days is not None and (not math.isfinite(older_than_days) or older_than_days < 0):
+        raise ValueError(f"older_than_days must be a finite number >= 0, got {older_than_days}")
+    cdir = cache_dir()
+    cutoff = None if older_than_days is None else time.time() - older_than_days * 86400.0
+    removed, freed_bytes, remaining = 0, 0, 0
+    for p in sorted(list(cdir.glob(f"{_TILE_GLOB}.tif")) + list(cdir.glob(f"{_TILE_GLOB}.missing"))):
+        st = p.stat()
+        if cutoff is not None and st.st_mtime >= cutoff:
+            if p.suffix == ".tif":
+                remaining += 1
+            continue
+        freed_bytes += st.st_size
+        p.unlink()
+        if p.suffix == ".tif":
+            removed += 1
+    _load.cache_clear()
+    return {"cache_dir": str(cdir), "removed": removed, "freed_bytes": freed_bytes, "remaining": remaining}
 
 
 @functools.lru_cache(
