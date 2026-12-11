@@ -205,8 +205,8 @@ Conferido com os três recordes terra-terra da página oficial
   árvores entram com resolução de 30 m, mas prédios individuais, perda por vegetação e interferência não são modelados.
 - O limite de 10 dB para `reachable` é uma regra prática, não uma calibração
   ([#25](https://github.com/Joaquincuevas/ridgehop/issues/25)).
-- Um repetidor por vez; cadeias com vários saltos estão planejadas
-  ([#18](https://github.com/Joaquincuevas/ridgehop/issues/18)).
+- O `suggest_repeater` encadeia no máximo 4 repetidores (`max_repeaters`), e todos os locais candidatos usam a mesma
+  altura de antena ([#15](https://github.com/Joaquincuevas/ridgehop/issues/15)).
 
 Trate o resultado como uma previsão e confirme com um teste de alcance.
 

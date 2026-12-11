@@ -207,8 +207,8 @@ Checked on the three ground-to-ground records in Meshtastic's official
   canopy are included at 30 m resolution, while individual buildings, foliage loss and interference are not modeled.
 - The 10 dB `reachable` threshold is a rule of thumb, not a calibration
   ([#25](https://github.com/Joaquincuevas/ridgehop/issues/25)).
-- One repeater at a time; multi-hop chains are planned
-  ([#18](https://github.com/Joaquincuevas/ridgehop/issues/18)).
+- `suggest_repeater` chains at most 4 repeaters (`max_repeaters`), and every candidate site uses the same antenna
+  height ([#15](https://github.com/Joaquincuevas/ridgehop/issues/15)).
 
 Treat the output as a prediction and confirm with a range test.
 

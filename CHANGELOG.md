@@ -15,6 +15,10 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - `mesh` accepts `latitude`, `longitude` and `lng` as coordinate aliases in CSV and JSON (#87, @TheNinoDev).
 - LoRaWAN US915 presets, uplink DR0–DR4 (#86, @mir-ashiq).
 
+### Changed
+- ROADMAP marks v0.1 and v0.2 as done and lists what is in `main` but not released yet; the READMEs no longer
+  say multi-hop chains are planned (they shipped in v0.1).
+
 ## [0.2.0] - 2026-12-07
 
 ### Added
