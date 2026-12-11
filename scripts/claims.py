@@ -62,7 +62,10 @@ def last_activity(assignee: str, events: list[dict]) -> datetime | None:
     return max(times, default=None)
 
 
-def has_open_pr(assignee: str, events: list[dict]) -> bool:
+def has_open_pr(assignee: str, events: list[dict], linked_authors: set[str] = frozenset()) -> bool:
+    """An open PR by the assignee that mentions the issue, or is linked to it (including the Development sidebar)."""
+    if assignee in linked_authors:
+        return True
     for e in events:
         issue = (e.get("source") or {}).get("issue") or {}
         if e.get("event") == "cross-referenced" and issue.get("pull_request") and issue.get("state") == "open":
@@ -71,10 +74,16 @@ def has_open_pr(assignee: str, events: list[dict]) -> bool:
     return False
 
 
-def to_release(assignees: list[str], events: list[dict], now: datetime, maintainers: set[str]) -> list[str]:
+def to_release(
+    assignees: list[str],
+    events: list[dict],
+    now: datetime,
+    maintainers: set[str],
+    linked_authors: set[str] = frozenset(),
+) -> list[str]:
     out = []
     for a in assignees:
-        if a in maintainers or has_open_pr(a, events):
+        if a in maintainers or has_open_pr(a, events, linked_authors):
             continue
         last = last_activity(a, events)
         if last is None or now - last > STALE:
@@ -103,14 +112,29 @@ class GitHub:
             items += page
         return items
 
+    def linked_pr_authors(self, number: int) -> set[str]:
+        owner, name = self.base.rsplit("/", 2)[-2:]
+        query = (
+            "query($o:String!,$n:String!,$i:Int!){repository(owner:$o,name:$n){issue(number:$i){"
+            "closedByPullRequestsReferences(first:20,includeClosedPrs:false){nodes{author{login}}}}}}"
+        )
+        data, _ = self.call(
+            "POST",
+            "https://api.github.com/graphql",
+            {"query": query, "variables": {"o": owner, "n": name, "i": number}},
+        )
+        nodes = data["data"]["repository"]["issue"]["closedByPullRequestsReferences"]["nodes"]
+        return {(n.get("author") or {}).get("login") for n in nodes}
+
     def comment(self, number: int, text: str):
         self.call("POST", f"/issues/{number}/comments", {"body": text})
 
 
 def claim(gh: GitHub, event: dict):
-    issue, comment = event["issue"], event["comment"]
-    who, number = comment["user"]["login"], issue["number"]
-    assignees = [a["login"] for a in issue.get("assignees", [])]
+    comment, number = event["comment"], event["issue"]["number"]
+    who = comment["user"]["login"]
+    issue, _ = gh.call("GET", f"/issues/{number}")  # fresh: the event's copy may predate another claim
+    assignees = [a["login"] for a in issue.get("assignees") or []]
     decision = decide_claim(who, assignees, comment.get("body"))
     if decision == "assign":
         gh.call("POST", f"/issues/{number}/assignees", {"assignees": [who]})
@@ -127,7 +151,8 @@ def release(gh: GitHub, dry_run: bool):
             continue
         assignees = [a["login"] for a in issue["assignees"]]
         events = gh.pages(f"/issues/{issue['number']}/timeline")
-        for who in to_release(assignees, events, now, maintainers):
+        linked = gh.linked_pr_authors(issue["number"])
+        for who in to_release(assignees, events, now, maintainers, linked):
             print(f"#{issue['number']}: release @{who}{' (dry run)' if dry_run else ''}")
             if not dry_run:
                 gh.call("DELETE", f"/issues/{issue['number']}/assignees", {"assignees": [who]})

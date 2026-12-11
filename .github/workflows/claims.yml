@@ -17,9 +17,6 @@ on:
 permissions:
   issues: write
 
-concurrency:
-  group: claims-${{ github.event.issue.number || 'release' }}
-
 jobs:
   claim:
     if: >-
@@ -37,6 +34,7 @@ jobs:
 
   release:
     if: github.event_name != 'issue_comment'
+    concurrency: claims-release
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

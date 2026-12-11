@@ -58,3 +58,28 @@ def test_open_pr_and_maintainers_are_never_released():
     assert claims.to_release(["ana"], [assigned("ana", 1), pr_ref("ana", 2, "open")], NOW, set()) == []
     assert claims.to_release(["ana"], [assigned("ana", 1), pr_ref("ana", 2, "closed")], NOW, set()) == ["ana"]
     assert claims.to_release(["owner"], [], NOW, {"owner"}) == []
+
+
+def test_pr_linked_in_the_sidebar_keeps_the_claim():
+    assert claims.to_release(["ana"], [assigned("ana", 1)], NOW, set(), {"ana"}) == []
+    assert claims.to_release(["ana"], [assigned("ana", 1)], NOW, set(), {"bo"}) == ["ana"]
+
+
+class FakeGitHub:
+    def __init__(self, assignees):
+        self.assignees, self.calls = assignees, []
+
+    def call(self, method, path, data=None):
+        self.calls.append((method, path))
+        return {"assignees": [{"login": a} for a in self.assignees]}, None
+
+    def comment(self, number, text):
+        self.calls.append(("COMMENT", text))
+
+
+def test_claim_reads_current_assignees_not_the_event_copy():
+    event = {"issue": {"number": 7, "assignees": []}, "comment": {"user": {"login": "bo"}, "body": "/claim"}}
+    gh = FakeGitHub(["ana"])  # ana claimed after this event was created
+    claims.claim(gh, event)
+    assert ("POST", "/issues/7/assignees") not in gh.calls
+    assert gh.calls[-1][0] == "COMMENT" and "@ana" in gh.calls[-1][1]
