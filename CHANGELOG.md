@@ -56,6 +56,10 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
   `GITHUB_TOKEN`: `scripts/weekly_report.sh` now also lists open PRs, time to first review, unanswered issues (bot
   replies don't count) and good first issues missing a section.
 
+### Fixed
+- `ridgehop evaluate` rounds its numbers to 6 decimals, so the nightly accuracy run no longer fails on float noise
+  between machines (around 1e-10 dB).
+
 ### Contributors
 @ktwu1997, @TheNinoDev, @mir-ashiq, @flaviomartil, @sharvilshimpi27-gif, @suirindo, @upasanaraut07
 

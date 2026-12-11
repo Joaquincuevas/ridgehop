@@ -79,6 +79,10 @@ def test_run_on_fixture_terrain_is_preliminary_and_deterministic(flat_terrain, t
     assert "# Accuracy report (preliminary)" in md and "| [near](" in md and "Wilson" in md
 
 
+def test_run_rounds_away_float_noise():
+    assert ev._round({"a": [1.0000000001, (2.1234564999, 3)], "b": "x"}) == {"a": [1.0, (2.123456, 3)], "b": "x"}
+
+
 def test_run_rejects_invalid_reports(tmp_path):
     shutil.copy(DATA / "schema.json", tmp_path)
     with pytest.raises(ValueError, match="no field reports"):
