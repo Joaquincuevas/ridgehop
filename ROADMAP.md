@@ -8,7 +8,7 @@ Want to help with something here? Comment on the issue. Items marked 🟢 are go
 
 ## Done: v0.1, first public release (2026-12-05)
 
-- [x] `link_check`, `suggest_repeater` (one repeater or a chain), `coverage`, `elevation_profile`
+- [x] `link_check`, `suggest_repeater` (one repeater or a chain with height + visibility search, #18), `coverage`, `elevation_profile`
 - [x] Every Meshtastic region and modem preset, sourced from the firmware
 - [x] Validation against SPLAT! (Site Planner) and NTIA, and against the documented Meshtastic range records
 - [x] PyPI release and the official MCP registry; Glama and Smithery metadata
@@ -25,6 +25,10 @@ Want to help with something here? Comment on the issue. Items marked 🟢 are go
 
 - [x] `list_presets` tool (#31), `cable_loss_db` and `sensitivity_dbm` overrides (#33), `--no-color` (#79)
 - [x] LoRaWAN US915 (#50); `latitude` / `longitude` aliases in mesh files (#80)
+- [x] Faster `mesh`: vectorized terrain profiles and a symmetric profile cache, benchmarked at 50, 200 and 500 nodes
+- [x] Offline field mode (`--offline`, `RIDGEHOP_OFFLINE=1`) and terrain cache management (`ridgehop tiles fetch|list|clear`) (#64)
+- [x] Registry manifests aligned: `RIDGEHOP_OFFLINE` and `uvx` in `server.json`, cache and offline options in `smithery.yaml`
+- [x] Next-node planning: `ridgehop mesh --plan --max-new N --explain` and `mesh_check(plan_new=…)` (#65)
 - [x] Field report format, validator and form, so anyone can contribute real link data (#39,
   [guide](docs/field-reports.md))
 - [x] First public reports: 15 links from the Funchal campaign and one Meshtastic record; more regions wanted (#39)
@@ -65,7 +69,7 @@ Easier first PRs and credit for every kind of help. Each item lands in its own P
   preset and antenna height.
 - **Mesh planning** (#65): combined coverage of several nodes and where a new node adds the most.
 - **Map viewer** (#48): a self-contained HTML map for every result.
-- **Clutter / land cover** (#16) and per-site antenna heights (#15).
+- [x] **Clutter / land cover** (#16, experimental opt-in via ESA WorldCover 10 m CC BY 4.0) and per-site antenna heights (#15).
 - **Remote MCP** over Streamable HTTP (#46).
 - End-to-end comparison with the Site Planner's own SRTM terrain (#24).
 
