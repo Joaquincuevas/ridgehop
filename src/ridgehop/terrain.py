@@ -28,12 +28,15 @@ def cache_dir() -> Path:
     return path
 
 
-def tile_name(lat: float, lon: float) -> str:
-    """Nombre del tile 1°×1° que contiene el punto, p. ej. ..._S34_00_W071_00_DEM."""
-    la, lo = math.floor(lat), math.floor(lon)
+def _tile_name_int(la: int, lo: int) -> str:
     ns = f"{'N' if la >= 0 else 'S'}{abs(la):02d}"
     ew = f"{'E' if lo >= 0 else 'W'}{abs(lo):03d}"
     return f"Copernicus_DSM_COG_10_{ns}_00_{ew}_00_DEM"
+
+
+def tile_name(lat: float, lon: float) -> str:
+    """Nombre del tile 1°×1° que contiene el punto, p. ej. ..._S34_00_W071_00_DEM."""
+    return _tile_name_int(math.floor(lat), math.floor(lon))
 
 
 def _fetch(name: str) -> Path | None:
@@ -106,15 +109,26 @@ def elevation(lats, lons) -> np.ndarray:
         raise ValueError("coordinates out of range")
     lons = np.where(lons == 180, -180, lons)
     out = np.zeros_like(lats)
-    keys = np.array([tile_name(a, o) for a, o in zip(lats, lons, strict=True)])
-    for name in np.unique(keys):
-        sel = keys == name
-        tile = _load(str(name))
+    if lats.size == 0:
+        return out
+    tile_la = np.floor(lats).astype(int)
+    tile_lo = np.floor(lons).astype(int)
+    if int(tile_la.min()) == int(tile_la.max()) and int(tile_lo.min()) == int(tile_lo.max()):
+        groups = [(int(tile_la[0]), int(tile_lo[0]), slice(None))]
+    else:
+        uniq, inv = np.unique(np.column_stack((tile_la, tile_lo)), axis=0, return_inverse=True)
+        order = np.argsort(inv, kind="mergesort")
+        counts = np.bincount(inv, minlength=len(uniq))
+        offsets = np.concatenate(([0], np.cumsum(counts)))
+        groups = [
+            (int(uniq[idx, 0]), int(uniq[idx, 1]), order[offsets[idx] : offsets[idx + 1]]) for idx in range(len(uniq))
+        ]
+    for tile_lat, tile_lon, sel in groups:
+        tile = _load(_tile_name_int(tile_lat, tile_lon))
         if tile is None:
             continue
         data, transform = tile
         tile_lats, tile_lons = lats[sel], lons[sel]
-        tile_lat, tile_lon = math.floor(tile_lats[0]), math.floor(tile_lons[0])
         height = data.shape[0]
         y0, fy = _pixel_axis(tile_lats, transform.f, transform.e, height)
         top = _interpolate_rows(tile, np.clip(y0, 0, height - 1), tile_lons, tile_lat, tile_lon)
@@ -126,23 +140,28 @@ def elevation(lats, lons) -> np.ndarray:
         ):
             neighbor_lat = tile_lat + offset
             if -90 <= neighbor_lat < 90 and np.any(edge):
-                neighbor = _load(tile_name(neighbor_lat, tile_lon))
+                neighbor = _load(_tile_name_int(neighbor_lat, tile_lon))
                 if neighbor is not None:
                     values[edge] = _interpolate_rows(neighbor, row, tile_lons[edge], neighbor_lat, tile_lon)
         out[sel] = top * (1 - fy) + bottom * fy
     return out
 
 
+def _distance_rad(a, b) -> float:
+    la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
+    h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
+    return 2 * math.asin(math.sqrt(min(h, 1.0)))
+
+
 def great_circle(a, b, samples: int):
     """Puntos equiespaciados sobre el círculo máximo A→B y distancia total (m)."""
     la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
-    d = 2 * math.asin(
-        math.sqrt(math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2)
-    )
+    d = _distance_rad(a, b)
     if d == 0:
         raise ValueError("A and B are the same point")
     f = np.linspace(0.0, 1.0, samples)
-    s1, s2 = np.sin((1 - f) * d) / math.sin(d), np.sin(f * d) / math.sin(d)
+    sin_d = math.sin(d)
+    s1, s2 = np.sin((1 - f) * d) / sin_d, np.sin(f * d) / sin_d
     x = s1 * math.cos(la1) * math.cos(lo1) + s2 * math.cos(la2) * math.cos(lo2)
     y = s1 * math.cos(la1) * math.sin(lo1) + s2 * math.cos(la2) * math.sin(lo2)
     z = s1 * math.sin(la1) + s2 * math.sin(la2)
@@ -160,18 +179,54 @@ def bearing_deg(a, b) -> float:
     return math.degrees(math.atan2(east, north)) % 360
 
 
-def profile(a, b, samples: int | None = None) -> dict:
-    """Perfil de terreno A→B. Por defecto un punto cada ~30 m (resolución de GLO-30)."""
-    _, _, dist = great_circle(a, b, 2)
+def _sample_count(dist_m: float, samples: int | None) -> int:
     if samples is None:
-        samples = int(min(max(dist / 30.0, 10), 4000)) + 1
+        samples = int(min(max(dist_m / 30.0, 10), 4000)) + 1
     if not 3 <= samples <= 10000:
         raise ValueError("samples must be between 3 and 10000")
-    lats, lons, dist = great_circle(a, b, samples)
+    return samples
+
+
+def profile(a, b, samples: int | None = None) -> dict:
+    """Perfil de terreno A→B. Por defecto un punto cada ~30 m (resolución de GLO-30)."""
+    d = _distance_rad(a, b)
+    if d == 0:
+        raise ValueError("A and B are the same point")
+    n = _sample_count(d * EARTH_RADIUS_M, samples)
+    lats, lons, dist = great_circle(a, b, n)
     return {
         "lats": lats,
         "lons": lons,
         "distance_m": dist,
-        "step_m": dist / (samples - 1),
+        "step_m": dist / (n - 1),
         "elevation_m": elevation(lats, lons),
     }
+
+
+def profiles_batch(
+    pairs: list[tuple[tuple[float, float], tuple[float, float]]], samples: int | None = None
+) -> list[dict]:
+    """Sample elevation profiles for many (a, b) pairs in a single vectorized DEM pass."""
+    if not pairs:
+        return []
+    lat_parts, lon_parts, meta = [], [], []
+    offset = 0
+    for a, b in pairs:
+        d = _distance_rad(a, b)
+        if d == 0:
+            raise ValueError("A and B are the same point")
+        n = _sample_count(d * EARTH_RADIUS_M, samples)
+        lats, lons, dist = great_circle(a, b, n)
+        lat_parts.append(lats)
+        lon_parts.append(lons)
+        meta.append((offset, offset + n, dist, dist / (n - 1)))
+        offset += n
+    elev = elevation(np.concatenate(lat_parts), np.concatenate(lon_parts))
+    return [
+        {
+            "distance_m": dist,
+            "step_m": step,
+            "elevation_m": elev[s:e].copy(),
+        }
+        for s, e, dist, step in meta
+    ]

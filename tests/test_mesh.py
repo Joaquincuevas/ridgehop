@@ -55,3 +55,30 @@ def test_missing_coordinate_reports_one_based_node_index(tmp_path, kind):
     path = _write_nodes(tmp_path, rows, kind)
     with pytest.raises(ValueError, match=r"node 2: needs numeric lat and lon"):
         mesh.load(path)
+
+
+def test_profile_cache_is_symmetric_and_batched(monkeypatch):
+    import numpy as np
+
+    from ridgehop import terrain
+
+    calls = 0
+
+    def fake_elev(lats, lons):
+        nonlocal calls
+        calls += 1
+        return 50.0 + 200.0 * np.asarray(lons, dtype=float)
+
+    monkeypatch.setattr(terrain, "elevation", fake_elev)
+    mesh._profile.cache_clear()
+    a, b = (0.0, 0.0), (0.0, 0.05)
+    p_ab = mesh._profile(a, b)
+    p_ba = mesh._profile(b, a)
+    assert calls == 1  # reverse direction hits symmetric cache
+    np.testing.assert_allclose(p_ab["elevation_m"], p_ba["elevation_m"][::-1])
+
+    mesh._profile.cache_clear()
+    calls = 0
+    nodes = [{"name": f"n{i}", "lat": 0.0, "lon": 0.02 * i, "height_m": 2.0} for i in range(4)]
+    mesh.mesh_check(nodes, "meshtastic/ANZ/LONG_FAST", bridges=False)
+    assert calls == 1  # all 6 pairs sampled in a single vectorized batch

@@ -1,10 +1,10 @@
 """Your mesh: every pairwise link between real nodes, connected groups, isolated nodes and repeaters to join them."""
 
 import csv
-import functools
 import json
 import math
 import time
+from collections import OrderedDict
 from pathlib import Path
 
 import numpy as np
@@ -13,6 +13,9 @@ from ridgehop import coverage, export, link, radio, repeater, terrain
 
 MAX_NODES = 50
 MAX_BRIDGES = 10
+MAX_PROFILE_CACHE = 131_072
+MAX_PROFILE_CACHE_BYTES = 256 * 1024 * 1024
+PROFILE_BATCH = 2048
 PNG_SIZE = 768
 NODE_FIELDS = ("name", "lat", "lon", "height_m", "preset")
 # Same colours as the KML styles, RGBA.
@@ -96,10 +99,63 @@ def from_meshtastic(port: str | None = None, host: str | None = None) -> list[di
     return normalize(rows)
 
 
-@functools.lru_cache(maxsize=4096)
+_PROFILE_CACHE: OrderedDict[tuple[tuple[float, float], tuple[float, float]], dict] = OrderedDict()
+_PROFILE_CACHE_BYTES = 0
+
+
+def _cache_clear() -> None:
+    global _PROFILE_CACHE_BYTES
+    _PROFILE_CACHE.clear()
+    _PROFILE_CACHE_BYTES = 0
+
+
+def _cache_put(key: tuple[tuple[float, float], tuple[float, float]], prof: dict) -> dict:
+    global _PROFILE_CACHE_BYTES
+    elev = np.asarray(prof["elevation_m"], dtype=np.float32)
+    compact = {"distance_m": prof["distance_m"], "step_m": prof["step_m"], "elevation_m": elev}
+    old = _PROFILE_CACHE.pop(key, None)
+    if old is not None:
+        _PROFILE_CACHE_BYTES -= old["elevation_m"].nbytes
+    _PROFILE_CACHE[key] = compact
+    _PROFILE_CACHE_BYTES += elev.nbytes
+    while len(_PROFILE_CACHE) > MAX_PROFILE_CACHE or (
+        _PROFILE_CACHE_BYTES > MAX_PROFILE_CACHE_BYTES and len(_PROFILE_CACHE) > 1
+    ):
+        _, evicted = _PROFILE_CACHE.popitem(last=False)
+        _PROFILE_CACHE_BYTES -= evicted["elevation_m"].nbytes
+    return compact
+
+
 def _profile(a: tuple[float, float], b: tuple[float, float]) -> dict:
-    """Terrain profiles are the slow part; re-running a mesh (e.g. after moving one node) reuses the unchanged pairs."""
-    return terrain.profile(a, b)
+    """Symmetric LRU cache of compact terrain profiles; reuses unchanged pairs across runs."""
+    rev = a > b
+    key = (b, a) if rev else (a, b)
+    prof = _PROFILE_CACHE.get(key)
+    if prof is None:
+        prof = _cache_put(key, terrain.profile(key[0], key[1]))
+    else:
+        _PROFILE_CACHE.move_to_end(key)
+    if rev:
+        return {**prof, "elevation_m": prof["elevation_m"][::-1]}
+    return prof
+
+
+_profile.cache_clear = _cache_clear  # type: ignore[attr-defined]
+
+
+def _warm_profiles(pairs: list[tuple[tuple[float, float], tuple[float, float]]]) -> None:
+    """Populate uncached profiles in vectorized DEM batches."""
+    missing: list[tuple[tuple[float, float], tuple[float, float]]] = []
+    seen: set[tuple[tuple[float, float], tuple[float, float]]] = set()
+    for a, b in pairs:
+        key = (b, a) if a > b else (a, b)
+        if key not in _PROFILE_CACHE and key not in seen:
+            seen.add(key)
+            missing.append(key)
+    for start in range(0, len(missing), PROFILE_BATCH):
+        chunk = missing[start : start + PROFILE_BATCH]
+        for key, prof in zip(chunk, terrain.profiles_batch(chunk), strict=True):
+            _cache_put(key, prof)
 
 
 def _components(n: int, edges: list[tuple[int, int]]) -> list[list[int]]:
@@ -140,8 +196,17 @@ def mesh_check(
     n = len(nodes)
     margin = np.full((n, n), np.nan)
     links = []
-    for i in range(n):
-        for j in range(i + 1, n):
+    all_pairs = [(i, j) for i in range(n) for j in range(i + 1, n)]
+    for start in range(0, len(all_pairs), PROFILE_BATCH):
+        chunk = all_pairs[start : start + PROFILE_BATCH]
+        _warm_profiles(
+            [
+                ((nodes[i]["lat"], nodes[i]["lon"]), (nodes[j]["lat"], nodes[j]["lon"]))
+                for i, j in chunk
+                if radios[nodes[i]["preset"] or preset]["preset"] == radios[nodes[j]["preset"] or preset]["preset"]
+            ]
+        )
+        for i, j in chunk:
             a, b = nodes[i], nodes[j]
             pa, pb = a["preset"] or preset, b["preset"] or preset
             pair = {"a": a["name"], "b": b["name"]}

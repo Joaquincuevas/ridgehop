@@ -25,6 +25,7 @@ Want to help with something here? Comment on the issue. Items marked 🟢 are go
 
 - [x] `list_presets` tool (#31), `cable_loss_db` and `sensitivity_dbm` overrides (#33), `--no-color` (#79)
 - [x] LoRaWAN US915 (#50); `latitude` / `longitude` aliases in mesh files (#80)
+- [x] Faster `mesh`: vectorized terrain profiles and a symmetric profile cache, benchmarked at 50, 200 and 500 nodes
 
 ## Contributor experience
 
