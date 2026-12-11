@@ -38,8 +38,8 @@ and every contributor goes in the [table below](#contributors).
   files to touch, acceptance criteria and a hint.
 - ⚡ Zero setup: [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Joaquincuevas/ridgehop?quickstart=1)
   (or a local devcontainer), then `uv run pytest -m "not network"`.
-- 📡 No code? [Report a real link](https://github.com/Joaquincuevas/ridgehop/labels/field-data) (positions, heights,
-  did it work?); it is the most valuable data for calibration.
+- 📡 No code? [Report a real link](https://github.com/Joaquincuevas/ridgehop/issues/new?template=field_data.yml) (positions, heights, did it work?), or add one JSON
+  file as in the [field report guide](docs/field-reports.md); it is the most valuable data for calibration.
 - 🗺️ [ROADMAP.md](ROADMAP.md) · [CONTRIBUTING.md](CONTRIBUTING.md) (zero to first PR in ~15 min) ·
   [Discussions](https://github.com/Joaquincuevas/ridgehop/discussions)
 

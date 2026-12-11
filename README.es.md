@@ -34,8 +34,8 @@ reportes de enlaces reales**, y cada persona que aporta aparece en la [tabla de 
 - 🟢 [Good first issues](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue): cada uno dice qué
   archivos tocar, el criterio de aceptación y una pista.
 - ⚡ Sin instalar nada: [![Abrir en GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Joaquincuevas/ridgehop?quickstart=1)
-- 📡 ¿No programas? [Reporta un enlace real](https://github.com/Joaquincuevas/ridgehop/labels/field-data): es el dato
-  más valioso para calibrar. Los nodos de MeshChile sirven.
+- 📡 ¿No programas? [Reporta un enlace real](https://github.com/Joaquincuevas/ridgehop/issues/new?template=field_data.yml) o agrega un JSON como en la
+  [guía de reportes de campo](docs/field-reports.md): es el dato más valioso para calibrar. Los nodos de MeshChile sirven.
 - 🗺️ [ROADMAP.md](ROADMAP.md) · [CONTRIBUTING.md](CONTRIBUTING.md) (en inglés) ·
   [Discussions](https://github.com/Joaquincuevas/ridgehop/discussions)
 

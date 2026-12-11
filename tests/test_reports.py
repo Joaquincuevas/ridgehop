@@ -1,0 +1,51 @@
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+
+from ridgehop import reports
+
+DATA = Path(__file__).parent.parent / "data" / "field-reports"
+EXAMPLE = "meshtastic-254km-hailstone-west-butte"
+
+
+def test_dataset_is_valid():
+    ok, errs = reports.load(DATA)
+    assert errs == []
+    assert ok
+
+
+def _broken(tmp_path, change) -> list[str]:
+    shutil.copy(DATA / reports.SCHEMA, tmp_path)
+    rep = json.loads((DATA / f"{EXAMPLE}.json").read_text())
+    change(rep)
+    (tmp_path / f"{EXAMPLE}.json").write_text(json.dumps(rep))
+    ok, errs = reports.load(tmp_path)
+    assert not ok
+    return errs
+
+
+@pytest.mark.parametrize(
+    "change, msg",
+    [
+        (lambda r: r["source"].pop("license"), "'license' is a required property"),
+        (lambda r: r["a"].update(lat=91), "a/lat"),
+        (lambda r: r.update(id="other-name"), "must equal the file name"),
+        (lambda r: r["b"].update(lat=r["a"]["lat"], lon=r["a"]["lon"]), "same point"),
+        (lambda r: r["observed"].update(packets_sent=3, packets_received=4), "larger than packets_sent"),
+        (lambda r: r["observed"].update(packets_sent=8, packets_received=0), "worked must be true"),
+        (lambda r: r["observed"].update(worked=False, snr_db=-5), "cannot have RSSI or SNR"),
+        (lambda r: r["radio"].update(preset="nope/XX/FAST"), "radio.preset"),
+        (lambda r: r.update(date="2023-13-01"), "date"),
+        (lambda r: r.update(comment="copied text"), "Additional properties"),
+    ],
+)
+def test_rejects(tmp_path, change, msg):
+    assert any(msg in e for e in _broken(tmp_path, change))
+
+
+def test_invalid_json(tmp_path):
+    shutil.copy(DATA / reports.SCHEMA, tmp_path)
+    (tmp_path / "bad.json").write_text("{")
+    assert reports.load(tmp_path)[1][0].startswith("bad: invalid JSON")

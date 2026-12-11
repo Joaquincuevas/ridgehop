@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Joaquincuevas/ridgehop/blob/main/data/field-reports/schema.json",
+  "title": "ridgehop field report",
+  "description": "One observed LoRa link between two points. Record facts from the source only; see docs/field-reports.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "a", "b", "radio", "observed", "source"],
+  "properties": {
+    "id": {
+      "description": "Unique slug, equal to the file name without .json.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{2,79}$"
+    },
+    "date": {"description": "Day the link was observed (YYYY-MM-DD).", "type": "string", "format": "date"},
+    "campaign": {
+      "description": "Shared slug for reports from the same measurement campaign or network.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{2,79}$"
+    },
+    "a": {"$ref": "#/$defs/endpoint"},
+    "b": {"$ref": "#/$defs/endpoint"},
+    "radio": {
+      "description": "Radio settings. Fields left out take the preset value (see `ridgehop presets`).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["preset"],
+      "properties": {
+        "preset": {"type": "string", "minLength": 3},
+        "frequency_mhz": {"type": "number", "minimum": 20, "maximum": 20000},
+        "tx_power_dbm": {"type": "number", "minimum": -10, "maximum": 50},
+        "antenna_gain_a_dbi": {"type": "number", "minimum": -10, "maximum": 30},
+        "antenna_gain_b_dbi": {"type": "number", "minimum": -10, "maximum": 30},
+        "cable_loss_db": {"type": "number", "minimum": 0, "maximum": 30},
+        "sensitivity_dbm": {"type": "number", "minimum": -160, "maximum": -60}
+      }
+    },
+    "observed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["worked"],
+      "properties": {
+        "worked": {"description": "true if at least one packet was decoded over the direct link.", "type": "boolean"},
+        "direction": {"enum": ["a_to_b", "b_to_a", "both"]},
+        "packets_sent": {"type": "integer", "minimum": 1},
+        "packets_received": {"type": "integer", "minimum": 0},
+        "rssi_dbm": {"description": "Median or single reading, as reported.", "type": "number", "minimum": -160, "maximum": 0},
+        "snr_db": {"description": "Median or single reading, as reported.", "type": "number", "minimum": -40, "maximum": 30}
+      }
+    },
+    "estimated": {
+      "description": "Fields that the source does not state directly (for example a height read from a photo).",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^(a|b)\\.(lat|lon|height_m)$|^radio\\.[a-z_]+$"}
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "license"],
+      "properties": {
+        "url": {"type": "string", "pattern": "^https?://"},
+        "archive_url": {"type": "string", "pattern": "^https?://"},
+        "license": {
+          "description": "SPDX id of the source's license (e.g. CC-BY-4.0), 'not-stated', or 'own-measurement'.",
+          "type": "string",
+          "pattern": "^([A-Za-z0-9.+-]+|not-stated|own-measurement)$"
+        },
+        "attribution": {"description": "Who to credit, when the license asks for it.", "type": "string"}
+      }
+    },
+    "notes": {"description": "Short context in your own words.", "type": "string", "maxLength": 300}
+  },
+  "$defs": {
+    "endpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lat", "lon", "height_m"],
+      "properties": {
+        "name": {"type": "string", "maxLength": 80},
+        "lat": {"type": "number", "minimum": -90, "maximum": 90},
+        "lon": {"type": "number", "minimum": -180, "maximum": 180},
+        "height_m": {"description": "Antenna height above the ground, in metres.", "type": "number", "minimum": 0, "maximum": 1000}
+      }
+    }
+  }
+}

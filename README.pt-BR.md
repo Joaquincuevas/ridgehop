@@ -36,8 +36,8 @@ contam**, e cada pessoa que contribui entra na [tabela de contribuidores](#contr
   arquivos mexer, o critério de aceite e uma dica.
 - ⚡ Sem instalar nada: [![Abrir no GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Joaquincuevas/ridgehop?quickstart=1)
   (ou um devcontainer local), depois `uv run pytest -m "not network"`.
-- 📡 Não programa? [Relate um enlace real](https://github.com/Joaquincuevas/ridgehop/labels/field-data) (posições,
-  alturas, funcionou?): é o dado mais valioso para a calibração.
+- 📡 Não programa? [Relate um enlace real](https://github.com/Joaquincuevas/ridgehop/issues/new?template=field_data.yml) (posições, alturas, funcionou?) ou adicione um
+  JSON como no [guia de relatos de campo](docs/field-reports.md): é o dado mais valioso para a calibração.
 - 🗺️ [ROADMAP.md](ROADMAP.md) · [CONTRIBUTING.md](CONTRIBUTING.md) (em inglês; do zero ao primeiro PR em ~15 min) ·
   [Discussions](https://github.com/Joaquincuevas/ridgehop/discussions)
 
