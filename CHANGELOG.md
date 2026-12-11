@@ -7,6 +7,9 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ### Added
 - Bilingual guide *"Why the highest hill is not the best repeater site"* (`docs/site/posts/why-highest-hill-is-not-best-repeater.md` and `docs/site/es/posts/por-que-el-cerro-mas-alto-no-es-el-mejor-repetidor.md`) backed by measured Copernicus GLO-30 runs in `docs/launch/runs/article-highest-hill.json`.
+- `ridgehop presets --details`: frequency, SF, bandwidth, TX power and sensitivity per preset (#91, @maoji-y).
+- GLO-30 vs SRTM terrain-source comparison in `docs/accuracy.md`, with a reproducible script (#144, @flaviomartil).
+- The bug report form asks for the `ridgehop --version` output (#145, @sharvilshimpi27-gif).
 - `list_presets` MCP tool to discover preset names (#90, @ktwu1997).
 - `link_check` accepts `cable_loss_db` and `sensitivity_dbm` overrides (#89, @ktwu1997).
 - `--no-color` flag on every CLI subcommand (#88, @ktwu1997).
