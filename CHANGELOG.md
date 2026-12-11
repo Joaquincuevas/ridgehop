@@ -7,6 +7,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ### Added
 - `list_presets` MCP tool to discover preset names (#90, @ktwu1997).
+- CONTRIBUTING: zero to first PR in 15 minutes, with a step budget and `scripts/first_pr_walkthrough.sh`, which
+  times the commands from a clean clone (16 s measured, [run log](docs/launch/runs/2026-12-11-first-pr-walkthrough.txt)).
 - `link_check` accepts `cable_loss_db` and `sensitivity_dbm` overrides (#89, @ktwu1997).
 - `--no-color` flag on every CLI subcommand (#88, @ktwu1997).
 - `mesh` accepts `latitude`, `longitude` and `lng` as coordinate aliases in CSV and JSON (#87, @TheNinoDev).

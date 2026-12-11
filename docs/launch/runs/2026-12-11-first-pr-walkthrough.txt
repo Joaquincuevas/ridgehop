@@ -1,0 +1,18 @@
+### [0 s] start 2026-12-11T15:22:56Z, Linux x86_64, 8 CPUs
+### [0 s] install uv
+uv 0.13.14 (x86_64-unknown-linux-gnu)
+### [1 s] clone
+main at a879fa2
+### [1 s] uv sync (downloads Python if needed and every dependency)
+Using CPython 3.12.16
+Resolved 98 packages in 1ms
+Installed 42 packages in 22ms
+### [3 s] offline tests
+145 passed, 17 deselected in 6.04s
+### [10 s] branch, one-line change, CI checks
+All checks passed!
+64 files already formatted
+145 passed, 17 deselected in 5.09s
+### [16 s] commit
+4432a89 docs: first PR walkthrough
+### [16 s] done: next is git push to your fork and opening the PR on GitHub

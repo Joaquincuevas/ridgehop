@@ -38,7 +38,7 @@ contam**, e cada pessoa que contribui entra na [tabela de contribuidores](#contr
   (ou um devcontainer local), depois `uv run pytest -m "not network"`.
 - 📡 Não programa? [Relate um enlace real](https://github.com/Joaquincuevas/ridgehop/labels/field-data) (posições,
   alturas, funcionou?): é o dado mais valioso para a calibração.
-- 🗺️ [ROADMAP.md](ROADMAP.md) · [CONTRIBUTING.md](CONTRIBUTING.md) (em inglês; do zero ao primeiro PR em ~15 min) ·
+- 🗺️ [ROADMAP.md](ROADMAP.md) · [CONTRIBUTING.md](CONTRIBUTING.md) (em inglês; do zero ao primeiro PR em 15 minutos, [medido](docs/launch/runs/2026-12-11-first-pr-walkthrough.txt)) ·
   [Discussions](https://github.com/Joaquincuevas/ridgehop/discussions)
 
 ## Início rápido

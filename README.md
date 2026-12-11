@@ -40,7 +40,7 @@ and every contributor goes in the [table below](#contributors).
   (or a local devcontainer), then `uv run pytest -m "not network"`.
 - 📡 No code? [Report a real link](https://github.com/Joaquincuevas/ridgehop/labels/field-data) (positions, heights,
   did it work?); it is the most valuable data for calibration.
-- 🗺️ [ROADMAP.md](ROADMAP.md) · [CONTRIBUTING.md](CONTRIBUTING.md) (zero to first PR in ~15 min) ·
+- 🗺️ [ROADMAP.md](ROADMAP.md) · [CONTRIBUTING.md](CONTRIBUTING.md) (zero to first PR in 15 minutes, [measured](docs/launch/runs/2026-12-11-first-pr-walkthrough.txt)) ·
   [Discussions](https://github.com/Joaquincuevas/ridgehop/discussions)
 
 ## Quickstart

@@ -4,21 +4,35 @@ Thanks for helping! ridgehop answers "will this LoRa link reach, and if not, whe
 a real propagation model. Code, docs, translations, presets and **field measurements** all count, and every kind of
 contribution goes in the contributors table in the README.
 
-## From zero to your first PR (~15 minutes)
+## From zero to your first PR in 15 minutes
+
+The commands below take **16 seconds** on a machine with nothing installed (measured from a clean clone with an empty
+home directory: [run log](docs/launch/runs/2026-12-11-first-pr-walkthrough.txt), re-run it with
+`scripts/first_pr_walkthrough.sh`). The rest of the 15 minutes is for you: reading the issue and making the change.
+Downloads are about 350 MB the first time (Python and the dependencies), so a slow connection adds a few minutes.
+
+| Step | What you do | Budget |
+|---|---|---|
+| 1 | Pick an issue and claim it | 3 min |
+| 2 | Fork, clone, `uv sync` | 2 min |
+| 3 | Run the offline tests | 1 min |
+| 4 | Make the change and run the checks | 7 min |
+| 5 | Push and open the PR | 2 min |
 
 1. **Pick an issue.** Browse [good first issues](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue).
-   Each one lists the files to touch, acceptance criteria and a hint. Comment *"I'd like to take this"* and it's
-   yours. No need to wait for an answer to start.
+   Each one lists the files to touch, acceptance criteria, a hint and an estimated time. Comment *"I'd like to take
+   this"* and it's yours. No need to wait for an answer to start.
 2. **Get a dev environment.** Pick one:
    - **Codespaces / devcontainer (nothing to install):**
      [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Joaquincuevas/ridgehop?quickstart=1)
      The container installs [uv](https://docs.astral.sh/uv/) and the dependencies, then runs the offline tests.
-   - **Local:** install uv, then
+   - **Local:** fork the repo on GitHub (or `gh repo fork Joaquincuevas/ridgehop --clone`), then
      ```bash
-     git clone https://github.com/<you>/ridgehop && cd ridgehop   # your fork
-     uv sync
+     curl -LsSf https://astral.sh/uv/install.sh | sh                # skip if you already have uv
+     git clone https://github.com/<you>/ridgehop && cd ridgehop     # your fork
+     uv sync                                                         # also downloads Python if you need it
      ```
-     Optional: To automatically run Ruff checks before each commit, install the pre-commit hooks:
+     Optional: to run Ruff before each commit, install the pre-commit hooks:
 
      ```bash
      uvx pre-commit install
@@ -26,17 +40,19 @@ contribution goes in the contributors table in the README.
 
 3. **Run the tests: one command.**
    ```bash
-   uv run pytest -m "not network"   # ~2 s, no downloads
+   uv run pytest -m "not network"   # ~6 s, no downloads
    uv run pytest                    # everything; the first run downloads ~80 MB of terrain to ~/.cache/ridgehop
    ```
-4. **Make the change** on a branch (`git switch -c fix/short-name`), add or adjust a test, then:
+4. **Make the change** on a branch (`git switch -c fix/short-name`), add or adjust a test, then run what CI runs:
    ```bash
-   uv run ruff check . && uv run ruff format .
+   uv run ruff check . && uv run ruff format --check . && uv run pytest -m "not network"
    uv run python scripts/smoke_stdio.py   # if a tool's inputs/outputs changed: runs the real MCP server over stdio
    ```
-5. **Open the PR.** Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`,
-   `test:`) and write `Closes #N` in the description. CI runs ruff, pytest on Python 3.10–3.13 and the stdio smoke
-   test. You'll get a review within 48 hours.
+   `uv run ruff format .` fixes the formatting for you.
+5. **Open the PR.** `git push -u origin fix/short-name`, then open the PR against `main`. Use
+   [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `test:`) and write
+   `Closes #N` in the description. CI runs ruff, pytest on Python 3.10–3.13 and the stdio smoke test. You'll get a
+   review within 48 hours.
 
 Stuck? Ask in the issue or in [Discussions → Q&A](https://github.com/Joaquincuevas/ridgehop/discussions/categories/q-a).
 Questions are contributions too.
