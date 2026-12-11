@@ -15,6 +15,8 @@ Every report is one JSON file in [`data/field-reports/`](../data/field-reports/)
 2. Fill in the fields below.
 3. Run `uv run python scripts/validate_reports.py` and open a PR. CI runs the same check on every file.
 
+`ridgehop evaluate data/field-reports` compares every report with ridgehop's prediction (it downloads terrain).
+
 No git? Open a [field report issue](https://github.com/Joaquincuevas/ridgehop/issues/new?template=field_data.yml)
 and a maintainer turns it into a file.
 

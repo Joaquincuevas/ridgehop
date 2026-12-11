@@ -8,6 +8,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 ### Added
 - Field reports: one JSON file per observed link in `data/field-reports/`, a schema, `scripts/validate_reports.py`
   (run in CI), a field report issue form and a guide in `docs/field-reports.md` (#39).
+- `ridgehop evaluate`: predicted vs observed over the field reports, with a confusion matrix per margin threshold,
+  95% Wilson intervals, calibration by margin and RSSI error; `--report` writes the Markdown accuracy report (#25).
 - `list_presets` MCP tool to discover preset names (#90, @ktwu1997).
 - `link_check` accepts `cable_loss_db` and `sensitivity_dbm` overrides (#89, @ktwu1997).
 - `--no-color` flag on every CLI subcommand (#88, @ktwu1997).
