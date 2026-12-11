@@ -228,7 +228,34 @@ def cmd_presets(args) -> int:
         names = [n for n in names if n.split("/")[1].upper() == args.region.upper()]
         if not names:
             raise ValueError(f"no presets for region '{args.region}'")
-    _emit(args, {"presets": names}, "\n".join(names))
+    if not args.details:
+        _emit(args, {"presets": names}, "\n".join(names))
+        return 0
+    presets = []
+    for name in names:
+        r = radio.resolve(name)
+        presets.append(
+            {
+                "name": name,
+                "frequency_mhz": round(r["frequency_mhz"], 4),
+                "spreading_factor": r["spreading_factor"],
+                "bandwidth_khz": r["bandwidth_khz"],
+                "tx_power_dbm": r["tx_power_dbm"],
+                "sensitivity_dbm": round(r["sensitivity_dbm"], 1),
+            }
+        )
+    rows = [
+        [
+            p["name"],
+            f"{p['frequency_mhz']:.3f}",
+            p["spreading_factor"],
+            f"{p['bandwidth_khz']:g}",
+            f"{p['tx_power_dbm']:g}",
+            f"{p['sensitivity_dbm']:.1f}",
+        ]
+        for p in presets
+    ]
+    _emit(args, {"presets": presets}, _table(rows, ["preset", "MHz", "SF", "BW kHz", "TX dBm", "sensitivity dBm"]))
     return 0
 
 
@@ -375,6 +402,9 @@ def parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("presets", parents=[common], help="list radio presets")
     p.add_argument("--region", help="only this region, e.g. ANZ, EU_868, US, AU915")
+    p.add_argument(
+        "--details", action="store_true", help="also show frequency, SF, bandwidth, TX power and sensitivity"
+    )
     p.set_defaults(func=cmd_presets)
 
     p = sub.add_parser("mesh", parents=[common], help="analyse a real mesh: links, groups, isolated nodes")
