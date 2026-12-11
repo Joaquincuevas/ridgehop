@@ -15,6 +15,7 @@ import sys
 from datetime import datetime, timedelta
 
 WINDOW = timedelta(days=30)
+RECENT = 100  # PRs read by the `recent` query in weekly_report.sh
 SECTIONS = ("Files to touch", "Acceptance criteria", "Hint", "Estimated time")
 
 
@@ -75,6 +76,9 @@ def report(repo: dict, owner: str, now: datetime) -> str:
         )
     else:
         out.append(f"No reviewed PRs from other people in the last 30 days. {pending} open without a review yet.")
+    recent = repo["recent"]["nodes"]
+    if len(recent) >= RECENT and now - min(ts(p["createdAt"]) for p in recent) < WINDOW:
+        out.append(f"Only the latest {RECENT} PRs were read, so older PRs from the last 30 days are missing.")
 
     issues = repo["issues"]["nodes"]
     unanswered = [

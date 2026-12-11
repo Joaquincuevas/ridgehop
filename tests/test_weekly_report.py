@@ -92,3 +92,11 @@ def test_empty_repo():
     out = weekly.report({"open": {"nodes": []}, "recent": {"nodes": []}, "issues": {"nodes": []}}, "owner", NOW)
     assert "### Open PRs (0)\n\nNone." in out
     assert "No reviewed PRs from other people in the last 30 days. 0 open without a review yet." in out
+
+
+def test_says_when_the_30_days_do_not_fit_in_the_query():
+    many = {"open": {"nodes": []}, "issues": {"nodes": []}}
+    many["recent"] = {"nodes": [pr(n, "ana", 1 + n % 13, state="MERGED") for n in range(weekly.RECENT)]}
+    assert "Only the latest 100 PRs were read" in weekly.report(many, "owner", NOW)
+    many["recent"]["nodes"][0]["createdAt"] = "2026-10-01T00:00:00Z"
+    assert "Only the latest" not in weekly.report(many, "owner", NOW)

@@ -37,7 +37,7 @@ echo '```'
 
 query='query($o: String!, $n: String!) { repository(owner: $o, name: $n) {
   open: pullRequests(states: OPEN, first: 100) { ...pr }
-  recent: pullRequests(last: 50, orderBy: {field: CREATED_AT, direction: ASC}) { ...pr }
+  recent: pullRequests(last: 100, orderBy: {field: CREATED_AT, direction: ASC}) { ...pr }
   issues(states: OPEN, first: 100) { nodes {
     number title body createdAt author { __typename login } labels(first: 20) { nodes { name } }
     comments(first: 30) { nodes { author { __typename login } } } } } } }
