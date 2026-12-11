@@ -32,6 +32,7 @@ Want to help with something here? Comment on the issue. Items marked 🟢 are go
 - [x] Python library API (`import ridgehop`), API reference on the site and three Colab notebooks
 - [x] Install guide for Claude Desktop, Claude Code, Cursor and other clients, and a one-click MCPB bundle (#55)
 - [x] Field report format, validator and issue form, so anyone can contribute real link data (#39, [guide](docs/field-reports.md))
+- [x] First public field reports: 15 links from the Funchal (Madeira) LoRa campaign and one Meshtastic record; more regions wanted (#39)
 
 ## Contributor experience
 
