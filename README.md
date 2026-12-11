@@ -101,7 +101,7 @@ verdict. Up to 50 nodes by default; 50 nodes (1,225 links) took about 1 s on a l
 | `suggest_repeater(a, b, preset, search_radius_km?, max_repeaters?)` | Searches high points around the path and ranks repeater sites by the weaker of the two hops (A→R, R→B). With `max_repeaters` 2–4 it also plans a relay chain: the fewest repeaters that close the link, hop by hop. |
 | `coverage(point, radius_km, preset, height_m)` | Radial ITM sweep: area per margin band, farthest reachable point, a GeoJSON file (one MultiPolygon per band), optional KML and an optional transparent PNG overlay. 10 km in ~1 s. |
 | `elevation_profile(a, b, samples)` | Terrain profile between two points. |
-| `mesh_check(nodes, preset, find_repeaters?, export?)` | Every link between your nodes (verdict and margin), the groups that can talk, isolated nodes and the repeater that joins each pair of groups; optional GeoJSON/KML/PNG. |
+| `mesh_check(nodes, preset, find_repeaters?, export?)` | Every link between your nodes (verdict and margin), the groups that can talk, isolated nodes and the repeater that joins each pair of groups; optional GeoJSON/KML/PNG. Vectorized, symmetrically cached terrain profiles scale to 50 / 200 / 500 nodes in 0.53 s / 8.42 s / 56.03 s cold and 0.39 s / 6.50 s / 41.57 s warm ([benchmark](docs/launch/runs/mesh-scale-benchmark.json)). |
 | `list_presets(filter?)` | Preset names for the `preset` parameter. No filter: names only, grouped by family; with a filter (substring, e.g. `EU_868`): frequency, bandwidth, spreading factor and sensitivity of each match. |
 
 Points are `{"lat": …, "lon": …}` (WGS84).
