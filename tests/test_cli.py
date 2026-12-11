@@ -5,7 +5,7 @@ import json
 import numpy as np
 import pytest
 
-from ridgehop import cli, mesh, terrain
+from ridgehop import cli, mesh, radio, terrain
 
 PROVIDENCIA = "-33.4261,-70.6106"
 LO_BARNECHEA = "-33.3497,-70.5178"
@@ -72,6 +72,32 @@ def test_presets_region(capsys):
     assert code == 0 and ANZ in names and all(n.startswith("meshtastic/ANZ/") for n in names)
     code, out, _ = run(capsys, "presets", "--json")
     assert len(json.loads(out)["presets"]) > 500
+
+
+def test_presets_details(capsys):
+    names = [n for n in radio.preset_names() if n.startswith("meshtastic/ANZ/")]
+    assert run(capsys, "presets", "--region", "ANZ") == (0, "\n".join(names) + "\n", "")  # names only, as before
+    code, out, _ = run(capsys, "presets", "--region", "ANZ", "--details")
+    header, *rows = out.splitlines()
+    table = {r.split()[0]: r.split()[1:] for r in rows}
+    assert code == 0 and list(table) == names
+    assert all(h in header for h in ("preset", "MHz", "SF", "BW kHz", "TX dBm", "sensitivity dBm"))
+    assert table[ANZ] == ["921.500", "11", "250", "22", "-131.0"]
+
+
+def test_presets_details_json(capsys):
+    code, out, _ = run(capsys, "presets", "--region", "ANZ", "--details", "--json")
+    presets = json.loads(out)["presets"]
+    plain = json.loads(run(capsys, "presets", "--region", "ANZ", "--json")[1])["presets"]
+    assert code == 0 and [p["name"] for p in presets] == plain
+    assert next(p for p in presets if p["name"] == ANZ) == {
+        "name": ANZ,
+        "frequency_mhz": 921.5,
+        "spreading_factor": 11,
+        "bandwidth_khz": 250,
+        "tx_power_dbm": 22,
+        "sensitivity_dbm": -131.0,
+    }
 
 
 def test_profile(flat_terrain, capsys):
