@@ -31,7 +31,7 @@ It runs locally: no backend, no API keys.
 
 ## Contributing
 
-ridgehop is young and built in the open. **Code, docs, translations, presets and real-world link reports all count**,
+ridgehop is young and built in the open. **Code, docs, translations, presets and real-world link reports all count** (use the [Add your region](https://github.com/Joaquincuevas/ridgehop/issues/new?template=add_region.yml) issue template to propose a link for `docs/atlas/cases.yaml`),
 and every contributor goes in the [table below](#contributors).
 
 - 🟢 [Good first issues](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue): each one lists the

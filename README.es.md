@@ -29,7 +29,7 @@ presets de Meshtastic. Corre en tu computador: no hay backend ni API keys.
 ## Contribuir
 
 ridgehop es nuevo y se construye en abierto. **Cuentan el código, la documentación, las traducciones, los presets y los
-reportes de enlaces reales**, y cada persona que aporta aparece en la [tabla de contribuidores](#contribuidores).
+reportes de enlaces reales** (usa la plantilla [Add your region](https://github.com/Joaquincuevas/ridgehop/issues/new?template=add_region.yml) para proponer un enlace en `docs/atlas/cases.yaml`), y cada persona que aporta aparece en la [tabla de contribuidores](#contribuidores).
 
 - 🟢 [Good first issues](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue): cada uno dice qué
   archivos tocar, el criterio de aceptación y una pista.

@@ -21,7 +21,7 @@ Want to help with something here? Comment on the issue. Items marked 🟢 are go
 - 🟢 More radios: MeshCore regional presets (#21), LoRaWAN EU868, US915 and AS923 (#49, #50, #51)
 - 🟢 Docs for newcomers: tool reference (#35), glossary (#36), examples from other regions (#42), translations (#37, #38)
 - Human CLI `ridgehop check …` (#43), custom coverage bands with a legend (#44)
-- Field report form, so anyone can contribute real link data (#39)
+- Field report form, so anyone can contribute real link data (#39), plus "Add your region" atlas contribution template
 
 ## Later: v0.3+, planning real meshes
 
