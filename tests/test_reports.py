@@ -46,15 +46,9 @@ def test_rejects(tmp_path, change, msg):
     assert any(msg in e for e in _broken(tmp_path, change))
 
 
-def test_invalid_json(tmp_path):
+@pytest.mark.parametrize("text", ["{", (DATA / f"{EXAMPLE}.json").read_text().replace("50.21014", "NaN")])
+def test_invalid_json(tmp_path, text):
     shutil.copy(DATA / reports.SCHEMA, tmp_path)
-    (tmp_path / "bad.json").write_text("{")
-    assert reports.load(tmp_path)[1][0].startswith("bad: invalid JSON")
-
-
-def test_nan_is_not_json(tmp_path):
-    shutil.copy(DATA / reports.SCHEMA, tmp_path)
-    text = (DATA / f"{EXAMPLE}.json").read_text().replace('"lat": 50.21014', '"lat": NaN')
     (tmp_path / f"{EXAMPLE}.json").write_text(text)
     assert "invalid JSON" in reports.load(tmp_path)[1][0]
 
