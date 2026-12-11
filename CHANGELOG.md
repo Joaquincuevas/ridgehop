@@ -11,6 +11,12 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - `--no-color` flag on every CLI subcommand (#88, @ktwu1997).
 - `mesh` accepts `latitude`, `longitude` and `lng` as coordinate aliases in CSV and JSON (#87, @TheNinoDev).
 - LoRaWAN US915 presets, uplink DR0–DR4 (#86, @mir-ashiq).
+- Contributors table: @suirindo (ideas: the Madeira measurement campaign for calibration, #25) and @upasanaraut07
+  (bug: claims were not assigned automatically, #61). A test checks that everyone named here has a row in the three
+  READMEs and that the badge count matches.
+
+### Contributors
+@ktwu1997, @TheNinoDev, @mir-ashiq, @suirindo, @upasanaraut07
 
 ### Changed
 - ROADMAP marks v0.1 and v0.2 as done and lists what is in `main` but not released yet; the READMEs no longer
@@ -31,6 +37,9 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ### Fixed
 - Terrain sampling interpolates across tile boundaries instead of clamping to the edge pixel (#75, @maoji-y).
+
+### Contributors
+@Joaquincuevas, @maoji-y
 
 ## [0.1.0] - 2026-12-05
 

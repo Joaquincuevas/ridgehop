@@ -110,6 +110,24 @@
         "test",
         "doc"
       ]
+    },
+    {
+      "login": "suirindo",
+      "name": "Tomohiro Iida",
+      "avatar_url": "https://avatars.githubusercontent.com/u/45725946?v=4",
+      "profile": "https://github.com/suirindo",
+      "contributions": [
+        "ideas"
+      ]
+    },
+    {
+      "login": "upasanaraut07",
+      "name": "upasanaraut07",
+      "avatar_url": "https://avatars.githubusercontent.com/u/228177353?v=4",
+      "profile": "https://github.com/upasanaraut07",
+      "contributions": [
+        "bug"
+      ]
     }
   ]
 }

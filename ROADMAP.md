@@ -36,7 +36,7 @@ Easier first PRs and credit for every kind of help. Each item lands in its own P
 
 - [ ] Claims released after 14 days without activity, welcome for first-time contributors
 
-- [ ] Contributors table checked against the CHANGELOG for every kind of contribution
+- [x] Contributors table checked against the CHANGELOG for every kind of contribution
 
 - [ ] Weekly report in a pinned issue: open PRs, unanswered issues, time to first review
 
