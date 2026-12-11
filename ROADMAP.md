@@ -27,7 +27,7 @@ Want to help with something here? Comment on the issue. Items marked 🟢 are go
 ## Later: v0.3+, planning real meshes
 
 - **Calibration with field data** (#25): predicted vs. measured, then tuned thresholds. Needs reports from #39.
-  `ridgehop evaluate` measures it; thresholds change only with at least 30 independent sites.
+  `ridgehop evaluate` measures it (report and calibration chart); thresholds change only with at least 30 independent sites.
 - **Plan from a real mesh** (#47): import Meshtastic node positions and neighbor SNR, find coverage gaps, suggest the
   next node.
 - **Map viewer** (#48): a self-contained HTML map for every result.
