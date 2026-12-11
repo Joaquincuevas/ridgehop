@@ -3,7 +3,7 @@ name: Pages
 on:
   push:
     branches: [main]
-    paths: [docs/site/**, mkdocs.yml, src/ridgehop/__init__.py, .github/workflows/pages.yml]
+    paths: [docs/site/**, mkdocs.yml, src/ridgehop/_api.py, src/ridgehop/__init__.py, .github/workflows/pages.yml]
   workflow_dispatch:
 
 permissions:
