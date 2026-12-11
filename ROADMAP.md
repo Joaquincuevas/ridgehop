@@ -32,7 +32,7 @@ Easier first PRs and credit for every kind of help. Each item lands in its own P
 
 - [ ] Zero to first PR in 15 minutes, measured from a clean clone (CONTRIBUTING)
 
-- [ ] PR templates for presets, atlas cases, field reports and translations
+- [x] PR templates for presets, atlas cases, field reports and translations
 
 - [ ] Claims released after 14 days without activity, welcome for first-time contributors
 

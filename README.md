@@ -227,6 +227,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Good first issues:
 
 ## Contributors
 
+PR templates for presets, atlas cases ([docs/atlas](docs/atlas/README.md)), field reports
+([docs/field-data](docs/field-data/README.md)) and translations: [CONTRIBUTING.md](CONTRIBUTING.md#pr-templates).
+
 <!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
 <!-- prettier-ignore-start -->
 <!-- markdownlint-disable -->
