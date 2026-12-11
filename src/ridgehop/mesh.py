@@ -1,10 +1,10 @@
 """Your mesh: every pairwise link between real nodes, connected groups, isolated nodes and repeaters to join them."""
 
 import csv
-import functools
 import json
 import math
 import time
+from collections import OrderedDict
 from pathlib import Path
 
 import numpy as np
@@ -13,6 +13,13 @@ from ridgehop import coverage, export, link, radio, repeater, terrain
 
 MAX_NODES = 50
 MAX_BRIDGES = 10
+MAX_PROFILE_CACHE = 131_072
+MAX_PROFILE_CACHE_BYTES = 256 * 1024 * 1024
+PROFILE_BATCH = 2048
+MAX_PLAN_NEW = 10
+PLAN_GRID = 25
+PLAN_CANDIDATES = 24
+PLAN_PROBES = 6
 PNG_SIZE = 768
 NODE_FIELDS = ("name", "lat", "lon", "height_m", "preset")
 # Same colours as the KML styles, RGBA.
@@ -96,10 +103,63 @@ def from_meshtastic(port: str | None = None, host: str | None = None) -> list[di
     return normalize(rows)
 
 
-@functools.lru_cache(maxsize=4096)
+_PROFILE_CACHE: OrderedDict[tuple[tuple[float, float], tuple[float, float]], dict] = OrderedDict()
+_PROFILE_CACHE_BYTES = 0
+
+
+def _cache_clear() -> None:
+    global _PROFILE_CACHE_BYTES
+    _PROFILE_CACHE.clear()
+    _PROFILE_CACHE_BYTES = 0
+
+
+def _cache_put(key: tuple[tuple[float, float], tuple[float, float]], prof: dict) -> dict:
+    global _PROFILE_CACHE_BYTES
+    elev = np.asarray(prof["elevation_m"], dtype=np.float32)
+    compact = {"distance_m": prof["distance_m"], "step_m": prof["step_m"], "elevation_m": elev}
+    old = _PROFILE_CACHE.pop(key, None)
+    if old is not None:
+        _PROFILE_CACHE_BYTES -= old["elevation_m"].nbytes
+    _PROFILE_CACHE[key] = compact
+    _PROFILE_CACHE_BYTES += elev.nbytes
+    while len(_PROFILE_CACHE) > MAX_PROFILE_CACHE or (
+        _PROFILE_CACHE_BYTES > MAX_PROFILE_CACHE_BYTES and len(_PROFILE_CACHE) > 1
+    ):
+        _, evicted = _PROFILE_CACHE.popitem(last=False)
+        _PROFILE_CACHE_BYTES -= evicted["elevation_m"].nbytes
+    return compact
+
+
 def _profile(a: tuple[float, float], b: tuple[float, float]) -> dict:
-    """Terrain profiles are the slow part; re-running a mesh (e.g. after moving one node) reuses the unchanged pairs."""
-    return terrain.profile(a, b)
+    """Symmetric LRU cache of compact terrain profiles; reuses unchanged pairs across runs."""
+    rev = a > b
+    key = (b, a) if rev else (a, b)
+    prof = _PROFILE_CACHE.get(key)
+    if prof is None:
+        prof = _cache_put(key, terrain.profile(key[0], key[1]))
+    else:
+        _PROFILE_CACHE.move_to_end(key)
+    if rev:
+        return {**prof, "elevation_m": prof["elevation_m"][::-1]}
+    return prof
+
+
+_profile.cache_clear = _cache_clear  # type: ignore[attr-defined]
+
+
+def _warm_profiles(pairs: list[tuple[tuple[float, float], tuple[float, float]]]) -> None:
+    """Populate uncached profiles in vectorized DEM batches."""
+    missing: list[tuple[tuple[float, float], tuple[float, float]]] = []
+    seen: set[tuple[tuple[float, float], tuple[float, float]]] = set()
+    for a, b in pairs:
+        key = (b, a) if a > b else (a, b)
+        if key not in _PROFILE_CACHE and key not in seen:
+            seen.add(key)
+            missing.append(key)
+    for start in range(0, len(missing), PROFILE_BATCH):
+        chunk = missing[start : start + PROFILE_BATCH]
+        for key, prof in zip(chunk, terrain.profiles_batch(chunk), strict=True):
+            _cache_put(key, prof)
 
 
 def _components(n: int, edges: list[tuple[int, int]]) -> list[list[int]]:
@@ -119,6 +179,194 @@ def _components(n: int, edges: list[tuple[int, int]]) -> list[list[int]]:
     return sorted(groups.values(), key=lambda g: (-len(g), g[0]))
 
 
+def _plan_candidates(nodes: list[dict]) -> tuple[list[dict], list[tuple[float, float]], float]:
+    """Deterministic high-point candidates and coverage probe grid over the mesh bounding box."""
+    lat0 = sum(nd["lat"] for nd in nodes) / len(nodes)
+    lon0 = sum(nd["lon"] for nd in nodes) / len(nodes)
+    nx, ny = repeater._to_xy([nd["lat"] for nd in nodes], [nd["lon"] for nd in nodes], lat0, lon0)
+    span = max(float(nx.max() - nx.min()), float(ny.max() - ny.min()), 2000.0)
+    pad = min(max(0.25 * span, 1500.0), 15000.0)
+    x0, x1 = float(nx.min()) - pad, float(nx.max()) + pad
+    y0, y1 = float(ny.min()) - pad, float(ny.max()) + pad
+
+    xs = np.linspace(x0, x1, PLAN_GRID)
+    ys = np.linspace(y0, y1, PLAN_GRID)
+    gx, gy = np.meshgrid(xs, ys)
+    lats, lons = repeater._to_latlon(gx, gy, lat0, lon0)
+    z = terrain.elevation(lats.ravel(), lons.ravel()).reshape(gx.shape)
+    gx_f, gy_f, z_f = gx.ravel(), gy.ravel(), z.ravel()
+
+    spacing = max(xs[1] - xs[0], ys[1] - ys[0])
+    min_sep = max(2.0 * spacing, 300.0)
+    picked: list[int] = []
+    for i in np.argsort(-z_f, kind="stable"):
+        if np.any(np.hypot(gx_f[i] - nx, gy_f[i] - ny) < repeater.MIN_HOP_M):
+            continue
+        if all(np.hypot(gx_f[i] - gx_f[j], gy_f[i] - gy_f[j]) >= min_sep for j in picked):
+            picked.append(int(i))
+            if len(picked) == PLAN_CANDIDATES:
+                break
+
+    off = np.linspace(-spacing, spacing, 5)
+    ox, oy = (v.ravel() for v in np.meshgrid(off, off))
+    cands: list[dict] = []
+    for i in picked:
+        la, lo = repeater._to_latlon(gx_f[i] + ox, gy_f[i] + oy, lat0, lon0)
+        zz = terrain.elevation(la, lo)
+        j = int(np.argmax(zz))
+        clat, clon = float(la[j]), float(lo[j])
+        cx, cy = repeater._to_xy(clat, clon, lat0, lon0)
+        if np.any(np.hypot(cx - nx, cy - ny) < repeater.MIN_HOP_M):
+            continue
+        if any(np.hypot(cx - c["_x"], cy - c["_y"]) < repeater.MIN_HOP_M for c in cands):
+            continue
+        cands.append({"lat": clat, "lon": clon, "elevation_m": float(zz[j]), "_x": float(cx), "_y": float(cy)})
+    for c in cands:
+        del c["_x"], c["_y"]
+
+    px = np.linspace(x0, x1, PLAN_PROBES)
+    py = np.linspace(y0, y1, PLAN_PROBES)
+    pgx, pgy = np.meshgrid(px, py)
+    plats, plons = repeater._to_latlon(pgx.ravel(), pgy.ravel(), lat0, lon0)
+    probes = [(float(la), float(lo)) for la, lo in zip(plats, plons, strict=True)]
+    cell_area_km2 = ((x1 - x0) / PLAN_PROBES) * ((y1 - y0) / PLAN_PROBES) / 1e6
+    return cands, probes, cell_area_km2
+
+
+def _probe_mask(pt: tuple[float, float], h_m: float, probes: list[tuple[float, float]], r: dict) -> np.ndarray:
+    mask = np.zeros(len(probes), dtype=bool)
+    for k, q in enumerate(probes):
+        if abs(pt[0] - q[0]) < 1e-9 and abs(pt[1] - q[1]) < 1e-9:
+            mask[k] = True
+            continue
+        if terrain.great_circle(pt, q, 2)[2] < repeater.MIN_HOP_M:
+            mask[k] = True
+            continue
+        prof = terrain.profile(pt, q, 15)
+        if link.evaluate(prof, r, h_m, 2.0)["margin_db"] >= 0:
+            mask[k] = True
+    return mask
+
+
+def _plan_next_nodes(
+    nodes: list[dict],
+    margin: np.ndarray,
+    radios: dict[str | None, dict],
+    default_preset: str | None,
+    *,
+    max_new: int,
+    repeater_height_m: float,
+    explain: bool,
+) -> list[dict]:
+    """Greedily pick up to max_new sites maximising connected nodes and newly covered area."""
+    if not 1 <= max_new <= MAX_PLAN_NEW:
+        raise ValueError(f"max_new must be between 1 and {MAX_PLAN_NEW}")
+    link._check_height(repeater_height_m, "repeater_height_m")
+    cands, probes, cell_km2 = _plan_candidates(nodes)
+    if not cands:
+        return []
+
+    plan_preset = nodes[0]["preset"] or default_preset
+    r = radios[plan_preset]
+    covered = np.zeros(len(probes), dtype=bool)
+    for nd in nodes:
+        nd_r = radios[nd["preset"] or default_preset]
+        covered |= _probe_mask((nd["lat"], nd["lon"]), nd["height_m"], probes, nd_r)
+    cand_cov = [_probe_mask((c["lat"], c["lon"]), repeater_height_m, probes, r) for c in cands]
+
+    active = [dict(nd) for nd in nodes]
+    edges = [(i, j) for i in range(len(active)) for j in range(i + 1, len(active)) if margin[i, j] >= 0]
+    cand_margins: list[list[float]] = []
+    for c in cands:
+        ms = []
+        for nd in active:
+            if radios[nd["preset"] or default_preset]["preset"] != r["preset"]:
+                ms.append(float("nan"))
+                continue
+            prof = _profile((c["lat"], c["lon"]), (nd["lat"], nd["lon"]))
+            ms.append(float(link.evaluate(prof, r, repeater_height_m, nd["height_m"])["margin_db"]))
+        cand_margins.append(ms)
+
+    used: set[int] = set()
+    planned: list[dict] = []
+    for step in range(1, max_new + 1):
+        comps_before = _components(len(active), edges)
+        size_before = {i: len(g) for g in comps_before for i in g}
+        best_idx, best_key, best_info = None, None, None
+        for idx in range(len(cands)):
+            if idx in used:
+                continue
+            ms = cand_margins[idx]
+            reached = [(i, ms[i]) for i in range(len(active)) if not np.isnan(ms[i]) and ms[i] >= 0]
+            new_idx = len(active)
+            new_edges = edges + [(new_idx, i) for i, _ in reached]
+            comps_after = _components(new_idx + 1, new_edges)
+            size_after = {i: len(g) for g in comps_after for i in g}
+            newly_connected = sum(1 for i in range(len(active)) if size_after[i] > size_before[i])
+            comp_reduction = len(comps_before) - len(comps_after)
+            new_cov = float(np.sum(cand_cov[idx] & ~covered) * cell_km2)
+            valid_ms = [m for m in ms if not np.isnan(m)]
+            weakest = min((m for _, m in reached), default=max(valid_ms, default=-999.0))
+            key = (comp_reduction, newly_connected, len(reached), round(new_cov, 4), round(weakest, 3), -idx)
+            if best_key is None or key > best_key:
+                best_idx, best_key = idx, key
+                best_info = (reached, comps_before, comps_after, newly_connected, new_cov, weakest)
+        if best_idx is None or best_info is None:
+            break
+        used.add(best_idx)
+        c = cands[best_idx]
+        reached, comps_before, comps_after, newly_connected, new_cov, weakest = best_info
+        reached_names = [active[i]["name"] for i, _ in reached]
+        covered |= cand_cov[best_idx]
+        new_node = {
+            "name": f"planned-{step}",
+            "lat": c["lat"],
+            "lon": c["lon"],
+            "height_m": repeater_height_m,
+            "preset": plan_preset,
+        }
+        new_id = len(active)
+        active.append(new_node)
+        edges.extend((new_id, i) for i, _ in reached)
+        for j, other in enumerate(cands):
+            if j not in used:
+                prof = _profile((other["lat"], other["lon"]), (c["lat"], c["lon"]))
+                cand_margins[j].append(float(link.evaluate(prof, r, repeater_height_m, repeater_height_m)["margin_db"]))
+        reason = (
+            f"merges {len(comps_before)}→{len(comps_after)} groups, "
+            f"reaches {len(reached_names)} node(s) ({', '.join(reached_names) or 'none'}), "
+            f"adds {new_cov:.1f} km² coverage, weakest link {weakest:+.1f} dB"
+        )
+        item = {
+            "rank": step,
+            "name": new_node["name"],
+            "lat": c["lat"],
+            "lon": c["lon"],
+            "elevation_m": round(c["elevation_m"], 1),
+            "height_m": repeater_height_m,
+            "connects_nodes": reached_names,
+            "components_before": len(comps_before),
+            "components_after": len(comps_after),
+            "newly_connected_nodes": newly_connected,
+            "new_coverage_km2": round(new_cov, 2),
+            "weakest_link_db": round(weakest, 1),
+            "verdict": link.verdict(weakest),
+        }
+        if explain:
+            item["reason"] = reason
+            item["explanation"] = {
+                "links": [
+                    {"to": active[i]["name"], "margin_db": round(m, 1), "verdict": link.verdict(m)} for i, m in reached
+                ],
+                "components_before": len(comps_before),
+                "components_after": len(comps_after),
+                "newly_connected_nodes": newly_connected,
+                "new_coverage_km2": round(new_cov, 2),
+            }
+        planned.append(item)
+    return planned
+
+
 def mesh_check(
     nodes: list[dict],
     preset: str | None = None,
@@ -127,6 +375,8 @@ def mesh_check(
     bridges: bool = True,
     max_bridges: int = MAX_BRIDGES,
     repeater_height_m: float = 5.0,
+    plan_new: int = 0,
+    explain: bool = False,
 ) -> dict:
     """Link matrix between every pair of nodes, connected components (links that are at least marginal), isolated
     nodes and, for each pair of disconnected components, the best repeater between their closest-to-working nodes."""
@@ -140,8 +390,17 @@ def mesh_check(
     n = len(nodes)
     margin = np.full((n, n), np.nan)
     links = []
-    for i in range(n):
-        for j in range(i + 1, n):
+    all_pairs = [(i, j) for i in range(n) for j in range(i + 1, n)]
+    for start in range(0, len(all_pairs), PROFILE_BATCH):
+        chunk = all_pairs[start : start + PROFILE_BATCH]
+        _warm_profiles(
+            [
+                ((nodes[i]["lat"], nodes[i]["lon"]), (nodes[j]["lat"], nodes[j]["lon"]))
+                for i, j in chunk
+                if radios[nodes[i]["preset"] or preset]["preset"] == radios[nodes[j]["preset"] or preset]["preset"]
+            ]
+        )
+        for i, j in chunk:
             a, b = nodes[i], nodes[j]
             pa, pb = a["preset"] or preset, b["preset"] or preset
             pair = {"a": a["name"], "b": b["name"]}
@@ -218,7 +477,20 @@ def mesh_check(
     joined = [b for b in bridge_list if b["repeater"] and b["repeater"]["verdict"] != "unreachable"]
     if joined:
         summary += f" {len(joined)} of {len(bridge_list)} gaps can be closed with one repeater."
-    return {
+    plan = (
+        _plan_next_nodes(
+            nodes,
+            margin,
+            radios,
+            preset,
+            max_new=plan_new,
+            repeater_height_m=repeater_height_m,
+            explain=explain,
+        )
+        if plan_new > 0
+        else []
+    )
+    out = {
         "summary": summary,
         "verdict": verdict,
         "nodes": nodes,
@@ -239,6 +511,9 @@ def mesh_check(
         "elapsed_s": round(time.perf_counter() - t0, 2),
         "attribution": terrain.ATTRIBUTION,
     }
+    if plan_new > 0:
+        out["plan"] = plan
+    return out
 
 
 def to_geojson(result: dict) -> dict:

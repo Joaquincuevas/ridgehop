@@ -77,7 +77,13 @@ def _radio_overrides(args) -> dict:
 
 def cmd_check(args) -> int:
     r = link.link_check(
-        args.a, args.b, args.preset, height_a_m=args.height_a, height_b_m=args.height_b, **_radio_overrides(args)
+        args.a,
+        args.b,
+        args.preset,
+        height_a_m=args.height_a,
+        height_b_m=args.height_b,
+        clutter=args.clutter,
+        **_radio_overrides(args),
     )
     m = r["main_obstruction"]
     rows = [
@@ -266,7 +272,15 @@ def cmd_mesh(args) -> int:
         nodes = mesh.from_meshtastic(port=args.port, host=args.host)
     else:
         raise ValueError("give a nodes file (JSON or CSV), --port or --host")
-    res = mesh.mesh_check(nodes, args.preset, max_nodes=args.max_nodes, bridges=not args.no_repeaters)
+    res = mesh.mesh_check(
+        nodes,
+        args.preset,
+        max_nodes=args.max_nodes,
+        bridges=not args.no_repeaters,
+        repeater_height_m=args.repeater_height,
+        plan_new=args.max_new if args.plan else 0,
+        explain=args.explain,
+    )
     if args.geojson:
         Path(args.geojson).write_text(json.dumps(mesh.to_geojson(res)))
     if args.kml:
@@ -294,8 +308,59 @@ def cmd_mesh(args) -> int:
                 )
             )
             out += f"\n  {b['between'][0]} ↔ {b['between'][1]}: {where}"
+    if res.get("plan"):
+        out += "\n\n" + _paint("suggested next nodes", "bold")
+        prows = [
+            [
+                f"#{p['rank']} {p['lat']:.5f},{p['lon']:.5f}",
+                f"{p['elevation_m']:.0f} m",
+                str(len(p["connects_nodes"])),
+                f"+{p['new_coverage_km2']:.1f} km²",
+                f"{p['weakest_link_db']:+.1f}",
+                p["verdict"],
+            ]
+            for p in res["plan"]
+        ]
+        out += "\n" + _table(
+            prows,
+            ["site", "elevation", "reaches", "new area", "weakest dB", "verdict"],
+            [p["verdict"] for p in res["plan"]],
+        )
+        if args.explain:
+            for p in res["plan"]:
+                out += f"\n  #{p['rank']}: {p['reason']}"
     _emit(args, res, out)
     return EXIT[res["verdict"]]
+
+
+def cmd_tiles_fetch(args: argparse.Namespace) -> int:
+    lat, lon = args.around
+    res = terrain.fetch_tiles(lat, lon, args.radius)
+    mb = res["total_bytes"] / (1024 * 1024)
+    text = (
+        f"Fetched {len(res['downloaded'])} tile(s), {len(res['cached'])} already cached, "
+        f"{len(res['ocean'])} ocean ({mb:.1f} MB in {res['cache_dir']})."
+    )
+    _emit(args, res, text)
+    return 0
+
+
+def cmd_tiles_list(args: argparse.Namespace) -> int:
+    info = terrain.cache_info()
+    mb = info["total_bytes"] / (1024 * 1024)
+    lines = [f"{info['tile_count']} tile(s) cached ({mb:.1f} MB) in {info['cache_dir']}"]
+    for t in info["tiles"]:
+        lines.append(f"  {t['name']}  {t['size_bytes'] / (1024 * 1024):.1f} MB")
+    _emit(args, info, "\n".join(lines))
+    return 0
+
+
+def cmd_tiles_clear(args: argparse.Namespace) -> int:
+    res = terrain.clear_cache(older_than_days=args.older_than)
+    mb = res["freed_bytes"] / (1024 * 1024)
+    text = f"Removed {res['removed']} tile(s) ({mb:.1f} MB freed, {res['remaining']} remaining)."
+    _emit(args, res, text)
+    return 0
 
 
 def _radio_args(p: argparse.ArgumentParser, gains: bool = True) -> None:
@@ -314,10 +379,22 @@ def parser() -> argparse.ArgumentParser:
         epilog="Exit codes: 0 reachable, 1 marginal, 2 unreachable, 3 error. Coordinates are lat,lon.",
     )
     ap.add_argument("--version", action="version", version=f"ridgehop {version('ridgehop')}")
+    ap.add_argument(
+        "--offline",
+        action="store_true",
+        default=False,
+        help="use cached terrain tiles only; never download from Copernicus (also RIDGEHOP_OFFLINE=1)",
+    )
     sub = ap.add_subparsers(dest="command", metavar="command")
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--json", action="store_true", help="print the full result as JSON")
     common.add_argument("--no-color", action="store_true", help="no colours, even on a terminal")
+    common.add_argument(
+        "--offline",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="use cached terrain tiles only (also RIDGEHOP_OFFLINE=1)",
+    )
 
     p = sub.add_parser("check", parents=[common], help="will A reach B?")
     p.add_argument("a", type=coords)
@@ -325,6 +402,7 @@ def parser() -> argparse.ArgumentParser:
     _radio_args(p)
     p.add_argument("--height-a", type=float, default=2.0, help="antenna height at A above ground (m, default 2)")
     p.add_argument("--height-b", type=float, default=2.0, help="antenna height at B above ground (m, default 2)")
+    p.add_argument("--clutter", action="store_true", help="experimental: apply ESA WorldCover 10 m clutter loss")
     p.add_argument("--site-planner-url", action="store_true", help="print a Meshtastic Site Planner link for A")
     p.set_defaults(func=cmd_check)
 
@@ -372,10 +450,26 @@ def parser() -> argparse.ArgumentParser:
     _radio_args(p, gains=False)
     p.add_argument("--max-nodes", type=int, default=mesh.MAX_NODES)
     p.add_argument("--no-repeaters", action="store_true", help="skip the repeater search between groups")
+    p.add_argument("--plan", action="store_true", help="suggest where to add the next node(s)")
+    p.add_argument("--max-new", type=int, default=1, help="number of new nodes to suggest with --plan (1-10)")
+    p.add_argument("--explain", action="store_true", help="include the reason for each --plan suggestion")
+    p.add_argument("--repeater-height", type=float, default=5.0, help="antenna height for suggested sites (m)")
     p.add_argument("--geojson", metavar="FILE", help="links and nodes as GeoJSON")
     p.add_argument("--kml", metavar="FILE", help="links and nodes as KML")
     p.add_argument("--png", metavar="FILE", help="links coloured by verdict as a PNG")
     p.set_defaults(func=cmd_mesh)
+
+    tp = sub.add_parser("tiles", help="pre-fetch and manage cached Copernicus GLO-30 terrain tiles")
+    tsub = tp.add_subparsers(dest="tiles_command", metavar="action", required=True)
+    tf = tsub.add_parser("fetch", parents=[common], help="download all tiles within a radius for offline field use")
+    tf.add_argument("--around", type=coords, required=True, metavar="LAT,LON", help="centre point as lat,lon")
+    tf.add_argument("--radius", type=float, required=True, metavar="KM", help="radius in km (0 < KM <= 500)")
+    tf.set_defaults(func=cmd_tiles_fetch)
+    tl = tsub.add_parser("list", parents=[common], help="list cached terrain tiles and disk usage")
+    tl.set_defaults(func=cmd_tiles_list)
+    tc = tsub.add_parser("clear", parents=[common], help="delete cached terrain tiles")
+    tc.add_argument("--older-than", type=float, metavar="DAYS", help="only remove tiles older than DAYS")
+    tc.set_defaults(func=cmd_tiles_clear)
     return ap
 
 
@@ -386,17 +480,22 @@ def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
     global _color
     _color = not getattr(args, "no_color", False)
-    if args.command is None:
-        from ridgehop import server
-
-        logging.basicConfig(stream=sys.stderr, level=logging.INFO, format="ridgehop: %(message)s")
-        server.mcp.run("stdio")
-        return 0
+    prev_offline = terrain._offline
+    terrain.set_offline(bool(getattr(args, "offline", False)))
     try:
-        return args.func(args)
-    except (ValueError, OSError) as e:
-        print(f"ridgehop: error: {e}", file=sys.stderr)
-        return EXIT_ERROR
+        if args.command is None:
+            from ridgehop import server
+
+            logging.basicConfig(stream=sys.stderr, level=logging.INFO, format="ridgehop: %(message)s")
+            server.mcp.run("stdio")
+            return 0
+        try:
+            return args.func(args)
+        except (ValueError, OSError) as e:
+            print(f"ridgehop: error: {e}", file=sys.stderr)
+            return EXIT_ERROR
+    finally:
+        terrain.set_offline(prev_offline)
 
 
 def run() -> None:
