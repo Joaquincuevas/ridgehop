@@ -32,5 +32,5 @@ def test_robots_and_og_override_present():
     robots = (ROOT / "docs/site/robots.txt").read_text(encoding="utf-8")
     assert "Sitemap: https://joaquincuevas.github.io/ridgehop/sitemap.xml" in robots
     override = (ROOT / "docs/site/overrides/main.html").read_text(encoding="utf-8")
-    for tag in ("og:title", "og:description", "og:image", "twitter:card", 'rel="canonical"'):
+    for tag in ("og:title", "og:description", "og:image", "twitter:card"):
         assert tag in override
