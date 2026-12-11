@@ -1,4 +1,4 @@
-"""ridgehop MCP server (stdio)."""
+"""ridgehop MCP server (stdio and Streamable HTTP)."""
 
 import json
 import sys

@@ -147,6 +147,29 @@ uvx ridgehop tiles list                                      # ver tiles en cach
 uvx ridgehop tiles clear [--older-than 30]                   # limpiar caché completa o por antigüedad
 ```
 
+**Streamable HTTP**
+
+Para clientes MCP que se conectan por HTTP en lugar de stdio:
+
+```bash
+uvx ridgehop --transport http --port 8000       # expone MCP en http://127.0.0.1:8000/mcp
+```
+
+Por defecto se enlaza solo a `127.0.0.1`. **ridgehop no tiene autenticación integrada**: no lo enlaces a `0.0.0.0` ni
+expongas el puerto directamente en red. Si lo alojas de forma remota, colócalo detrás de un proxy inverso con TLS y
+autenticación (las consultas pueden descargar tiles de terreno en la caché).
+
+**Docker**
+
+```bash
+docker run -i --rm -v ridgehop-cache:/tmp/ridgehop ghcr.io/joaquincuevas/ridgehop
+docker run --rm -p 127.0.0.1:8000:8000 -v ridgehop-cache:/tmp/ridgehop \
+  ghcr.io/joaquincuevas/ridgehop --transport http --host 0.0.0.0 --port 8000
+```
+
+Para construir en local: `docker build -t ridgehop .`. Usa `-i` sin `-t` para clientes stdio; monta un volumen en
+`/tmp/ridgehop` (`RIDGEHOP_CACHE`) para conservar los tiles entre reinicios.
+
 ## En qué se diferencia
 
 ridgehop se llamaba **lorascope** antes de su primer release. Se renombró para no confundirse con dos proyectos sin relación:

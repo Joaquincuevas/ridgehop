@@ -1,4 +1,4 @@
-"""Command line: `ridgehop` alone runs the MCP server over stdio; subcommands answer the same questions in a terminal.
+"""Command line: `ridgehop` alone runs the MCP server (stdio or Streamable HTTP); subcommands answer in a terminal.
 
 Exit codes follow the verdict so scripts and CI can use them: 0 reachable, 1 marginal, 2 unreachable, 3 error.
 """
@@ -375,7 +375,7 @@ def _radio_args(p: argparse.ArgumentParser, gains: bool = True) -> None:
 def parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         prog="ridgehop",
-        description="LoRa link planning over real terrain. Without a command it runs the MCP server over stdio.",
+        description="LoRa link planning over real terrain. Without a command it runs the MCP server.",
         epilog="Exit codes: 0 reachable, 1 marginal, 2 unreachable, 3 error. Coordinates are lat,lon.",
     )
     ap.add_argument("--version", action="version", version=f"ridgehop {version('ridgehop')}")
@@ -385,6 +385,17 @@ def parser() -> argparse.ArgumentParser:
         default=False,
         help="use cached terrain tiles only; never download from Copernicus (also RIDGEHOP_OFFLINE=1)",
     )
+    ap.add_argument(
+        "--transport",
+        choices=("stdio", "http"),
+        default="stdio",
+        help="MCP transport when running the server (default: stdio)",
+    )
+    ap.add_argument("--http", action="store_true", help="shorthand for --transport http (Streamable HTTP)")
+    ap.add_argument(
+        "--host", dest="http_host", default="127.0.0.1", help="bind address for HTTP transport (default: 127.0.0.1)"
+    )
+    ap.add_argument("--port", dest="http_port", type=int, default=8000, help="port for HTTP transport (default: 8000)")
     sub = ap.add_subparsers(dest="command", metavar="command")
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--json", action="store_true", help="print the full result as JSON")
@@ -484,11 +495,7 @@ def main(argv: list[str] | None = None) -> int:
     terrain.set_offline(bool(getattr(args, "offline", False)))
     try:
         if args.command is None:
-            from ridgehop import server
-
-            logging.basicConfig(stream=sys.stderr, level=logging.INFO, format="ridgehop: %(message)s")
-            server.mcp.run("stdio")
-            return 0
+            return _serve(args)
         try:
             return args.func(args)
         except (ValueError, OSError) as e:
@@ -496,6 +503,25 @@ def main(argv: list[str] | None = None) -> int:
             return EXIT_ERROR
     finally:
         terrain.set_offline(prev_offline)
+
+
+def _serve(args) -> int:
+    """Run the MCP server over stdio (default) or Streamable HTTP."""
+    from ridgehop import server
+
+    logging.basicConfig(stream=sys.stderr, level=logging.INFO, format="ridgehop: %(message)s")
+    if not (args.http or args.transport == "http"):
+        server.mcp.run("stdio")
+        return 0
+    if not 1 <= args.http_port <= 65535:
+        print(f"ridgehop: error: --port must be between 1 and 65535, got {args.http_port}", file=sys.stderr)
+        return EXIT_ERROR
+    if args.http_host not in ("127.0.0.1", "localhost", "::1"):
+        logging.warning(
+            "binding Streamable HTTP to %s without authentication; place behind a TLS + auth proxy", args.http_host
+        )
+    server.mcp.run("streamable-http", host=args.http_host, port=args.http_port)
+    return 0
 
 
 def run() -> None:
