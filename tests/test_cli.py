@@ -242,3 +242,25 @@ def test_no_color_on_a_terminal(flat_terrain, capsys, monkeypatch):
     code, out, _ = run(capsys, *args, "--no-color")
     assert code == cli.EXIT["reachable"] and "REACHABLE" in out and "\033[" not in out
     assert "\033[" in run(capsys, *args)[1]  # the flag does not stick to the next call
+
+
+def test_html_flag_on_check_repeater_coverage_mesh(flat_terrain, capsys, tmp_path, monkeypatch):
+    monkeypatch.setenv("RIDGEHOP_CACHE", str(tmp_path))
+    h_check = tmp_path / "check.html"
+    code, out, _ = run(capsys, "check", "-33.40,-70.60", "-33.41,-70.62", "--html", str(h_check), "--json")
+    assert code == 0 and json.loads(out)["html_path"] == str(h_check) and "ridgehop-data" in h_check.read_text()
+
+    h_rep = tmp_path / "rep.html"
+    run(capsys, "repeater", "-33.40,-70.60", "-33.50,-70.60", "--radius", "2", "--html", str(h_rep))
+    assert "ridgehop-data" in h_rep.read_text()
+
+    h_cov = tmp_path / "cov.html"
+    run(capsys, "coverage", "-33.40,-70.60", "--radius", "3", "--radials", "16", "--html", str(h_cov))
+    assert "ridgehop-data" in h_cov.read_text()
+
+    nodes = _write_nodes(
+        tmp_path, [{"name": "a", "lat": -33.40, "lon": -70.60}, {"name": "b", "lat": -33.41, "lon": -70.61}], "json"
+    )
+    h_mesh = tmp_path / "mesh.html"
+    run(capsys, "mesh", str(nodes), "--no-repeaters", "--html", str(h_mesh))
+    assert "ridgehop-data" in h_mesh.read_text()

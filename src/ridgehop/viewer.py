@@ -12,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
-from ridgehop import link, terrain
+from ridgehop import export, link, terrain
 
 DEFAULT_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
 DEFAULT_TILES_ATTRIBUTION = "© OpenStreetMap contributors"
@@ -57,7 +57,8 @@ def build_profile_data(
     if main_obstruction is not None:
         oi = int(np.clip(round(main_obstruction["distance_km"] * 1000 / step), 0, n - 1))
         idx = np.unique(np.append(idx, oi))
-        obs_pos = (float(prof["lats"][oi]), float(prof["lons"][oi]))
+        if "lats" in prof and "lons" in prof:
+            obs_pos = (float(prof["lats"][oi]), float(prof["lons"][oi]))
     return {
         "distance_km": round(total / 1000, 3),
         "d_km": [round(float(d[i] / 1000), 3) for i in idx],
@@ -75,7 +76,7 @@ def _popup(title: str, rows: dict[str, str]) -> str:
 
 
 def _mk(pt, label: str, kind: str, title: str, rows: dict[str, str]) -> dict:
-    return {"lat": pt[0], "lon": pt[1], "label": label, "kind": kind, "popup": _popup(title, rows)}
+    return {"lat": pt[0], "lon": pt[1], "label": html.escape(label), "kind": kind, "popup": _popup(title, rows)}
 
 
 def _ln(a, b, verdict: str, margin, dist, dashed: bool, title: str, rows: dict[str, str]) -> dict:
@@ -135,7 +136,7 @@ def write_html(document: str, path: str | Path) -> Path:
 def render_check(a, b, result: dict, prof: dict | None = None, *, tiles: str | None = None) -> str:
     """Build an interactive HTML map for a link_check result."""
     h = result["assumptions"]["heights_m"]
-    prof = terrain.profile(a, b) if prof is None else prof
+    prof = terrain.profile(a, b, None) if prof is None else prof
     obs = result["main_obstruction"] if not result["fresnel_clear"] else None
     profile_data, obs_pos = build_profile_data(prof, result["radio"], h["a"], h["b"], obs)
     markers = [
@@ -226,3 +227,123 @@ def render_coverage(point, result: dict, geojson: dict | None = None, *, tiles: 
         markers=markers,
         coverage=fc,
     )
+
+
+def render_repeater(a, b, result: dict, prof: dict | None = None, *, tiles: str | None = None) -> str:
+    """Build an interactive HTML map for a suggest_repeater result."""
+    h, direct = result["assumptions"]["heights_m"], result["direct_link"]
+    prof = terrain.profile(a, b, None) if prof is None else prof
+    profile_data, _ = build_profile_data(prof, result["radio"], h["a"], h["b"])
+    dist_km = prof["distance_m"] / 1000
+    sp_url = export.site_planner_url(a, result["radio"], h["a"], h["b"], dist_km + 1)
+    markers = [
+        _mk(a, "A", "endpoint", "Point A", {"Coords": _coord(a), "Antenna": f"{h['a']:g} m"}),
+        _mk(b, "B", "endpoint", "Point B", {"Coords": _coord(b), "Antenna": f"{h['b']:g} m"}),
+    ]
+    drows = {"Verdict": direct["verdict"], "Margin": f"{direct['margin_db']:+.1f} dB"}
+    links = [_ln(a, b, direct["verdict"], direct["margin_db"], dist_km, True, "Direct A ↔ B", drows)]
+    for i, c in enumerate(result["candidates"], 1):
+        h1, h2, rp = c["hop_a_to_repeater"], c["hop_repeater_to_b"], (c["lat"], c["lon"])
+        crows = {
+            "Coords": _coord(rp),
+            "Elevation": f"{c['elevation_m']:.0f} m",
+            "Weakest hop": f"{c['min_margin_db']:+.1f} dB ({c['verdict']})",
+            "A → R / R → B": f"{h1['margin_db']:+.1f} / {h2['margin_db']:+.1f} dB",
+        }
+        markers.append(_mk(rp, f"R{i}", "repeater", f"Candidate R{i}", crows))
+        if i == 1:
+            for p0, p1, hop, nm in ((a, rp, h1, "A → R1"), (rp, b, h2, "R1 → B")):
+                hrows = {"Verdict": hop["verdict"], "Margin": f"{hop['margin_db']:+.1f} dB"}
+                links.append(_ln(p0, p1, hop["verdict"], hop["margin_db"], hop["distance_km"], False, nm, hrows))
+    if chain := result.get("chain"):
+        pts = [a, *((p["lat"], p["lon"]) for p in chain["repeaters"]), b]
+        for k, rp in enumerate(chain["repeaters"], 1):
+            markers.append(
+                _mk((rp["lat"], rp["lon"]), f"C{k}", "repeater", f"Relay #{k}", {"Elev": f"{rp['elevation_m']:.0f} m"})
+            )
+        for k, hop in enumerate(chain["hops"]):
+            hrows = {"Verdict": hop["verdict"], "Margin": f"{hop['margin_db']:+.1f} dB"}
+            links.append(
+                _ln(
+                    pts[k],
+                    pts[k + 1],
+                    hop["verdict"],
+                    hop["margin_db"],
+                    hop["distance_km"],
+                    False,
+                    f"Hop {k + 1}",
+                    hrows,
+                )
+            )
+    best = [c["min_margin_db"] for c in result["candidates"]] + ([chain["min_margin_db"]] if chain else [])
+    best_v = link.verdict(max(best)) if best else "unreachable"
+    return _build(
+        "repeater",
+        f"ridgehop repeater · {best_v}",
+        result,
+        best_v,
+        result["radio"],
+        sp_url,
+        tiles,
+        markers=markers,
+        links=links,
+        profile=profile_data,
+    )
+
+
+def render_mesh(result: dict, *, tiles: str | None = None) -> str:
+    """Build an interactive HTML map for a mesh_check result."""
+    pos = {nd["name"]: (nd["lat"], nd["lon"]) for nd in result["nodes"]}
+    n0 = result["nodes"][0]
+    r0 = result["radio"].get(n0.get("preset"), next(iter(result["radio"].values())))
+    sp_url = export.site_planner_url((n0["lat"], n0["lon"]), r0, n0["height_m"], 2.0, 25, n0["name"])
+    markers = [
+        _mk(
+            (nd["lat"], nd["lon"]),
+            nd["name"],
+            "node",
+            nd["name"],
+            {
+                "Coords": _coord((nd["lat"], nd["lon"])),
+                "Ant": f"{nd['height_m']:g} m",
+                "Status": "isolated" if nd["name"] in result["isolated"] else "connected",
+            },
+        )
+        for nd in result["nodes"]
+    ]
+    for b in result["bridges"]:
+        if rp := b["repeater"]:
+            rrows = {
+                "Elevation": f"{rp['elevation_m']:.0f} m",
+                "Weakest hop": f"{rp['min_margin_db']:+.1f} dB ({rp['verdict']})",
+            }
+            markers.append(
+                _mk((rp["lat"], rp["lon"]), "R", "repeater", f"Repeater ({b['between'][0]} ↔ {b['between'][1]})", rrows)
+            )
+    for pl in result.get("plan", []):  # next-node suggestions from mesh_check(plan_new=...)
+        prows = {
+            "Coords": _coord((pl["lat"], pl["lon"])),
+            "Elevation": f"{pl['elevation_m']:.0f} m",
+            "Reaches": ", ".join(pl["connects_nodes"]) or "none",
+            "Weakest link": f"{pl['weakest_link_db']:+.1f} dB ({pl['verdict']})",
+        }
+        if pl.get("reason"):
+            prows["Why"] = pl["reason"]
+        markers.append(
+            _mk((pl["lat"], pl["lon"]), f"N{pl['rank']}", "repeater", f"Suggested node #{pl['rank']}", prows)
+        )
+    links = [
+        _ln(
+            pos[lk["a"]],
+            pos[lk["b"]],
+            lk["verdict"],
+            lk["margin_db"],
+            lk["distance_km"],
+            lk["verdict"] in ("unreachable", "incompatible"),
+            f"{lk['a']} ↔ {lk['b']}",
+            {"Verdict": lk["verdict"], "Margin": "n/a" if lk["margin_db"] is None else f"{lk['margin_db']:+.1f} dB"},
+        )
+        for lk in result["links"]
+    ]
+    title = f"ridgehop mesh · {len(result['nodes'])} nodes ({result['verdict']})"
+    return _build("mesh", title, result, result["verdict"], r0, sp_url, tiles, markers=markers, links=links)

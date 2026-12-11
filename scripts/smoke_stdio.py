@@ -52,21 +52,24 @@ async def main(spec: str) -> int:
         print(f"elevation_profile: {p['distance_km']:.2f} km, highest point {p['highest_point']['elevation_m']:.0f} m")
 
         r = await call(session, "link_check", {"a": SAN_CRISTOBAL, "b": MANQUEHUE, "preset": ANZ, "height_a_m": 10})
-        assert r["verdict"] == "reachable", r
+        assert r["verdict"] == "reachable" and Path(r["html_path"]).exists(), r
         assert 0 <= r["bearing_a_to_b_deg"] < 360 and 0 <= r["bearing_b_to_a_deg"] < 360, r
         print(f"link_check: {r['summary']}")
 
         s = await call(session, "suggest_repeater", {"a": PROVIDENCIA, "b": LO_BARNECHEA, "preset": ANZ})
         assert s["direct_link"]["verdict"] == "unreachable" and s["candidates"][0]["verdict"] == "reachable", s
+        assert Path(s["html_path"]).exists(), s
         print(f"suggest_repeater: {s['summary']}")
 
         c = await call(session, "coverage", {"point": SAN_CRISTOBAL, "radius_km": 3, "preset": ANZ, "png": True})
         assert c["stats"]["reachable"]["area_km2"] > 0 and Path(c["png"]["path"]).exists(), c
+        assert Path(c["html_path"]).exists(), c
         print(f"coverage: {c['summary']}")
 
         nodes = [{"name": "San Cristobal", **SAN_CRISTOBAL, "height_m": 10}, {"name": "Manquehue", **MANQUEHUE}]
         m = await call(session, "mesh_check", {"nodes": nodes, "preset": ANZ})
         assert m["components"] == [["San Cristobal", "Manquehue"]] and m["links"][0]["verdict"] == "reachable", m
+        assert Path(m["html_path"]).exists(), m
         print(f"mesh_check: {m['summary']}")
 
         bad = await session.call_tool("link_check", {"a": SAN_CRISTOBAL, "b": MANQUEHUE, "preset": "no_such"})

@@ -4,7 +4,7 @@ import re
 import numpy as np
 import pytest
 
-from ridgehop import coverage, link, terrain, viewer
+from ridgehop import coverage, link, mesh, radio, repeater, terrain, viewer
 
 ANZ = "meshtastic/ANZ/LONG_FAST"
 
@@ -75,3 +75,47 @@ def test_render_html_escapes_script_tag():
     )
     assert "</script><b>x</b>" not in doc
     assert extract_payload(doc)["summary"] == "</script><b>x</b>"
+
+
+def test_render_repeater_and_mesh(flat_terrain):
+    a, b = (-33.40, -70.60), (-33.50, -70.60)
+    rep = repeater.suggest_repeater(a, b, ANZ, search_radius_km=2.0)
+    rep_data = extract_payload(viewer.render_repeater(a, b, rep))
+    assert rep_data["kind"] == "repeater" and any(m["kind"] == "repeater" for m in rep_data["markers"])
+    assert len(rep_data["links"]) >= 3 and rep_data["profile"] is not None
+
+    nodes = [{"name": "A", "lat": -33.40, "lon": -70.60}, {"name": "B", "lat": -33.41, "lon": -70.61}]
+    m_data = extract_payload(viewer.render_mesh(mesh.mesh_check(nodes, ANZ, bridges=False)))
+    assert m_data["kind"] == "mesh" and len(m_data["markers"]) == 2 and len(m_data["links"]) == 1
+
+
+def test_mesh_map_shows_planned_nodes():
+    from ridgehop import viewer
+
+    result = {
+        "summary": "2 nodes",
+        "verdict": "unreachable",
+        "nodes": [
+            {"name": "west", "lat": 0.0, "lon": 0.0, "height_m": 2.0, "preset": None},
+            {"name": "east", "lat": 0.0, "lon": 0.1, "height_m": 2.0, "preset": None},
+        ],
+        "isolated": ["west", "east"],
+        "bridges": [],
+        "links": [{"a": "west", "b": "east", "verdict": "unreachable", "margin_db": -12.0, "distance_km": 11.1}],
+        "radio": {None: radio.resolve("meshtastic/ANZ/LONG_FAST")},
+        "plan": [
+            {
+                "rank": 1,
+                "lat": 0.0,
+                "lon": 0.05,
+                "elevation_m": 450.0,
+                "connects_nodes": ["west", "east"],
+                "weakest_link_db": 8.4,
+                "verdict": "marginal",
+                "reason": "merges 2→1 groups",
+            }
+        ],
+        "attribution": "test",
+    }
+    page = viewer.render_mesh(result)
+    assert "Suggested node #1" in page and "merges 2" in page
