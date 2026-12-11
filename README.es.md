@@ -93,7 +93,7 @@ exportan a GeoJSON, KML y PNG, coloreados por veredicto. Hasta 50 nodos por defe
 | Tool | Qué responde |
 |---|---|
 | `link_check(a, b, preset \| freq_mhz, tx_power_dbm, antenna_gain_a_dbi, antenna_gain_b_dbi, cable_loss_db, sensitivity_dbm, height_a_m, height_b_m)` | ¿A llega a B? Veredicto (`reachable` con margen ≥ 10 dB, `marginal` entre 0 y 10 dB, `unreachable`), margen, pérdida ITM, potencia recibida, despeje de la 1.ª zona de Fresnel y cada obstrucción. El preset da los valores por defecto y los parámetros explícitos lo sobrescriben. |
-| `suggest_repeater(a, b, preset, search_radius_km?, max_repeaters?)` | Busca puntos altos alrededor del trayecto y ordena los sitios para repetidor por el salto más débil (A→R, R→B). Con `max_repeaters` entre 2 y 4 también arma una cadena de repetidores: la menor cantidad que cierra el enlace, salto a salto. |
+| `suggest_repeater(a, b, preset, search_radius_km?, max_repeaters?)` | Busca puntos altos y visibles alrededor del trayecto y ordena los sitios para repetidor por el salto más débil (A→R, R→B). Con `max_repeaters` entre 2 y 4 arma una cadena que maximiza el peor salto ([benchmark](docs/launch/runs/repeater-chain-benchmark.json)). |
 | `coverage(point, radius_km, preset, height_m)` | Barrido radial con ITM: área por banda de margen, punto alcanzable más lejano, GeoJSON (un MultiPolygon por banda) y PNG transparente opcional. 10 km en ~1 s. |
 | `elevation_profile(a, b, samples)` | Perfil de terreno entre dos puntos. |
 | `mesh_check(nodes, preset, find_repeaters?, export?)` | Todos los enlaces entre tus nodos (veredicto y margen), los grupos que se hablan, los nodos aislados y el repetidor que une cada par de grupos; GeoJSON/KML/PNG opcional. |

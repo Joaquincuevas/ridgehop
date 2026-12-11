@@ -36,22 +36,43 @@ def _distance_to_segment(px, py, bx, by):
     return np.hypot(px - t * bx, py - t * by)
 
 
+def _grid_visibility(z_grid: np.ndarray, reach: int = 8) -> np.ndarray:
+    """Fraction of 8 compass rays around each grid cell that stay at or below the cell's elevation."""
+    h, w = z_grid.shape
+    clear = np.zeros_like(z_grid, dtype=float)
+    for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1)):
+        ray_clear = np.ones((h, w), dtype=bool)
+        for s in range(1, reach + 1):
+            r0, r1 = max(0, -s * dy), min(h, h - s * dy)
+            c0, c1 = max(0, -s * dx), min(w, w - s * dx)
+            if r0 >= r1 or c0 >= c1:
+                break
+            src = z_grid[r0:r1, c0:c1]
+            dst = z_grid[r0 + s * dy : r1 + s * dy, c0 + s * dx : c1 + s * dx]
+            ray_clear[r0:r1, c0:c1] &= dst <= src
+        clear += ray_clear
+    return clear / 8.0
+
+
 def _high_points(a, b, radius_m: float, max_candidates: int = MAX_CANDIDATES) -> list[tuple[float, float, float]]:
-    """Well-separated high points within radius_m of the A→B segment, each nudged to its local summit."""
+    """Well-separated high, visible points within radius_m of the A→B segment, nudged to their local summit."""
     lat0, lon0 = a
     bx, by = _to_xy(b[0], b[1], lat0, lon0)
     xs = np.linspace(min(0, bx) - radius_m, max(0, bx) + radius_m, GRID_POINTS)
     ys = np.linspace(min(0, by) - radius_m, max(0, by) + radius_m, GRID_POINTS)
     gx, gy = np.meshgrid(xs, ys)
-    inside = _distance_to_segment(gx, gy, bx, by) <= radius_m
-    gx, gy = gx[inside], gy[inside]
     lats, lons = _to_latlon(gx, gy, lat0, lon0)
-    z = terrain.elevation(lats, lons)
+    z_grid = terrain.elevation(lats.ravel(), lons.ravel()).reshape(gx.shape)
+    vis_grid = _grid_visibility(z_grid)
+    inside = _distance_to_segment(gx, gy, bx, by) <= radius_m
+    gx, gy, z, vis = gx[inside], gy[inside], z_grid[inside], vis_grid[inside]
+    z_span = float(z.max() - z.min()) if len(z) else 0.0
+    score = ((z - z.min()) / z_span if z_span > 0 else np.zeros_like(z)) + 0.5 * vis
 
     spacing = max(xs[1] - xs[0], ys[1] - ys[0])
     min_sep = max(3 * spacing, 300.0)
     picked: list[int] = []
-    for i in np.argsort(-z):  # ponytail: O(n·k) non-max suppression; fine for ~5k grid points
+    for i in np.argsort(-score):  # ponytail: O(n·k) non-max suppression; fine for ~5k grid points
         if np.hypot(gx[i], gy[i]) < MIN_HOP_M or np.hypot(gx[i] - bx, gy[i] - by) < MIN_HOP_M:
             continue
         if all(np.hypot(gx[i] - gx[j], gy[i] - gy[j]) >= min_sep for j in picked):

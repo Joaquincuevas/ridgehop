@@ -95,7 +95,7 @@ num notebook ([execução](docs/launch/runs/v0.2.0-mesh-benchmark-50.json)). Age
 | Tool | O que responde |
 |---|---|
 | `link_check(a, b, preset \| freq_mhz, tx_power_dbm, antenna_gain_a_dbi, antenna_gain_b_dbi, cable_loss_db, sensitivity_dbm, height_a_m, height_b_m)` | A alcança B? Veredito (`reachable` com margem ≥ 10 dB, `marginal` entre 0 e 10 dB, `unreachable`), margem, perda de percurso ITM, potência recebida, desobstrução da 1.ª zona de Fresnel e cada obstrução (distância, altura acima da linha). O preset dá os valores padrão; parâmetros explícitos os substituem. |
-| `suggest_repeater(a, b, preset, search_radius_km?, max_repeaters?)` | Procura pontos altos em volta do trajeto e ordena os locais para repetidor pelo salto mais fraco dos dois (A→R, R→B). Com `max_repeaters` entre 2 e 4, também monta uma cadeia de repetidores: a menor quantidade que fecha o enlace, salto a salto. |
+| `suggest_repeater(a, b, preset, search_radius_km?, max_repeaters?)` | Procura pontos altos e visíveis em volta do trajeto e ordena os locais para repetidor pelo salto mais fraco (A→R, R→B). Com `max_repeaters` entre 2 e 4, monta uma cadeia que maximiza o pior salto ([benchmark](docs/launch/runs/repeater-chain-benchmark.json)). |
 | `coverage(point, radius_km, preset, height_m)` | Varredura radial com ITM: área por faixa de margem, ponto alcançável mais distante, um arquivo GeoJSON (um MultiPolygon por faixa) e uma sobreposição PNG transparente opcional. 10 km em ~1 s. |
 | `elevation_profile(a, b, samples)` | Perfil do terreno entre dois pontos. |
 | `mesh_check(nodes, preset, find_repeaters?, export?)` | Todos os enlaces entre os seus nós (veredito e margem), os grupos que se comunicam, os nós isolados e o repetidor que une cada par de grupos; GeoJSON/KML/PNG opcional. |
@@ -205,8 +205,8 @@ Conferido com os três recordes terra-terra da página oficial
   árvores entram com resolução de 30 m, mas prédios individuais, perda por vegetação e interferência não são modelados.
 - O limite de 10 dB para `reachable` é uma regra prática, não uma calibração
   ([#25](https://github.com/Joaquincuevas/ridgehop/issues/25)).
-- Um repetidor por vez; cadeias com vários saltos estão planejadas
-  ([#18](https://github.com/Joaquincuevas/ridgehop/issues/18)).
+- Cadeias de múltiplos saltos (`max_repeaters` até 4) coincidem com a busca exaustiva em 100/100 grafos aleatórios pequenos
+  ([benchmark](docs/launch/runs/repeater-chain-benchmark.json)).
 
 Trate o resultado como uma previsão e confirme com um teste de alcance.
 

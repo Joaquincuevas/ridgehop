@@ -121,6 +121,51 @@ def test_rejects_bad_max_repeaters():
         repeater.suggest_repeater(PROVIDENCIA, LO_BARNECHEA, ANZ, max_repeaters=5)
 
 
+def test_grid_visibility_prefers_exposed_peak_over_shadowed_cell():
+    z = np.full((15, 15), 100.0)
+    z[10, 10] = 150.0  # exposed peak
+    z[3, 3] = 160.0  # wall blocking (4, 4) from one side
+    z[4, 4] = 150.0  # same height as peak, but shadowed by (3, 3)
+    vis = repeater._grid_visibility(z, reach=4)
+    assert vis[10, 10] == pytest.approx(1.0)
+    assert vis[4, 4] < vis[10, 10]
+
+
+def test_widest_path_matches_brute_force_on_small_graphs():
+    import itertools
+
+    def brute_force(w, src, dst, max_edges):
+        others = [i for i in range(len(w)) if i not in (src, dst)]
+        out = []
+        for edges in range(1, max_edges + 1):
+            best = None
+            for mid in itertools.permutations(others, edges - 1):
+                path = [src, *mid, dst]
+                ms = [w[u, v] for u, v in zip(path[:-1], path[1:], strict=True)]
+                if any(np.isnan(m) for m in ms):
+                    continue
+                bn = float(min(ms))
+                if best is None or bn > best[0]:
+                    best = (bn, path)
+            out.append(best)
+        return out
+
+    rng = np.random.default_rng(7)
+    for _ in range(25):
+        n = 8
+        w = rng.uniform(-20, 35, size=(n, n))
+        w = (w + w.T) / 2
+        np.fill_diagonal(w, np.nan)
+        w[0, 1] = w[1, 0] = np.nan
+        mask = rng.random((n, n)) < 0.25
+        w[mask | mask.T] = np.nan
+        got = repeater._pick_chain(repeater._widest_path(w, 0, 1, 4))
+        want = repeater._pick_chain(brute_force(w, 0, 1, 4))
+        assert (got is None) == (want is None)
+        if got is not None:
+            assert got[0] == pytest.approx(want[0])
+
+
 @pytest.mark.network
 def test_chain_is_never_worse_than_the_best_single_site():
     r = repeater.suggest_repeater(PROVIDENCIA, LO_BARNECHEA, ANZ, max_repeaters=2, max_results=1)
