@@ -29,14 +29,14 @@ def test_public_exports_and_api(monkeypatch, tmp_path):
 
 
 @pytest.mark.parametrize("nb_name", ["01_link_and_repeater.ipynb", "02_coverage_map.ipynb", "03_mesh_planning.ipynb"])
-def test_notebooks_execute_offline(nb_name, monkeypatch):
+def test_notebooks_execute_offline(nb_name):
     path = ROOT / "notebooks" / nb_name
     nb = json.loads(path.read_text(encoding="utf-8"))
     assert nb["nbformat"] == 4
     assert "colab.research.google.com/github/Joaquincuevas/ridgehop/blob/main/notebooks/" in "".join(
         nb["cells"][0]["source"]
     )
-    monkeypatch.delenv("RIDGEHOP_CACHE", raising=False)
+    old_cache = os.environ.get("RIDGEHOP_CACHE")
     ns: dict = {}
     try:
         for cell in nb["cells"]:
@@ -44,6 +44,8 @@ def test_notebooks_execute_offline(nb_name, monkeypatch):
                 code = "".join(line for line in cell["source"] if not line.lstrip().startswith("!"))
                 exec(compile(code, str(path), "exec"), ns)
     finally:
-        if "RIDGEHOP_CACHE" in os.environ:
-            monkeypatch.delenv("RIDGEHOP_CACHE", raising=False)
+        if old_cache is None:
+            os.environ.pop("RIDGEHOP_CACHE", None)
+        else:
+            os.environ["RIDGEHOP_CACHE"] = old_cache
         terrain._load.cache_clear()
