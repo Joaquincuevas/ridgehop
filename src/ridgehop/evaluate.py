@@ -13,6 +13,7 @@ THRESHOLDS_DB = (-10.0, -5.0, 0.0, 5.0, 10.0, 15.0, 20.0)
 CALIBRATION_EDGES_DB = (-math.inf, -20.0, -10.0, 0.0, 10.0, 20.0, 30.0, math.inf)
 MIN_INDEPENDENT = 30  # below this the results are preliminary and the default thresholds stay as they are
 SAME_SITE_M = 500.0
+DIGITS = 6  # JSON precision; more digits only carry float noise between machines
 
 
 def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
@@ -43,13 +44,14 @@ def predict(rep: dict, profile=terrain.profile) -> dict:
     )
     prof = profile((a["lat"], a["lon"]), (b["lat"], b["lon"]))
     e = link.evaluate(prof, r, a["height_m"], b["height_m"])
+    margin = round(e["margin_db"], DIGITS)
     return {
         "id": rep["id"],
         "campaign": rep.get("campaign"),
         "distance_km": prof["distance_m"] / 1000,
-        "margin_db": e["margin_db"],
-        "verdict": e["verdict"],
-        "received_power_dbm": e["margin_db"] + r["sensitivity_dbm"],
+        "margin_db": margin,
+        "verdict": link.verdict(margin),
+        "received_power_dbm": margin + r["sensitivity_dbm"],
         "worked": o["worked"],
         "rssi_dbm": o.get("rssi_dbm"),
         "snr_db": o.get("snr_db"),
@@ -145,7 +147,7 @@ def summarize(rows: list[dict], n_independent: int) -> dict:
     }
 
 
-def _round(x, digits: int = 6):
+def _round(x, digits: int = DIGITS):
     """Round floats so the committed run does not change with CPU-level float noise."""
     if isinstance(x, float):
         return round(x, digits)
