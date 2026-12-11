@@ -25,6 +25,9 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - Contributors table: @suirindo (ideas: the Madeira measurement campaign for calibration, #25) and @upasanaraut07
   (bug: claims were not assigned automatically, #61). A test checks that everyone named here has a row in the three
   READMEs and that the badge count matches.
+- Weekly report in a pinned issue, updated every Monday by `.github/workflows/weekly-report.yml` with only
+  `GITHUB_TOKEN`: `scripts/weekly_report.sh` now also lists open PRs, time to first review, unanswered issues (bot
+  replies don't count) and good first issues missing a section.
 
 ### Contributors
 @ktwu1997, @TheNinoDev, @mir-ashiq, @flaviomartil, @sharvilshimpi27-gif, @suirindo, @upasanaraut07

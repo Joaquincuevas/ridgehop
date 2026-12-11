@@ -12,8 +12,10 @@ often. This is the routine that does that, in about 2 hours a week.
 
 ## Every week (Monday, ~1.5 h)
 
-1. **Report.** Run `scripts/weekly_report.sh` and paste the table into the "Weekly report" Discussion (or your notes).
-   It shows stars, forks, contributors, open/closed external PRs, issues nobody has answered, and traffic.
+1. **Report.** Read the pinned `weekly-report` issue, which `.github/workflows/weekly-report.yml` updates every
+   Monday: open PRs with how long their first review took, the median time to first review for other people's PRs
+   (last 30 days), issues nobody has answered, and good first issues missing a section. Run
+   `scripts/weekly_report.sh` locally for the traffic columns too (they need push access).
 2. **Zero unanswered.** Every issue or PR from someone else has a reply. Stale claims (14 days of silence) are
    released by the Claims workflow.
 3. **Three new good first issues.** Each one has: context, files to touch, acceptance criteria and a hint (copy the

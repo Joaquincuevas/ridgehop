@@ -37,6 +37,8 @@ and every contributor goes in the [table below](#contributors).
 - 🟢 [Good first issues](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue): each one lists the
   files to touch, acceptance criteria and a hint. Comment "I'd like to take this" and it is assigned to you; claims
   with no activity for 14 days are released.
+- 📊 Response times are public: the pinned [Weekly report](https://github.com/Joaquincuevas/ridgehop/labels/weekly-report) issue lists open PRs, time to
+  first review and unanswered issues, updated every Monday.
 - ⚡ Zero setup: [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Joaquincuevas/ridgehop?quickstart=1)
   (or a local devcontainer), then `uv run pytest -m "not network"`.
 - 📡 No code? [Report a real link](https://github.com/Joaquincuevas/ridgehop/labels/field-data) (positions, heights,
