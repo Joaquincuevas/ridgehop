@@ -18,7 +18,9 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: ~/.cache/ridgehop
-          key: terrain-glo30-v1
+          # Separate from CI's key, and new reports change it, so tiles for new sites get saved.
+          key: terrain-glo30-accuracy-v1-${{ hashFiles('data/field-reports/*.json') }}
+          restore-keys: terrain-glo30-accuracy-v1-
       - run: uv sync --locked
       - name: Evaluate field reports
         run: |
