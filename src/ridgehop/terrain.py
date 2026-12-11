@@ -155,8 +155,8 @@ def cache_info() -> dict:
 
 def clear_cache(*, older_than_days: float | None = None) -> dict:
     """Delete cached terrain tiles (all, or those older than older_than_days)."""
-    if older_than_days is not None and older_than_days < 0:
-        raise ValueError(f"older_than_days must be >= 0, got {older_than_days}")
+    if older_than_days is not None and (not math.isfinite(older_than_days) or older_than_days < 0):
+        raise ValueError(f"older_than_days must be a finite number >= 0, got {older_than_days}")
     cdir = cache_dir()
     cutoff = None if older_than_days is None else time.time() - older_than_days * 86400.0
     removed, freed_bytes, remaining = 0, 0, 0
