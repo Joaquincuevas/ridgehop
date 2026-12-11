@@ -36,6 +36,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - 18 cited link-atlas cases across CL, US, EU, ANZ, BR, and IN (including the three Meshtastic ground range records) with measured JSON runs in `docs/launch/runs/atlas/`.
 - Per-page Open Graph social cards (1200×630), canonical/Twitter meta tags, `robots.txt` sitemap pointer, and a Portuguese site landing page (`docs/site/pt-BR/index.md`).
 - Bilingual guide "ITM in 10 minutes" / "ITM en 10 minutos" with measured runs in `docs/launch/runs/article-itm-10-minutes.json`.
+- Bilingual guide *"Why the highest hill is not the best repeater site"* (`docs/site/posts/why-highest-hill-is-not-best-repeater.md` and `docs/site/es/posts/por-que-el-cerro-mas-alto-no-es-el-mejor-repetidor.md`) backed by measured Copernicus GLO-30 runs in `docs/launch/runs/article-highest-hill.json`.
 - `ridgehop presets --details`: frequency, SF, bandwidth, TX power and sensitivity per preset (#91, @maoji-y).
 - GLO-30 vs SRTM terrain-source comparison in `docs/accuracy.md`, with a reproducible script (#144, @flaviomartil).
 - The bug report form asks for the `ridgehop --version` output (#145, @sharvilshimpi27-gif).

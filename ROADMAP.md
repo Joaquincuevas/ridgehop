@@ -38,6 +38,7 @@ Want to help with something here? Comment on the issue. Items marked 🟢 are go
 - [x] 18 regional atlas cases (CL, US, EU, ANZ, BR, IN) with saved runs (#42)
 - [x] Site in Portuguese, Open Graph cards and SEO metadata for every page
 - [x] Guide: "ITM in 10 minutes" (EN/ES), every number from a saved run
+- [x] Guide: "Why the highest hill is not the best repeater site" (EN/ES)
 
 ## Contributor experience
 
