@@ -237,14 +237,25 @@ def mesh_check(
     find_repeaters: Annotated[
         bool, Field(description="For each pair of disconnected groups, search the best repeater that joins them")
     ] = True,
+    plan_new: Annotated[
+        int, Field(ge=0, le=mesh.MAX_PLAN_NEW, description="Suggest up to N next-node sites to grow the mesh (0 = off)")
+    ] = 0,
+    explain: Annotated[bool, Field(description="Include reproducible reasons for each planned site")] = False,
     export: Annotated[
         bool, Field(description="Write GeoJSON, KML and PNG files of the links (coloured by verdict) and return paths")
     ] = False,
 ) -> dict[str, Any]:
     """Analyse a real mesh: the link between every pair of nodes (verdict and margin), the connected groups (links
     with margin >= 0 dB), isolated nodes and, for each pair of groups that can't talk, the best repeater site that
-    joins them. Nodes with different presets can't talk to each other."""
-    res = _tool_errors(mesh.mesh_check, [n.model_dump() for n in nodes], preset, bridges=find_repeaters)
+    joins them. With plan_new > 0, suggests where to place the next nodes to maximise connectivity and coverage."""
+    res = _tool_errors(
+        mesh.mesh_check,
+        [n.model_dump() for n in nodes],
+        preset,
+        bridges=find_repeaters,
+        plan_new=plan_new,
+        explain=explain,
+    )
     if export:
         stem = terrain.cache_dir() / "mesh" / f"mesh_{abs(hash(tuple((n.lat, n.lon) for n in nodes))):x}"
         stem.parent.mkdir(exist_ok=True)

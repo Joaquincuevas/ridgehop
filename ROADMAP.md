@@ -28,6 +28,7 @@ Want to help with something here? Comment on the issue. Items marked 🟢 are go
 - [x] Faster `mesh`: vectorized terrain profiles and a symmetric profile cache, benchmarked at 50, 200 and 500 nodes
 - [x] Offline field mode (`--offline`, `RIDGEHOP_OFFLINE=1`) and terrain cache management (`ridgehop tiles fetch|list|clear`) (#64)
 - [x] Registry manifests aligned: `RIDGEHOP_OFFLINE` and `uvx` in `server.json`, cache and offline options in `smithery.yaml`
+- [x] Next-node planning: `ridgehop mesh --plan --max-new N --explain` and `mesh_check(plan_new=…)` (#65)
 
 ## Contributor experience
 

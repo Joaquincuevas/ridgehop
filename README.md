@@ -82,6 +82,7 @@ isolated, and the repeater site that would join each pair of groups.
 
 ```bash
 uvx ridgehop mesh examples/santiago-mesh.json --preset meshtastic/ANZ/LONG_FAST --kml mesh.kml --png mesh.png
+uvx ridgehop mesh examples/santiago-mesh.json --plan --max-new 3 --explain
 uvx --from 'ridgehop[meshtastic]' ridgehop mesh --port /dev/ttyUSB0   # read the node positions from your own radio
 ```
 
@@ -104,7 +105,7 @@ verdict. Up to 50 nodes by default; 50 nodes (1,225 links) took about 1 s on a l
 | `suggest_repeater(a, b, preset, search_radius_km?, max_repeaters?, candidates?)` | Searches high, visible points around the path (or scores explicit `candidates` with per-site `height_m` and `name`) and ranks repeater sites by the weaker of the two hops (A→R, R→B). With `max_repeaters` 2–4 it plans a relay chain maximising the weakest hop ([benchmark](docs/launch/runs/repeater-chain-benchmark.json)). |
 | `coverage(point, radius_km, preset, height_m)` | Radial ITM sweep: area per margin band, farthest reachable point, a GeoJSON file (one MultiPolygon per band), optional KML and an optional transparent PNG overlay. 10 km in ~1 s. |
 | `elevation_profile(a, b, samples)` | Terrain profile between two points. |
-| `mesh_check(nodes, preset, find_repeaters?, export?)` | Every link between your nodes (verdict and margin), the groups that can talk, isolated nodes and the repeater that joins each pair of groups; optional GeoJSON/KML/PNG. Vectorized, symmetrically cached terrain profiles scale to 50 / 200 / 500 nodes in 0.53 s / 8.42 s / 56.03 s cold and 0.39 s / 6.50 s / 41.57 s warm ([benchmark](docs/launch/runs/mesh-scale-benchmark.json)). |
+| `mesh_check(nodes, preset, find_repeaters?, plan_new?, explain?, export?)` | Every link between your nodes (verdict and margin), connected groups, isolated nodes, repeaters joining groups, and optional next-node placement (`plan_new`, `explain`) maximising connectivity and covered area; optional GeoJSON/KML/PNG. Vectorized, symmetrically cached terrain profiles scale to 50 / 200 / 500 nodes in 0.53 s / 8.42 s / 56.03 s cold and 0.39 s / 6.50 s / 41.57 s warm ([benchmark](docs/launch/runs/mesh-scale-benchmark.json)). |
 | `list_presets(filter?)` | Preset names for the `preset` parameter. No filter: names only, grouped by family; with a filter (substring, e.g. `EU_868`): frequency, bandwidth, spreading factor and sensitivity of each match. |
 
 Points are `{"lat": …, "lon": …}` (WGS84).

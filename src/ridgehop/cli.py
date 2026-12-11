@@ -272,7 +272,15 @@ def cmd_mesh(args) -> int:
         nodes = mesh.from_meshtastic(port=args.port, host=args.host)
     else:
         raise ValueError("give a nodes file (JSON or CSV), --port or --host")
-    res = mesh.mesh_check(nodes, args.preset, max_nodes=args.max_nodes, bridges=not args.no_repeaters)
+    res = mesh.mesh_check(
+        nodes,
+        args.preset,
+        max_nodes=args.max_nodes,
+        bridges=not args.no_repeaters,
+        repeater_height_m=args.repeater_height,
+        plan_new=args.max_new if args.plan else 0,
+        explain=args.explain,
+    )
     if args.geojson:
         Path(args.geojson).write_text(json.dumps(mesh.to_geojson(res)))
     if args.kml:
@@ -300,6 +308,27 @@ def cmd_mesh(args) -> int:
                 )
             )
             out += f"\n  {b['between'][0]} ↔ {b['between'][1]}: {where}"
+    if res.get("plan"):
+        out += "\n\n" + _paint("suggested next nodes", "bold")
+        prows = [
+            [
+                f"#{p['rank']} {p['lat']:.5f},{p['lon']:.5f}",
+                f"{p['elevation_m']:.0f} m",
+                str(len(p["connects_nodes"])),
+                f"+{p['new_coverage_km2']:.1f} km²",
+                f"{p['weakest_link_db']:+.1f}",
+                p["verdict"],
+            ]
+            for p in res["plan"]
+        ]
+        out += "\n" + _table(
+            prows,
+            ["site", "elevation", "reaches", "new area", "weakest dB", "verdict"],
+            [p["verdict"] for p in res["plan"]],
+        )
+        if args.explain:
+            for p in res["plan"]:
+                out += f"\n  #{p['rank']}: {p['reason']}"
     _emit(args, res, out)
     return EXIT[res["verdict"]]
 
@@ -421,6 +450,10 @@ def parser() -> argparse.ArgumentParser:
     _radio_args(p, gains=False)
     p.add_argument("--max-nodes", type=int, default=mesh.MAX_NODES)
     p.add_argument("--no-repeaters", action="store_true", help="skip the repeater search between groups")
+    p.add_argument("--plan", action="store_true", help="suggest where to add the next node(s)")
+    p.add_argument("--max-new", type=int, default=1, help="number of new nodes to suggest with --plan (1-10)")
+    p.add_argument("--explain", action="store_true", help="include the reason for each --plan suggestion")
+    p.add_argument("--repeater-height", type=float, default=5.0, help="antenna height for suggested sites (m)")
     p.add_argument("--geojson", metavar="FILE", help="links and nodes as GeoJSON")
     p.add_argument("--kml", metavar="FILE", help="links and nodes as KML")
     p.add_argument("--png", metavar="FILE", help="links coloured by verdict as a PNG")
