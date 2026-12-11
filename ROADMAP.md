@@ -65,7 +65,7 @@ Easier first PRs and credit for every kind of help. Each item lands in its own P
 - **Plan from a real mesh** (#47, #84): neighbor SNR from Meshtastic nodes compared with predictions, the device's own
   preset and antenna height.
 - **Mesh planning** (#65): combined coverage of several nodes and where a new node adds the most.
-- **Map viewer** (#48): a self-contained HTML map for every result.
+- [x] **Map viewer** (#48): a self-contained HTML map for every result.
 - [x] **Clutter / land cover** (#16, experimental opt-in via ESA WorldCover 10 m CC BY 4.0) and per-site antenna heights (#15).
 - [x] **Remote MCP** over Streamable HTTP (#46) and GHCR Docker image (#61).
 - End-to-end comparison with the Site Planner's own SRTM terrain (#24).

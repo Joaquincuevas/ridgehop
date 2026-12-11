@@ -27,6 +27,14 @@ modem presets do Meshtastic. Roda no seu computador: sem backend e sem API keys.
 
 📝 **O artigo (em inglês):** [Predicting LoRa range over real terrain with ITM, and letting your AI agent do it](https://joaquincuevas.github.io/ridgehop/posts/itm-lora-range/)
 
+## Try it, no install (Experimente sem instalar)
+
+Abra um mapa interativo direto no navegador — cada um é um único arquivo HTML autocontido gerado por `ridgehop … --html` (funciona sem internet exceto pelos tiles; defina `RIDGEHOP_TILES` para outro provedor):
+
+- [Malha de Santiago (8 nós + repetidor sugerido)](https://joaquincuevas.github.io/ridgehop/maps/santiago-mesh.html)
+- [Enlace longo: Manquehue ↔ Cerro Chena (30,9 km, +33,3 dB)](https://joaquincuevas.github.io/ridgehop/maps/long-link.html)
+- [Cobertura: Cerro San Cristóbal (15 km de raio)](https://joaquincuevas.github.io/ridgehop/maps/santiago-coverage.html)
+
 ## Como contribuir
 
 O ridgehop é novo e é construído de forma aberta. **Código, documentação, traduções, presets e relatos de enlaces reais
@@ -61,9 +69,9 @@ A pergunta pode ser feita em português; o agente responde no idioma da conversa
 As mesmas respostas no terminal, sem IA. `ridgehop` sozinho continua iniciando o servidor MCP.
 
 ```bash
-uvx ridgehop check -33.4261,-70.6106 -33.3497,-70.5178 --preset meshtastic/ANZ/LONG_FAST
-uvx ridgehop repeater A B [--max-repeaters 3] [--radius KM]
-uvx ridgehop coverage -33.4253,-70.6331 --radius 10 --png out.png --kml out.kml [--geojson out.geojson]
+uvx ridgehop check -33.4261,-70.6106 -33.3497,-70.5178 --preset meshtastic/ANZ/LONG_FAST --html enlace.html
+uvx ridgehop repeater A B [--max-repeaters 3] [--radius KM] [--html repetidor.html]
+uvx ridgehop coverage -33.4253,-70.6331 --radius 10 --html cob.html [--png out.png] [--kml out.kml] [--geojson out.geojson]
 uvx ridgehop profile A B
 uvx ridgehop presets --region ANZ
 ```
@@ -91,7 +99,7 @@ Dê ao ridgehop os seus nós reais e ele verifica todos os pares: quais enlaces 
 quais nós ficam isolados e onde colocar o repetidor que une cada par de grupos.
 
 ```bash
-uvx ridgehop mesh examples/santiago-mesh.json --preset meshtastic/ANZ/LONG_FAST --kml malha.kml --png malha.png
+uvx ridgehop mesh examples/santiago-mesh.json --preset meshtastic/ANZ/LONG_FAST --html malha.html --kml malha.kml --png malha.png
 uvx ridgehop mesh examples/santiago-mesh.json --plan --max-new 3 --explain
 uvx --from 'ridgehop[meshtastic]' ridgehop mesh --port /dev/ttyUSB0   # lê as posições do seu próprio rádio
 ```
@@ -116,7 +124,8 @@ num notebook ([execução](docs/launch/runs/v0.2.0-mesh-benchmark-50.json)). Age
 | `mesh_check(nodes, preset, find_repeaters?, plan_new?, explain?, export?)` | Todos os enlaces entre os seus nós (veredito e margem), grupos conectados, nós isolados, repetidores entre grupos e sugestão dos próximos nós (`plan_new`, `explain`) maximizando conectividade e cobertura; GeoJSON/KML/PNG opcional. Perfis de terreno vetorizados e em cache simétrico escalam para 50 / 200 / 500 nós em 0,53 s / 8,42 s / 56,03 s a frio e 0,39 s / 6,50 s / 41,57 s a quente ([benchmark](docs/launch/runs/mesh-scale-benchmark.json)). |
 | `list_presets(filter?)` | Nomes de presets para o parâmetro `preset`. Sem filtro: só os nomes, agrupados por família; com filtro (substring, p. ex. `EU_868`): frequência, largura de banda, spreading factor e sensibilidade de cada resultado. |
 
-Os pontos são `{"lat": …, "lon": …}` (WGS84).
+Os pontos são `{"lat": …, "lon": …}` (WGS84). `link_check`, `suggest_repeater`, `coverage` e `mesh_check` também salvam
+um mapa HTML interativo autocontido em `~/.cache/ridgehop/maps/` e retornam `html_path` (passe `html=false` para pular).
 
 **Presets:**
 - `meshtastic/<REGION>/<MODEM_PRESET>`: todas as regiões do firmware do Meshtastic (US, EU_868, ANZ, IN, BR_902, …) e

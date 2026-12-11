@@ -26,6 +26,9 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - `ridgehop presets --details`: frequency, SF, bandwidth, TX power and sensitivity per preset (#91, @maoji-y).
 - GLO-30 vs SRTM terrain-source comparison in `docs/accuracy.md`, with a reproducible script (#144, @flaviomartil).
 - The bug report form asks for the `ridgehop --version` output (#145, @sharvilshimpi27-gif).
+- Self-contained interactive HTML map viewer (`--html FILE` on `check`, `repeater`, `coverage` and `mesh`; `html_path` returned by MCP tools) with vendored Leaflet (BSD-2), elevation/Fresnel profile, dark mode, configurable `RIDGEHOP_TILES`, and Meshtastic Site Planner link (#48).
+- Optional `screenshots` extra (`playwright`, Apache-2.0) and `scripts/capture_maps.py` for reproducible map captures.
+- Three interactive example maps in `docs/site/maps/` linked from the READMEs.
 - `list_presets` MCP tool to discover preset names (#90, @ktwu1997).
 - CONTRIBUTING: zero to first PR in 15 minutes, with a step budget and `scripts/first_pr_walkthrough.sh`, which
   times the commands from a clean clone (16 s measured, [run log](docs/launch/runs/2026-12-11-first-pr-walkthrough.txt)).
