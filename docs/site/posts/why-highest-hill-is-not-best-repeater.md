@@ -35,9 +35,10 @@ ridgehop repeater -33.4261,-70.6106 -33.3497,-70.5178 \
 ```
 
 ```bash
-# Check any candidate's two hops individually:
-ridgehop check -33.4261,-70.6106 <lat>,<lon> --preset meshtastic/ANZ/LONG_FAST
-ridgehop check <lat>,<lon> -33.3497,-70.5178 --preset meshtastic/ANZ/LONG_FAST
+# Check any candidate's two hops at a uniform 2 m height (as in the table below),
+# or pass --height-b 5 / --height-a 5 to match `ridgehop repeater`'s 5 m mast default:
+ridgehop check -33.4261,-70.6106 <lat>,<lon> --preset meshtastic/ANZ/LONG_FAST --height-b 5
+ridgehop check <lat>,<lon> -33.3497,-70.5178 --preset meshtastic/ANZ/LONG_FAST --height-a 5
 ```
 
 | Candidate site | Coordinates | Elevation | Hop A → R | Hop R → B | Weakest hop | Verdict |

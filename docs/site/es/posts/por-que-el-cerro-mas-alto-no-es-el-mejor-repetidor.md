@@ -35,9 +35,10 @@ ridgehop repeater -33.4261,-70.6106 -33.3497,-70.5178 \
 ```
 
 ```bash
-# Verificar cada salto por separado:
-ridgehop check -33.4261,-70.6106 <lat>,<lon> --preset meshtastic/ANZ/LONG_FAST
-ridgehop check <lat>,<lon> -33.3497,-70.5178 --preset meshtastic/ANZ/LONG_FAST
+# Verificar cada salto a 2 m uniformes (como en la tabla),
+# o pasar --height-b 5 / --height-a 5 para igualar el mástil de 5 m por defecto de `ridgehop repeater`:
+ridgehop check -33.4261,-70.6106 <lat>,<lon> --preset meshtastic/ANZ/LONG_FAST --height-b 5
+ridgehop check <lat>,<lon> -33.3497,-70.5178 --preset meshtastic/ANZ/LONG_FAST --height-a 5
 ```
 
 | Sitio candidato | Coordenadas | Altitud | Salto A → R | Salto R → B | Salto más débil | Veredicto |
