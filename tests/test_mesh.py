@@ -55,3 +55,60 @@ def test_missing_coordinate_reports_one_based_node_index(tmp_path, kind):
     path = _write_nodes(tmp_path, rows, kind)
     with pytest.raises(ValueError, match=r"node 2: needs numeric lat and lon"):
         mesh.load(path)
+
+
+def test_plan_next_nodes_merges_groups_and_is_reproducible(monkeypatch):
+    """A central ridge separates west and east nodes; the first planned site should sit on the ridge and merge them."""
+    import numpy as np
+
+    from ridgehop import terrain
+
+    def ridge(lats, lons):
+        lats, lons = np.asarray(lats, dtype=float), np.asarray(lons, dtype=float)
+        return 450.0 * np.exp(-(((lons - 0.05) / 0.012) ** 2)) * np.exp(-(((lats - 0.0) / 0.05) ** 2))
+
+    monkeypatch.setattr(terrain, "elevation", ridge)
+    mesh._profile.cache_clear()
+    nodes = [
+        {"name": "west", "lat": 0.0, "lon": 0.0, "height_m": 2.0},
+        {"name": "east", "lat": 0.0, "lon": 0.10, "height_m": 2.0},
+    ]
+    r1 = mesh.mesh_check(nodes, "meshtastic/ANZ/LONG_FAST", bridges=False, plan_new=3, explain=True)
+    r2 = mesh.mesh_check(nodes, "meshtastic/ANZ/LONG_FAST", bridges=False, plan_new=3, explain=True)
+    assert len(r1["plan"]) == 3
+    assert r1["plan"] == r2["plan"]  # strictly reproducible
+    first = r1["plan"][0]
+    assert first["components_before"] == 2 and first["components_after"] == 1
+    assert set(first["connects_nodes"]) == {"west", "east"}
+    assert "reason" in first and "merges 2→1 groups" in first["reason"]
+    assert len(first["explanation"]["links"]) == 2
+
+
+def test_cli_mesh_plan_max_new_explain(tmp_path, monkeypatch, capsys):
+    import numpy as np
+
+    from ridgehop import cli, terrain
+
+    def ridge(lats, lons):
+        lats, lons = np.asarray(lats, dtype=float), np.asarray(lons, dtype=float)
+        return 400.0 * np.exp(-(((lons - 0.05) / 0.015) ** 2))
+
+    monkeypatch.setattr(terrain, "elevation", ridge)
+    mesh._profile.cache_clear()
+    path = _write_nodes(
+        tmp_path,
+        [
+            {"name": "west", "lat": 0.0, "lon": 0.0, "height_m": 2.0},
+            {"name": "east", "lat": 0.0, "lon": 0.10, "height_m": 2.0},
+        ],
+        "json",
+    )
+    code = cli.main(["mesh", str(path), "--no-repeaters", "--plan", "--max-new", "3", "--explain", "--json"])
+    assert code in (0, 1, 2)
+    data = json.loads(capsys.readouterr().out)
+    assert len(data["plan"]) == 3
+    assert all("reason" in s and "explanation" in s for s in data["plan"])
+
+    cli.main(["mesh", str(path), "--no-repeaters", "--plan", "--max-new", "2", "--explain", "--no-color"])
+    text = capsys.readouterr().out
+    assert "suggested next nodes" in text and "#1:" in text and "#2:" in text

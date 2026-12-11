@@ -75,6 +75,7 @@ quedan aislados y dónde poner el repetidor que une cada par de grupos.
 
 ```bash
 uvx ridgehop mesh examples/santiago-mesh.json --preset meshtastic/ANZ/LONG_FAST --kml malla.kml --png malla.png
+uvx ridgehop mesh examples/santiago-mesh.json --plan --max-new 3 --explain
 uvx --from 'ridgehop[meshtastic]' ridgehop mesh --port /dev/ttyUSB0   # lee las posiciones desde tu propia radio
 ```
 
@@ -96,7 +97,7 @@ exportan a GeoJSON, KML y PNG, coloreados por veredicto. Hasta 50 nodos por defe
 | `suggest_repeater(a, b, preset, search_radius_km?, max_repeaters?)` | Busca puntos altos alrededor del trayecto y ordena los sitios para repetidor por el salto más débil (A→R, R→B). Con `max_repeaters` entre 2 y 4 también arma una cadena de repetidores: la menor cantidad que cierra el enlace, salto a salto. |
 | `coverage(point, radius_km, preset, height_m)` | Barrido radial con ITM: área por banda de margen, punto alcanzable más lejano, GeoJSON (un MultiPolygon por banda) y PNG transparente opcional. 10 km en ~1 s. |
 | `elevation_profile(a, b, samples)` | Perfil de terreno entre dos puntos. |
-| `mesh_check(nodes, preset, find_repeaters?, export?)` | Todos los enlaces entre tus nodos (veredicto y margen), los grupos que se hablan, los nodos aislados y el repetidor que une cada par de grupos; GeoJSON/KML/PNG opcional. |
+| `mesh_check(nodes, preset, find_repeaters?, plan_new?, explain?, export?)` | Todos los enlaces entre tus nodos (veredicto y margen), grupos conectados, nodos aislados, repetidores entre grupos y sugerencias de próximos nodos (`plan_new`, `explain`) maximizando conectividad y cobertura; GeoJSON/KML/PNG opcional. |
 | `list_presets(filter?)` | Nombres de presets para el parámetro `preset`. Sin filtro: solo los nombres, agrupados por familia; con filtro (subcadena, p. ej. `EU_868`): frecuencia, ancho de banda, spreading factor y sensibilidad de cada coincidencia. |
 
 **Presets:**

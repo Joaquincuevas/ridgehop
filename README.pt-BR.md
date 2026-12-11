@@ -78,6 +78,7 @@ quais nós ficam isolados e onde colocar o repetidor que une cada par de grupos.
 
 ```bash
 uvx ridgehop mesh examples/santiago-mesh.json --preset meshtastic/ANZ/LONG_FAST --kml malha.kml --png malha.png
+uvx ridgehop mesh examples/santiago-mesh.json --plan --max-new 3 --explain
 uvx --from 'ridgehop[meshtastic]' ridgehop mesh --port /dev/ttyUSB0   # lê as posições do seu próprio rádio
 ```
 
@@ -98,7 +99,7 @@ num notebook ([execução](docs/launch/runs/v0.2.0-mesh-benchmark-50.json)). Age
 | `suggest_repeater(a, b, preset, search_radius_km?, max_repeaters?)` | Procura pontos altos em volta do trajeto e ordena os locais para repetidor pelo salto mais fraco dos dois (A→R, R→B). Com `max_repeaters` entre 2 e 4, também monta uma cadeia de repetidores: a menor quantidade que fecha o enlace, salto a salto. |
 | `coverage(point, radius_km, preset, height_m)` | Varredura radial com ITM: área por faixa de margem, ponto alcançável mais distante, um arquivo GeoJSON (um MultiPolygon por faixa) e uma sobreposição PNG transparente opcional. 10 km em ~1 s. |
 | `elevation_profile(a, b, samples)` | Perfil do terreno entre dois pontos. |
-| `mesh_check(nodes, preset, find_repeaters?, export?)` | Todos os enlaces entre os seus nós (veredito e margem), os grupos que se comunicam, os nós isolados e o repetidor que une cada par de grupos; GeoJSON/KML/PNG opcional. |
+| `mesh_check(nodes, preset, find_repeaters?, plan_new?, explain?, export?)` | Todos os enlaces entre os seus nós (veredito e margem), grupos conectados, nós isolados, repetidores entre grupos e sugestão dos próximos nós (`plan_new`, `explain`) maximizando conectividade e cobertura; GeoJSON/KML/PNG opcional. |
 | `list_presets(filter?)` | Nomes de presets para o parâmetro `preset`. Sem filtro: só os nomes, agrupados por família; com filtro (substring, p. ex. `EU_868`): frequência, largura de banda, spreading factor e sensibilidade de cada resultado. |
 
 Os pontos são `{"lat": …, "lon": …}` (WGS84).

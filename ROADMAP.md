@@ -26,8 +26,7 @@ Want to help with something here? Comment on the issue. Items marked 🟢 are go
 ## Later: v0.3+, planning real meshes
 
 - **Calibration with field data** (#25): predicted vs. measured, then tuned thresholds. Needs reports from #39.
-- **Plan from a real mesh** (#47): import Meshtastic node positions and neighbor SNR, find coverage gaps, suggest the
-  next node.
+- [x] **Plan from a real mesh** (#47): import Meshtastic node positions, find coverage gaps, and suggest next nodes with `--plan --max-new N --explain`.
 - **Map viewer** (#48): a self-contained HTML map for every result.
 - **Clutter / land cover** (#16) and per-site antenna heights (#15).
 - **Remote MCP** over Streamable HTTP (#46).
