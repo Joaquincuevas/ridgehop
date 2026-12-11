@@ -153,12 +153,20 @@ def _plan_candidates(nodes: list[dict]) -> tuple[list[dict], list[tuple[float, f
 
     off = np.linspace(-spacing, spacing, 5)
     ox, oy = (v.ravel() for v in np.meshgrid(off, off))
-    cands = []
+    cands: list[dict] = []
     for i in picked:
         la, lo = repeater._to_latlon(gx_f[i] + ox, gy_f[i] + oy, lat0, lon0)
         zz = terrain.elevation(la, lo)
         j = int(np.argmax(zz))
-        cands.append({"lat": float(la[j]), "lon": float(lo[j]), "elevation_m": float(zz[j])})
+        clat, clon = float(la[j]), float(lo[j])
+        cx, cy = repeater._to_xy(clat, clon, lat0, lon0)
+        if np.any(np.hypot(cx - nx, cy - ny) < repeater.MIN_HOP_M):
+            continue
+        if any(np.hypot(cx - c["_x"], cy - c["_y"]) < repeater.MIN_HOP_M for c in cands):
+            continue
+        cands.append({"lat": clat, "lon": clon, "elevation_m": float(zz[j]), "_x": float(cx), "_y": float(cy)})
+    for c in cands:
+        del c["_x"], c["_y"]
 
     px = np.linspace(x0, x1, PLAN_PROBES)
     py = np.linspace(y0, y1, PLAN_PROBES)
@@ -172,6 +180,9 @@ def _plan_candidates(nodes: list[dict]) -> tuple[list[dict], list[tuple[float, f
 def _probe_mask(pt: tuple[float, float], h_m: float, probes: list[tuple[float, float]], r: dict) -> np.ndarray:
     mask = np.zeros(len(probes), dtype=bool)
     for k, q in enumerate(probes):
+        if abs(pt[0] - q[0]) < 1e-9 and abs(pt[1] - q[1]) < 1e-9:
+            mask[k] = True
+            continue
         if terrain.great_circle(pt, q, 2)[2] < repeater.MIN_HOP_M:
             mask[k] = True
             continue
@@ -184,7 +195,8 @@ def _probe_mask(pt: tuple[float, float], h_m: float, probes: list[tuple[float, f
 def _plan_next_nodes(
     nodes: list[dict],
     margin: np.ndarray,
-    r: dict,
+    radios: dict[str | None, dict],
+    default_preset: str | None,
     *,
     max_new: int,
     repeater_height_m: float,
@@ -198,9 +210,12 @@ def _plan_next_nodes(
     if not cands:
         return []
 
+    plan_preset = nodes[0]["preset"] or default_preset
+    r = radios[plan_preset]
     covered = np.zeros(len(probes), dtype=bool)
     for nd in nodes:
-        covered |= _probe_mask((nd["lat"], nd["lon"]), nd["height_m"], probes, r)
+        nd_r = radios[nd["preset"] or default_preset]
+        covered |= _probe_mask((nd["lat"], nd["lon"]), nd["height_m"], probes, nd_r)
     cand_cov = [_probe_mask((c["lat"], c["lon"]), repeater_height_m, probes, r) for c in cands]
 
     active = [dict(nd) for nd in nodes]
@@ -209,6 +224,9 @@ def _plan_next_nodes(
     for c in cands:
         ms = []
         for nd in active:
+            if (nd["preset"] or default_preset) != plan_preset:
+                ms.append(float("nan"))
+                continue
             prof = _profile((c["lat"], c["lon"]), (nd["lat"], nd["lon"]))
             ms.append(float(link.evaluate(prof, r, repeater_height_m, nd["height_m"])["margin_db"]))
         cand_margins.append(ms)
@@ -223,7 +241,7 @@ def _plan_next_nodes(
             if idx in used:
                 continue
             ms = cand_margins[idx]
-            reached = [(i, ms[i]) for i in range(len(active)) if ms[i] >= 0]
+            reached = [(i, ms[i]) for i in range(len(active)) if not np.isnan(ms[i]) and ms[i] >= 0]
             new_idx = len(active)
             new_edges = edges + [(new_idx, i) for i, _ in reached]
             comps_after = _components(new_idx + 1, new_edges)
@@ -231,7 +249,8 @@ def _plan_next_nodes(
             newly_connected = sum(1 for i in range(len(active)) if size_after[i] > size_before[i])
             comp_reduction = len(comps_before) - len(comps_after)
             new_cov = float(np.sum(cand_cov[idx] & ~covered) * cell_km2)
-            weakest = min((m for _, m in reached), default=max(ms, default=-999.0))
+            valid_ms = [m for m in ms if not np.isnan(m)]
+            weakest = min((m for _, m in reached), default=max(valid_ms, default=-999.0))
             key = (comp_reduction, newly_connected, len(reached), round(new_cov, 4), round(weakest, 3), -idx)
             if best_key is None or key > best_key:
                 best_idx, best_key = idx, key
@@ -248,7 +267,7 @@ def _plan_next_nodes(
             "lat": c["lat"],
             "lon": c["lon"],
             "height_m": repeater_height_m,
-            "preset": None,
+            "preset": plan_preset,
         }
         new_id = len(active)
         active.append(new_node)
@@ -397,7 +416,8 @@ def mesh_check(
         _plan_next_nodes(
             nodes,
             margin,
-            radios[nodes[0]["preset"] or preset],
+            radios,
+            preset,
             max_new=plan_new,
             repeater_height_m=repeater_height_m,
             explain=explain,

@@ -112,3 +112,24 @@ def test_cli_mesh_plan_max_new_explain(tmp_path, monkeypatch, capsys):
     cli.main(["mesh", str(path), "--no-repeaters", "--plan", "--max-new", "2", "--explain", "--no-color"])
     text = capsys.readouterr().out
     assert "suggested next nodes" in text and "#1:" in text and "#2:" in text
+
+
+def test_plan_next_nodes_respects_incompatible_presets_and_coincident_probes(monkeypatch):
+    import numpy as np
+
+    from ridgehop import radio, terrain
+
+    monkeypatch.setattr(terrain, "elevation", lambda lats, lons: np.zeros(np.shape(lats)))
+    mesh._profile.cache_clear()
+    # Coincident probe must not crash great_circle
+    mask = mesh._probe_mask((0.0, 0.0), 5.0, [(0.0, 0.0), (0.0, 0.02)], radio.resolve("meshtastic/ANZ/LONG_FAST"))
+    assert mask[0]
+
+    # Mixed presets: planned node uses nodes[0]'s preset and must not claim to connect EU_868 node
+    nodes = [
+        {"name": "anz", "lat": 0.0, "lon": 0.0, "height_m": 2.0, "preset": "meshtastic/ANZ/LONG_FAST"},
+        {"name": "eu", "lat": 0.0, "lon": 0.05, "height_m": 2.0, "preset": "meshtastic/EU_868/LONG_FAST"},
+    ]
+    res = mesh.mesh_check(nodes, "meshtastic/ANZ/LONG_FAST", bridges=False, plan_new=1, explain=True)
+    assert res["plan"]
+    assert "eu" not in res["plan"][0]["connects_nodes"]
