@@ -34,7 +34,7 @@ Easier first PRs and credit for every kind of help. Each item lands in its own P
 
 - [ ] PR templates for presets, atlas cases, field reports and translations
 
-- [ ] Claims released after 14 days without activity, welcome for first-time contributors
+- [x] Claims released after 14 days without activity, welcome for first-time contributors
 
 - [ ] Contributors table checked against the CHANGELOG for every kind of contribution
 

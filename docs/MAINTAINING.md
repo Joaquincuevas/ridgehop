@@ -14,8 +14,8 @@ often. This is the routine that does that, in about 2 hours a week.
 
 1. **Report.** Run `scripts/weekly_report.sh` and paste the table into the "Weekly report" Discussion (or your notes).
    It shows stars, forks, contributors, open/closed external PRs, issues nobody has answered, and traffic.
-2. **Zero unanswered.** Every issue or PR from someone else has a reply. Stale claims (14 days of silence) get the
-   "stale claim" reply.
+2. **Zero unanswered.** Every issue or PR from someone else has a reply. Stale claims (14 days of silence) are
+   released by the Claims workflow.
 3. **Three new good first issues.** Each one has: context, files to touch, acceptance criteria and a hint (copy the
    format of an existing one). Labels: `good first issue` + `difficulty/easy` + an `area/*`. Keep at least 15 open.
    Good sources: TODO/`ponytail:` comments, things you postponed, docs and translations, field data.

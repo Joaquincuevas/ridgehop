@@ -1,0 +1,48 @@
+name: Claims
+
+# "I'd like to take this" assigns a free issue to the commenter; a daily run releases claims with no activity for 14
+# days. Only the workflow's GITHUB_TOKEN is used. Logic and tests: scripts/claims.py, tests/test_claims.py.
+on:
+  issue_comment:
+    types: [created]
+  schedule:
+    - cron: "23 6 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only print what would be released
+        type: boolean
+        default: true
+
+permissions:
+  issues: write
+
+concurrency:
+  group: claims-${{ github.event.issue.number || 'release' }}
+
+jobs:
+  claim:
+    if: >-
+      github.event_name == 'issue_comment' && !github.event.issue.pull_request &&
+      github.event.issue.state == 'open' && github.event.comment.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/claims.py
+          sparse-checkout-cone-mode: false
+      - run: python3 scripts/claims.py claim
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  release:
+    if: github.event_name != 'issue_comment'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/claims.py
+          sparse-checkout-cone-mode: false
+      - run: python3 scripts/claims.py release ${{ inputs.dry_run && '--dry-run' || '' }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

@@ -9,6 +9,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - `list_presets` MCP tool to discover preset names (#90, @ktwu1997).
 - `link_check` accepts `cable_loss_db` and `sensitivity_dbm` overrides (#89, @ktwu1997).
 - `--no-color` flag on every CLI subcommand (#88, @ktwu1997).
+- Claims workflow: "I'd like to take this" assigns a free issue; claims with no activity for 14 days are released.
+  The welcome message for first issues and PRs now points to CONTRIBUTING. Uses only `GITHUB_TOKEN`.
 - `mesh` accepts `latitude`, `longitude` and `lng` as coordinate aliases in CSV and JSON (#87, @TheNinoDev).
 - LoRaWAN US915 presets, uplink DR0–DR4 (#86, @mir-ashiq).
 
