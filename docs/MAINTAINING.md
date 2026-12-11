@@ -12,7 +12,7 @@ often. This is the routine that does that, in about 2 hours a week.
 
 ## Every week (Monday, ~1.5 h)
 
-1. **Report.** Read the pinned "Weekly report" issue, which `.github/workflows/weekly-report.yml` updates every
+1. **Report.** Read the pinned `weekly-report` issue, which `.github/workflows/weekly-report.yml` updates every
    Monday: open PRs with how long their first review took, the median time to first review for other people's PRs
    (last 30 days), issues nobody has answered, and good first issues missing a section. Run
    `scripts/weekly_report.sh` locally for the traffic columns too (they need push access).

@@ -1,8 +1,9 @@
 name: Weekly report
 
 # Every Monday: scripts/weekly_report.sh for this repo (open PRs, time to first review, unanswered issues, good first
-# issues missing a section) replaces the body of the pinned "Weekly report" issue. Only the workflow's GITHUB_TOKEN is
-# used; the traffic columns need push access, so they show "-" here.
+# issues missing a section) replaces the body of the pinned issue labeled `weekly-report`. Only people with triage
+# access can add that label, so an issue anyone opens with the same title is never edited. Only the workflow's
+# GITHUB_TOKEN is used; the traffic columns need push access, so they show "-" here.
 on:
   schedule:
     - cron: "17 11 * * 1"
@@ -33,9 +34,10 @@ jobs:
             echo
             cat report.md
           } > body.md
-          n=$(gh issue list --state open --limit 200 --json number,title -q '[.[] | select(.title == "Weekly report")][0].number // empty')
+          n=$(gh issue list --state open --label weekly-report --json number -q '.[0].number // empty')
           if [ -z "$n" ]; then
-            n=$(gh issue create --title "Weekly report" --body-file body.md | grep -o '[0-9]*$')
+            gh label create weekly-report --color 0e8a16 --description "The pinned weekly report" --force
+            n=$(gh issue create --title "Weekly report" --label weekly-report --body-file body.md | grep -o '[0-9]*$')
           else
             gh issue edit "$n" --body-file body.md
           fi
