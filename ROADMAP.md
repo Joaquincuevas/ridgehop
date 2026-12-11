@@ -37,6 +37,7 @@ Want to help with something here? Comment on the issue. Items marked 🟢 are go
 - [x] Link atlas generator (`scripts/build_atlas.py`) that rebuilds the site from `docs/atlas/cases.yaml` (#42)
 - [x] 18 regional atlas cases (CL, US, EU, ANZ, BR, IN) with saved runs (#42)
 - [x] Site in Portuguese, Open Graph cards and SEO metadata for every page
+- [x] Guide: "ITM in 10 minutes" (EN/ES), every number from a saved run
 
 ## Contributor experience
 
