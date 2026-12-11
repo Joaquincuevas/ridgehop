@@ -44,7 +44,8 @@ def hours(d: timedelta) -> str:
 
 
 def external(item: dict, owner: str) -> bool:
-    return human(item.get("author")) not in (None, owner)
+    login = human(item.get("author"))
+    return login is not None and login.lower() != owner.lower()  # logins are case-insensitive
 
 
 def report(repo: dict, owner: str, now: datetime) -> str:

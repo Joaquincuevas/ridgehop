@@ -100,3 +100,7 @@ def test_says_when_the_30_days_do_not_fit_in_the_query():
     assert "Only the latest 100 PRs were read" in weekly.report(many, "owner", NOW)
     many["recent"]["nodes"][0]["createdAt"] = "2026-10-01T00:00:00Z"
     assert "Only the latest" not in weekly.report(many, "owner", NOW)
+
+
+def test_owner_login_is_case_insensitive():
+    assert weekly.report(REPO, "OWNER", NOW) == weekly.report(REPO, "owner", NOW)
