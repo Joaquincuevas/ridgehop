@@ -1,5 +1,5 @@
 site_name: ridgehop
-site_description: Will your LoRa link reach? If not, where to hop.
+site_description: Check whether a LoRa or Meshtastic link will reach over real Copernicus GLO-30 terrain with ITM.
 site_url: https://joaquincuevas.github.io/ridgehop/
 repo_url: https://github.com/Joaquincuevas/ridgehop
 repo_name: Joaquincuevas/ridgehop
@@ -8,6 +8,7 @@ edit_uri: edit/main/docs/site/
 docs_dir: docs/site
 theme:
   name: material
+  custom_dir: docs/site/overrides
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
@@ -40,4 +41,5 @@ nav:
       - Atlas de enlaces: es/atlas/index.md
       - "Predecir el alcance LoRa sobre terreno real con ITM": es/posts/itm-alcance-lora.md
   - Português:
+      - Início: pt-BR/index.md
       - Atlas de enlaces: pt-BR/atlas/index.md

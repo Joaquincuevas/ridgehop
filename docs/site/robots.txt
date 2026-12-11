@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://joaquincuevas.github.io/ridgehop/sitemap.xml

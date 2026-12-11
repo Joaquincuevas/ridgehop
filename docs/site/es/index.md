@@ -1,3 +1,8 @@
+---
+title: "ridgehop — Alcance LoRa y Meshtastic sobre terreno real"
+description: "Verifica si tu enlace LoRa o Meshtastic llega usando terreno Copernicus GLO-30 (30 m) y el modelo ITM, desde terminal o MCP."
+---
+
 # ridgehop
 
 **¿Llega tu enlace LoRa? Si no, dónde saltar.**
