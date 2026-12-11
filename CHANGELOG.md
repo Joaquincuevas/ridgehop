@@ -13,6 +13,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
   `ridgehop tiles list`, `ridgehop tiles clear [--older-than DAYS]`, and `--offline` / `RIDGEHOP_OFFLINE=1`.
 - Aligned MCP registry metadata across `server.json` (PyPI `uvx`, `RIDGEHOP_CACHE`, `RIDGEHOP_OFFLINE`),
   `smithery.yaml`, and `glama.json`, plus directory and awesome-MCP entries in `docs/registries.md`.
+- Visibility-aware candidate scoring for repeater and relay-chain search, plus brute-force quality benchmarks in `docs/launch/runs/repeater-chain-benchmark.json` (#18).
 - `ridgehop presets --details`: frequency, SF, bandwidth, TX power and sensitivity per preset (#91, @maoji-y).
 - GLO-30 vs SRTM terrain-source comparison in `docs/accuracy.md`, with a reproducible script (#144, @flaviomartil).
 - The bug report form asks for the `ridgehop --version` output (#145, @sharvilshimpi27-gif).

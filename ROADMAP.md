@@ -8,7 +8,7 @@ Want to help with something here? Comment on the issue. Items marked 🟢 are go
 
 ## Done: v0.1, first public release (2026-12-05)
 
-- [x] `link_check`, `suggest_repeater` (one repeater or a chain), `coverage`, `elevation_profile`
+- [x] `link_check`, `suggest_repeater` (one repeater or a chain with height + visibility search, #18), `coverage`, `elevation_profile`
 - [x] Every Meshtastic region and modem preset, sourced from the firmware
 - [x] Validation against SPLAT! (Site Planner) and NTIA, and against the documented Meshtastic range records
 - [x] PyPI release and the official MCP registry; Glama and Smithery metadata
