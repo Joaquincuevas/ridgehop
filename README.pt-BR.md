@@ -37,7 +37,8 @@ contam**, e cada pessoa que contribui entra na [tabela de contribuidores](#contr
 - ⚡ Sem instalar nada: [![Abrir no GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Joaquincuevas/ridgehop?quickstart=1)
   (ou um devcontainer local), depois `uv run pytest -m "not network"`.
 - 📡 Não programa? [Relate um enlace real](https://github.com/Joaquincuevas/ridgehop/labels/field-data) (posições,
-  alturas, funcionou?): é o dado mais valioso para a calibração.
+  alturas, funcionou?): é o dado mais valioso para a calibração. Veja 18 casos regionais citados em
+  [`docs/atlas/cases.yaml`](docs/atlas/cases.yaml).
 - 🗺️ [ROADMAP.md](ROADMAP.md) · [CONTRIBUTING.md](CONTRIBUTING.md) (em inglês; do zero ao primeiro PR em ~15 min) ·
   [Discussions](https://github.com/Joaquincuevas/ridgehop/discussions)
 

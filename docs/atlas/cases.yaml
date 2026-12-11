@@ -1,0 +1,175 @@
+# Link atlas cases for scripts/build_atlas.py.
+# Adding a new entry here rebuilds the site automatically in GitHub Pages.
+cases:
+  - slug: eu-record-331km-apennines-sneznik
+    name: Apennines (IT) to Sneznik (SI) — 331 km record
+    region: EU
+    a: [44.1278, 10.7953]
+    b: [45.5883, 14.4475]
+    preset: meshtastic/EU_868/LONG_SLOW
+    freq_mhz: 868.0
+    sensitivity_dbm: -139.54
+    source: Meshtastic Range Tests (MartinR7 & alleg, 331 km ground record)
+    source_url: https://meshtastic.org/docs/overview/range-tests/
+    reality: worked (331 km record, SF12/62.5 kHz)
+
+  - slug: us-record-254km-hailstone-west-butte
+    name: Hailstone Butte (AB) to West Butte (MT) — 254 km record
+    region: US
+    a: [50.1986, -114.4575]
+    b: [48.9316, -111.5325]
+    preset: meshtastic/US/LONG_FAST
+    freq_mhz: 915.0
+    antenna_gain_a_dbi: 5.8
+    source: Meshtastic Range Tests (kboxlabs, 254 km ground record)
+    source_url: https://meshtastic.org/docs/overview/range-tests/
+    reality: worked (254 km record, LongFast)
+
+  - slug: anz-record-166km-karioi-taranaki
+    name: Karioi to Taranaki (NZ) — 166 km record
+    region: ANZ
+    a: [-37.87356, 174.788]
+    b: [-39.269758, 174.095919]
+    preset: meshtastic/NZ_865/LONG_SLOW
+    freq_mhz: 868.0
+    antenna_gain_a_dbi: 5.0
+    antenna_gain_b_dbi: 6.0
+    source: Meshtastic Range Tests (PuzzledPancake, 166 km ground record)
+    source_url: https://meshtastic.org/docs/overview/range-tests/
+    reality: worked (166 km record, SF12/125 kHz)
+
+  - slug: cl-providencia-lo-barnechea
+    name: Providencia to Lo Barnechea (Santiago)
+    region: CL
+    a: [-33.4261, -70.6106]
+    b: [-33.3497, -70.5178]
+    preset: meshtastic/ANZ/LONG_FAST
+    source: ridgehop baseline urban path (OpenStreetMap)
+    source_url: https://www.openstreetmap.org/#map=13/-33.3879/-70.5642
+    reality: untested (blocked by Cerro Manquehue foothills)
+
+  - slug: cl-san-cristobal-cerro-calan
+    name: Cerro San Cristobal to Cerro Calan (Santiago)
+    region: CL
+    a: [-33.4253, -70.6331]
+    b: [-33.3961, -70.5369]
+    preset: meshtastic/ANZ/LONG_FAST
+    source: OpenStreetMap summit coordinates (Santiago)
+    source_url: https://www.openstreetmap.org/#map=13/-33.4107/-70.5850
+
+  - slug: cl-santiago-valparaiso
+    name: Cerro San Cristobal (Santiago) to Cerro Alegre (Valparaiso)
+    region: CL
+    a: [-33.4253, -70.6331]
+    b: [-33.0425, -71.6278]
+    preset: meshtastic/ANZ/LONG_FAST
+    source: ridgehop v0.2.0 Coastal Range path (OpenStreetMap)
+    source_url: https://www.openstreetmap.org/#map=10/-33.23/-71.13
+
+  - slug: us-sf-twin-peaks-mt-diablo
+    name: Twin Peaks (San Francisco) to Mt Diablo (CA)
+    region: US
+    a: [37.7544, -122.4477]
+    b: [37.8816, -121.9142]
+    preset: meshtastic/US/LONG_FAST
+    source: USGS GNIS summit coordinates (Bay Area)
+    source_url: https://www.openstreetmap.org/#map=11/37.818/-122.181
+
+  - slug: us-denver-lookout-mtn-boulder
+    name: Lookout Mountain (Golden) to Boulder (CO)
+    region: US
+    a: [39.7324, -105.2392]
+    b: [40.015, -105.2705]
+    preset: meshtastic/US/LONG_FAST
+    source: USGS GNIS coordinates (Colorado Front Range)
+    source_url: https://www.openstreetmap.org/#map=11/39.874/-105.255
+
+  - slug: us-austin-mt-bonnell-downtown
+    name: Mt Bonnell to Downtown Austin (TX)
+    region: US
+    a: [30.3208, -97.7733]
+    b: [30.2672, -97.7431]
+    preset: meshtastic/US/LONG_FAST
+    source: OpenStreetMap coordinates (Austin)
+    source_url: https://www.openstreetmap.org/#map=13/30.294/-97.758
+
+  - slug: eu-london-hampstead-crystal-palace
+    name: Parliament Hill (Hampstead) to Crystal Palace (London)
+    region: EU
+    a: [51.5561, -0.1597]
+    b: [51.4242, -0.075]
+    preset: meshtastic/EU_868/LONG_FAST
+    source: OpenStreetMap coordinates (Greater London)
+    source_url: https://www.openstreetmap.org/#map=12/51.490/-0.117
+
+  - slug: eu-zurich-uetliberg-rigi
+    name: Uetliberg (Zurich) to Rigi Kulm (CH)
+    region: EU
+    a: [47.3495, 8.4918]
+    b: [47.0567, 8.4853]
+    preset: meshtastic/EU_868/LONG_FAST
+    source: swisstopo / OpenStreetMap summit coordinates
+    source_url: https://www.openstreetmap.org/#map=11/47.203/8.488
+
+  - slug: eu-madrid-navacerrada-casa-de-campo
+    name: Puerto de Navacerrada to Cerro Garabitas (Madrid)
+    region: EU
+    a: [40.7886, -4.0033]
+    b: [40.4276, -3.7536]
+    preset: meshtastic/EU_868/LONG_FAST
+    source: IGN Spain / OpenStreetMap coordinates
+    source_url: https://www.openstreetmap.org/#map=11/40.608/-3.878
+
+  - slug: anz-sydney-north-head-kurrajong
+    name: North Head (Sydney) to Kurrajong Heights (NSW)
+    region: ANZ
+    a: [-33.8225, 151.2981]
+    b: [-33.5322, 150.6358]
+    preset: meshtastic/ANZ/LONG_FAST
+    source: OpenStreetMap coordinates (Sydney Basin)
+    source_url: https://www.openstreetmap.org/#map=10/-33.677/150.967
+
+  - slug: anz-melbourne-mt-dandenong-cbd
+    name: Mt Dandenong to Melbourne CBD (VIC)
+    region: ANZ
+    a: [-37.8264, 145.3522]
+    b: [-37.8136, 144.9631]
+    preset: meshtastic/ANZ/LONG_FAST
+    source: OpenStreetMap coordinates (Greater Melbourne)
+    source_url: https://www.openstreetmap.org/#map=11/-37.820/145.158
+
+  - slug: br-rio-corcovado-pao-de-acucar
+    name: Corcovado to Pao de Acucar (Rio de Janeiro)
+    region: BR
+    a: [-22.9519, -43.2105]
+    b: [-22.9492, -43.1546]
+    preset: meshtastic/BR_902/LONG_FAST
+    source: IBGE / OpenStreetMap summit coordinates (Rio de Janeiro)
+    source_url: https://www.openstreetmap.org/#map=14/-22.951/-43.182
+
+  - slug: br-sp-pico-jaragua-paulista
+    name: Pico do Jaragua to Avenida Paulista (Sao Paulo)
+    region: BR
+    a: [-23.4558, -46.7667]
+    b: [-23.5614, -46.6559]
+    preset: meshtastic/BR_902/LONG_FAST
+    source: IBGE / OpenStreetMap coordinates (Sao Paulo)
+    source_url: https://www.openstreetmap.org/#map=12/-23.509/-46.711
+
+  - slug: in-bengaluru-nandi-hills-city
+    name: Nandi Hills to Bengaluru (KA)
+    region: IN
+    a: [13.3702, 77.6835]
+    b: [12.9716, 77.5946]
+    preset: meshtastic/IN/LONG_FAST
+    source: OpenStreetMap coordinates (Karnataka)
+    source_url: https://www.openstreetmap.org/#map=11/13.171/77.639
+
+  - slug: in-mumbai-kanheri-colaba
+    name: Kanheri Hills (SGNP) to Colaba (Mumbai)
+    region: IN
+    a: [19.2089, 72.9056]
+    b: [18.9067, 72.8147]
+    preset: meshtastic/IN/LONG_FAST
+    source: OpenStreetMap coordinates (Mumbai)
+    source_url: https://www.openstreetmap.org/#map=11/19.058/72.860

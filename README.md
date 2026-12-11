@@ -39,7 +39,8 @@ and every contributor goes in the [table below](#contributors).
 - ⚡ Zero setup: [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Joaquincuevas/ridgehop?quickstart=1)
   (or a local devcontainer), then `uv run pytest -m "not network"`.
 - 📡 No code? [Report a real link](https://github.com/Joaquincuevas/ridgehop/labels/field-data) (positions, heights,
-  did it work?); it is the most valuable data for calibration.
+  did it work?); it is the most valuable data for calibration. Browse 18 cited regional cases in
+  [`docs/atlas/cases.yaml`](docs/atlas/cases.yaml).
 - 🗺️ [ROADMAP.md](ROADMAP.md) · [CONTRIBUTING.md](CONTRIBUTING.md) (zero to first PR in ~15 min) ·
   [Discussions](https://github.com/Joaquincuevas/ridgehop/discussions)
 
