@@ -28,7 +28,7 @@ Want to help with something here? Comment on the issue. Items marked 🟢 are go
 - **Calibration with field data** (#25): predicted vs. measured, then tuned thresholds. Needs reports from #39.
 - **Plan from a real mesh** (#47): import Meshtastic node positions and neighbor SNR, find coverage gaps, suggest the
   next node.
-- **Map viewer** (#48): a self-contained HTML map for every result.
+- [x] **Map viewer** (#48): a self-contained HTML map for every result.
 - **Clutter / land cover** (#16) and per-site antenna heights (#15).
 - **Remote MCP** over Streamable HTTP (#46).
 - End-to-end comparison with the Site Planner's own SRTM terrain (#24).
