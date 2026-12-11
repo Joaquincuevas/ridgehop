@@ -63,6 +63,7 @@ Easier first PRs and credit for every kind of help. Each item lands in its own P
 ## Later: v0.4+, planning real meshes
 
 - **Calibration with field data** (#25): predicted vs. measured, then tuned thresholds. Needs reports from #39.
+  `ridgehop evaluate` measures it; thresholds change only with at least 30 independent sites.
 - **Plan from a real mesh** (#47, #84): neighbor SNR from Meshtastic nodes compared with predictions, the device's own
   preset and antenna height.
 - **Mesh planning** (#65): combined coverage of several nodes and where a new node adds the most.

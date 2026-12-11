@@ -1,0 +1,237 @@
+"""Predicted vs observed for the field reports in data/field-reports (see docs/field-reports.md)."""
+
+import math
+from importlib.metadata import version
+from pathlib import Path
+
+from ridgehop import link, radio, reports, terrain
+
+THRESHOLDS_DB = (-10.0, -5.0, 0.0, 5.0, 10.0, 15.0, 20.0)
+CALIBRATION_EDGES_DB = (-math.inf, -20.0, -10.0, 0.0, 10.0, 20.0, 30.0, math.inf)
+MIN_INDEPENDENT = 30  # below this the results are preliminary and the default thresholds stay as they are
+SAME_SITE_M = 500.0
+
+
+def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
+    """Wilson score interval for k successes out of n (95% by default)."""
+    if n == 0:
+        return (0.0, 1.0)
+    p = k / n
+    d = 1 + z * z / n
+    c = (p + z * z / (2 * n)) / d
+    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return (max(0.0, c - h), min(1.0, c + h))
+
+
+def _rate(k: int, n: int) -> dict:
+    return {"k": k, "n": n, "rate": k / n if n else None, "ci95": wilson(k, n)}
+
+
+def predict(rep: dict, profile=terrain.profile) -> dict:
+    rd, a, b, o = rep["radio"], rep["a"], rep["b"], rep["observed"]
+    r = radio.resolve(
+        rd["preset"],
+        freq_mhz=rd.get("frequency_mhz"),
+        tx_power_dbm=rd.get("tx_power_dbm"),
+        antenna_gain_a_dbi=rd.get("antenna_gain_a_dbi"),
+        antenna_gain_b_dbi=rd.get("antenna_gain_b_dbi"),
+        sensitivity_dbm_override=rd.get("sensitivity_dbm"),
+        cable_loss_db=rd.get("cable_loss_db"),
+    )
+    prof = profile((a["lat"], a["lon"]), (b["lat"], b["lon"]))
+    e = link.evaluate(prof, r, a["height_m"], b["height_m"])
+    return {
+        "id": rep["id"],
+        "campaign": rep.get("campaign"),
+        "distance_km": prof["distance_m"] / 1000,
+        "margin_db": e["margin_db"],
+        "verdict": e["verdict"],
+        "received_power_dbm": e["margin_db"] + r["sensitivity_dbm"],
+        "worked": o["worked"],
+        "rssi_dbm": o.get("rssi_dbm"),
+        "snr_db": o.get("snr_db"),
+        "estimated": rep.get("estimated", []),
+        "source": rep["source"].get("url"),
+    }
+
+
+def independent(reps: list[dict]) -> int:
+    """Groups of links that share an endpoint (within SAME_SITE_M); each group counts as one independent case."""
+    sites: list[tuple[float, float]] = []
+    parent: list[int] = []
+
+    def find(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    def site(p: dict) -> int:
+        q = (p["lat"], p["lon"])
+        for i, s in enumerate(sites):
+            if s == q or terrain.great_circle(s, q, 2)[2] <= SAME_SITE_M:
+                return i
+        sites.append(q)
+        parent.append(len(parent))
+        return len(sites) - 1
+
+    ends = [(site(rep["a"]), site(rep["b"])) for rep in reps]
+    for i, j in ends:
+        parent[find(i)] = find(j)
+    return len({find(i) for i, _ in ends})
+
+
+def confusion(rows: list[dict], threshold_db: float) -> dict:
+    """Predict "works" when margin >= threshold_db and compare with what was observed."""
+    tp = sum(r["margin_db"] >= threshold_db and r["worked"] for r in rows)
+    fp = sum(r["margin_db"] >= threshold_db and not r["worked"] for r in rows)
+    fn = sum(r["margin_db"] < threshold_db and r["worked"] for r in rows)
+    tn = len(rows) - tp - fp - fn
+    return {
+        "threshold_db": threshold_db,
+        "tp": tp,
+        "fp": fp,
+        "fn": fn,
+        "tn": tn,
+        "accuracy": _rate(tp + tn, len(rows)),
+        "worked_predicted": _rate(tp, tp + fn),
+        "failed_predicted": _rate(tn, tn + fp),
+    }
+
+
+def _finite(x: float) -> float | None:
+    return x if math.isfinite(x) else None
+
+
+def calibration(rows: list[dict]) -> list[dict]:
+    """Observed success rate per predicted-margin bin; open ends are None so the result stays valid JSON."""
+    out = []
+    for lo, hi in zip(CALIBRATION_EDGES_DB[:-1], CALIBRATION_EDGES_DB[1:], strict=True):
+        sel = [r for r in rows if lo <= r["margin_db"] < hi]
+        if sel:
+            out.append({"from_db": _finite(lo), "to_db": _finite(hi), **_rate(sum(r["worked"] for r in sel), len(sel))})
+    return out
+
+
+def summarize(rows: list[dict], n_independent: int) -> dict:
+    worked = sum(r["worked"] for r in rows)
+    res = [r["rssi_dbm"] - r["received_power_dbm"] for r in rows if r["rssi_dbm"] is not None]
+    return {
+        "preliminary": n_independent < MIN_INDEPENDENT,
+        "reports": len(rows),
+        "independent": n_independent,
+        "sources": len({r["source"] or r["id"] for r in rows}),
+        "worked": worked,
+        "failed": len(rows) - worked,
+        "thresholds_db": {"reachable": link.MARGIN_OK_DB, "marginal": 0.0},
+        "by_verdict": {
+            v: _rate(sum(r["worked"] for r in rows if r["verdict"] == v), sum(r["verdict"] == v for r in rows))
+            for v in ("reachable", "marginal", "unreachable")
+        },
+        "confusion": [confusion(rows, t) for t in THRESHOLDS_DB],
+        "calibration": calibration(rows),
+        "rssi_residual_db": {
+            "n": len(res),
+            "mean": sum(res) / len(res) if res else None,
+            "median_abs": sorted(abs(x) for x in res)[len(res) // 2] if res else None,
+        },
+        "rows": sorted(rows, key=lambda r: r["id"]),
+        "ridgehop": version("ridgehop"),
+    }
+
+
+def run(path: str | Path, profile=terrain.profile) -> dict:
+    reps, errs = reports.load(path)
+    if errs:
+        raise ValueError("invalid field reports:\n" + "\n".join(errs))
+    if not reps:
+        raise ValueError(f"no field reports in {path}")
+    return summarize([predict(rep, profile) for rep in reps], independent(reps))
+
+
+def pct(x: dict) -> str:
+    if not x["n"]:
+        return "–"
+    lo, hi = x["ci95"]
+    return f"{x['rate']:.0%} ({lo:.0%}–{hi:.0%}, n={x['n']})"
+
+
+def _bin(c: dict) -> str:
+    lo, hi = c["from_db"], c["to_db"]
+    return f"< {hi:+.0f} dB" if lo is None else f"≥ {lo:+.0f} dB" if hi is None else f"{lo:+.0f} to {hi:+.0f} dB"
+
+
+def _name(x: dict) -> str:
+    return f"[{x['id']}]({x['source']})" if x["source"] else x["id"]
+
+
+def _opt(v: float | None, unit: str) -> str:
+    return "" if v is None else f"{v:+.1f} {unit}"
+
+
+def markdown(s: dict, command: str) -> str:
+    """The accuracy report as Markdown; the same input gives the same text."""
+    t = s["thresholds_db"]
+    head = "Accuracy report (preliminary)" if s["preliminary"] else "Accuracy report"
+    out = [f"# {head}", ""]
+    if s["preliminary"]:
+        out += [
+            f"> **Preliminary.** {s['reports']} reports from {s['independent']} independent sites; at least "
+            f"{MIN_INDEPENDENT} are needed before these numbers say anything firm. The default thresholds "
+            f"(reachable ≥ {t['reachable']:+.0f} dB, marginal ≥ {t['marginal']:+.0f} dB) stay unchanged until then.",
+            "",
+        ]
+    out += [
+        f"ridgehop {s['ridgehop']} against {s['reports']} [field reports](../data/field-reports) "
+        f"({s['worked']} worked, {s['failed']} failed) from {s['sources']} sources. Regenerate with:",
+        "",
+        f"```bash\n{command}\n```",
+        "",
+        "Intervals are 95% Wilson score intervals. Links that share an endpoint (within "
+        f"{SAME_SITE_M:.0f} m) count as one independent site. Terrain: Copernicus GLO-30.",
+        "",
+        "## Verdict vs outcome",
+        "",
+        "| verdict | links that worked |",
+        "|---|---|",
+    ]
+    out += [f"| {v} | {pct(x)} |" for v, x in s["by_verdict"].items()]
+    out += [
+        "",
+        "## Confusion matrix by threshold",
+        "",
+        "A link is predicted to work when its margin is at least the threshold.",
+        "",
+        "| threshold | TP | FP | FN | TN | accuracy | worked links predicted | failed links predicted |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    out += [
+        f"| {c['threshold_db']:+.0f} dB | {c['tp']} | {c['fp']} | {c['fn']} | {c['tn']} | {pct(c['accuracy'])} "
+        f"| {pct(c['worked_predicted'])} | {pct(c['failed_predicted'])} |"
+        for c in s["confusion"]
+    ]
+    out += ["", "## Calibration", "", "| predicted margin | links that worked |", "|---|---|"]
+    out += [f"| {_bin(c)} | {pct(c)} |" for c in s["calibration"]]
+    r = s["rssi_residual_db"]
+    if r["n"]:
+        out += [
+            "",
+            "## RSSI",
+            "",
+            f"Measured RSSI minus predicted received power over {r['n']} reports: mean {r['mean']:+.1f} dB, "
+            f"median absolute {r['median_abs']:.1f} dB.",
+        ]
+    out += [
+        "",
+        "## Reports",
+        "",
+        "| report | km | margin | verdict | observed | RSSI | SNR | estimated |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    out += [
+        f"| {_name(x)} | {x['distance_km']:.1f} | {x['margin_db']:+.1f} dB | {x['verdict']} "
+        f"| {'worked' if x['worked'] else 'failed'} | {_opt(x['rssi_dbm'], 'dBm')} | {_opt(x['snr_db'], 'dB')} "
+        f"| {', '.join(x['estimated'])} |"
+        for x in s["rows"]
+    ]
+    return "\n".join(out) + "\n"

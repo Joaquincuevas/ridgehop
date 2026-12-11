@@ -14,6 +14,7 @@ from importlib.metadata import version
 from pathlib import Path
 
 from ridgehop import coverage as cov
+from ridgehop import evaluate as ev
 from ridgehop import link, mesh, radio, repeater, terrain, viewer
 
 EXIT = {"reachable": 0, "marginal": 1, "unreachable": 2}
@@ -237,6 +238,24 @@ def cmd_profile(args) -> int:
         ]
     )
     _emit(args, data, out + "\n\n" + spark)
+    return 0
+
+
+def cmd_evaluate(args) -> int:
+    s = ev.run(args.path)
+    cmd = f"ridgehop evaluate {args.path}" + (f" --report {args.report}" if args.report else "")
+    if args.report:
+        Path(args.report).write_text(ev.markdown(s, cmd), encoding="utf-8")
+    label = " (preliminary)" if s["preliminary"] else ""
+    rows = [
+        [f"{c['threshold_db']:+.0f} dB", str(c["tp"]), str(c["fp"]), str(c["fn"]), str(c["tn"])]
+        + [ev.pct(c["accuracy"])]
+        for c in s["confusion"]
+    ]
+    out = f"{s['reports']} reports, {s['independent']} independent sites{label}\n\n" + _table(
+        rows, ["threshold", "TP", "FP", "FN", "TN", "accuracy (95% CI)"]
+    )
+    _emit(args, s, out)
     return 0
 
 
@@ -466,6 +485,11 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("b", type=coords)
     p.add_argument("--samples", type=int, help="number of points (default one every ~30 m)")
     p.set_defaults(func=cmd_profile)
+
+    p = sub.add_parser("evaluate", parents=[common], help="compare predictions with observed field reports")
+    p.add_argument("path", nargs="?", default="data/field-reports", help="directory of field reports, or one file")
+    p.add_argument("--report", metavar="FILE", help="write the accuracy report as Markdown")
+    p.set_defaults(func=cmd_evaluate)
 
     p = sub.add_parser("presets", parents=[common], help="list radio presets")
     p.add_argument("--region", help="only this region, e.g. ANZ, EU_868, US, AU915")
