@@ -29,7 +29,7 @@ Want to help with something here? Comment on the issue. Items marked 🟢 are go
 - **Plan from a real mesh** (#47): import Meshtastic node positions and neighbor SNR, find coverage gaps, suggest the
   next node.
 - **Map viewer** (#48): a self-contained HTML map for every result.
-- **Clutter / land cover** (#16) and per-site antenna heights (#15).
+- [x] **Clutter / land cover** (#16, experimental opt-in via ESA WorldCover 10 m CC BY 4.0) and per-site antenna heights (#15).
 - **Remote MCP** over Streamable HTTP (#46).
 - End-to-end comparison with the Site Planner's own SRTM terrain (#24).
 

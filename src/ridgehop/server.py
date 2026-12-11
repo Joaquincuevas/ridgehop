@@ -89,6 +89,9 @@ def link_check(
     ] = None,
     height_a_m: Height = 2.0,
     height_b_m: Height = 2.0,
+    clutter: Annotated[
+        bool, Field(description="Experimental: apply ESA WorldCover 10 m terminal clutter loss (off by default)")
+    ] = False,
 ) -> dict[str, Any]:
     """Will a LoRa radio at A reach B? ITM path loss over real terrain, received power, margin over sensitivity,
     first Fresnel zone clearance, obstructions and a verdict: reachable (margin >= 10 dB), marginal (0-10 dB)
@@ -107,7 +110,17 @@ def link_check(
         sensitivity_dbm=sensitivity_dbm,
         height_a_m=height_a_m,
         height_b_m=height_b_m,
+        clutter=clutter,
     )
+
+
+class Candidate(BaseModel):
+    lat: float = Field(ge=-90, le=90)
+    lon: float = Field(ge=-180, le=180)
+    height_m: float | None = Field(
+        None, ge=0, le=3000, description="Site antenna height (m); default repeater_height_m"
+    )
+    name: str | None = Field(None, description="Optional label echoed back in results")
 
 
 @mcp.tool()
@@ -136,10 +149,14 @@ def suggest_repeater(
             "slower, use it for long links such as across a mountain range",
         ),
     ] = 1,
+    candidates: Annotated[
+        list[Candidate] | None,
+        Field(description="Optional known candidate sites with per-site height_m; skips grid search when given"),
+    ] = None,
 ) -> dict[str, Any]:
-    """When A can't reach B: search high points around the path and return the best repeater sites, ranked by the
-    weaker of the two hops (A->repeater, repeater->B), each with its margin and verdict. With max_repeaters > 1 it
-    also returns `chain`: the relay chain with the fewest repeaters that closes the link, hop by hop."""
+    """When A can't reach B: search high points around the path (or evaluate explicit candidate sites with per-site
+    antenna heights) and return the best repeater sites, ranked by the weaker of the two hops (A->repeater,
+    repeater->B). With max_repeaters > 1 it also returns `chain`."""
     return _tool_errors(
         repeater.suggest_repeater,
         (a.lat, a.lon),
@@ -151,6 +168,7 @@ def suggest_repeater(
         repeater_height_m=repeater_height_m,
         max_results=max_results,
         max_repeaters=max_repeaters,
+        candidates=[c.model_dump() for c in candidates] if candidates is not None else None,
     )
 
 

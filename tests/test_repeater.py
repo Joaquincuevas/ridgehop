@@ -121,6 +121,24 @@ def test_rejects_bad_max_repeaters():
         repeater.suggest_repeater(PROVIDENCIA, LO_BARNECHEA, ANZ, max_repeaters=5)
 
 
+def test_explicit_candidates_with_per_site_heights(monkeypatch):
+    def ridge(lats, lons):
+        lats, lons = np.asarray(lats, dtype=float), np.asarray(lons, dtype=float)
+        return 80.0 * np.exp(-(((lons - 0.05) / 0.015) ** 2))
+
+    monkeypatch.setattr(terrain, "elevation", ridge)
+    a, b = (0.0, 0.0), (0.0, 0.10)
+    cands = [
+        {"name": "low-pole", "lat": 0.0, "lon": 0.05, "height_m": 2.0},
+        {"name": "water-tower", "lat": 0.0, "lon": 0.05, "height_m": 30.0},
+    ]
+    res = repeater.suggest_repeater(a, b, ANZ, candidates=cands)
+    assert res["candidates_evaluated"] == 2
+    assert res["candidates"][0]["name"] == "water-tower"
+    assert res["candidates"][0]["height_m"] == 30.0
+    assert res["candidates"][0]["min_margin_db"] > res["candidates"][1]["min_margin_db"]
+
+
 @pytest.mark.network
 def test_chain_is_never_worse_than_the_best_single_site():
     r = repeater.suggest_repeater(PROVIDENCIA, LO_BARNECHEA, ANZ, max_repeaters=2, max_results=1)

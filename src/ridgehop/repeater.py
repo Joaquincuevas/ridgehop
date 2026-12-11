@@ -149,6 +149,32 @@ def _chain(a, b, r, radius_m, h_a, h_b, h_rep, max_repeaters) -> dict | None:
     }
 
 
+def _score_candidates(a, b, r, height_a_m: float, height_b_m: float, items: list[dict]) -> list[dict]:
+    """Score a list of candidate sites ({lat, lon, elevation_m, height_m, name?}) by weakest hop."""
+    sites = []
+    for item in items:
+        h_rep = item["height_m"]
+        pt = (item["lat"], item["lon"])
+        h1 = _hop(a, pt, r, height_a_m, h_rep)
+        h2 = _hop(pt, b, r, h_rep, height_b_m)
+        worst = min(h1["margin_db"], h2["margin_db"])
+        entry = {
+            "lat": item["lat"],
+            "lon": item["lon"],
+            "elevation_m": item["elevation_m"],
+            "height_m": h_rep,
+            "min_margin_db": worst,
+            "verdict": link.verdict(worst),
+            "hop_a_to_repeater": h1,
+            "hop_repeater_to_b": h2,
+        }
+        if item.get("name") is not None:
+            entry["name"] = item["name"]
+        sites.append(entry)
+    sites.sort(key=lambda s: -s["min_margin_db"])
+    return sites
+
+
 def suggest_repeater(
     a,
     b,
@@ -160,6 +186,7 @@ def suggest_repeater(
     repeater_height_m: float = 5.0,
     max_results: int = 5,
     max_repeaters: int = 1,
+    candidates: list[dict] | None = None,
 ) -> dict:
     for h, name in ((height_a_m, "height_a_m"), (height_b_m, "height_b_m"), (repeater_height_m, "repeater_height_m")):
         link._check_height(h, name)
@@ -175,23 +202,22 @@ def suggest_repeater(
         raise ValueError(f"max_repeaters must be between 1 and {MAX_REPEATERS}")
 
     direct = link.evaluate(terrain.profile(a, b), r, height_a_m, height_b_m)
-    sites = []
-    for lat, lon, elev in _high_points(a, b, search_radius_km * 1000):
-        h1 = _hop(a, (lat, lon), r, height_a_m, repeater_height_m)
-        h2 = _hop((lat, lon), b, r, repeater_height_m, height_b_m)
-        worst = min(h1["margin_db"], h2["margin_db"])
-        sites.append(
-            {
-                "lat": lat,
-                "lon": lon,
-                "elevation_m": elev,
-                "min_margin_db": worst,
-                "verdict": link.verdict(worst),
-                "hop_a_to_repeater": h1,
-                "hop_repeater_to_b": h2,
-            }
-        )
-    sites.sort(key=lambda s: -s["min_margin_db"])
+    if candidates is not None:
+        if not candidates:
+            raise ValueError("candidates must not be empty")
+        items = []
+        for idx, c in enumerate(candidates):
+            h_c = repeater_height_m if c.get("height_m") is None else float(c["height_m"])
+            link._check_height(h_c, f"candidate {idx + 1} height_m")
+            lat, lon = float(c["lat"]), float(c["lon"])
+            elev = float(terrain.elevation([lat], [lon])[0])
+            items.append({"lat": lat, "lon": lon, "elevation_m": elev, "height_m": h_c, "name": c.get("name")})
+    else:
+        items = [
+            {"lat": lat, "lon": lon, "elevation_m": elev, "height_m": repeater_height_m}
+            for lat, lon, elev in _high_points(a, b, search_radius_km * 1000)
+        ]
+    sites = _score_candidates(a, b, r, height_a_m, height_b_m, items)
     best = sites[:max_results]
     viable = [s for s in best if s["verdict"] != "unreachable"]
     if viable:
