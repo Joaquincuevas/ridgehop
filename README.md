@@ -282,6 +282,8 @@ Checked on the three ground-to-ground records in Meshtastic's official
   ([#25](https://github.com/Joaquincuevas/ridgehop/issues/25)).
 - `suggest_repeater` chains at most 4 repeaters (`max_repeaters`). Sites it finds on its own all use
   `repeater_height_m`; pass `candidates` to give each site its own height.
+- `mesh --plan` estimates the new area each suggested node covers on a coarse 6×6 probe grid; use it to rank sites,
+  and `coverage` for the real area of the one you pick.
 
 Treat the output as a prediction and confirm with a range test.
 

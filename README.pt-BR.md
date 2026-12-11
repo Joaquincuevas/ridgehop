@@ -281,6 +281,8 @@ Conferido com os três recordes terra-terra da página oficial
   ([#25](https://github.com/Joaquincuevas/ridgehop/issues/25)).
 - O `suggest_repeater` encadeia no máximo 4 repetidores (`max_repeaters`). Os locais que ele encontra sozinho usam
   `repeater_height_m`; passe `candidates` para dar a cada local a sua própria altura.
+- O `mesh --plan` estima a área nova de cada nó sugerido numa grade grossa de 6×6 pontos: serve para ordenar locais;
+  para a área real do escolhido, use `coverage`.
 
 Trate o resultado como uma previsão e confirme com um teste de alcance.
 

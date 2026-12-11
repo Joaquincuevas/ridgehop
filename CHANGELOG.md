@@ -6,23 +6,40 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 ## [Unreleased]
 
 ### Added
-- Offline property tests (`tests/test_properties.py`) covering link reciprocity/symmetry and antenna-height monotonicity, plus regression pins against the `docs/accuracy.md` results table (`tests/test_accuracy.py`).
-- Reproducible 1280×640 repository social preview image (`docs/assets/social-preview.png` via `scripts/build_repo_social.py`) and "Add your region" issue form (`.github/ISSUE_TEMPLATE/add_region.yml`) pointing to `docs/atlas/cases.yaml`.
+
+**Planning and radio**
+
 - Vectorized tile grouping in `terrain.elevation`, batched `terrain.profiles_batch`, and a compact symmetric LRU profile cache in `mesh_check`, with measured 50/200/500-node benchmarks in `docs/launch/runs/mesh-scale-benchmark.json`.
 - Offline field workflow and tile cache management: `ridgehop tiles fetch --around LAT,LON --radius KM`,
   `ridgehop tiles list`, `ridgehop tiles clear [--older-than DAYS]`, and `--offline` / `RIDGEHOP_OFFLINE=1`.
-- Aligned MCP registry metadata across `server.json` (PyPI `uvx`, `RIDGEHOP_CACHE`, `RIDGEHOP_OFFLINE`),
-  `smithery.yaml`, and `glama.json`, plus directory and awesome-MCP entries in `docs/registries.md`.
 - Visibility-aware candidate scoring for repeater and relay-chain search, plus brute-force quality benchmarks in `docs/launch/runs/repeater-chain-benchmark.json` (#18).
 - Per-site antenna heights via `suggest_repeater(..., candidates=[{lat, lon, height_m?, name?}])` (#15).
 - Experimental, off-by-default terminal clutter loss (`link_check(..., clutter=True)` / `ridgehop check --clutter`) backed by ESA WorldCover 10 m v200 (CC BY 4.0) (#16).
 - Next-node mesh planning via `ridgehop mesh --plan --max-new N --explain` and `mesh_check(plan_new=..., explain=...)`, ranking candidate sites by connected nodes and new covered area with reproducible justifications.
+- `ridgehop presets --details`: frequency, SF, bandwidth, TX power and sensitivity per preset (#91, @maoji-y).
+- `list_presets` MCP tool to discover preset names (#90, @ktwu1997).
+- `link_check` accepts `cable_loss_db` and `sensitivity_dbm` overrides (#89, @ktwu1997).
+- `--no-color` flag on every CLI subcommand (#88, @ktwu1997).
+- `mesh` accepts `latitude`, `longitude` and `lng` as coordinate aliases in CSV and JSON (#87, @TheNinoDev).
+- LoRaWAN US915 presets, uplink DR0–DR4 (#86, @mir-ashiq).
+
+**Maps, server and install**
+
+- Aligned MCP registry metadata across `server.json` (PyPI `uvx`, `RIDGEHOP_CACHE`, `RIDGEHOP_OFFLINE`),
+  `smithery.yaml`, and `glama.json`, plus directory and awesome-MCP entries in `docs/registries.md`.
 - Stable top-level Python library API (`import ridgehop`: `check_link`, `suggest_repeater`, `coverage_map`, `check_mesh`),
   auto-generated API reference (`mkdocstrings`), and 3 Colab-ready notebooks in `notebooks/`.
 - Streamable HTTP MCP transport via `ridgehop --transport http --port N` (and `--http` shorthand), bound to `127.0.0.1` by default (#46).
 - Multi-arch Docker image workflow publishing to GHCR on `v*` tags, with Docker stdio and HTTP run instructions (#61).
 - MCPB bundle manifest (`manifest.json`) and builder (`scripts/build_mcpb.py`) for one-click Claude Desktop install.
 - Verified multi-client Install guide (`docs/site/install.md`) for Claude Desktop, Claude Code, Cursor, VS Code, Cline, Zed, Gemini CLI, and Codex CLI, plus one-click install buttons in READMEs (#55).
+- Self-contained interactive HTML map viewer (`--html FILE` on `check`, `repeater`, `coverage` and `mesh`; `html_path` returned by MCP tools) with vendored Leaflet (BSD-2), elevation/Fresnel profile, dark mode, configurable `RIDGEHOP_TILES`, and Meshtastic Site Planner link (#48).
+- Optional `screenshots` extra (`playwright`, Apache-2.0) and `scripts/capture_maps.py` for reproducible map captures.
+- Three interactive example maps in `docs/site/maps/` linked from the READMEs.
+
+**Field data and accuracy**
+
+- Offline property tests (`tests/test_properties.py`) covering link reciprocity/symmetry and antenna-height monotonicity, plus regression pins against the `docs/accuracy.md` results table (`tests/test_accuracy.py`).
 - Field reports: one JSON file per observed link in `data/field-reports/`, a schema, `scripts/validate_reports.py`
   (run in CI), a field report issue form and a guide in `docs/field-reports.md` (#39).
 - `ridgehop evaluate`: predicted vs observed over the field reports, with a confusion matrix per margin threshold,
@@ -32,29 +49,27 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
   3 failed, picked by distance percentile with `scripts/import_funchal.py` (#39).
 - Accuracy report in `docs/accuracy-report.md` (preliminary, 16 reports from 2 independent sites), regenerated on real
   terrain by a nightly and manual workflow; the README links it (#25).
+- GLO-30 vs SRTM terrain-source comparison in `docs/accuracy.md`, with a reproducible script (#144, @flaviomartil).
+
+**Site and docs**
+
 - Reproducible link atlas generator (`scripts/build_atlas.py`, `docs/atlas/cases.yaml`) with PNG profiles, GeoJSON exports, en/es/pt-BR indices, and automatic GitHub Pages builds.
 - 18 cited link-atlas cases across CL, US, EU, ANZ, BR, and IN (including the three Meshtastic ground range records) with measured JSON runs in `docs/launch/runs/atlas/`.
 - Per-page Open Graph social cards (1200×630), canonical/Twitter meta tags, `robots.txt` sitemap pointer, and a Portuguese site landing page (`docs/site/pt-BR/index.md`).
 - Bilingual guide "ITM in 10 minutes" / "ITM en 10 minutos" with measured runs in `docs/launch/runs/article-itm-10-minutes.json`.
 - Bilingual guide *"Why the highest hill is not the best repeater site"* (`docs/site/posts/why-highest-hill-is-not-best-repeater.md` and `docs/site/es/posts/por-que-el-cerro-mas-alto-no-es-el-mejor-repetidor.md`) backed by measured Copernicus GLO-30 runs in `docs/launch/runs/article-highest-hill.json`.
 - Bilingual guide *"LoRa range myths vs terrain"* (`docs/site/posts/lora-range-myths-vs-terrain.md` and `docs/site/es/posts/mitos-alcance-lora-vs-terreno.md`) backed by measured Copernicus GLO-30 runs in `docs/launch/runs/article-lora-range-myths.json`.
-- `ridgehop presets --details`: frequency, SF, bandwidth, TX power and sensitivity per preset (#91, @maoji-y).
-- GLO-30 vs SRTM terrain-source comparison in `docs/accuracy.md`, with a reproducible script (#144, @flaviomartil).
+
+**Contributors and repo**
+
+- Reproducible 1280×640 repository social preview image (`docs/assets/social-preview.png` via `scripts/build_repo_social.py`) and "Add your region" issue form (`.github/ISSUE_TEMPLATE/add_region.yml`) pointing to `docs/atlas/cases.yaml`.
 - The bug report form asks for the `ridgehop --version` output (#145, @sharvilshimpi27-gif).
-- Self-contained interactive HTML map viewer (`--html FILE` on `check`, `repeater`, `coverage` and `mesh`; `html_path` returned by MCP tools) with vendored Leaflet (BSD-2), elevation/Fresnel profile, dark mode, configurable `RIDGEHOP_TILES`, and Meshtastic Site Planner link (#48).
-- Optional `screenshots` extra (`playwright`, Apache-2.0) and `scripts/capture_maps.py` for reproducible map captures.
-- Three interactive example maps in `docs/site/maps/` linked from the READMEs.
-- `list_presets` MCP tool to discover preset names (#90, @ktwu1997).
 - CONTRIBUTING: zero to first PR in 15 minutes, with a step budget and `scripts/first_pr_walkthrough.sh`, which
   times the commands from a clean clone (16 s measured, [run log](docs/launch/runs/2026-12-11-first-pr-walkthrough.txt)).
-- `link_check` accepts `cable_loss_db` and `sensitivity_dbm` overrides (#89, @ktwu1997).
 - PR templates for presets, atlas cases, field reports and translations, listed in CONTRIBUTING with the label each
   one gets.
-- `--no-color` flag on every CLI subcommand (#88, @ktwu1997).
 - Claims workflow: "I'd like to take this" assigns a free issue; claims with no activity for 14 days are released.
   The welcome message for first issues and PRs now points to CONTRIBUTING. Uses only `GITHUB_TOKEN`.
-- `mesh` accepts `latitude`, `longitude` and `lng` as coordinate aliases in CSV and JSON (#87, @TheNinoDev).
-- LoRaWAN US915 presets, uplink DR0–DR4 (#86, @mir-ashiq).
 - Contributors table: @suirindo (ideas: the Madeira measurement campaign for calibration, #25) and @upasanaraut07
   (bug: claims were not assigned automatically, #61). A test checks that everyone named here has a row in the three
   READMEs and that the badge count matches.
@@ -62,17 +77,22 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
   `GITHUB_TOKEN`: `scripts/weekly_report.sh` now also lists open PRs, time to first review, unanswered issues (bot
   replies don't count) and good first issues missing a section.
 
+### Changed
+- ROADMAP marks v0.1 and v0.2 as done and lists what is in `main` but not released yet; the READMEs no longer
+  say multi-hop chains are planned (they shipped in v0.1).
+- The library API is `check_link`, `suggest_repeater`, `coverage_map` and `check_mesh`, so `ridgehop.coverage` and
+  `ridgehop.mesh` stay the modules of the same name.
+
 ### Fixed
 - `ridgehop evaluate` rounds its numbers to 6 decimals, so the nightly accuracy run no longer fails on float noise
   between machines (around 1e-10 dB). Verdicts, confusion matrices and calibration use the rounded margin, so they
   match the published rows.
+- The HTTP server's `--host`/`--port` no longer clash with `ridgehop mesh --host/--port` (Meshtastic device).
+- HTML map cache keys include every input (frequency, clutter, candidates, planning), and the mesh map shows the
+  suggested next nodes.
 
 ### Contributors
-@ktwu1997, @TheNinoDev, @mir-ashiq, @flaviomartil, @sharvilshimpi27-gif, @suirindo, @upasanaraut07
-
-### Changed
-- ROADMAP marks v0.1 and v0.2 as done and lists what is in `main` but not released yet; the READMEs no longer
-  say multi-hop chains are planned (they shipped in v0.1).
+@ktwu1997, @TheNinoDev, @mir-ashiq, @maoji-y, @flaviomartil, @sharvilshimpi27-gif, @suirindo, @upasanaraut07
 
 ## [0.2.0] - 2026-12-07
 

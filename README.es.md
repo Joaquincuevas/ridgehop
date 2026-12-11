@@ -222,6 +222,7 @@ Verificado con los tres récords tierra-tierra de la página oficial
 - Eso valida el modelo, no el terreno. GLO-30 es un modelo de superficie de 30 m y no modela edificios individuales, follaje ni interferencia.
 - El umbral de 10 dB para `reachable` es una regla práctica, no una calibración ([#25](https://github.com/Joaquincuevas/ridgehop/issues/25)).
 - `suggest_repeater` encadena como máximo 4 repetidores (`max_repeaters`). Los sitios que encuentra solo usan `repeater_height_m`; pasa `candidates` para darle a cada sitio su propia altura.
+- `mesh --plan` estima el área nueva de cada nodo sugerido con una grilla gruesa de 6×6 puntos: sirve para ordenar sitios; para el área real del que elijas, usa `coverage`.
 
 Es una predicción: confírmala con una prueba de alcance.
 
