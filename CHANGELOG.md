@@ -15,7 +15,6 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
   3 failed, picked by distance percentile with `scripts/import_funchal.py` (#39).
 - Accuracy report in `docs/accuracy-report.md` (preliminary, 16 reports from 2 independent sites), regenerated on real
   terrain by a nightly and manual workflow; the README links it (#25).
-  95% Wilson intervals, calibration by margin and RSSI error; `--report` writes the Markdown accuracy report (#25).
 - `ridgehop presets --details`: frequency, SF, bandwidth, TX power and sensitivity per preset (#91, @maoji-y).
 - GLO-30 vs SRTM terrain-source comparison in `docs/accuracy.md`, with a reproducible script (#144, @flaviomartil).
 - The bug report form asks for the `ridgehop --version` output (#145, @sharvilshimpi27-gif).
