@@ -132,11 +132,14 @@ def test_explicit_candidates_with_per_site_heights(monkeypatch):
         {"name": "low-pole", "lat": 0.0, "lon": 0.05, "height_m": 2.0},
         {"name": "water-tower", "lat": 0.0, "lon": 0.05, "height_m": 30.0},
     ]
-    res = repeater.suggest_repeater(a, b, ANZ, candidates=cands)
+    res = repeater.suggest_repeater(a, b, ANZ, candidates=cands, max_repeaters=2)
     assert res["candidates_evaluated"] == 2
     assert res["candidates"][0]["name"] == "water-tower"
     assert res["candidates"][0]["height_m"] == 30.0
     assert res["candidates"][0]["min_margin_db"] > res["candidates"][1]["min_margin_db"]
+    assert res["chain"] is not None
+    assert res["chain"]["candidates_evaluated"] == 2
+    assert all(r["name"] in {"low-pole", "water-tower"} for r in res["chain"]["repeaters"])
 
 
 @pytest.mark.network

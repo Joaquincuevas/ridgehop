@@ -117,16 +117,20 @@ def _pick_chain(options: list[tuple[float, list[int]] | None]) -> tuple[float, l
     return max(found, key=lambda o: o[0])
 
 
-def _chain(a, b, r, radius_m, h_a, h_b, h_rep, max_repeaters) -> dict | None:
-    sites = _high_points(a, b, radius_m, MAX_CHAIN_CANDIDATES)
-    nodes = [(a[0], a[1]), (b[0], b[1])] + [(lat, lon) for lat, lon, _ in sites]
-    heights = [h_a, h_b] + [h_rep] * len(sites)
+def _chain(a, b, r, radius_m, h_a, h_b, h_rep, max_repeaters, items: list[dict] | None = None) -> dict | None:
+    if items is None:
+        raw = _high_points(a, b, radius_m, MAX_CHAIN_CANDIDATES)
+        sites = [{"lat": lat, "lon": lon, "elevation_m": elev, "height_m": h_rep} for lat, lon, elev in raw]
+    else:
+        sites = items
+    nodes = [(a[0], a[1]), (b[0], b[1])] + [(s["lat"], s["lon"]) for s in sites]
+    heights = [h_a, h_b] + [s["height_m"] for s in sites]
     n = len(nodes)
     w = np.full((n, n), np.nan)
     for i in range(n):
         for j in range(i + 1, n):
-            if (i, j) == (0, 1):
-                continue  # the direct link is reported separately; a chain needs at least one repeater
+            if (i, j) == (0, 1) or nodes[i] == nodes[j]:
+                continue  # direct link is separate; co-located candidates have no hop between them
             dist = terrain.great_circle(nodes[i], nodes[j], 2)[2]
             if dist < MIN_HOP_M:
                 continue
@@ -140,8 +144,15 @@ def _chain(a, b, r, radius_m, h_a, h_b, h_rep, max_repeaters) -> dict | None:
     path = best[1]
     hops = [_hop(nodes[p], nodes[q], r, heights[p], heights[q]) for p, q in zip(path[:-1], path[1:], strict=True)]
     worst = min(h["margin_db"] for h in hops)
+    reps = []
+    for k in path[1:-1]:
+        s = sites[k - 2]
+        rep = {"lat": s["lat"], "lon": s["lon"], "elevation_m": s["elevation_m"], "height_m": s["height_m"]}
+        if s.get("name") is not None:
+            rep["name"] = s["name"]
+        reps.append(rep)
     return {
-        "repeaters": [{"lat": nodes[k][0], "lon": nodes[k][1], "elevation_m": sites[k - 2][2]} for k in path[1:-1]],
+        "repeaters": reps,
         "hops": hops,
         "min_margin_db": worst,
         "verdict": link.verdict(worst),
@@ -233,7 +244,17 @@ def suggest_repeater(
         )
     chain = None
     if max_repeaters > 1:
-        chain = _chain(a, b, r, search_radius_km * 1000, height_a_m, height_b_m, repeater_height_m, max_repeaters)
+        chain = _chain(
+            a,
+            b,
+            r,
+            search_radius_km * 1000,
+            height_a_m,
+            height_b_m,
+            repeater_height_m,
+            max_repeaters,
+            items=items if candidates is not None else None,
+        )
         if chain is not None and (not viable or chain["min_margin_db"] > viable[0]["min_margin_db"]):
             k = len(chain["repeaters"])
             summary += (

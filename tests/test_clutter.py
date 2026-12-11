@@ -9,6 +9,33 @@ from ridgehop import clutter, link, terrain
 def test_worldcover_tile_name():
     assert clutter.tile_name(-33.42, -70.63) == "ESA_WorldCover_10m_2021_v200_S36W072_Map"
     assert clutter.tile_name(47.2, 8.5) == "ESA_WorldCover_10m_2021_v200_N45E006_Map"
+    assert clutter.tile_name(0.0, 180.0) == "ESA_WorldCover_10m_2021_v200_N00W180_Map"
+
+
+def test_fetch_rejects_truncated_download(tmp_path, monkeypatch):
+    class FakeResp:
+        headers = {"Content-Length": "100"}
+
+        def __init__(self):
+            self._done = False
+
+        def read(self, _n):
+            if self._done:
+                return b""
+            self._done = True
+            return b"short"
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+    monkeypatch.setattr(terrain, "cache_dir", lambda: tmp_path)
+    monkeypatch.setattr(clutter.urllib.request, "urlopen", lambda *a, **k: FakeResp())
+    with pytest.raises(OSError, match="Incomplete download"):
+        clutter._fetch("ESA_WorldCover_10m_2021_v200_N00E000_Map")
+    assert not (tmp_path / "worldcover" / "ESA_WorldCover_10m_2021_v200_N00E000_Map.tif").exists()
 
 
 def test_terminal_loss_scales_with_class_and_clears_above_height():

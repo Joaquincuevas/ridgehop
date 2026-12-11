@@ -45,8 +45,8 @@ _MODEL = {
 
 def tile_name(lat: float, lon: float) -> str:
     """ESA WorldCover 3°x3° tile name containing (lat, lon)."""
-    la = math.floor(lat / 3) * 3
-    lo = math.floor(lon / 3) * 3
+    la = min(math.floor(lat / 3) * 3, 87)
+    lo = -180 if lon >= 180.0 else math.floor(lon / 3) * 3
     ns = f"{'N' if la >= 0 else 'S'}{abs(la):02d}"
     ew = f"{'E' if lo >= 0 else 'W'}{abs(lo):03d}"
     return f"ESA_WorldCover_10m_2021_v200_{ns}{ew}_Map"
@@ -62,17 +62,29 @@ def _fetch(name: str) -> Path | None:
     if missing.exists():
         return None
     url = f"{BUCKET}/{name}.tif"
+    tmp_path: str | None = None
     try:
         with urllib.request.urlopen(url, timeout=60) as resp:
+            expected = resp.headers.get("Content-Length")
+            expected_len = int(expected) if expected is not None and expected.isdigit() else None
+            written = 0
             with tempfile.NamedTemporaryFile(dir=folder, delete=False) as tmp:
+                tmp_path = tmp.name
                 while chunk := resp.read(1 << 20):
                     tmp.write(chunk)
-        os.replace(tmp.name, path)
+                    written += len(chunk)
+            if expected_len is not None and written != expected_len:
+                raise OSError(f"Incomplete download for {name}: got {written} of {expected_len} bytes")
+        os.replace(tmp_path, path)
+        tmp_path = None
     except urllib.error.HTTPError as e:
         if e.code in (403, 404):
             missing.touch()
             return None
         raise
+    finally:
+        if tmp_path is not None and os.path.exists(tmp_path):
+            os.unlink(tmp_path)
     return path
 
 
@@ -84,12 +96,16 @@ def _open(name: str):
 
 def land_cover(lat: float, lon: float) -> int:
     """ESA WorldCover class code at (lat, lon); 0 when no tile covers the point."""
-    ds = _open(tile_name(lat, lon))
+    q_lon = -180.0 if lon >= 180.0 else lon
+    ds = _open(tile_name(lat, q_lon))
     if ds is None:
         return 0
-    row, col = ds.index(lon, lat)
-    if not (0 <= row < ds.height and 0 <= col < ds.width):
+    b = ds.bounds
+    if not (b.bottom <= lat <= b.top and b.left <= q_lon <= b.right):
         return 0
+    row, col = ds.index(q_lon, lat)
+    row = min(max(row, 0), ds.height - 1)
+    col = min(max(col, 0), ds.width - 1)
     val = ds.read(1, window=rasterio.windows.Window(col, row, 1, 1))
     return int(val[0, 0])
 
