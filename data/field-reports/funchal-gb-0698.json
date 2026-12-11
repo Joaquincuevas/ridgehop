@@ -5,7 +5,7 @@
   "a": {"name": "Gateway B", "lat": 32.6608016, "lon": -16.9213307, "height_m": 7},
   "b": {"name": "location 0698", "lat": 32.6584834, "lon": -16.9123679, "height_m": 3},
   "radio": {"preset": "lorawan/AU915/DR0", "frequency_mhz": 868.3, "tx_power_dbm": 14, "antenna_gain_a_dbi": 1, "antenna_gain_b_dbi": 1},
-  "observed": {"worked": true, "direction": "b_to_a", "packets_sent": 8, "packets_received": 8, "rssi_dbm": -106.0, "snr_db": -11.0},
+  "observed": {"worked": true, "direction": "both", "packets_sent": 8, "packets_received": 8, "rssi_dbm": -106.0, "snr_db": -11.0},
   "source": {"url": "https://doi.org/10.17632/79vh7wnwhg.2", "license": "CC-BY-4.0", "attribution": "Joaquim Azevedo and Fábio Mendonça, Universidade da Madeira"},
-  "notes": "SF12, 125 kHz, CR 4/5, 14 dBm, 1 dBi antennas. RSSI and SNR are medians of the received packets."
+  "notes": "SF12, 125 kHz, CR 4/5, 14 dBm, 1 dBi antennas. Each sample is an uplink and the gateway's reply; both logs have gaps in the same places, so a sample counts only when both arrived. RSSI and SNR are uplink medians."
 }
