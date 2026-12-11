@@ -5,3 +5,4 @@ __pycache__/
 dist/
 tests/reference/build/
 /site/
+docs/site/assets/og/
