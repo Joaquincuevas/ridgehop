@@ -30,7 +30,7 @@ Want to help with something here? Comment on the issue. Items marked 🟢 are go
   next node.
 - **Map viewer** (#48): a self-contained HTML map for every result.
 - **Clutter / land cover** (#16) and per-site antenna heights (#15).
-- **Remote MCP** over Streamable HTTP (#46).
+- [x] **Remote MCP** over Streamable HTTP (#46) and GHCR Docker image (#61).
 - End-to-end comparison with the Site Planner's own SRTM terrain (#24).
 
 ## Not planned

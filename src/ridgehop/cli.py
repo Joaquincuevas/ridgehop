@@ -1,4 +1,4 @@
-"""Command line: `ridgehop` alone runs the MCP server over stdio; subcommands answer the same questions in a terminal.
+"""Command line: `ridgehop` alone runs the MCP server (stdio or Streamable HTTP); subcommands answer in a terminal.
 
 Exit codes follow the verdict so scripts and CI can use them: 0 reachable, 1 marginal, 2 unreachable, 3 error.
 """
@@ -283,10 +283,19 @@ def _radio_args(p: argparse.ArgumentParser, gains: bool = True) -> None:
 def parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         prog="ridgehop",
-        description="LoRa link planning over real terrain. Without a command it runs the MCP server over stdio.",
+        description="LoRa link planning over real terrain. Without a command it runs the MCP server.",
         epilog="Exit codes: 0 reachable, 1 marginal, 2 unreachable, 3 error. Coordinates are lat,lon.",
     )
     ap.add_argument("--version", action="version", version=f"ridgehop {version('ridgehop')}")
+    ap.add_argument(
+        "--transport",
+        choices=("stdio", "http"),
+        default="stdio",
+        help="MCP transport when running the server (default: stdio)",
+    )
+    ap.add_argument("--http", action="store_true", help="shorthand for --transport http (Streamable HTTP)")
+    ap.add_argument("--host", default="127.0.0.1", help="bind address for HTTP transport (default: 127.0.0.1)")
+    ap.add_argument("--port", type=int, default=8000, help="port for HTTP transport (default: 8000)")
     sub = ap.add_subparsers(dest="command", metavar="command")
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--json", action="store_true", help="print the full result as JSON")
@@ -360,7 +369,19 @@ def main(argv: list[str] | None = None) -> int:
         from ridgehop import server
 
         logging.basicConfig(stream=sys.stderr, level=logging.INFO, format="ridgehop: %(message)s")
-        server.mcp.run("stdio")
+        transport = "http" if args.http else args.transport
+        if transport == "http":
+            if not 1 <= args.port <= 65535:
+                print(f"ridgehop: error: --port must be between 1 and 65535, got {args.port}", file=sys.stderr)
+                return EXIT_ERROR
+            if args.host not in ("127.0.0.1", "localhost", "::1"):
+                logging.warning(
+                    "binding Streamable HTTP to %s without authentication; place behind a TLS + auth proxy",
+                    args.host,
+                )
+            server.mcp.run("streamable-http", host=args.host, port=args.port)
+        else:
+            server.mcp.run("stdio")
         return 0
     try:
         return args.func(args)

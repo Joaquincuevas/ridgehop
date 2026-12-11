@@ -160,6 +160,29 @@ claude mcp add ridgehop -- uvx --from /path/to/ridgehop ridgehop   # de um check
 
 De um checkout, use `"args": ["--from", "/path/to/ridgehop", "ridgehop"]`.
 
+**Streamable HTTP**
+
+Para clientes MCP que se conectam por HTTP em vez de stdio:
+
+```bash
+uvx ridgehop --transport http --port 8000       # expõe MCP em http://127.0.0.1:8000/mcp
+```
+
+Por padrão, escuta apenas em `127.0.0.1`. **O ridgehop não tem autenticação integrada**: não escute em `0.0.0.0` nem
+exponha a porta diretamente na rede. Se hospedar remotamente, coloque atrás de um proxy reverso com TLS e autenticação
+(as consultas podem baixar tiles de terreno para o cache).
+
+**Docker**
+
+```bash
+docker run -i --rm -v ridgehop-cache:/tmp/ridgehop ghcr.io/joaquincuevas/ridgehop
+docker run --rm -p 127.0.0.1:8000:8000 -v ridgehop-cache:/tmp/ridgehop \
+  ghcr.io/joaquincuevas/ridgehop --transport http --host 0.0.0.0 --port 8000
+```
+
+Para construir localmente: `docker build -t ridgehop .`. Use `-i` sem `-t` para clientes stdio; monte um volume em
+`/tmp/ridgehop` (`RIDGEHOP_CACHE`) para preservar os tiles entre reinicializações.
+
 A primeira consulta numa área nova baixa um tile de terreno de ~40 MB (1°×1°) para `~/.cache/ridgehop` (dá para mudar
 com `RIDGEHOP_CACHE`). Os arquivos GeoJSON/PNG de cobertura vão para `~/.cache/ridgehop/coverage/`.
 

@@ -162,6 +162,29 @@ claude mcp add ridgehop -- uvx --from /path/to/ridgehop ridgehop   # from a chec
 
 From a checkout, use `"args": ["--from", "/path/to/ridgehop", "ridgehop"]`.
 
+**Streamable HTTP**
+
+For MCP clients that connect over HTTP instead of stdio:
+
+```bash
+uvx ridgehop --transport http --port 8000       # serves MCP at http://127.0.0.1:8000/mcp
+```
+
+By default, HTTP mode binds to `127.0.0.1` only. **ridgehop has no built-in authentication**: do not bind to `0.0.0.0`
+or expose the port directly on a network. If you host it remotely, place it behind a reverse proxy that enforces TLS
+and authentication (and restrict access, since requests can trigger Copernicus terrain tile downloads into the cache).
+
+**Docker**
+
+```bash
+docker run -i --rm -v ridgehop-cache:/tmp/ridgehop ghcr.io/joaquincuevas/ridgehop
+docker run --rm -p 127.0.0.1:8000:8000 -v ridgehop-cache:/tmp/ridgehop \
+  ghcr.io/joaquincuevas/ridgehop --transport http --host 0.0.0.0 --port 8000
+```
+
+To build locally: `docker build -t ridgehop .`. Use `-i` without `-t` for stdio clients; mount a volume on
+`/tmp/ridgehop` (`RIDGEHOP_CACHE`) so downloaded terrain tiles persist across restarts.
+
 The first query in a new area downloads one ~40 MB terrain tile (1°×1°) to `~/.cache/ridgehop`
 (override with `RIDGEHOP_CACHE`). Coverage GeoJSON/PNG files go to `~/.cache/ridgehop/coverage/`.
 
