@@ -205,6 +205,12 @@ aquí? Empieza por una [good first issue](https://github.com/Joaquincuevas/ridge
 - [**esp32-iot-kit**](https://github.com/Joaquincuevas/esp32-iot-kit): ESP32 + DHT22 por MQTT hacia InfluxDB y Grafana,
   con el servidor en un solo `docker compose`.
 
+## Registros y directorios
+
+Los manifiestos alineados están en [`server.json`](server.json) (Official MCP Registry),
+[`smithery.yaml`](smithery.yaml) y [`glama.json`](glama.json), con entradas listas para directorios en
+[`docs/registries.md`](docs/registries.md).
+
 ## Atribución y licencias
 
 - **Código de ridgehop:** MIT.
