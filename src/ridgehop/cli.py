@@ -48,7 +48,8 @@ def _table(rows: list[list[str]], header: list[str], styles: list[str | None] | 
     lines = [_paint(fmt.format(*header), "bold")]
     for k, row in enumerate(rows):
         line = fmt.format(*[str(c) for c in row])
-        lines.append(_paint(line, styles[k]) if styles and styles[k] else line)
+        style = styles[k] if styles else None
+        lines.append(_paint(line, style) if style else line)
     return "\n".join(lines)
 
 
@@ -229,7 +230,8 @@ def cmd_coverage(args) -> int:
         kml=bool(args.kml),
     )
     _copy(c["geojson_path"], args.geojson)
-    _copy(c.get("kml_path"), args.kml)
+    if args.kml:
+        _copy(c["kml_path"], args.kml)
     if args.png:
         _copy(c["png"]["path"], args.png)
     st = c["stats"]

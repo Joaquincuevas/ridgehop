@@ -81,6 +81,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - Weekly report in a pinned issue, updated every Monday by `.github/workflows/weekly-report.yml` with only
   `GITHUB_TOKEN`: `scripts/weekly_report.sh` now also lists open PRs, time to first review, unanswered issues (bot
   replies don't count) and good first issues missing a section.
+- `typecheck` CI job: pyright (pinned, basic mode, settings in `pyproject.toml`) over `src/`, with the errors it found fixed (#45, @ktwu1997).
 
 ### Changed
 - ROADMAP marks v0.1 and v0.2 as done and lists what is in `main` but not released yet; the READMEs no longer
