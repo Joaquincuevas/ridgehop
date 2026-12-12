@@ -138,6 +138,7 @@ um mapa HTML interativo autocontido em `~/.cache/ridgehop/maps/` e retornam `htm
   `min(limite da região, 22 dBm)`, como o firmware faz com `tx_power = 0` nos rádios SX126x.
 - `lorawan/AU915/DR0`–`DR6`.
 - `lorawan/US915/DR0`–`DR4` (uplink; DR5/DR6 são LR-FHSS e DR8–DR13 são só de descida).
+- `lorawan/KR920/DR0`–`DR5` (Coreia do Sul, 14 dBm de EIRP).
 - `meshcore/firmware_default`.
 
 Cada valor cita a fonte em [`src/ridgehop/presets.yaml`](src/ridgehop/presets.yaml). A sensibilidade usa a fórmula da

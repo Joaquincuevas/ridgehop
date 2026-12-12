@@ -31,6 +31,12 @@
 #   [TTN-FP-US]    TheThingsNetwork/lorawan-frequency-plans, US_902_928_FSB_2 ("used by TTN"; country-codes
 #                  include us, ca, mx, ...): eight 125 kHz uplinks 903.9-905.3 MHz plus the 500 kHz channel at
 #                  904.6 MHz (same centre).
+#   [TTS-KR920]    TheThingsNetwork/lorawan-stack v3.37.0, pkg/band/kr_920_923_rp2_v1_0_4.go (RP002-1.0.4): DR0..DR5
+#                  (SF12..SF7, 125 kHz, CR 4/5), DefaultMaxEIRP 14 dBm (the 920-923 MHz sub-band MaxEIRP is
+#                  14.0 + eirpDelta 2.15, i.e. 14 dBm ERP); pkg/band/kr_920_923.go: default channels 922.1, 922.3,
+#                  922.5 MHz.
+#   [TTN-FP-KR]    TheThingsNetwork/lorawan-frequency-plans, KR_920_923_TTN ("TTN Community Network frequency plan
+#                  for South Korea"; country-codes [kr]): seven uplinks 922.1-923.3 MHz, 200 kHz apart.
 #   [MC-FW]        meshcore-dev/MeshCore, examples/companion_radio/MyMesh.h: LORA_FREQ 915.0, LORA_BW 250,
 #                  LORA_SF 10, LORA_CR 5, LORA_TX_POWER 20.
 
@@ -128,6 +134,16 @@ lorawan:
         DR2: {sf: 8,  bw_khz: 125}
         DR3: {sf: 7,  bw_khz: 125}
         DR4: {sf: 8,  bw_khz: 500}
+    KR920:
+      frequency_mhz: 922.7     # [TTN-FP-KR] centre of the seven uplinks (922.1-923.3 MHz)
+      max_eirp_dbm: 14         # [TTS-KR920] DefaultMaxEIRP 14 dBm
+      data_rates:              # [TTS-KR920]
+        DR0: {sf: 12, bw_khz: 125}
+        DR1: {sf: 11, bw_khz: 125}
+        DR2: {sf: 10, bw_khz: 125}
+        DR3: {sf: 9,  bw_khz: 125}
+        DR4: {sf: 8,  bw_khz: 125}
+        DR5: {sf: 7,  bw_khz: 125}
   # Other regions: issue #22.
 
 meshcore:
