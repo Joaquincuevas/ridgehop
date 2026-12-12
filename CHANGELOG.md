@@ -22,6 +22,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - `--no-color` flag on every CLI subcommand (#88, @ktwu1997).
 - `mesh` accepts `latitude`, `longitude` and `lng` as coordinate aliases in CSV and JSON (#87, @TheNinoDev).
 - LoRaWAN US915 presets, uplink DR0–DR4 (#86, @mir-ashiq).
+- `mesh_check` returns a `site_planner_url` for every node (its preset and height, range out to its farthest
+  neighbour), and `ridgehop mesh --site-planner-url` prints one link per node (#82, @ktwu1997).
 
 **Maps, server and install**
 

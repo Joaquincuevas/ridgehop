@@ -5,7 +5,7 @@ import json
 import numpy as np
 import pytest
 
-from ridgehop import cli, mesh, radio, terrain
+from ridgehop import cli, export, mesh, radio, terrain
 
 PROVIDENCIA = "-33.4261,-70.6106"
 LO_BARNECHEA = "-33.3497,-70.5178"
@@ -184,6 +184,43 @@ def test_mesh_bridges_and_presets(flat_terrain):
     assert {lk["verdict"] for lk in d["links"] if "c" in (lk["a"], lk["b"])} == {"incompatible"}
     assert d["components"] == [["a", "b"], ["c"]] and len(d["bridges"]) == 1
     assert d["bridges"][0]["between"][1] == "c"
+
+
+def test_mesh_site_planner_url_per_node(flat_terrain):
+    nodes = [
+        {"name": "a", "lat": -33.40, "lon": -70.60, "height_m": 8},
+        {"name": "b", "lat": -33.41, "lon": -70.61},
+        {"name": "c", "lat": -33.45, "lon": -70.60, "preset": "meshtastic/ANZ/SHORT_FAST"},
+    ]
+    d = mesh.mesh_check(nodes, ANZ, bridges=False)
+    for nd in d["nodes"]:
+        assert nd["site_planner_url"].startswith("https://site.meshtastic.org/?lat=")
+        r = radio.resolve(nd["preset"] or ANZ)
+        far_km = max(
+            terrain._distance_rad((nd["lat"], nd["lon"]), (o["lat"], o["lon"])) * terrain.EARTH_RADIUS_M / 1000
+            for o in d["nodes"]
+            if o is not nd
+        )
+        assert nd["site_planner_url"] == export.site_planner_url((nd["lat"], nd["lon"]), r, nd["height_m"], 2.0, far_km)
+    a, c = d["nodes"][0], d["nodes"][2]
+    assert "tx_height=8.0" in a["site_planner_url"] and "max_range=6&" in a["site_planner_url"]  # c is ~5.6 km away
+    assert "rx_sensitivity=-121.0" in c["site_planner_url"]  # SHORT_FAST, not the mesh preset
+    with pytest.raises(ValueError, match="at least 2"):  # a single node has no farthest neighbour
+        mesh.mesh_check(nodes[:1], ANZ)
+
+
+def test_mesh_site_planner_url_flag_prints_one_link_per_node(flat_terrain, capsys, tmp_path):
+    nodes = [
+        {"name": "a", "lat": -33.40, "lon": -70.60, "height_m": 5},
+        {"name": "b", "lat": -33.41, "lon": -70.61, "height_m": 2},
+        {"name": "c", "lat": -33.42, "lon": -70.60, "height_m": 3},
+    ]
+    p = _write_nodes(tmp_path, nodes, "json")
+    _, out, _ = run(capsys, "mesh", str(p), "--no-repeaters", "--site-planner-url")
+    links = [ln for ln in out.splitlines() if "https://site.meshtastic.org/?lat=" in ln]
+    assert len(links) == 3 and [ln.split(":")[0].strip() for ln in links] == ["a", "b", "c"]
+    _, out, _ = run(capsys, "mesh", str(p), "--no-repeaters")
+    assert "site.meshtastic.org" not in out
 
 
 def test_mesh_validation():
