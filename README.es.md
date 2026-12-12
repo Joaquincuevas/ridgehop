@@ -132,6 +132,7 @@ exportan a GeoJSON, KML y PNG, coloreados por veredicto. Hasta 50 nodos por defe
 **Presets:**
 - `meshtastic/<REGIÓN>/<MODEM_PRESET>`: todas las regiones del firmware y todos los modem presets. **Chile usa la región `ANZ`**, por ejemplo `meshtastic/ANZ/LONG_FAST`.
 - `lorawan/AU915/DR0`–`DR6` (TTN Chile usa AU915 FSB2).
+- `lorawan/EU868/DR0`–`DR6` (868,3 MHz, EIRP máxima de 16 dBm).
 - `lorawan/US915/DR0`–`DR4` (uplink; DR5/DR6 son LR-FHSS y DR8–DR13 son solo de bajada).
 - `lorawan/KR920/DR0`–`DR5` (Corea del Sur, 14 dBm de PIRE).
 - `lorawan/IN865/DR0`–`DR5` (DR7 es FSK).

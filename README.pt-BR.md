@@ -137,6 +137,7 @@ um mapa HTML interativo autocontido em `~/.cache/ridgehop/maps/` e retornam `htm
   exemplo `meshtastic/BR_902/LONG_FAST`. A frequência é o centro da banda; a potência de TX é
   `min(limite da região, 22 dBm)`, como o firmware faz com `tx_power = 0` nos rádios SX126x.
 - `lorawan/AU915/DR0`–`DR6`.
+- `lorawan/EU868/DR0`–`DR6` (868,3 MHz, EIRP máxima de 16 dBm).
 - `lorawan/US915/DR0`–`DR4` (uplink; DR5/DR6 são LR-FHSS e DR8–DR13 são só de descida).
 - `lorawan/KR920/DR0`–`DR5` (Coreia do Sul, 14 dBm de EIRP).
 - `lorawan/IN865/DR0`–`DR5` (DR7 é FSK).

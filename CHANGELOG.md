@@ -21,6 +21,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - `link_check` accepts `cable_loss_db` and `sensitivity_dbm` overrides (#89, @ktwu1997).
 - `--no-color` flag on every CLI subcommand (#88, @ktwu1997).
 - `mesh` accepts `latitude`, `longitude` and `lng` as coordinate aliases in CSV and JSON (#87, @TheNinoDev).
+- LoRaWAN EU868 presets, DR0–DR6 (#49, @ktwu1997).
 - LoRaWAN US915 presets, uplink DR0–DR4 (#86, @mir-ashiq).
 - LoRaWAN KR920 presets, DR0–DR5 (#113, @ktwu1997).
 - LoRaWAN IN865 presets, DR0–DR5 (#112, @ktwu1997).

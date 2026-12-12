@@ -26,6 +26,15 @@
 #                  Regional Parameters RP002-1.0.4 US915 uplink table: DR0..DR3 (SF10/9/8/7, 125 kHz) and DR4
 #                  (SF8, 500 kHz), all CR 4/5; DR5/DR6 are LR-FHSS and DR8..DR13 are downlink-only 500 kHz.
 #                  DefaultMaxEIRP 30 dBm.
+#   [TTS-EU868]    TheThingsNetwork/lorawan-stack v3.37.0, pkg/band/eu_863_870_rp2_v1_0_4.go (RP002-1.0.4):
+#                  DR0..DR5 (SF12..SF7, 125 kHz) and DR6 (SF7, 250 kHz), all CR 4/5; DR7 is FSK and DR8..DR11
+#                  are LR-FHSS. DefaultMaxEIRP 16 dBm.
+#   [RP002-EU868]  LoRa Alliance RP002-1.0.3 LoRaWAN Regional Parameters (FINAL, 2021-05-05), section 2.4
+#                  EU863-870: Table 6 default channels 868.10/868.30/868.50 MHz (DR0..DR5), Table 8 data rates
+#                  (same as [TTS-EU868]), and "By default, the Max EIRP is considered to be +16 dBm."
+#   [TTN-FP-EU]    TheThingsNetwork/lorawan-frequency-plans, EU_863_870.yml ("Default frequency plan for Europe";
+#                  country-codes include at, be, fr, nl, ...): uplinks 868.1/868.3/868.5 and 867.1-867.9 MHz
+#                  (DR0..DR5); the DR6 (SF7, 250 kHz) LoRa standard channel is 868.3 MHz.
 #   [TTN-FP]       TheThingsNetwork/lorawan-frequency-plans, AU_915_928_FSB_2 ("used by TTN"; country-codes
 #                  include cl, ar, br, ...): uplinks 916.8-918.2 MHz.
 #   [TTN-FP-US]    TheThingsNetwork/lorawan-frequency-plans, US_902_928_FSB_2 ("used by TTN"; country-codes
@@ -131,6 +140,17 @@ lorawan:
         DR4: {sf: 8,  bw_khz: 125}
         DR5: {sf: 7,  bw_khz: 125}
         DR6: {sf: 8,  bw_khz: 500}
+    EU868:
+      frequency_mhz: 868.3     # [TTN-FP-EU] [RP002-EU868] default channel (DR0-DR5) and TTN's DR6 channel
+      max_eirp_dbm: 16         # [TTS-EU868] [RP002-EU868] default max EIRP +16 dBm
+      data_rates:              # [TTS-EU868] [RP002-EU868] LoRa only: DR7 is FSK, DR8..DR11 are LR-FHSS
+        DR0: {sf: 12, bw_khz: 125}
+        DR1: {sf: 11, bw_khz: 125}
+        DR2: {sf: 10, bw_khz: 125}
+        DR3: {sf: 9,  bw_khz: 125}
+        DR4: {sf: 8,  bw_khz: 125}
+        DR5: {sf: 7,  bw_khz: 125}
+        DR6: {sf: 7,  bw_khz: 250}
     US915:
       frequency_mhz: 904.6     # [TTN-FP-US] centre of FSB2 uplinks (903.9-905.3 MHz); the 500 kHz channel is at 904.6
       max_eirp_dbm: 30         # [TTS-US915] DefaultMaxEIRP 30 dBm
