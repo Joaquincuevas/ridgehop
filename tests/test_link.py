@@ -188,3 +188,56 @@ def test_unknown_preset():
 def test_negative_height_rejected():
     with pytest.raises(ValueError):
         link.link_check(SAN_CRISTOBAL, MANQUEHUE, ANZ, height_a_m=-1)
+
+
+def bump_profile(index, height_m):
+    """2 km of flat ground sampled every 10 m, with one terrain bump at `index`."""
+
+    def profile(a, b, samples):
+        z = np.zeros(201)
+        z[index] = height_m
+        return {"elevation_m": z, "step_m": 10.0, "distance_m": 2_000.0}
+
+    return profile
+
+
+def _endpoint_warnings(result):
+    return [w for w in result["warnings"] if "check the coordinates or raise the antenna" in w]
+
+
+@pytest.mark.parametrize("index,end", [(8, "A"), (192, "B")])
+def test_link_check_warns_when_obstruction_blocks_next_to_an_endpoint(monkeypatch, index, end):
+    # A 14 m bump 80 m from one antenna (2 m masts): 12 m above the A-B line, right next to the endpoint.
+    monkeypatch.setattr(terrain, "profile", bump_profile(index, 14.0))
+    r = link.link_check((60, 0), (60, 0.036), ANZ)
+    assert not r["line_of_sight"]
+    assert _endpoint_warnings(r) == [
+        f"terrain 80 m from {end} is 12 m above the antenna line; check the coordinates or raise the antenna"
+    ]
+
+
+def test_link_check_warns_when_obstruction_intrudes_fresnel_next_to_an_endpoint(monkeypatch):
+    # 30 m masts; a 28 m bump 80 m from A stays below the line but fills most of the first Fresnel zone there.
+    monkeypatch.setattr(terrain, "profile", bump_profile(8, 28.0))
+    r = link.link_check((60, 0), (60, 0.036), ANZ, height_a_m=30, height_b_m=30)
+    assert r["line_of_sight"] and not r["fresnel_clear"]
+    assert _endpoint_warnings(r) == [
+        "terrain 80 m from A is 2 m below the antenna line, inside the first Fresnel zone; "
+        "check the coordinates or raise the antenna"
+    ]
+
+
+def test_link_check_no_endpoint_warning_for_mid_path_obstruction(monkeypatch):
+    monkeypatch.setattr(terrain, "profile", bump_profile(100, 14.0))  # same bump, 1 km from both ends
+    r = link.link_check((60, 0), (60, 0.036), ANZ)
+    assert not r["line_of_sight"]
+    assert r["main_obstruction"]["distance_km"] == pytest.approx(1.0)
+    assert _endpoint_warnings(r) == []
+
+
+def test_link_check_no_endpoint_warning_when_nearby_terrain_is_clear(monkeypatch):
+    # The bump is 80 m from A but well under the 30 m line and outside 60 % of the Fresnel zone.
+    monkeypatch.setattr(terrain, "profile", bump_profile(8, 5.0))
+    r = link.link_check((60, 0), (60, 0.036), ANZ, height_a_m=30, height_b_m=30)
+    assert r["fresnel_clear"]
+    assert _endpoint_warnings(r) == []

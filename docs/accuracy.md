@@ -107,8 +107,8 @@ the real summit (a 10 m grid) gives +5.7 dB. ITM is very sensitive to obstacles 
 few tens of meters of position error can swing the result by tens of dB.
 
 Take-away for users: give real coordinates for the antenna. If the main obstruction is within ~100 m of an endpoint,
-check the coordinates before trusting the verdict. A warning for this case is tracked in
-[#28](https://github.com/Joaquincuevas/ridgehop/issues/28).
+check the coordinates before trusting the verdict. `link_check` warns about this case
+([#28](https://github.com/Joaquincuevas/ridgehop/issues/28)).
 
 ## Limits of this check
 

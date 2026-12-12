@@ -10,6 +10,7 @@ C_M_S = 299_792_458.0
 FRESNEL_OK = 0.6  # usual minimum clearance of the first Fresnel zone
 MARGIN_OK_DB = 10.0  # see docs/decisions.md D3
 MAX_OBSTRUCTIONS = 5
+NEAR_ENDPOINT_M = 100  # an obstruction this close to an antenna is usually a placement problem, not a ridge
 
 
 def geometry(elev_m, step_m: float, h_a_m: float, h_b_m: float, f_mhz: float) -> dict:
@@ -75,6 +76,25 @@ def evaluate(prof: dict, r: dict, height_a_m: float, height_b_m: float) -> dict:
     }
 
 
+def endpoint_obstruction_warning(g: dict, total_km: float) -> str | None:
+    """Warn when the main obstruction (see geometry) blocks the line or the Fresnel zone right next to A or B."""
+    if g["fresnel_clear"]:
+        return None
+    m = g["main_obstruction"]
+    from_a_m = m["distance_km"] * 1000
+    from_b_m = (total_km - m["distance_km"]) * 1000
+    end, dist_m = ("A", from_a_m) if from_a_m <= from_b_m else ("B", from_b_m)
+    if round(dist_m) > NEAR_ENDPOINT_M:
+        return None
+    h = m["above_line_m"]
+    where = (
+        f"{h:.0f} m above the antenna line"
+        if h > 0
+        else f"{-h:.0f} m below the antenna line, inside the first Fresnel zone"
+    )
+    return f"terrain {dist_m:.0f} m from {end} is {where}; check the coordinates or raise the antenna"
+
+
 def _check_height(h: float, name: str) -> None:
     if not 0 <= h <= 3000:
         raise ValueError(f"{name} must be between 0 and 3000 m above ground")
@@ -119,6 +139,8 @@ def link_check(
     e = evaluate(prof, r, height_a_m, height_b_m)
     margin = e["margin_db"]
     warnings = list(r["warnings"])
+    if w := endpoint_obstruction_warning(e, prof["distance_m"] / 1000):
+        warnings.append(w)
     attribution = terrain.ATTRIBUTION
     clutter_info = None
     if clutter:
