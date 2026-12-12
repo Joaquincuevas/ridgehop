@@ -139,6 +139,7 @@ um mapa HTML interativo autocontido em `~/.cache/ridgehop/maps/` e retornam `htm
 - `lorawan/AU915/DR0`–`DR6`.
 - `lorawan/US915/DR0`–`DR4` (uplink; DR5/DR6 são LR-FHSS e DR8–DR13 são só de descida).
 - `lorawan/KR920/DR0`–`DR5` (Coreia do Sul, 14 dBm de EIRP).
+- `lorawan/IN865/DR0`–`DR5` (DR7 é FSK).
 - `meshcore/firmware_default`.
 
 Cada valor cita a fonte em [`src/ridgehop/presets.yaml`](src/ridgehop/presets.yaml). A sensibilidade usa a fórmula da

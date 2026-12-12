@@ -127,6 +127,20 @@ def test_lorawan_kr920_presets():
         radio.resolve("lorawan/KR920/DR6")
 
 
+def test_lorawan_in865_presets():
+    # RP002-1.0.4 IN865 data rates ([TTS-IN865] in presets.yaml): DR0-DR5 are LoRa SF12-SF7 at 125 kHz; DR7 is FSK.
+    drs = [radio.resolve(f"lorawan/IN865/DR{i}") for i in range(6)]
+    assert [(r["spreading_factor"], r["bandwidth_khz"]) for r in drs] == [(sf, 125) for sf in range(12, 6, -1)]
+    # Centre of the eight IN_865_867 uplinks (865.0625-866.785 MHz).
+    assert all(r["frequency_mhz"] == pytest.approx(865.9) for r in drs)
+    # 22 dBm radio plus 2 dBi antenna stays under the 30 dBm EIRP limit; a 10 dBi antenna does not.
+    assert all(r["tx_power_dbm"] + r["antenna_gain_a_dbi"] <= 30 for r in drs)
+    assert all(r["warnings"] == [] for r in drs)
+    assert any("EIRP exceeds" in w for w in radio.resolve("lorawan/IN865/DR0", antenna_gain_a_dbi=10)["warnings"])
+    with pytest.raises(ValueError, match="unknown preset"):
+        radio.resolve("lorawan/IN865/DR7")
+
+
 def test_every_listed_preset_resolves():
     for name in radio.preset_names():
         r = radio.resolve(name)
@@ -144,7 +158,7 @@ def test_list_presets_without_filter_groups_names_by_family():
     # names only: no radio numbers, and small enough for an agent's context
     assert "frequency_mhz" not in str(res) and len(str(res)) < 3000
     m = fams["meshtastic"]
-    assert len(m["regions"]) * len(m["modem_presets"]) + 18 + 1 == res["count"]
+    assert len(m["regions"]) * len(m["modem_presets"]) + 24 + 1 == res["count"]
 
 
 @pytest.mark.parametrize("empty", [None, "", "   "])

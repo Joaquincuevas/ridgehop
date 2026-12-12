@@ -148,6 +148,7 @@ self-contained interactive HTML map under `~/.cache/ridgehop/maps/` and return `
 - `lorawan/AU915/DR0`–`DR6`.
 - `lorawan/US915/DR0`–`DR4` (uplink; DR5/DR6 are LR-FHSS, DR8–DR13 are downlink-only).
 - `lorawan/KR920/DR0`–`DR5` (South Korea, 14 dBm EIRP).
+- `lorawan/IN865/DR0`–`DR5` (DR7 is FSK).
 - `meshcore/firmware_default`.
 
 Every value cites its source in [`src/ridgehop/presets.yaml`](src/ridgehop/presets.yaml). Sensitivity uses Semtech's
