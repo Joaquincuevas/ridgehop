@@ -80,7 +80,7 @@ configs for Claude Desktop, Claude Code, Cursor, VS Code, Cline, Zed, Gemini CLI
 The same answers in a terminal, no AI needed. `ridgehop` alone still starts the MCP server.
 
 ```bash
-uvx ridgehop check -33.4261,-70.6106 -33.3497,-70.5178 --preset meshtastic/ANZ/LONG_FAST --html link.html
+uvx ridgehop check -33.4261,-70.6106 -33.3497,-70.5178 --preset meshtastic/ANZ/LONG_FAST --html link.html [--kml link.kml]
 uvx ridgehop repeater A B [--max-repeaters 3] [--radius KM] [--html repeater.html]
 uvx ridgehop coverage -33.4253,-70.6331 --radius 10 --html cov.html [--png out.png] [--kml out.kml] [--geojson out.geojson]
 uvx ridgehop profile A B

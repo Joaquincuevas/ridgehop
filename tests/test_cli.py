@@ -1,6 +1,7 @@
 import argparse
 import csv
 import json
+import xml.etree.ElementTree as ET
 
 import numpy as np
 import pytest
@@ -124,6 +125,48 @@ def test_coverage_writes_files(flat_terrain, capsys, tmp_path):
     assert json.loads(files["geojson"].read_text())["type"] == "FeatureCollection"
     kml = files["kml"].read_text()
     assert kml.startswith("<?xml") and "<Polygon>" in kml and "#reachable" in kml
+
+
+KML_NS = {"k": "http://www.opengis.net/kml/2.2"}
+
+
+def test_check_kml_line_and_obstruction(flat_terrain, capsys, tmp_path):
+    # 60 km over flat ground with 2 m antennas: the Earth bulge blocks the line near the middle.
+    kml = tmp_path / "link.kml"
+    a, b = (-33.40, -70.60), (-33.95, -70.60)
+    code, out, _ = run(capsys, "check", "-33.40,-70.60", "-33.95,-70.60", "--kml", str(kml), "--json")
+    d = json.loads(out)
+    assert code == cli.EXIT["unreachable"] and d["kml_path"] == str(kml)
+    doc = ET.parse(kml).getroot()
+    lines = doc.findall(".//k:LineString", KML_NS)
+    assert len(lines) == 1
+    assert [
+        tuple(map(float, c.split(",")))[::-1] for c in lines[0].findtext("k:coordinates", namespaces=KML_NS).split()
+    ] == [a, b]
+    placemarks = doc.findall(".//k:Placemark", KML_NS)
+    assert placemarks[0].findtext("k:styleUrl", namespaces=KML_NS) == "#unreachable"
+    points = doc.findall(".//k:Point", KML_NS)
+    assert len(points) == 1
+    m = d["main_obstruction"]
+    desc = placemarks[1].findtext("k:description", namespaces=KML_NS)
+    assert f"{m['distance_km']:.2f} km" in desc and f"{m['above_line_m']:+.0f} m" in desc
+    lon, lat = map(float, points[0].findtext("k:coordinates", namespaces=KML_NS).split(","))
+    # On the A-B path, at the obstruction's distance from A.
+    from_a = terrain._distance_rad(a, (lat, lon)) * terrain.EARTH_RADIUS_M / 1000
+    from_b = terrain._distance_rad((lat, lon), b) * terrain.EARTH_RADIUS_M / 1000
+    assert from_a == pytest.approx(m["distance_km"], abs=1e-3)
+    assert from_a + from_b == pytest.approx(d["distance_km"], abs=1e-3)
+
+
+def test_check_kml_clear_link_has_no_obstruction_point(flat_terrain, capsys, tmp_path):
+    # 100 m masts over 2 km of flat ground: the first Fresnel zone is clear, so there is nothing to mark.
+    kml = tmp_path / "link.kml"
+    args = ("check", "-33.40,-70.60", "-33.41,-70.62", "--height-a", "100", "--height-b", "100")
+    code, out, _ = run(capsys, *args, "--kml", str(kml))
+    assert code == cli.EXIT["reachable"] and f"KML  {kml}" in out
+    doc = ET.parse(kml).getroot()
+    assert len(doc.findall(".//k:LineString", KML_NS)) == 1 and not doc.findall(".//k:Point", KML_NS)
+    assert doc.find(".//k:Placemark/k:styleUrl", KML_NS).text == "#reachable"
 
 
 def test_repeater(flat_terrain, capsys):
