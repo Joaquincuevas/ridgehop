@@ -146,6 +146,7 @@ self-contained interactive HTML map under `~/.cache/ridgehop/maps/` and return `
   and every modem preset (LONG_FAST, LONG_SLOW, MEDIUM_FAST, SHORT_TURBO, …). Frequency is the band centre; TX power
   is `min(region limit, 22 dBm)`, like the firmware does with `tx_power = 0` on SX126x radios.
 - `lorawan/AU915/DR0`–`DR6`.
+- `lorawan/EU868/DR0`–`DR6` (868.3 MHz, 16 dBm max EIRP).
 - `lorawan/US915/DR0`–`DR4` (uplink; DR5/DR6 are LR-FHSS, DR8–DR13 are downlink-only).
 - `lorawan/KR920/DR0`–`DR5` (South Korea, 14 dBm EIRP).
 - `lorawan/IN865/DR0`–`DR5` (DR7 is FSK).

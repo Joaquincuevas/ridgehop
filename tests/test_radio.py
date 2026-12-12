@@ -107,6 +107,40 @@ def test_lorawan_us915_lists_uplink_data_rates_only(bad):
         radio.resolve(bad)
 
 
+def test_lorawan_eu868_dr0_and_dr6():
+    # RP002 EU863-870 data rate table ([TTS-EU868] in presets.yaml): DR0 is SF12/125 kHz, DR6 is SF7/250 kHz.
+    dr0 = radio.resolve("lorawan/EU868/DR0")
+    assert (dr0["spreading_factor"], dr0["bandwidth_khz"]) == (12, 125)
+    dr6 = radio.resolve("lorawan/EU868/DR6")
+    assert (dr6["spreading_factor"], dr6["bandwidth_khz"]) == (7, 250)
+
+
+def test_lorawan_eu868_presets():
+    drs = [radio.resolve(f"lorawan/EU868/DR{i}") for i in range(7)]
+    assert [(r["spreading_factor"], r["bandwidth_khz"]) for r in drs] == [
+        (12, 125),
+        (11, 125),
+        (10, 125),
+        (9, 125),
+        (8, 125),
+        (7, 125),
+        (7, 250),
+    ]
+    # 868.3 MHz: a default channel (DR0-DR5) and the channel TTN uses for DR6.
+    assert all(r["frequency_mhz"] == pytest.approx(868.3) for r in drs)
+    # Default max EIRP is +16 dBm, so the default TX power is 16 - 2 dBi antenna = 14 dBm (below the 22 dBm radio).
+    assert radio.data()["lorawan"]["regions"]["EU868"]["max_eirp_dbm"] == 16
+    assert all(r["tx_power_dbm"] == 14 and r["warnings"] == [] for r in drs)
+    assert any("EIRP exceeds" in w for w in radio.resolve("lorawan/EU868/DR0", tx_power_dbm=20)["warnings"])
+
+
+@pytest.mark.parametrize("bad", ["lorawan/EU868/DR7", "lorawan/EU868/DR8"])
+def test_lorawan_eu868_lists_lora_data_rates_only(bad):
+    # DR7 is FSK and DR8-DR11 are LR-FHSS: not LoRa presets.
+    with pytest.raises(ValueError, match="unknown preset"):
+        radio.resolve(bad)
+
+
 def test_lorawan_kr920_presets():
     # RP002-1.0.4 KR920 table ([TTS-KR920] in presets.yaml): DR0-DR5 are SF12-SF7 at 125 kHz, CR 4/5.
     drs = [radio.resolve(f"lorawan/KR920/DR{i}") for i in range(6)]
@@ -153,12 +187,13 @@ def test_list_presets_without_filter_groups_names_by_family():
     assert set(fams) == {"meshtastic", "lorawan", "meshcore"}
     assert "EU_868" in fams["meshtastic"]["regions"] and "LONG_FAST" in fams["meshtastic"]["modem_presets"]
     assert fams["lorawan"]["regions"]["US915"] == ["DR0", "DR1", "DR2", "DR3", "DR4"]
+    assert fams["lorawan"]["regions"]["EU868"] == [f"DR{i}" for i in range(7)]
     assert fams["meshcore"]["presets"] == ["firmware_default"]
     assert res["count"] == len(radio.preset_names())
     # names only: no radio numbers, and small enough for an agent's context
     assert "frequency_mhz" not in str(res) and len(str(res)) < 3000
     m = fams["meshtastic"]
-    assert len(m["regions"]) * len(m["modem_presets"]) + 24 + 1 == res["count"]
+    assert len(m["regions"]) * len(m["modem_presets"]) + 31 + 1 == res["count"]
 
 
 @pytest.mark.parametrize("empty", [None, "", "   "])
