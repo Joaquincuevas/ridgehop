@@ -114,6 +114,7 @@ Maipo, en el Cajón del Maipo, no llega a ninguno de los otros siete nodos, y pr
 exportan a GeoJSON, KML y PNG, coloreados por veredicto. Hasta 50 nodos por defecto; 50 nodos (1.225 enlaces) tardaron
 ~1 s en un portátil ([corrida](docs/launch/runs/v0.2.0-mesh-benchmark-50.json)). Los agentes usan lo mismo con la tool
 `mesh_check`.
+Al leer desde un equipo sin `--preset`, cada nodo usa la región y el preset de módem del propio equipo (`meshtastic/<REGION>/<PRESET>`); si tiene `use_preset` desactivado, no tiene región o usa una combinación de región y preset de módem para la que ridgehop no tiene preset, ridgehop usa el preset por defecto y muestra un aviso.
 
 ## Tools
 
