@@ -69,7 +69,7 @@ Requiere [uv](https://docs.astral.sh/uv/); no hay que clonar nada. ridgehop est√
 Las mismas respuestas en la terminal, sin IA. `ridgehop` solo sigue levantando el servidor MCP.
 
 ```bash
-uvx ridgehop check -33.4261,-70.6106 -33.3497,-70.5178 --preset meshtastic/ANZ/LONG_FAST --html enlace.html
+uvx ridgehop check -33.4261,-70.6106 -33.3497,-70.5178 --preset meshtastic/ANZ/LONG_FAST --html enlace.html [--kml enlace.kml]
 uvx ridgehop repeater A B [--max-repeaters 3] [--radius KM] [--html repetidor.html]
 uvx ridgehop coverage -33.4253,-70.6331 --radius 10 --html cob.html [--png out.png] [--kml out.kml] [--geojson out.geojson]
 uvx ridgehop profile A B

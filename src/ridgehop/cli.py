@@ -16,7 +16,7 @@ from pathlib import Path
 
 from ridgehop import coverage as cov
 from ridgehop import evaluate as ev
-from ridgehop import link, mesh, radio, repeater, terrain, viewer
+from ridgehop import export, link, mesh, radio, repeater, terrain, viewer
 
 EXIT = {"reachable": 0, "marginal": 1, "unreachable": 2}
 EXIT_ERROR = 3
@@ -77,6 +77,36 @@ def _radio_overrides(args) -> dict:
     }
 
 
+def _check_kml(a, b, r: dict) -> str:
+    """The A→B line styled by verdict and, if the path has one, a point on it at the main obstruction."""
+    line = {
+        "name": "A → B",
+        "verdict": r["verdict"],
+        "margin": f"{r['margin_db']:+.1f} dB",
+        "distance": f"{r['distance_km']:.2f} km",
+    }
+    feats = [
+        {
+            "type": "Feature",
+            "properties": line,
+            "geometry": {"type": "LineString", "coordinates": [[a[1], a[0]], [b[1], b[0]]]},
+        }
+    ]
+    if r["obstructions"]:  # empty when nothing intrudes into 60 % of the first Fresnel zone
+        m = r["main_obstruction"]
+        lat, lon = cov.destination(a[0], a[1], terrain.bearing_deg(a, b), m["distance_km"] * 1000)
+        props = {
+            "name": "main obstruction",
+            "from A": f"{m['distance_km']:.2f} km",
+            "above line": f"{m['above_line_m']:+.0f} m",
+            "terrain": f"{m['terrain_m']:.0f} m",
+            "Fresnel clear": f"{m['fresnel_clearance_ratio']:.0%}",
+        }
+        feats.append({"type": "Feature", "properties": props, "geometry": {"type": "Point", "coordinates": [lon, lat]}})
+    fc = {"type": "FeatureCollection", "features": feats}
+    return export.geojson_to_kml(fc, f"ridgehop check {a[0]:.5f},{a[1]:.5f} → {b[0]:.5f},{b[1]:.5f}")
+
+
 def cmd_check(args) -> int:
     r = link.link_check(
         args.a,
@@ -124,10 +154,17 @@ def cmd_check(args) -> int:
         out += "\n" + _paint(f"warning: {w}", "marginal")
     if args.site_planner_url:
         out += f"\n\nSite Planner: {r['site_planner_url']}"
+    files = []
+    if args.kml:
+        Path(args.kml).write_text(_check_kml(args.a, args.b, r), encoding="utf-8")
+        r["kml_path"] = args.kml
+        files.append(("KML", args.kml))
     if args.html:
         viewer.write_html(viewer.render_check(args.a, args.b, r), args.html)
         r["html_path"] = args.html
-        out += f"\n\n{_kv([('HTML', args.html)])}"
+        files.append(("HTML", args.html))
+    if files:
+        out += f"\n\n{_kv(files)}"
     _emit(args, r, out)
     return EXIT[r["verdict"]]
 
@@ -457,6 +494,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--height-b", type=float, default=2.0, help="antenna height at B above ground (m, default 2)")
     p.add_argument("--clutter", action="store_true", help="experimental: apply ESA WorldCover 10 m clutter loss")
     p.add_argument("--site-planner-url", action="store_true", help="print a Meshtastic Site Planner link for A")
+    p.add_argument("--kml", metavar="FILE", help="write the link and its main obstruction as KML (Google Earth)")
     p.add_argument("--html", metavar="FILE", help="write a self-contained interactive HTML map")
     p.set_defaults(func=cmd_check)
 
