@@ -116,6 +116,7 @@ San José de Maipo, no Cajón del Maipo, não alcança nenhum dos outros sete n�
 +3,0 dB (marginal) no salto mais fraco ([saída completa](docs/launch/runs/v0.2.0-mesh-santiago.json)). Os enlaces são
 exportados em GeoJSON, KML e PNG, coloridos por veredito. Até 50 nós por padrão; 50 nós (1.225 enlaces) levaram ~1 s
 num notebook ([execução](docs/launch/runs/v0.2.0-mesh-benchmark-50.json)). Agentes usam o mesmo pela tool `mesh_check`.
+Ao ler de um dispositivo sem `--preset`, cada nó usa a região e o preset de modem do próprio dispositivo (`meshtastic/<REGION>/<PRESET>`); se ele tiver `use_preset` desligado, nenhuma região definida ou uma combinação de região e preset de modem para a qual o ridgehop não tem preset, o ridgehop usa o preset padrão e mostra um aviso.
 
 ## Tools
 

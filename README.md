@@ -126,6 +126,7 @@ reach the other seven nodes and proposes a 2,329 m site that joins it with a +3.
 ([full output](docs/launch/runs/v0.2.0-mesh-santiago.json)). Links export as GeoJSON, KML and PNG, coloured by
 verdict. Up to 50 nodes by default; 50 nodes (1,225 links) took about 1 s on a laptop
 ([run](docs/launch/runs/v0.2.0-mesh-benchmark-50.json)). Agents get the same through the `mesh_check` tool.
+Read from a device without `--preset`, every node gets the device's own region and modem preset (`meshtastic/<REGION>/<PRESET>`); with `use_preset` off, no region set or a region and modem preset combination ridgehop has no preset for, ridgehop uses the default preset and prints a warning.
 
 ## Tools
 

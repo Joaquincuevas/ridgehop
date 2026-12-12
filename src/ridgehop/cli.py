@@ -340,10 +340,11 @@ def cmd_presets(args) -> int:
 
 
 def cmd_mesh(args) -> int:
+    warnings: list[str] = []
     if args.file:
         nodes = mesh.load(args.file)
     elif args.port or args.host:
-        nodes = mesh.from_meshtastic(port=args.port, host=args.host)
+        nodes, warnings = mesh.from_meshtastic(port=args.port, host=args.host, preset=args.preset)
     else:
         raise ValueError("give a nodes file (JSON or CSV), --port or --host")
     res = mesh.mesh_check(
@@ -355,6 +356,7 @@ def cmd_mesh(args) -> int:
         plan_new=args.max_new if args.plan else 0,
         explain=args.explain,
     )
+    res["warnings"] = warnings
     if args.geojson:
         Path(args.geojson).write_text(json.dumps(mesh.to_geojson(res)))
     if args.kml:
@@ -369,7 +371,8 @@ def cmd_mesh(args) -> int:
         + ["" if lk["margin_db"] is None else f"{lk['margin_db']:+.1f}", lk["verdict"]]
         for lk in sorted(res["links"], key=lambda lk: -(lk["margin_db"] if lk["margin_db"] is not None else -1e9))
     ]
-    out = res["summary"] + "\n\n" + _table(rows, ["link", "km", "margin dB", "verdict"], [lk[3] for lk in rows])
+    out = res["summary"] + "".join("\n" + _paint(f"warning: {w}", "marginal") for w in warnings)
+    out += "\n\n" + _table(rows, ["link", "km", "margin dB", "verdict"], [lk[3] for lk in rows])
     groups = [f"  {k + 1}. {', '.join(g)}" for k, g in enumerate(res["components"])]
     out += "\n\n" + _paint("groups", "bold") + "\n" + "\n".join(groups)
     if res["bridges"]:

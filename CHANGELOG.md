@@ -26,6 +26,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - LoRaWAN IN865 presets, DR0–DR5 (#112, @ktwu1997).
 - `mesh_check` returns a `site_planner_url` for every node (its preset and height, range out to its farthest
   neighbour), and `ridgehop mesh --site-planner-url` prints one link per node (#82, @ktwu1997).
+- `ridgehop mesh --port/--host` without `--preset` uses the device's own LoRa region and modem preset (`Config.LoRaConfig` in Meshtastic's `config.proto`), falling back to the default preset with a warning when `use_preset` is off, the region is unset or ridgehop has no preset for the combination (#84, @ktwu1997).
 
 **Maps, server and install**
 

@@ -72,11 +72,61 @@ def load(path: str | Path) -> list[dict]:
     return normalize(rows)
 
 
-def from_meshtastic(port: str | None = None, host: str | None = None) -> list[dict]:
-    """Nodes with a known position from a Meshtastic device's node database (USB serial or TCP).
+# Enum values that the `meshtastic` library in uv.lock (2.7.11) can't name yet, from meshtastic/protobufs commit
+# 47e37688fbef9fe8470504e603b1761db78e0d5a, meshtastic/config.proto, Config.LoRaConfig enums RegionCode and ModemPreset.
+# Only used for numbers the installed library can't name: its own names win.
+_REGION_CODES = {34: "ITU1_70CM", 35: "ITU2_70CM", 36: "ITU3_70CM", 37: "ITU2_125CM"}
+_MODEM_PRESETS = {14: "TINY_FAST", 15: "TINY_SLOW", 16: "MEDIUM_TURBO"}
+
+
+def _enum_name(enum, number: int, newer: dict[int, str]) -> str | None:
+    """The value name from the installed library's enum, else from `newer`, else None."""
+    try:
+        return enum.Name(number)
+    except ValueError:
+        return newer.get(number)
+
+
+def device_preset(lora) -> tuple[str | None, str | None]:
+    """The ridgehop preset of a Meshtastic `LoRaConfig`, as (preset, None), or (None, why it can't be used).
+
+    Field and enum names are those of meshtastic/protobufs `meshtastic/config.proto`, message `Config.LoRaConfig`:
+    `use_preset`, `region` (enum `RegionCode`) and `modem_preset` (enum `ModemPreset`). presets.yaml uses the same
+    value names as its region and modem preset keys, so the name is `meshtastic/<RegionCode name>/<ModemPreset name>`.
+    Names come from the installed library's enums; numbers it can't name fall back to `_REGION_CODES` and
+    `_MODEM_PRESETS`.
+    """
+    if lora is None:
+        return None, "the device didn't report its LoRa config"
+    if not lora.use_preset:
+        return None, "the device's LoRa config has use_preset off (custom bandwidth / spreading factor)"
+    region = _enum_name(lora.RegionCode, lora.region, _REGION_CODES)
+    modem = _enum_name(lora.ModemPreset, lora.modem_preset, _MODEM_PRESETS)
+    if region is None or modem is None:
+        unknown = [f"region {lora.region}"] if region is None else []
+        unknown += [f"modem preset {lora.modem_preset}"] if modem is None else []
+        return None, (
+            f"the device's LoRa {' and '.join(unknown)} {'are' if len(unknown) > 1 else 'is'} unknown to the installed "
+            "meshtastic library, which may be older than the device's firmware"
+        )
+    if region == "UNSET":
+        return None, "the device's LoRa region is UNSET"
+    name = f"meshtastic/{region}/{modem}"
+    if name not in radio.preset_names():
+        return None, f"the device's LoRa config ({region}, {modem}) has no ridgehop preset"
+    return name, None
+
+
+def from_meshtastic(
+    port: str | None = None, host: str | None = None, preset: str | None = None
+) -> tuple[list[dict], list[str]]:
+    """Nodes with a known position from a Meshtastic device's node database (USB serial or TCP), and warnings.
 
     Uses the documented `interface.nodes` table of the official `meshtastic` library (pip install ridgehop[meshtastic]).
-    Antenna heights aren't in the node database, so every node gets the default 2 m.
+    Antenna heights aren't in the node database, so every node gets the default 2 m. Without `preset`, every node gets
+    the device's own preset from `interface.localNode.localConfig.lora` (see `device_preset`); when that can't be
+    used, nodes keep no preset (so the default applies) and a warning says why. An explicit `preset` always wins: the
+    device's config isn't read and nodes keep no preset, so the caller's preset applies.
     """
     try:
         if host:
@@ -89,19 +139,27 @@ def from_meshtastic(port: str | None = None, host: str | None = None) -> list[di
             iface = Interface(devPath=port)
     except ImportError as e:
         raise ValueError("reading from a device needs the extra: pip install 'ridgehop[meshtastic]'") from e
+    warnings: list[str] = []
     try:
+        node_preset = None
+        if preset is None:
+            local = getattr(iface, "localNode", None)
+            node_preset, why = device_preset(getattr(getattr(local, "localConfig", None), "lora", None))
+            if why:
+                warnings.append(f"{why}; using the default preset {radio.DEFAULT_PRESET} (set one with --preset)")
         rows = []
         for node_id, n in (iface.nodes or {}).items():
             pos = n.get("position") or {}
             if pos.get("latitude") is None or pos.get("longitude") is None:
                 continue
             user = n.get("user") or {}
-            rows.append({"name": user.get("longName") or node_id, "lat": pos["latitude"], "lon": pos["longitude"]})
+            name = user.get("longName") or node_id
+            rows.append({"name": name, "lat": pos["latitude"], "lon": pos["longitude"], "preset": node_preset})
     finally:
         iface.close()
     if not rows:
         raise ValueError("the device knows no node with a position")
-    return normalize(rows)
+    return normalize(rows), warnings
 
 
 _PROFILE_CACHE: OrderedDict[tuple[tuple[float, float], tuple[float, float]], dict] = OrderedDict()
