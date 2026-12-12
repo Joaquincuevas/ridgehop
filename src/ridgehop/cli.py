@@ -406,6 +406,9 @@ def cmd_mesh(args) -> int:
         if args.explain:
             for p in res["plan"]:
                 out += f"\n  #{p['rank']}: {p['reason']}"
+    if args.site_planner_url:
+        out += "\n\n" + _paint("Site Planner", "bold")
+        out += "".join(f"\n  {nd['name']}: {nd['site_planner_url']}" for nd in res["nodes"])
     if args.html:
         out += f"\n\n{_kv([('HTML', args.html)])}"
     _emit(args, res, out)
@@ -558,6 +561,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--kml", metavar="FILE", help="links and nodes as KML")
     p.add_argument("--png", metavar="FILE", help="links coloured by verdict as a PNG")
     p.add_argument("--html", metavar="FILE", help="write a self-contained interactive HTML map")
+    p.add_argument("--site-planner-url", action="store_true", help="print a Meshtastic Site Planner link per node")
     p.set_defaults(func=cmd_mesh)
 
     tp = sub.add_parser("tiles", help="pre-fetch and manage cached Copernicus GLO-30 terrain tiles")

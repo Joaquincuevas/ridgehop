@@ -24,6 +24,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - LoRaWAN US915 presets, uplink DR0–DR4 (#86, @mir-ashiq).
 - LoRaWAN KR920 presets, DR0–DR5 (#113, @ktwu1997).
 - LoRaWAN IN865 presets, DR0–DR5 (#112, @ktwu1997).
+- `mesh_check` returns a `site_planner_url` for every node (its preset and height, range out to its farthest
+  neighbour), and `ridgehop mesh --site-planner-url` prints one link per node (#82, @ktwu1997).
 
 **Maps, server and install**
 

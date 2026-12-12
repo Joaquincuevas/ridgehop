@@ -22,6 +22,7 @@ PLAN_CANDIDATES = 24
 PLAN_PROBES = 6
 PNG_SIZE = 768
 NODE_FIELDS = ("name", "lat", "lon", "height_m", "preset")
+SITE_PLANNER_RX_HEIGHT_M = 2.0  # receiver height for the per-node Site Planner links (the default node height)
 # Same colours as the KML styles, RGBA.
 PNG_COLORS = {"reachable": (24, 152, 80, 255), "marginal": (254, 196, 79, 255), "unreachable": (215, 44, 44, 90)}
 
@@ -389,6 +390,7 @@ def mesh_check(
     radios = {p: radio.resolve(p) for p in {n["preset"] or preset for n in nodes}}
     n = len(nodes)
     margin = np.full((n, n), np.nan)
+    dist_m = np.zeros((n, n))
     links = []
     all_pairs = [(i, j) for i in range(n) for j in range(i + 1, n)]
     for start in range(0, len(all_pairs), PROFILE_BATCH):
@@ -406,9 +408,12 @@ def mesh_check(
             pair = {"a": a["name"], "b": b["name"]}
             pa_name, pb_name = radios[pa]["preset"], radios[pb]["preset"]
             if pa_name != pb_name:
+                d = terrain._distance_rad((a["lat"], a["lon"]), (b["lat"], b["lon"])) * terrain.EARTH_RADIUS_M
+                dist_m[i, j] = dist_m[j, i] = d
                 links.append({**pair, "verdict": "incompatible", "margin_db": None, "distance_km": None})
                 continue
             prof = _profile((a["lat"], a["lon"]), (b["lat"], b["lon"]))
+            dist_m[i, j] = dist_m[j, i] = prof["distance_m"]
             # Same preset and gains on both ends and ITM is reciprocal, so one evaluation serves both directions.
             e = link.evaluate(prof, radios[pa], a["height_m"], b["height_m"])
             margin[i, j] = margin[j, i] = e["margin_db"]
@@ -421,6 +426,15 @@ def mesh_check(
                     "line_of_sight": e["line_of_sight"],
                 }
             )
+    for i, nd in enumerate(nodes):
+        # Open the planner on this node, with a range out to its farthest other node (whatever its preset).
+        nd["site_planner_url"] = export.site_planner_url(
+            (nd["lat"], nd["lon"]),
+            radios[nd["preset"] or preset],
+            nd["height_m"],
+            SITE_PLANNER_RX_HEIGHT_M,
+            float(dist_m[i].max()) / 1000,
+        )
     edges = [(i, j) for i in range(n) for j in range(i + 1, n) if margin[i, j] >= 0]
     comps = _components(n, edges)
     strong = _components(n, [(i, j) for i, j in edges if margin[i, j] >= link.MARGIN_OK_DB])
