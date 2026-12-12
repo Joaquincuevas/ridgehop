@@ -31,6 +31,12 @@
 #   [TTN-FP-US]    TheThingsNetwork/lorawan-frequency-plans, US_902_928_FSB_2 ("used by TTN"; country-codes
 #                  include us, ca, mx, ...): eight 125 kHz uplinks 903.9-905.3 MHz plus the 500 kHz channel at
 #                  904.6 MHz (same centre).
+#   [TTS-IN865]    TheThingsNetwork/lorawan-stack v3.37.0, pkg/band/in_865_867_rp2_v1_0_4.go (channels in
+#                  pkg/band/in_865_867.go), the LoRa Alliance Regional Parameters RP002-1.0.4 IN865 table: DR0..DR5
+#                  (SF12..SF7, 125 kHz, CR 4/5); there is no DR6 and DR7 is FSK 50 kbps, so neither is listed.
+#                  DefaultMaxEIRP 30 dBm.
+#   [TTN-FP-IN]    TheThingsNetwork/lorawan-frequency-plans, IN_865_867 ("Default frequency plan for India";
+#                  country-codes [in]): eight uplinks 865.0625-866.785 MHz.
 #   [MC-FW]        meshcore-dev/MeshCore, examples/companion_radio/MyMesh.h: LORA_FREQ 915.0, LORA_BW 250,
 #                  LORA_SF 10, LORA_CR 5, LORA_TX_POWER 20.
 
@@ -128,6 +134,16 @@ lorawan:
         DR2: {sf: 8,  bw_khz: 125}
         DR3: {sf: 7,  bw_khz: 125}
         DR4: {sf: 8,  bw_khz: 500}
+    IN865:
+      frequency_mhz: 865.9     # [TTN-FP-IN] ~centre of the IN_865_867 uplinks (865.0625-866.785 MHz)
+      max_eirp_dbm: 30         # [TTS-IN865] DefaultMaxEIRP 30 dBm
+      data_rates:              # [TTS-IN865] LoRa only: no DR6, DR7 is FSK
+        DR0: {sf: 12, bw_khz: 125}
+        DR1: {sf: 11, bw_khz: 125}
+        DR2: {sf: 10, bw_khz: 125}
+        DR3: {sf: 9,  bw_khz: 125}
+        DR4: {sf: 8,  bw_khz: 125}
+        DR5: {sf: 7,  bw_khz: 125}
   # Other regions: issue #22.
 
 meshcore:
