@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use ridgehop, please cite it using the metadata from this file."
+type: software
+title: ridgehop
+abstract: >-
+  Will your LoRa link reach? If not, where to hop. ridgehop is an MCP server that
+  gives Claude (or any MCP client) Copernicus GLO-30 terrain (30 m) and the
+  Longley-Rice / ITM propagation model, with presets for every Meshtastic region
+  and modem preset. It runs locally: no backend, no API keys.
+authors:
+  - given-names: Joaquín
+    family-names: Cuevas
+repository-code: "https://github.com/Joaquincuevas/ridgehop"
+url: "https://joaquincuevas.github.io/ridgehop/"
+license: MIT
+version: 0.2.0
+date-released: "2026-12-07"
+keywords:
+  - lora
+  - meshtastic
+  - rf
+  - itm
+  - terrain
+  - radio
+  - mcp

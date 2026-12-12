@@ -69,6 +69,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 - Reproducible 1280×640 repository social preview image (`docs/assets/social-preview.png` via `scripts/build_repo_social.py`) and "Add your region" issue form (`.github/ISSUE_TEMPLATE/add_region.yml`) pointing to `docs/atlas/cases.yaml`.
 - The bug report form asks for the `ridgehop --version` output (#145, @sharvilshimpi27-gif).
+- `CITATION.cff` (CFF 1.2.0), so GitHub shows "Cite this repository" (#40, @ktwu1997).
 - CONTRIBUTING: zero to first PR in 15 minutes, with a step budget and `scripts/first_pr_walkthrough.sh`, which
   times the commands from a clean clone (16 s measured, [run log](docs/launch/runs/2026-12-11-first-pr-walkthrough.txt)).
 - PR templates for presets, atlas cases, field reports and translations, listed in CONTRIBUTING with the label each
