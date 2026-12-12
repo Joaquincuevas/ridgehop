@@ -19,6 +19,16 @@ jobs:
       - name: Validate field reports
         run: uv run python scripts/validate_reports.py
 
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      # The meshtastic extra is only needed so pyright can resolve its optional import in mesh.py.
+      - run: uv sync --locked --extra meshtastic
+      # Settings in [tool.pyright] in pyproject.toml; bump the pinned version on purpose, not by accident.
+      - run: uvx pyright@1.1.414
+
   test:
     runs-on: ubuntu-latest
     strategy:

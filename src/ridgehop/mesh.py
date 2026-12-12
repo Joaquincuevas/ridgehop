@@ -32,6 +32,8 @@ def _node(raw: dict, i: int) -> dict:
         row = {str(k).strip().lower(): v for k, v in raw.items()}
         lat = row.get("lat", row.get("latitude"))
         lon = row.get("lon", row.get("longitude", row.get("lng")))
+        if lat is None or lon is None:
+            raise TypeError("lat and lon are required")
         lat, lon = float(lat), float(lon)
     except (AttributeError, KeyError, TypeError, ValueError) as e:
         raise ValueError(f"node {i + 1}: needs numeric lat and lon") from e

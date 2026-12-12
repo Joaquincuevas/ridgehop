@@ -22,7 +22,7 @@ MAX_PROFILE_POINTS = 240
 
 @functools.lru_cache(maxsize=4)
 def _asset(name: str) -> str:
-    return resources.files("ridgehop").joinpath("assets", name).read_text(encoding="utf-8")
+    return (resources.files("ridgehop") / "assets" / name).read_text(encoding="utf-8")
 
 
 def tile_config(tiles: str | None = None) -> dict[str, str]:
@@ -163,7 +163,7 @@ def render_check(a, b, result: dict, prof: dict | None = None, *, tiles: str | N
             "Fresnel": f"{obs['fresnel_clearance_ratio']:.0%}",
         }
         markers.append(_mk(obs_pos, "!", "obstruction", "Main obstruction", rows))
-    los = "yes" if result["line_of_sight"] else f"blocked by {obs['above_line_m']:.0f} m"
+    los = "yes" if result["line_of_sight"] else f"blocked by {result['main_obstruction']['above_line_m']:.0f} m"
     lrows = {
         "Verdict": result["verdict"],
         "Margin": f"{result['margin_db']:+.1f} dB",

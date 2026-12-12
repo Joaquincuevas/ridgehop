@@ -48,6 +48,14 @@ cache-keys = [
     { file = "src/ridgehop/assets/*" },
 ]
 
+[tool.pyright]
+# CI runs `uvx pyright@<version>` against the project's .venv, synced with the meshtastic extra for its optional import.
+include = ["src"]
+pythonVersion = "3.10"
+typeCheckingMode = "basic"
+venvPath = "."
+venv = ".venv"
+
 [tool.ruff]
 line-length = 120
 target-version = "py310"

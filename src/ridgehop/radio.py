@@ -54,7 +54,9 @@ def list_presets(filter: str | None = None) -> dict:
         }
     names = [n for n in preset_names() if query in n.lower()]
     if not names:
-        raise ValueError(f"no preset name contains '{filter.strip()}'; call without a filter to list the families")
+        raise ValueError(
+            f"no preset name contains '{(filter or '').strip()}'; call without a filter to list the families"
+        )
     presets = []
     for name in names[:MAX_LISTED_PRESETS]:
         r = resolve(name)

@@ -12,6 +12,7 @@ import urllib.request
 from pathlib import Path
 
 import rasterio
+import rasterio.windows
 
 from ridgehop import terrain
 
@@ -106,7 +107,8 @@ def land_cover(lat: float, lon: float) -> int:
     row, col = ds.index(q_lon, lat)
     row = min(max(row, 0), ds.height - 1)
     col = min(max(col, 0), ds.width - 1)
-    val = ds.read(1, window=rasterio.windows.Window(col, row, 1, 1))
+    # rasterio's Window is an attrs class with unannotated attr.ib() fields, so pyright sees no __init__ parameters.
+    val = ds.read(1, window=rasterio.windows.Window(col, row, 1, 1))  # pyright: ignore[reportCallIssue]
     return int(val[0, 0])
 
 

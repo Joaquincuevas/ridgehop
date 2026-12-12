@@ -164,7 +164,9 @@ def run(path: str | Path, profile=terrain.profile) -> dict:
         raise ValueError("invalid field reports:\n" + "\n".join(errs))
     if not reps:
         raise ValueError(f"no field reports in {path}")
-    return _round(summarize([predict(rep, profile) for rep in reps], independent(reps)))
+    out = _round(summarize([predict(rep, profile) for rep in reps], independent(reps)))
+    assert isinstance(out, dict)  # _round keeps a dict a dict
+    return out
 
 
 def pct(x: dict) -> str:
