@@ -1,12 +1,16 @@
 """Stable Python library API for ridgehop."""
 
+import numpy as np
+
+from ridgehop import radio as _radio
 from ridgehop.coverage import coverage as _coverage
+from ridgehop.link import evaluate as _evaluate
 from ridgehop.link import link_check as _link_check
 from ridgehop.mesh import MAX_BRIDGES, MAX_NODES
 from ridgehop.mesh import mesh_check as _mesh_check
 from ridgehop.repeater import suggest_repeater as _suggest_repeater
 
-__all__ = ["check_link", "check_mesh", "coverage_map", "suggest_repeater"]
+__all__ = ["check_link", "check_mesh", "check_profile", "coverage_map", "suggest_repeater"]
 
 
 # fmt: off
@@ -41,6 +45,66 @@ def check_link(
                        antenna_gain_a_dbi=antenna_gain_a_dbi, antenna_gain_b_dbi=antenna_gain_b_dbi,
                        cable_loss_db=cable_loss_db, sensitivity_dbm=sensitivity_dbm,
                        height_a_m=height_a_m, height_b_m=height_b_m, samples=samples, clutter=clutter)
+
+
+def check_profile(
+    elevation_m: list[float], step_m: float, preset: str | None = None, *,
+    height_a_m: float = 2.0, height_b_m: float = 2.0, freq_mhz: float | None = None,
+    tx_power_dbm: float | None = None, antenna_gain_a_dbi: float | None = None,
+    antenna_gain_b_dbi: float | None = None, cable_loss_db: float | None = None,
+    sensitivity_dbm: float | None = None,
+) -> dict:
+    """Evaluate a LoRa link from an elevation profile you already have, with no terrain download.
+
+    Args:
+        elevation_m: Terrain elevation samples in metres, evenly spaced from A to B.
+        step_m: Distance between consecutive samples in metres.
+        preset: Radio preset name (e.g. ``"meshtastic/ANZ/LONG_FAST"``).
+        height_a_m: Antenna height at A in metres.
+        height_b_m: Antenna height at B in metres.
+        freq_mhz: Carrier frequency override in MHz.
+        tx_power_dbm: Transmit power override in dBm.
+        antenna_gain_a_dbi: Antenna gain at A in dBi.
+        antenna_gain_b_dbi: Antenna gain at B in dBi.
+        cable_loss_db: Cable/connector loss in dB (0 to 20).
+        sensitivity_dbm: Receiver sensitivity override in dBm (-150 to -100).
+
+    Returns:
+        Dict with ``verdict``, ``margin_db``, ``itm_loss_db``, ``distance_km``,
+        ``line_of_sight``, ``main_obstruction`` and ``radio``, using the same key
+        names as ``check_link()``.
+    """
+    try:
+        z = np.asarray(elevation_m, dtype=float)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("elevation_m must be a list of numbers") from exc
+    if z.ndim != 1 or len(z) < 3:
+        raise ValueError("elevation_m must contain at least 3 samples")
+    if not np.all(np.isfinite(z)):
+        raise ValueError("elevation_m values must all be finite")
+    if not np.isfinite(step_m) or step_m <= 0:
+        raise ValueError("step_m must be a positive number of metres")
+    for name, height in (("height_a_m", height_a_m), ("height_b_m", height_b_m)):
+        if not 0 <= height <= 3000:
+            raise ValueError(f"{name} must be between 0 and 3000 m above ground")
+    if cable_loss_db is not None and not 0 <= cable_loss_db <= 20:
+        raise ValueError("cable_loss_db must be between 0 and 20 dB")
+    if sensitivity_dbm is not None and not -150 <= sensitivity_dbm <= -100:
+        raise ValueError("sensitivity_dbm must be between -150 and -100 dBm")
+    r = _radio.resolve(preset, freq_mhz=freq_mhz, tx_power_dbm=tx_power_dbm,
+                       antenna_gain_a_dbi=antenna_gain_a_dbi, antenna_gain_b_dbi=antenna_gain_b_dbi,
+                       sensitivity_dbm_override=sensitivity_dbm, cable_loss_db=cable_loss_db)
+    e = _evaluate({"elevation_m": z, "step_m": step_m}, r, height_a_m, height_b_m)
+    return {
+        "verdict": e["verdict"],
+        "margin_db": e["margin_db"],
+        "itm_loss_db": e["loss"]["loss_db"],
+        "distance_km": (len(z) - 1) * step_m / 1000,
+        "line_of_sight": e["line_of_sight"],
+        "main_obstruction": e["main_obstruction"],
+        "radio": {k: v for k, v in r.items() if k != "warnings"},
+        "warnings": r["warnings"],
+    }
 
 
 def suggest_repeater(
