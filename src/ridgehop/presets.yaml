@@ -52,6 +52,8 @@
 #                  DefaultMaxEIRP 30 dBm.
 #   [TTN-FP-IN]    TheThingsNetwork/lorawan-frequency-plans, IN_865_867 ("Default frequency plan for India";
 #                  country-codes [in]): eight uplinks 865.0625-866.785 MHz.
+#   [TTS-EU433]    TheThingsNetwork/lorawan-stack v3.37.0, pkg/band/eu_433_rp2_v1_0_4.go (RP002-1.0.4 EU433 table)
+#   [TTN-FP-EU433] TheThingsNetwork/lorawan-frequency-plans, EU_433 ("Europe 433 MHz (ITU region 1)")
 #   [MC-FW]        meshcore-dev/MeshCore, examples/companion_radio/MyMesh.h: LORA_FREQ 915.0, LORA_BW 250,
 #                  LORA_SF 10, LORA_CR 5, LORA_TX_POWER 20.
 
@@ -180,6 +182,17 @@ lorawan:
         DR3: {sf: 9,  bw_khz: 125}
         DR4: {sf: 8,  bw_khz: 125}
         DR5: {sf: 7,  bw_khz: 125}
+    EU433:
+      frequency_mhz: 433.875   # [TTN-FP-EU433] centre of the eight uplinks (433.175-434.575 MHz); 434.075 MHz is the DR6 channel
+      max_eirp_dbm: 12.15      # [TTS-EU433] DefaultMaxEIRP 12.15 dBm (10 dBm ERP + 2.15 dB)
+      data_rates:              # [TTS-EU433] LoRa only: DR7 is FSK
+        DR0: {sf: 12, bw_khz: 125}
+        DR1: {sf: 11, bw_khz: 125}
+        DR2: {sf: 10, bw_khz: 125}
+        DR3: {sf: 9,  bw_khz: 125}
+        DR4: {sf: 8,  bw_khz: 125}
+        DR5: {sf: 7,  bw_khz: 125}
+        DR6: {sf: 7,  bw_khz: 250}
   # Other regions: issue #22.
 
 meshcore:

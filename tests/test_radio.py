@@ -175,6 +175,28 @@ def test_lorawan_in865_presets():
         radio.resolve("lorawan/IN865/DR7")
 
 
+def test_lorawan_eu433_presets():
+    # RP002-1.0.4 EU433 table ([TTS-EU433] in presets.yaml): DR0-DR6 are LoRa, DR7 is FSK.
+    drs = [radio.resolve(f"lorawan/EU433/DR{i}") for i in range(7)]
+    assert [(r["spreading_factor"], r["bandwidth_khz"]) for r in drs] == [
+        (12, 125),
+        (11, 125),
+        (10, 125),
+        (9, 125),
+        (8, 125),
+        (7, 125),
+        (7, 250),
+    ]
+    # Centre of the EU_433 uplinks (433.175-434.575 MHz).
+    assert all(r["frequency_mhz"] == pytest.approx(433.875) for r in drs)
+    # 12.15 dBm EIRP limit: 10.15 dBm conducted plus the 2 dBi stock antenna.
+    assert radio.data()["lorawan"]["regions"]["EU433"]["max_eirp_dbm"] == pytest.approx(12.15)
+    assert all(r["tx_power_dbm"] == pytest.approx(10.15) and r["warnings"] == [] for r in drs)
+    assert any("EIRP exceeds" in w for w in radio.resolve("lorawan/EU433/DR0", tx_power_dbm=12)["warnings"])
+    with pytest.raises(ValueError, match="unknown preset"):
+        radio.resolve("lorawan/EU433/DR7")
+
+
 def test_every_listed_preset_resolves():
     for name in radio.preset_names():
         r = radio.resolve(name)
