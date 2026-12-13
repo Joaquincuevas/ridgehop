@@ -119,6 +119,7 @@ def render_html(data: dict) -> str:
     encoded = json.dumps(data, separators=(",", ":")).replace("</", "<\\/")
     return (
         _asset("viewer.html")
+        .replace("__VIEWER_JS__", _asset("viewer.js"))
         .replace("__TITLE__", html.escape(data.get("title", "ridgehop map")))
         .replace("__LEAFLET_CSS__", _asset("leaflet.min.css"))
         .replace("__LEAFLET_JS__", _asset("leaflet.min.js"))

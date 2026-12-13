@@ -79,6 +79,14 @@ def test_render_coverage_custom_bands(flat_terrain, tmp_path, monkeypatch):
     assert "-10_to_0_db" in data["markers"][0]["popup"]
 
 
+def test_render_html_inlines_viewer_script():
+    script = viewer._asset("viewer.js")
+    doc = viewer.render_html({})
+    assert "__VIEWER_JS__" not in doc
+    assert 'L.map("map",' in script
+    assert f"<script>{script}</script>" in doc
+
+
 def test_render_html_escapes_script_tag():
     doc = viewer.render_html(
         {"title": "x", "summary": "</script><b>x</b>", "verdict": "reachable", "tiles": {}, "attribution": {}}
