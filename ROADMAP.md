@@ -6,6 +6,22 @@ radios and regions, and results people can see and trust.
 
 Want to help with something here? Comment on the issue. Items marked 🟢 are good first issues.
 
+## Where this is going
+
+ridgehop started as a check for one link. The goal is to become **the planner people open before they build a LoRa or
+Meshtastic network**: from "will these two points talk?" to "where do my nodes go, what breaks if one fails, and how do
+I know the model is right here?". Four pillars get there, and the [first one](#1-a-web-map-nothing-to-install) is
+under way:
+
+1. **A web map, nothing to install:** click two points, see the verdict and the terrain profile, share the link.
+2. **Plan a whole network:** many nodes, where repeaters go, and what happens when one goes down.
+3. **Calibrate with real measurements:** compare predictions with links people measured, and tune the model.
+4. **More radios, formats and agents:** MeshCore, Reticulum and LoRaWAN gateways, Google Earth, and planning from an AI
+   chat.
+
+Every pillar builds on what ridgehop already does, listed under each one below, and splits into small issues for new
+contributors.
+
 ## Done: v0.1, first public release (2026-12-05)
 
 - [x] `link_check`, `suggest_repeater` (one repeater or a chain, #18), `coverage`, `elevation_profile`
@@ -39,6 +55,9 @@ Want to help with something here? Comment on the issue. Items marked 🟢 are go
 - [x] Python library API (`check_link`, `suggest_repeater`, `coverage_map`, `check_mesh`), API reference and three
   Colab notebooks
 - [x] Registry manifests aligned (`server.json`, `smithery.yaml`, `glama.json`)
+- [x] Country aliases like `meshtastic/CL/…` (#34), LoRaWAN EU868 and AS923 (#49, #51), warning when an obstruction
+  sits next to an antenna (#28), KML for `check` (#81), Site Planner links per mesh node (#82), custom coverage bands
+  (#44), terrain profile chart (#63), windowed terrain reads (#62, #76), type checking in CI (#45)
 
 **Field data and accuracy**
 - [x] Field report format, validator and issue form (#39, [guide](docs/field-reports.md)); first 16 reports (Funchal
@@ -63,27 +82,60 @@ Want to help with something here? Comment on the issue. Items marked 🟢 are go
 
 ## Next: v0.4, more radios and regions, and docs for newcomers
 
-- 🟢 Country aliases like `meshtastic/CL/…` (#34)
-- 🟢 More radios: MeshCore regional presets (#21), LoRaWAN EU868 and AS923 (#49, #51)
-- 🟢 Warning when an obstruction sits next to an antenna (#28); KML for `check` (#81), Site Planner links per mesh
-  node (#82)
-- 🟢 Docs for newcomers: tool reference (#35), glossary (#36)
+- 🟢 More radios: MeshCore regional presets (#21), LoRaWAN CN470, RU864 and EU433 (#169, #179, #180)
+- 🟢 Docs for newcomers: tool reference (#35), glossary (#36), troubleshooting (#173)
 - 🟢 Translations: German README (#38), Spanish README up to date (#56), Spanish CONTRIBUTING (#59)
 - 🟢 Range-test guide (#58)
-- Custom coverage bands with a legend (#44), terrain profile chart (#63)
-- Smaller memory use: windowed terrain reads (#62, #76); type checking in CI (#45)
 - Glama and Smithery listings claimed and checked
 
-## Later: planning real meshes
+## The big goal: an end-to-end network planner
 
-- **Calibration with field data** (#25): tuned thresholds once there are at least 30 independent sites.
-- **Plan from a real mesh** (#47, #84): neighbor SNR from Meshtastic nodes compared with predictions, the device's own
-  preset and antenna height.
-- **Mesh coverage**: combined coverage of several nodes, with a finer area estimate than the planner's probe grid.
+### 1. A web map, nothing to install
+
+**Now.** Tracked in #226. A static page on the project site: click A and B, pick a radio, and get the verdict, the
+margin and the terrain profile. The same Python model runs in the browser (Pyodide), so the answer matches
+`ridgehop check`, and every result is a link you can share.
+
+- Already in ridgehop: a self-contained HTML map with the profile chart for every result (`--html`, #48), example maps
+  on the site, Site Planner links, and a pure-Python ITM model.
+- 🟢 The model without rasterio (#227) and `check_profile()` for a profile you already have (#228)
+- Where the browser gets terrain (#229) and a Pyodide proof of concept (#230)
+- 🟢 The page: reusable viewer script (#231), presets file (#232), place A and B on the map (#233), shareable URL (#234)
+- 🟢 Links into it: `ridgehop check --web-url` (#235) and "Open in the web map" on every Link Atlas case (#236)
+- Verdict and terrain profile computed in the page (#237)
+
+### 2. Plan a whole network
+
+- Already in ridgehop: `ridgehop mesh` from a file or a Meshtastic device, one repeater per gap, next-node planning
+  (`--plan --max-new N`), repeater chains (#18) and single-site coverage.
+- Combined coverage of several nodes, and where a new node adds the most (#65)
+- Plan from a real mesh: node positions from Meshtastic MQTT or `meshtastic-mcp` (#47)
+- What breaks if a node goes down: nodes and links whose loss splits the mesh, and the backup link that fixes it
+- Cover an area: given a polygon and a number of repeaters, where to put them
+
+### 3. Calibrate with real measurements
+
+- Already in ridgehop: a field report format with a validator and an issue form (#39), 16 reports, `ridgehop evaluate`
+  with a nightly [accuracy report](docs/accuracy-report.md), and the GLO-30 vs SRTM comparison (#24).
+- 🟢 Field reports from more countries (#126–#134) and the Madeira campaign (#118); a range-test guide (#58)
+- Tuned verdict thresholds once there are at least 30 independent sites (#25)
+- Neighbor SNR from a live Meshtastic mesh compared with predictions (#47)
+
+### 4. More radios, formats and agents
+
+- Already in ridgehop: every Meshtastic region and modem preset, LoRaWAN US915, EU868, AS923, AU915, IN865 and KR920,
+  the MeshCore firmware default, KML and GeoJSON for every result, and an MCP server (stdio and HTTP) with
+  `link_check`, `suggest_repeater`, `coverage`, `mesh_check` and `list_presets`.
+- 🟢 MeshCore regional presets (#21); LoRaWAN CN470, RU864 and EU433 (#169, #179, #180)
+- Reticulum: RNode radio settings as presets
+- LoRaWAN gateways: combined coverage of several gateways and where the next one helps most
+- Google Earth: KMZ with coverage overlays, not only lines and points
+- Planning from an AI chat: one MCP tool that takes a list of sites and returns the whole plan
 
 ## Not planned
 
-- A full GUI or web app: the Meshtastic Site Planner and LoRascope · Meshsight already do that well; ridgehop stays a
-  tool that agents and scripts call.
+- A hosted app with accounts or a server to run: the web map is a static page that runs the model in your browser.
+  Area coverage and large meshes stay in the CLI, the library and the MCP server; for coverage in a browser, the
+  Meshtastic Site Planner and LoRascope · Meshsight already do that well.
 - Transmit-side control of radios: the official `meshtastic-mcp` does that; ridgehop should integrate with it, not
   duplicate it.
