@@ -1,5 +1,7 @@
 # Contributing to ridgehop
 
+**English** · [Français](CONTRIBUTING.fr.md)
+
 Thanks for helping! ridgehop answers "will this LoRa link reach, and if not, where do I hop?" with real terrain and
 a real propagation model. Code, docs, translations, presets and **field measurements** all count, and every kind of
 contribution goes in the contributors table in the README.
