@@ -1,9 +1,9 @@
-"""Pérdida de trayecto Longley-Rice (ITM) punto a punto.
+"""Longley-Rice (ITM) point-to-point path loss.
 
-Usa el port en Python de itmlogic (MIT) con las mismas convenciones que
-point_to_point_ITM() de SPLAT! 1.4.2, que es lo que corre el Site Planner de
-Meshtastic: refractividad escalada por la elevación media del perfil,
-mdvar=12 y avar(tiempo, 0, situación). Ver docs/decisions.md.
+Uses the Python port of itmlogic (MIT) with the same conventions as
+point_to_point_ITM() from SPLAT! 1.4.2, which is what runs the Meshtastic Site Planner:
+refractivity scaled by the profile's mean elevation, mdvar=12 and avar(time, 0, situation).
+See docs/decisions.md.
 """
 
 import math
@@ -25,15 +25,15 @@ class ItmDefaults(TypedDict):
     situation: float
 
 
-# Defaults del Site Planner de Meshtastic (parameters.md).
+# Defaults of the Meshtastic Site Planner (parameters.md).
 DEFAULTS: ItmDefaults = {
-    "eps": 15.0,  # permitividad relativa del suelo
-    "sgm": 0.005,  # conductividad del suelo, S/m
-    "n0": 301.0,  # refractividad de superficie, N-units
-    "climate": 5,  # continental templado
+    "eps": 15.0,  # relative permittivity of the ground
+    "sgm": 0.005,  # soil conductivity, S/m
+    "n0": 301.0,  # surface refractivity, N-units
+    "climate": 5,  # continental temperate
     "vertical": True,
-    "time": 0.9,  # fracción de tiempo
-    "situation": 0.5,  # fracción de situaciones
+    "time": 0.9,  # fraction of time
+    "situation": 0.5,  # fraction of situations
 }
 
 
@@ -52,7 +52,7 @@ def path_loss(
     climate: int = DEFAULTS["climate"],
     vertical: bool = DEFAULTS["vertical"],
 ) -> dict:
-    """Pérdida básica de transmisión (dB) sobre un perfil equiespaciado A→B."""
+    """Basic transmission loss (dB) over a spaced A→B profile."""
     elev = [float(z) for z in elev_m]
     n = len(elev) - 1
     if n < 2:
@@ -61,7 +61,7 @@ def path_loss(
         raise ValueError("ITM is valid between 20 MHz and 20 GHz")
     pfl = [n, float(step_m)] + elev  # itmlogic indexa con pfl[0]: debe ser int
 
-    # Elevación media del perfil, mismo rango de índices que SPLAT!.
+    # Mean profile elevation, same index range as SPLAT!.
     ja = int(3.0 + 0.1 * n)
     jb = n - ja + 6
     zsys = sum(pfl[ja - 1 : jb]) / (jb - ja + 1)
