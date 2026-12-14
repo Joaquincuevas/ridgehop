@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from ridgehop import cli, terrain
+from ridgehop import cli, radio, terrain
 from ridgehop import evaluate as ev
 
 DATA = Path(__file__).resolve().parent.parent / "data" / "field-reports"
@@ -121,3 +121,27 @@ def test_cli_evaluate_writes_report(flat_terrain, tmp_path, capsys):
     assert out.read_text().startswith("# Accuracy report (preliminary)")
     assert cli.main(["evaluate", str(DATA), "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["reports"] >= 1
+
+
+def test_predict_includes_predicted_snr_db(flat_terrain):
+    rep = report("snr", (40.0, -3.0), (40.01, -3.0))
+    p = ev.predict(rep)
+    r = radio.resolve(rep["radio"]["preset"])
+    assert p["predicted_snr_db"] == pytest.approx(p["received_power_dbm"] - radio.noise_floor_dbm(r["bandwidth_khz"]))
+
+
+def test_snr_residual_in_summarize_and_markdown():
+    base = {"distance_km": 1.0, "estimated": []}
+    rows = [
+        row(10, True, "a") | base | {"predicted_snr_db": 5.0, "snr_db": 7.0},
+        row(8, True, "b") | base | {"predicted_snr_db": 4.0, "snr_db": 1.0},
+        row(-5, False, "c") | base | {"predicted_snr_db": -12.0, "snr_db": None},
+    ]
+    s = ev.summarize(rows, 3)
+    assert s["snr_residual_db"] == {"n": 2, "mean": pytest.approx(-0.5), "median_abs": pytest.approx(3.0)}
+    md = ev.markdown(s, "ridgehop evaluate x")
+    assert "## SNR\n\nMeasured SNR minus predicted SNR over 2 reports: mean -0.5 dB, median absolute 3.0 dB." in md
+
+    none_s = ev.summarize([row(10, True, "d") | base | {"predicted_snr_db": 5.0, "snr_db": None}], 1)
+    assert none_s["snr_residual_db"] == {"n": 0, "mean": None, "median_abs": None}
+    assert "## SNR" not in ev.markdown(none_s, "ridgehop evaluate x")

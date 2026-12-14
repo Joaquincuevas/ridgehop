@@ -16,12 +16,18 @@ def data() -> dict:
     return yaml.safe_load(files("ridgehop").joinpath("presets.yaml").read_text(encoding="utf-8"))
 
 
+def noise_floor_dbm(bw_khz: float, noise_figure_db: float | None = None) -> float:
+    """Thermal noise floor plus receiver noise figure: -174 + 10·log10(BW) + NF (see presets.yaml [SENS])."""
+    nf = data()["defaults"]["noise_figure_db"] if noise_figure_db is None else noise_figure_db
+    return -174 + 10 * math.log10(bw_khz * 1000) + nf
+
+
 def sensitivity_dbm(sf: int, bw_khz: float) -> float:
     """LoRa receiver sensitivity: -174 + 10·log10(BW) + NF + SNR limit (see presets.yaml [SENS])."""
     snr = data()["snr_limit_db"].get(sf)
     if snr is None:
         raise ValueError(f"unsupported spreading factor {sf}")
-    return -174 + 10 * math.log10(bw_khz * 1000) + data()["defaults"]["noise_figure_db"] + snr
+    return noise_floor_dbm(bw_khz) + snr
 
 
 def preset_names() -> list[str]:

@@ -45,13 +45,16 @@ def predict(rep: dict, profile=terrain.profile) -> dict:
     prof = profile((a["lat"], a["lon"]), (b["lat"], b["lon"]))
     e = link.evaluate(prof, r, a["height_m"], b["height_m"])
     margin = round(e["margin_db"], DIGITS)
+    received_power = margin + r["sensitivity_dbm"]
+    noise_floor = radio.noise_floor_dbm(r["bandwidth_khz"], radio.data()["defaults"]["noise_figure_db"])
     return {
         "id": rep["id"],
         "campaign": rep.get("campaign"),
         "distance_km": prof["distance_m"] / 1000,
         "margin_db": margin,
         "verdict": link.verdict(margin),
-        "received_power_dbm": margin + r["sensitivity_dbm"],
+        "received_power_dbm": received_power,
+        "predicted_snr_db": received_power - noise_floor,
         "worked": o["worked"],
         "rssi_dbm": o.get("rssi_dbm"),
         "snr_db": o.get("snr_db"),
@@ -120,9 +123,22 @@ def calibration(rows: list[dict]) -> list[dict]:
     return out
 
 
+def _residual(res: list[float]) -> dict:
+    return {
+        "n": len(res),
+        "mean": sum(res) / len(res) if res else None,
+        "median_abs": sorted(abs(x) for x in res)[len(res) // 2] if res else None,
+    }
+
+
 def summarize(rows: list[dict], n_independent: int) -> dict:
     worked = sum(r["worked"] for r in rows)
-    res = [r["rssi_dbm"] - r["received_power_dbm"] for r in rows if r["rssi_dbm"] is not None]
+    rssi_res = [r["rssi_dbm"] - r["received_power_dbm"] for r in rows if r.get("rssi_dbm") is not None]
+    snr_res = [
+        r["snr_db"] - r["predicted_snr_db"]
+        for r in rows
+        if r.get("snr_db") is not None and r.get("predicted_snr_db") is not None
+    ]
     return {
         "preliminary": n_independent < MIN_INDEPENDENT,
         "reports": len(rows),
@@ -137,11 +153,8 @@ def summarize(rows: list[dict], n_independent: int) -> dict:
         },
         "confusion": [confusion(rows, t) for t in THRESHOLDS_DB],
         "calibration": calibration(rows),
-        "rssi_residual_db": {
-            "n": len(res),
-            "mean": sum(res) / len(res) if res else None,
-            "median_abs": sorted(abs(x) for x in res)[len(res) // 2] if res else None,
-        },
+        "rssi_residual_db": _residual(rssi_res),
+        "snr_residual_db": _residual(snr_res),
         "rows": sorted(rows, key=lambda r: r["id"]),
         "ridgehop": version("ridgehop"),
     }
@@ -252,6 +265,15 @@ def markdown(s: dict, command: str, png: str | None = None) -> str:
             "",
             f"Measured RSSI minus predicted received power over {r['n']} reports: mean {r['mean']:+.1f} dB, "
             f"median absolute {r['median_abs']:.1f} dB.",
+        ]
+    snr = s.get("snr_residual_db")
+    if snr and snr["n"]:
+        out += [
+            "",
+            "## SNR",
+            "",
+            f"Measured SNR minus predicted SNR over {snr['n']} reports: mean {snr['mean']:+.1f} dB, "
+            f"median absolute {snr['median_abs']:.1f} dB.",
         ]
     out += [
         "",
