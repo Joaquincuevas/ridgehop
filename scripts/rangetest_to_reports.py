@@ -72,12 +72,13 @@ def read_links(path: Path) -> list[Link]:
                     raise ValueError("wrong number of columns")
                 node = row["from"].strip()
                 sender, rx = position(row, "sender"), position(row, "rx")
+                # A receiver move ends all visits, even if this sender has no fix.
+                if rx == (0, 0) or receiver_site is None or not same_site(receiver_site, rx):
+                    previous.clear()
+                    receiver_site = None if rx == (0, 0) else rx
                 if (0, 0) in (sender, rx):
                     print(f"line {rows.line_num}: skipping missing position (0, 0)", file=sys.stderr)
-                    if rx == (0, 0):
-                        previous.clear()
-                    else:
-                        previous.pop(node, None)
+                    previous.pop(node, None)
                     continue
                 rssi, snr = float(row["rx rssi"]), float(row["rx snr"])
                 if not (-160 <= rssi <= 0 and -40 <= snr <= 30):
@@ -85,10 +86,6 @@ def read_links(path: Path) -> list[Link]:
             except ValueError as e:
                 raise ValueError(f"line {rows.line_num}: {e}") from e
 
-            # The receiver is shared: movement logged by any sender ends all visits.
-            if receiver_site is None or not same_site(receiver_site, rx):
-                previous.clear()
-                receiver_site = rx
             for link in links:
                 if same_site(sender, link.sender) and same_site(rx, link.receiver):
                     break

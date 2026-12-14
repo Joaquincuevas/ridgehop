@@ -77,3 +77,18 @@ def test_receiver_moves_between_packets_from_another_node(tmp_path):
     assert not errors
     assert batch[0]["observed"]["packets_sent"] == 2
     assert batch[1]["observed"]["packets_sent"] == 2
+
+
+def test_receiver_move_counts_even_without_sender_position(tmp_path):
+    src, out = tmp_path / "route.csv", tmp_path / "reports"
+    header, first, other, back, *_ = CSV.read_text().splitlines()
+    away = other.replace("45.001,-120,45.1,", "0,0,45.11,")
+    src.write_text("\n".join([header, first, away, back]))
+    result = run_import(src, out)
+    assert result.returncode == 0, result.stderr
+    assert "line 3: skipping missing position" in result.stderr
+    batch, errors = reports.load(out)
+    assert not errors
+    (home,) = batch
+    # The receiver left between seq 10 and 12, so 11 isn't a loss at home.
+    assert home["observed"]["packets_sent"] == 2
