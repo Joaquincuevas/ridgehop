@@ -146,6 +146,8 @@ Read from a device without `--preset`, every node gets the device's own region a
 | `mesh_check(nodes, preset, find_repeaters?, plan_new?, explain?, export?)` | Every link between your nodes (verdict and margin), connected groups, isolated nodes, repeaters joining groups, and optional next-node placement (`plan_new`, `explain`) maximising connectivity and covered area; optional GeoJSON/KML/PNG. Vectorized, symmetrically cached terrain profiles scale to 50 / 200 / 500 nodes in 0.53 s / 8.42 s / 56.03 s cold and 0.39 s / 6.50 s / 41.57 s warm ([benchmark](docs/launch/runs/mesh-scale-benchmark.json)). |
 | `list_presets(filter?)` | Preset names for the `preset` parameter. No filter: names only, grouped by family; with a filter (substring, e.g. `EU_868`): frequency, bandwidth, spreading factor and sensitivity of each match. |
 
+The server also offers a `plan_network` prompt: paste a list of sites and it asks the model to turn them into nodes and call `mesh_check` with `plan_new` set, then explain which links fail and where new nodes would help.
+
 Points are `{"lat": …, "lon": …}` (WGS84). `link_check`, `suggest_repeater`, `coverage` and `mesh_check` also write a
 self-contained interactive HTML map under `~/.cache/ridgehop/maps/` and return `html_path` (pass `html=false` to skip).
 
