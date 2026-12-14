@@ -53,6 +53,17 @@ def test_list_presets_tool():
         server.list_presets("no_such")
 
 
+def test_plan_network_prompt():
+    prompts = {p.name for p in asyncio.run(server.mcp.list_prompts())}
+    assert "plan_network" in prompts
+    text = server.plan_network("Hilltop -33.40, -70.60\nValley -33.41, -70.61")
+    assert "Hilltop" in text
+    assert "mesh_check" in text
+    assert "plan_new=3" in text
+    with_preset = server.plan_network("Hilltop -33.40, -70.60", "meshtastic/EU_868/MEDIUM_FAST")
+    assert "preset meshtastic/EU_868/MEDIUM_FAST" in with_preset
+
+
 def test_mcp_tools_return_html_path(monkeypatch, tmp_path):
     monkeypatch.setenv("RIDGEHOP_CACHE", str(tmp_path))
     monkeypatch.setattr(terrain, "elevation", lambda lats, lons: np.full(np.shape(np.atleast_1d(lats)), 500.0))
