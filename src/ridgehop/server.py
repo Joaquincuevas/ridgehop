@@ -368,6 +368,20 @@ def mesh_check(
     return res
 
 
+@mcp.prompt()
+def plan_network(sites: str, preset: str = "") -> str:
+    """Plan a mesh from a list of sites: turn them into nodes, run mesh_check with plan_new, and explain the result."""
+    preset_text = f" with preset {preset.strip()}" if preset.strip() else ""
+    return (
+        "Plan a LoRa mesh from these sites:\n\n"
+        f"{sites.strip()}\n\n"
+        "Turn each site into a node with name, lat, lon and height_m (2 m when no height is given), "
+        f"then call mesh_check{preset_text} with plan_new=3 so it also suggests where new nodes help most. "
+        "Explain which links fail, which connected groups exist, which nodes are isolated, and where the "
+        "suggested new nodes go. Report what mesh_check returns; do not estimate radio range yourself."
+    )
+
+
 def main() -> None:
     """Kept for `python -m ridgehop.server`; the CLI (ridgehop.cli) owns argument parsing."""
     from ridgehop import cli
