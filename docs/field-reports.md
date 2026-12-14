@@ -21,6 +21,27 @@ Every report is one JSON file in [`data/field-reports/`](../data/field-reports/)
 No git? Open a [field report issue](https://github.com/Joaquincuevas/ridgehop/issues/new?template=field_data.yml)
 and a maintainer turns it into a file.
 
+## Import a Meshtastic Range Test
+
+For your own direct-link measurements, use one ESP32 [Range Test](https://meshtastic.org/docs/configuration/module/range-test/)
+`rangetest.csv` per receiver, in recording order. Supply the actual preset and antenna heights in metres above ground
+(`rx elevation` is altitude, not antenna height). Pick a unique campaign slug and a new directory:
+
+```bash
+uv run python scripts/rangetest_to_reports.py rangetest.csv --out reports --campaign hill-test \
+  --preset meshtastic/US/LONG_FAST --sender-height 3 --rx-height 1.5
+uv run python scripts/validate_reports.py reports
+```
+
+Each row joins the first link whose **sender and receiver** are each within `evaluate.SAME_SITE_M` (500 m) of that
+link's first recorded positions. Otherwise it starts a new link. Missing `(0, 0)` fixes are skipped with a warning.
+Each report counts received packets and gives median RSSI and SNR. For each `from` node, `seq 10` then `seq 12`
+at the same stop count as three sent. A change of link starts a new count, even on return. Missing, repeated or
+decreasing sequences within a visit leave `packets_sent` out of that report.
+
+The log only shows successes. Add known failed links separately. Check the coordinates before sharing the JSON
+files as `own-measurement`; they can reveal private locations.
+
 ## Fields
 
 | Field | Required | Meaning |
