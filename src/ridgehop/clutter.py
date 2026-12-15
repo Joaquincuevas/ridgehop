@@ -11,9 +11,6 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-import rasterio
-import rasterio.windows
-
 from ridgehop import terrain
 
 BUCKET = "https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map"
@@ -91,12 +88,16 @@ def _fetch(name: str) -> Path | None:
 
 @functools.lru_cache(maxsize=4)
 def _open(name: str):
+    import rasterio
+
     path = _fetch(name)
     return None if path is None else rasterio.open(path)
 
 
 def land_cover(lat: float, lon: float) -> int:
     """ESA WorldCover class code at (lat, lon); 0 when no tile covers the point."""
+    import rasterio.windows
+
     q_lon = -180.0 if lon >= 180.0 else lon
     ds = _open(tile_name(lat, q_lon))
     if ds is None:

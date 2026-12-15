@@ -13,9 +13,7 @@ import weakref
 from pathlib import Path
 
 import numpy as np
-import rasterio
 from numpy.typing import ArrayLike
-from rasterio.windows import Window
 
 log = logging.getLogger(__name__)
 
@@ -186,6 +184,8 @@ class _Tile:
     """Keep the reader warm for overlapping profiles and let GDAL cache raster blocks."""
 
     def __init__(self, path: Path):
+        import rasterio
+
         self.ds = rasterio.open(path)
         weakref.finalize(self, self.ds.close)
         self.transform = self.ds.transform
@@ -195,6 +195,8 @@ class _Tile:
 
     def sample(self, rows, cols):
         """Gather pixels using tile coordinates, reading only their bounding window."""
+        from rasterio.windows import Window
+
         r0, r1 = int(np.min(rows)), int(np.max(rows)) + 1
         c0, c1 = int(np.min(cols)), int(np.max(cols)) + 1
         window = Window.from_slices((r0, r1), (c0, c1))
