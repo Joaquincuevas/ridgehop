@@ -1,0 +1,48 @@
+{
+  "description": "Measured mesh_check runtime for 50, 200 and 500 nodes on a synthetic 3600x3600 1-deg GLO-30 tile (bridges=False, meshtastic/ANZ/LONG_FAST).",
+  "environment": {
+    "python": "3.12.16",
+    "machine": "x86_64",
+    "system": "Linux"
+  },
+  "baseline_before_optimization": [
+    {
+      "nodes": 50,
+      "pairs": 1225,
+      "cold_s": 1.517,
+      "warm_s": 0.404
+    },
+    {
+      "nodes": 200,
+      "pairs": 19900,
+      "cold_s": 22.907,
+      "warm_s": 23.129
+    }
+  ],
+  "results": [
+    {
+      "nodes": 50,
+      "pairs": 1225,
+      "cold_s": 0.528,
+      "warm_s": 0.387,
+      "pairs_per_s_cold": 2318.4,
+      "pairs_per_s_warm": 3162.2
+    },
+    {
+      "nodes": 200,
+      "pairs": 19900,
+      "cold_s": 8.423,
+      "warm_s": 6.5,
+      "pairs_per_s_cold": 2362.7,
+      "pairs_per_s_warm": 3061.7
+    },
+    {
+      "nodes": 500,
+      "pairs": 124750,
+      "cold_s": 56.032,
+      "warm_s": 41.573,
+      "pairs_per_s_cold": 2226.4,
+      "pairs_per_s_warm": 3000.7
+    }
+  ]
+}

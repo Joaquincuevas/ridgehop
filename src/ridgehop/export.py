@@ -36,8 +36,10 @@ def site_planner_url(point, r: dict, height_m: float, rx_height_m: float, max_ra
 
 
 def _style(name: str, color: str, width: float = 3) -> str:
+    """Named style, or an inline one (no id) when name is empty."""
+    sid = f' id="{name}"' if name else ""
     return (
-        f'<Style id="{name}"><LineStyle><color>{color}</color><width>{width}</width></LineStyle>'
+        f"<Style{sid}><LineStyle><color>{color}</color><width>{width}</width></LineStyle>"
         f"<PolyStyle><color>{color}</color><outline>0</outline></PolyStyle></Style>"
     )
 
@@ -66,6 +68,9 @@ def geojson_to_kml(fc: dict, name: str) -> str:
         title = escape(str(props.get("name", label)))
         desc = escape(", ".join(f"{k}: {v}" for k, v in props.items() if v is not None))
         style = f"<styleUrl>#{label}</styleUrl>" if label in KML_COLORS else ""
+        if not style and str(props.get("color", "")).startswith("#"):  # custom coverage bands carry "#rrggbb"
+            rgb = props["color"][1:7]
+            style = _style("", f"b0{rgb[4:6]}{rgb[2:4]}{rgb[0:2]}")
         if geom["type"] == "MultiPolygon":
             shapes = "".join(
                 f"<Polygon><outerBoundaryIs><LinearRing><coordinates>{_coords(poly[0])}</coordinates>"

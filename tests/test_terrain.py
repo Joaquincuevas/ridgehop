@@ -1,8 +1,11 @@
 import math
+from unittest.mock import Mock
 
 import numpy as np
 import pytest
+import rasterio
 from rasterio.transform import Affine, from_bounds
+from rasterio.windows import Window
 
 from ridgehop import terrain
 
@@ -49,11 +52,65 @@ def test_same_point_rejected():
         terrain.great_circle((-33.0, -70.0), (-33.0, -70.0), 10)
 
 
+@pytest.fixture
+def write_tiles(monkeypatch, tmp_path):
+    paths = {}
+    monkeypatch.setenv("RIDGEHOP_CACHE", str(tmp_path))
+    monkeypatch.setattr(terrain, "_fetch", paths.get)
+    terrain._load.cache_clear()
+
+    def write(tiles):
+        for name, (data, transform) in tiles.items():
+            paths[name] = tmp_path / f"{name}.tif"
+            height, width = data.shape
+            with rasterio.open(paths[name], "w", "GTiff", width, height, 1, "EPSG:4326", transform, "float32") as ds:
+                ds.write(data, 1)
+
+    yield write
+    terrain._load.cache_clear()
+
+
+@pytest.fixture
+def readers(monkeypatch):
+    opened = {}
+    open_tile = rasterio.open
+
+    def track_reads(path, *args, **kwargs):
+        ds = open_tile(path, *args, **kwargs)
+        if ds.mode == "r":
+            ds.read = Mock(wraps=ds.read)
+            opened[path.stem] = ds
+        return ds
+
+    monkeypatch.setattr(rasterio, "open", track_reads)
+    return opened
+
+
+def test_reads_one_window_including_bilinear_neighbors(write_tiles, readers):
+    data = np.arange(256).reshape(16, 16)
+    name = terrain.tile_name(0, 0)
+    write_tiles({name: (data, from_bounds(0, 0, 1, 1, 16, 16))})
+
+    np.testing.assert_allclose(terrain.elevation([0.75, 0.625], [0.25, 0.4375]), [59.5, 94.5])
+    readers[name].read.assert_called_once_with(1, window=Window(3, 3, 5, 4))
+
+
+def test_clear_cache_releases_reader_before_removing_tile(write_tiles, readers):
+    name = terrain.tile_name(0, 0)
+    write_tiles({name: (np.ones((4, 4)), from_bounds(0, 0, 1, 1, 4, 4))})
+    terrain.elevation(0.5, 0.5)
+    reader = readers[name]
+    terrain.elevation(0.6, 0.6)
+    assert readers[name] is reader
+    assert terrain.clear_cache()["removed"] == 1
+    assert reader.closed
+
+
 @pytest.mark.parametrize(
     ("lat", "lon"), [([0.375] * 5, [0.875, 0.9375, 1, 1.0625, 1.125]), ([0.875, 0.9375, 1, 1.0625, 1.125], [0.375] * 5)]
 )
 @pytest.mark.parametrize("present", [True, False])
-def test_bilinear_tile_edge(monkeypatch, lat, lon, present):
+def test_bilinear_tile_edge(write_tiles, lat, lon, present):
     north, east = math.floor(lat[-1]), math.floor(lon[-1])
     tiles = {terrain.tile_name(0, 0): (np.full((4, 4), 100.0), from_bounds(0, 0, 1, 1, 4, 4))}
     if present:
@@ -61,13 +118,13 @@ def test_bilinear_tile_edge(monkeypatch, lat, lon, present):
             np.full((4, 4), 200.0),
             from_bounds(east, north, east + 1, north + 1, 4, 4),
         )
-    monkeypatch.setattr(terrain, "_load", tiles.get)
+    write_tiles(tiles)
 
     expected = [100, 125, 150, 175, 200] if present else [100, 100, 0, 0, 0]
     np.testing.assert_allclose(terrain.elevation(lat, lon), expected)
 
 
-def test_bilinear_tile_corner(monkeypatch):
+def test_bilinear_tile_corner(write_tiles, readers):
     tiles = {
         terrain.tile_name(lat, lon): (
             np.full((4, 4), 100.0 * (2 * lat + lon)),
@@ -76,37 +133,41 @@ def test_bilinear_tile_corner(monkeypatch):
         for lat in (0, 1)
         for lon in (0, 1)
     }
-    monkeypatch.setattr(terrain, "_load", tiles.get)
+    write_tiles(tiles)
 
     assert terrain.elevation(1, 1)[0] == pytest.approx(150)
+    for lat in (0, 1):
+        for lon in (0, 1):
+            reader = readers[terrain.tile_name(lat, lon)]
+            reader.read.assert_called_once_with(1, window=Window(3 * (1 - lon), 3 * lat, 1, 1))
 
 
-def test_point_registered_tile_uses_south_neighbor_at_boundary(monkeypatch):
+def test_point_registered_tile_uses_south_neighbor_at_boundary(write_tiles):
     tiles = {
         terrain.tile_name(0, 0): (np.full((4, 4), 100.0), Affine(0.25, 0, -0.125, 0, -0.25, 1.125)),
         terrain.tile_name(-1, 0): (np.full((4, 4), 200.0), Affine(0.25, 0, -0.125, 0, -0.25, 0.125)),
     }
-    monkeypatch.setattr(terrain, "_load", tiles.get)
+    write_tiles(tiles)
 
     np.testing.assert_allclose(terrain.elevation([0.25, 0.125, 0, -0.125], [0.5] * 4), [100, 150, 200, 200])
 
 
-def test_bilinear_seam_with_different_column_spacing(monkeypatch):
+def test_bilinear_seam_with_different_column_spacing(write_tiles):
     tiles = {
         terrain.tile_name(49, 0): (np.tile([0.0, 4.0, 40.0, 80.0], (4, 1)), from_bounds(0, 49, 1, 50, 4, 4)),
         terrain.tile_name(50, 0): (np.tile([100.0, 200.0], (4, 1)), from_bounds(0, 50, 1, 51, 2, 4)),
     }
-    monkeypatch.setattr(terrain, "_load", tiles.get)
+    write_tiles(tiles)
 
     assert terrain.elevation(50, 0.375)[0] == pytest.approx(64.5)
 
 
-def test_bilinear_antimeridian(monkeypatch):
+def test_bilinear_antimeridian(write_tiles):
     tiles = {
         terrain.tile_name(0, lon): (np.full((4, 4), value), from_bounds(lon, 0, lon + 1, 1, 4, 4))
         for lon, value in [(179, 100.0), (-180, 200.0)]
     }
-    monkeypatch.setattr(terrain, "_load", tiles.get)
+    write_tiles(tiles)
 
     np.testing.assert_allclose(
         terrain.elevation([0.375] * 4, [179.9375, 180, -180, -179.9375]),
@@ -142,3 +203,19 @@ def test_profile_default_spacing_matches_dem():
     assert 25 <= p["step_m"] <= 35
     assert len(p["elevation_m"]) == len(p["lats"])
     assert np.argmax(p["elevation_m"]) >= len(p["elevation_m"]) - 3  # el Manquehue es el extremo más alto
+
+
+def test_profiles_batch_matches_single_profile(monkeypatch):
+    def hill(lats, lons):
+        return 100.0 + 50.0 * np.sin(np.asarray(lats) * 10.0) + 30.0 * np.cos(np.asarray(lons) * 10.0)
+
+    monkeypatch.setattr(terrain, "elevation", hill)
+    pairs = [((0.0, 0.0), (0.05, 0.03)), ((0.02, -0.04), (-0.01, 0.02))]
+    batched = terrain.profiles_batch(pairs)
+    assert terrain.profiles_batch([]) == []
+    assert len(batched) == len(pairs)
+    for (a, b), bp in zip(pairs, batched, strict=True):
+        sp = terrain.profile(a, b)
+        assert bp["distance_m"] == pytest.approx(sp["distance_m"])
+        assert bp["step_m"] == pytest.approx(sp["step_m"])
+        np.testing.assert_allclose(bp["elevation_m"], sp["elevation_m"])

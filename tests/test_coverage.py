@@ -1,6 +1,7 @@
 import json
 import math
 import time
+import zlib
 
 import numpy as np
 import pytest
@@ -79,3 +80,106 @@ def test_benchmark_10km(record_property):
     record_property("coverage_10km_120radials_s", round(elapsed, 2))
     print(f"\ncoverage 10 km, 120 radials x {out['assumptions']['step_m']:.0f} m steps: {elapsed:.2f} s")
     assert elapsed < 20  # ~1.5 s on a laptop; generous for CI runners
+
+
+def _read_png(path) -> np.ndarray:
+    """Decode the 8-bit RGBA, filter-0 PNGs that coverage._write_png writes."""
+    data, i, idat = open(path, "rb").read(), 8, b""
+    while i < len(data):
+        n = int.from_bytes(data[i : i + 4], "big")
+        tag, body = data[i + 4 : i + 8], data[i + 8 : i + 8 + n]
+        if tag == b"IHDR":
+            w, h = int.from_bytes(body[:4], "big"), int.from_bytes(body[4:8], "big")
+        elif tag == b"IDAT":
+            idat += body
+        i += 12 + n
+    rows = np.frombuffer(zlib.decompress(idat), np.uint8).reshape(h, 1 + 4 * w)
+    assert not rows[:, 0].any()
+    return rows[:, 1:].reshape(h, w, 4)
+
+
+def test_custom_bands_one_multipolygon_each(flat_terrain):
+    pt = (-33.4, -70.6)
+    out = coverage.coverage(pt, 40, ANZ, radials=16, include_geojson=True, bands_db=[20, 10, 0, -10])
+    feats = out["geojson"]["features"]
+    names = ["ge_20_db", "10_to_20_db", "0_to_10_db", "-10_to_0_db"]
+    assert [f["properties"]["band"] for f in feats] == names
+    assert all(f["geometry"]["type"] == "MultiPolygon" and f["geometry"]["coordinates"] for f in feats)
+    assert [(f["properties"]["min_margin_db"], f["properties"]["max_margin_db"]) for f in feats] == [
+        (20, None),
+        (10, 20),
+        (0, 10),
+        (-10, 0),
+    ]
+    assert len({f["properties"]["color"] for f in feats}) == 4
+    assert list(out["stats"]) == names
+    assert out["assumptions"]["bands_db"] == {
+        "ge_20_db": [20, None],
+        "10_to_20_db": [10, 20],
+        "0_to_10_db": [0, 10],
+        "-10_to_0_db": [-10, 0],
+    }
+    assert "ge_20_db over" in out["summary"] and "-10_to_0_db over" in out["summary"]
+    # The custom bands split the default ones: >= 10 dB is reachable, 0-10 dB is marginal.
+    default = coverage.coverage(pt, 40, ANZ, radials=16)["stats"]
+    st = out["stats"]
+    assert st["ge_20_db"]["area_km2"] + st["10_to_20_db"]["area_km2"] == pytest.approx(default["reachable"]["area_km2"])
+    assert st["0_to_10_db"] == default["marginal"]
+
+
+def test_default_bands_unchanged(flat_terrain):
+    pt = (-33.4, -70.6)
+    out = coverage.coverage(pt, 40, ANZ, radials=16, include_geojson=True)
+    assert out["assumptions"]["bands_db"] == {"reachable": [10.0, None], "marginal": [0.0, 10.0]}
+    assert [f["properties"]["band"] for f in out["geojson"]["features"]] == ["reachable", "marginal"]
+    assert all("color" not in f["properties"] for f in out["geojson"]["features"])
+    assert out["summary"].startswith("Within 40 km: reachable over ")
+    same = coverage.coverage(pt, 40, ANZ, radials=16, include_geojson=True, bands_db=[10, 0])
+    for k in ("summary", "stats", "geojson", "assumptions"):
+        assert same[k] == out[k]
+
+
+@pytest.mark.parametrize(
+    "bands, match",
+    [
+        ([], "at least one"),
+        ([0, 10], "strictly decreasing"),
+        ([10, 10, 0], "strictly decreasing"),
+        ([10, math.nan], "finite"),
+        ([10, math.inf], "finite"),
+        (list(range(9, 0, -1)), "at most 8"),
+        ([300, 0], "between -200 and 200 dB"),
+        ([1e6], "between -200 and 200 dB"),
+        ([10, 0, -200.5], "between -200 and 200 dB"),
+        ([10.05, 0], "one decimal place"),
+    ],
+)
+def test_rejects_bad_bands(bands, match):
+    with pytest.raises(ValueError, match=match):
+        coverage.coverage((-33.4, -70.6), 2, ANZ, bands_db=bands)
+
+
+@pytest.mark.parametrize("bands_db", [None, [20, 10, 0, -10]])
+def test_png_has_a_legend(flat_terrain, bands_db):
+    out = coverage.coverage((-33.4, -70.6), 40, ANZ, radials=16, png=True, bands_db=bands_db)
+    img = _read_png(out["png"]["path"])
+    n = 2 if bands_db is None else 4
+    legend = img[-200:, :200]  # bottom-left corner
+    colours = {tuple(int(c) for c in px[:3]) for px in legend.reshape(-1, 4) if px[3] == 255}
+    band_colours = [
+        tuple(int(c) for c in rgb)
+        for _, _, _, (*rgb, _) in (coverage.BANDS if bands_db is None else coverage.make_bands(bands_db))
+    ]
+    assert len(band_colours) == n and set(band_colours) <= colours  # one opaque swatch per band
+    assert coverage.LEGEND_TEXT[:3] in colours  # and labels
+    # Away from the legend the overlay is still just the bands.
+    assert not img[:40, -40:].any()
+
+
+def test_legend_labels_match_band_names():
+    bands = coverage.make_bands([200, 12.5, 0.1, 0, -0.5, -10, -199.9])
+    assert [b[0] for b in bands][:3] == ["ge_200_db", "12.5_to_200_db", "0.1_to_12.5_db"]
+    labels = [coverage._legend_label(lo) for _, lo, _, _ in bands]
+    assert labels == [">=200 dB", ">=12.5 dB", ">=0.1 dB", ">=0 dB", ">=-0.5 dB", ">=-10 dB", ">=-199.9 dB"]
+    assert all(ch in coverage.GLYPHS for label in labels for ch in label)  # nothing drawn as a blank
+    assert [coverage._legend_label(lo) for _, lo, _, _ in coverage.BANDS] == [">=10 dB", ">=0 dB"]

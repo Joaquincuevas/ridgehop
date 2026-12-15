@@ -47,3 +47,20 @@ def test_hill_adds_loss():
 def test_rejects_out_of_range_frequency(kwargs):
     with pytest.raises(ValueError):
         itm.path_loss(np.zeros(10), 10.0, 2, 2, **kwargs)
+
+
+@pytest.mark.parametrize("elev", [[], [100.0], [100.0, 100.0]], ids=["0pts", "1pt", "2pts"])
+def test_rejects_profile_with_fewer_than_3_points(elev):
+    with pytest.raises(ValueError, match="at least 3 points"):
+        itm.path_loss(elev, 30.0, 2.0, 2.0, 915.0)
+
+
+@pytest.mark.parametrize("f_mhz", [19.9, 20001])
+def test_rejects_frequency_just_outside_itm_range(f_mhz):
+    with pytest.raises(ValueError, match="between 20 MHz and 20 GHz"):
+        itm.path_loss([100.0, 100.0, 100.0], 30.0, 2.0, 2.0, f_mhz)
+
+
+def test_accepts_profile_with_exactly_3_points():
+    r = itm.path_loss([100.0, 100.0, 100.0], 30.0, 2.0, 2.0, 915.0)
+    assert np.isfinite(r["loss_db"])

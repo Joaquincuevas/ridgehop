@@ -1,0 +1,46 @@
+name: Translation
+description: Translate the README, CONTRIBUTING or a doc page, or report an outdated translation
+title: "[Translation]: <file> to <language>"
+labels: [documentation, translation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Translations so far: `README.es.md` (Spanish) and `README.pt-BR.md` (Brazilian Portuguese). Check the open
+        [translation issues](https://github.com/Joaquincuevas/ridgehop/labels/translation) first so two people don't
+        translate the same file.
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      placeholder: "French (fr)"
+    validations:
+      required: true
+  - type: input
+    id: file
+    attributes:
+      label: File
+      description: The English file to translate, or the translated file that is out of date.
+      placeholder: "CONTRIBUTING.md"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: New translation or update?
+      options:
+        - New translation
+        - An existing translation is out of date or wrong
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: For an update, which sections differ from the English file.
+  - type: checkboxes
+    id: pr
+    attributes:
+      label: Contributing
+      options:
+        - label: I speak this language and I'd like to do the translation myself.

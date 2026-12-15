@@ -1,20 +1,23 @@
-"""Command line: `ridgehop` alone runs the MCP server over stdio; subcommands answer the same questions in a terminal.
+"""Command line: `ridgehop` alone runs the MCP server (stdio or Streamable HTTP); subcommands answer in a terminal.
 
 Exit codes follow the verdict so scripts and CI can use them: 0 reachable, 1 marginal, 2 unreachable, 3 error.
 """
 
 import argparse
+import difflib
 import json
 import logging
 import os
 import re
+import shlex
 import shutil
 import sys
 from importlib.metadata import version
 from pathlib import Path
 
 from ridgehop import coverage as cov
-from ridgehop import link, mesh, radio, repeater, terrain
+from ridgehop import evaluate as ev
+from ridgehop import export, link, mesh, radio, repeater, terrain, viewer
 
 EXIT = {"reachable": 0, "marginal": 1, "unreachable": 2}
 EXIT_ERROR = 3
@@ -46,7 +49,8 @@ def _table(rows: list[list[str]], header: list[str], styles: list[str | None] | 
     lines = [_paint(fmt.format(*header), "bold")]
     for k, row in enumerate(rows):
         line = fmt.format(*[str(c) for c in row])
-        lines.append(_paint(line, styles[k]) if styles and styles[k] else line)
+        style = styles[k] if styles else None
+        lines.append(_paint(line, style) if style else line)
     return "\n".join(lines)
 
 
@@ -75,9 +79,45 @@ def _radio_overrides(args) -> dict:
     }
 
 
+def _check_kml(a, b, r: dict) -> str:
+    """The A→B line styled by verdict and, if the path has one, a point on it at the main obstruction."""
+    line = {
+        "name": "A → B",
+        "verdict": r["verdict"],
+        "margin": f"{r['margin_db']:+.1f} dB",
+        "distance": f"{r['distance_km']:.2f} km",
+    }
+    feats = [
+        {
+            "type": "Feature",
+            "properties": line,
+            "geometry": {"type": "LineString", "coordinates": [[a[1], a[0]], [b[1], b[0]]]},
+        }
+    ]
+    if r["obstructions"]:  # empty when nothing intrudes into 60 % of the first Fresnel zone
+        m = r["main_obstruction"]
+        lat, lon = cov.destination(a[0], a[1], terrain.bearing_deg(a, b), m["distance_km"] * 1000)
+        props = {
+            "name": "main obstruction",
+            "from A": f"{m['distance_km']:.2f} km",
+            "above line": f"{m['above_line_m']:+.0f} m",
+            "terrain": f"{m['terrain_m']:.0f} m",
+            "Fresnel clear": f"{m['fresnel_clearance_ratio']:.0%}",
+        }
+        feats.append({"type": "Feature", "properties": props, "geometry": {"type": "Point", "coordinates": [lon, lat]}})
+    fc = {"type": "FeatureCollection", "features": feats}
+    return export.geojson_to_kml(fc, f"ridgehop check {a[0]:.5f},{a[1]:.5f} → {b[0]:.5f},{b[1]:.5f}")
+
+
 def cmd_check(args) -> int:
     r = link.link_check(
-        args.a, args.b, args.preset, height_a_m=args.height_a, height_b_m=args.height_b, **_radio_overrides(args)
+        args.a,
+        args.b,
+        args.preset,
+        height_a_m=args.height_a,
+        height_b_m=args.height_b,
+        clutter=args.clutter,
+        **_radio_overrides(args),
     )
     m = r["main_obstruction"]
     rows = [
@@ -116,6 +156,17 @@ def cmd_check(args) -> int:
         out += "\n" + _paint(f"warning: {w}", "marginal")
     if args.site_planner_url:
         out += f"\n\nSite Planner: {r['site_planner_url']}"
+    files = []
+    if args.kml:
+        Path(args.kml).write_text(_check_kml(args.a, args.b, r), encoding="utf-8")
+        r["kml_path"] = args.kml
+        files.append(("KML", args.kml))
+    if args.html:
+        viewer.write_html(viewer.render_check(args.a, args.b, r), args.html)
+        r["html_path"] = args.html
+        files.append(("HTML", args.html))
+    if files:
+        out += f"\n\n{_kv(files)}"
     _emit(args, r, out)
     return EXIT[r["verdict"]]
 
@@ -154,6 +205,10 @@ def cmd_repeater(args) -> int:
         out += f"\n\nRelay chain via {sites}\n" + _table(
             hops, ["", "distance", "margin dB", "verdict"], [h["verdict"] for h in chain["hops"]]
         )
+    if args.html:
+        viewer.write_html(viewer.render_repeater(args.a, args.b, s), args.html)
+        s["html_path"] = args.html
+        out += f"\n\n{_kv([('HTML', args.html)])}"
     _emit(args, s, out)
     best = [c["min_margin_db"] for c in s["candidates"]] + ([chain["min_margin_db"]] if chain else [])
     return EXIT[link.verdict(max(best))] if best else EXIT["unreachable"]
@@ -176,7 +231,8 @@ def cmd_coverage(args) -> int:
         kml=bool(args.kml),
     )
     _copy(c["geojson_path"], args.geojson)
-    _copy(c.get("kml_path"), args.kml)
+    if args.kml:
+        _copy(c["kml_path"], args.kml)
     if args.png:
         _copy(c["png"]["path"], args.png)
     st = c["stats"]
@@ -185,6 +241,10 @@ def cmd_coverage(args) -> int:
     files = [("GeoJSON", args.geojson or c["geojson_path"])]
     files += [("KML", args.kml)] if args.kml else []
     files += [("PNG", args.png)] if args.png else []
+    if args.html:
+        viewer.write_html(viewer.render_coverage(args.point, c), args.html)
+        c["html_path"] = args.html
+        files.append(("HTML", args.html))
     out += "\n\n" + _kv(files)
     if args.site_planner_url:
         out += f"\n\nSite Planner: {c['site_planner_url']}"
@@ -222,36 +282,105 @@ def cmd_profile(args) -> int:
     return 0
 
 
+def cmd_evaluate(args) -> int:
+    s = ev.run(args.path)
+    cmd = f"ridgehop evaluate {shlex.quote(args.path)}" + "".join(
+        f" --{k} {shlex.quote(v)}" for k, v in (("report", args.report), ("png", args.png)) if v
+    )
+    if args.png:
+        ev.render_png(s, args.png)
+    if args.report:
+        png = args.png and os.path.relpath(Path(args.png).resolve(), Path(args.report).resolve().parent)
+        Path(args.report).write_text(ev.markdown(s, cmd, png), encoding="utf-8")
+    label = " (preliminary)" if s["preliminary"] else ""
+    rows = [
+        [f"{c['threshold_db']:+.0f} dB", str(c["tp"]), str(c["fp"]), str(c["fn"]), str(c["tn"])]
+        + [ev.pct(c["accuracy"])]
+        for c in s["confusion"]
+    ]
+    out = f"{s['reports']} reports, {s['independent']} independent sites{label}\n\n" + _table(
+        rows, ["threshold", "TP", "FP", "FN", "TN", "accuracy (95% CI)"]
+    )
+    _emit(args, s, out)
+    return 0
+
+
 def cmd_presets(args) -> int:
     names = radio.preset_names()
     if args.region:
+        regions = sorted({n.split("/")[1] for n in names})
         names = [n for n in names if n.split("/")[1].upper() == args.region.upper()]
         if not names:
-            raise ValueError(f"no presets for region '{args.region}'")
-    _emit(args, {"presets": names}, "\n".join(names))
+            msg = f"no presets for region '{args.region}'"
+            matches = difflib.get_close_matches(args.region.upper(), [r.upper() for r in regions], n=3)
+            if matches:
+                msg += f". Did you mean: {', '.join(matches)}?"
+            raise ValueError(msg)
+    if not args.details:
+        _emit(args, {"presets": names}, "\n".join(names))
+        return 0
+    presets = []
+    for name in names:
+        r = radio.resolve(name)
+        presets.append(
+            {
+                "name": name,
+                "frequency_mhz": round(r["frequency_mhz"], 4),
+                "spreading_factor": r["spreading_factor"],
+                "bandwidth_khz": r["bandwidth_khz"],
+                "tx_power_dbm": r["tx_power_dbm"],
+                "sensitivity_dbm": round(r["sensitivity_dbm"], 1),
+            }
+        )
+    rows = [
+        [
+            p["name"],
+            f"{p['frequency_mhz']:.3f}",
+            p["spreading_factor"],
+            f"{p['bandwidth_khz']:g}",
+            f"{p['tx_power_dbm']:g}",
+            f"{p['sensitivity_dbm']:.1f}",
+        ]
+        for p in presets
+    ]
+    _emit(args, {"presets": presets}, _table(rows, ["preset", "MHz", "SF", "BW kHz", "TX dBm", "sensitivity dBm"]))
     return 0
 
 
 def cmd_mesh(args) -> int:
+    warnings: list[str] = []
     if args.file:
         nodes = mesh.load(args.file)
     elif args.port or args.host:
-        nodes = mesh.from_meshtastic(port=args.port, host=args.host)
+        nodes, warnings = mesh.from_meshtastic(port=args.port, host=args.host, preset=args.preset)
     else:
         raise ValueError("give a nodes file (JSON or CSV), --port or --host")
-    res = mesh.mesh_check(nodes, args.preset, max_nodes=args.max_nodes, bridges=not args.no_repeaters)
+    res = mesh.mesh_check(
+        nodes,
+        args.preset,
+        max_nodes=args.max_nodes,
+        bridges=not args.no_repeaters,
+        repeater_height_m=args.repeater_height,
+        plan_new=args.max_new if args.plan else 0,
+        explain=args.explain,
+    )
+    res["warnings"] = warnings
     if args.geojson:
         Path(args.geojson).write_text(json.dumps(mesh.to_geojson(res)))
     if args.kml:
         Path(args.kml).write_text(mesh.to_kml(res))
     if args.png:
         res["png"] = {"path": args.png, "bounds": mesh.render_png(res, Path(args.png))}
+    if args.html:
+        viewer.write_html(viewer.render_mesh(res), args.html)
+        res["html_path"] = args.html
     rows = [
         [f"{lk['a']} ↔ {lk['b']}", "" if lk["distance_km"] is None else f"{lk['distance_km']:.1f}"]
         + ["" if lk["margin_db"] is None else f"{lk['margin_db']:+.1f}", lk["verdict"]]
         for lk in sorted(res["links"], key=lambda lk: -(lk["margin_db"] if lk["margin_db"] is not None else -1e9))
     ]
-    out = res["summary"] + "\n\n" + _table(rows, ["link", "km", "margin dB", "verdict"], [lk[3] for lk in rows])
+    out = res["summary"] + "".join("\n" + _paint(f"warning: {w}", "marginal") for w in warnings)
+    out += "\n\n" + _table(rows, ["link", "km", "margin dB", "verdict"], [lk[3] for lk in rows])
     groups = [f"  {k + 1}. {', '.join(g)}" for k, g in enumerate(res["components"])]
     out += "\n\n" + _paint("groups", "bold") + "\n" + "\n".join(groups)
     if res["bridges"]:
@@ -267,8 +396,64 @@ def cmd_mesh(args) -> int:
                 )
             )
             out += f"\n  {b['between'][0]} ↔ {b['between'][1]}: {where}"
+    if res.get("plan"):
+        out += "\n\n" + _paint("suggested next nodes", "bold")
+        prows = [
+            [
+                f"#{p['rank']} {p['lat']:.5f},{p['lon']:.5f}",
+                f"{p['elevation_m']:.0f} m",
+                str(len(p["connects_nodes"])),
+                f"+{p['new_coverage_km2']:.1f} km²",
+                f"{p['weakest_link_db']:+.1f}",
+                p["verdict"],
+            ]
+            for p in res["plan"]
+        ]
+        out += "\n" + _table(
+            prows,
+            ["site", "elevation", "reaches", "new area", "weakest dB", "verdict"],
+            [p["verdict"] for p in res["plan"]],
+        )
+        if args.explain:
+            for p in res["plan"]:
+                out += f"\n  #{p['rank']}: {p['reason']}"
+    if args.site_planner_url:
+        out += "\n\n" + _paint("Site Planner", "bold")
+        out += "".join(f"\n  {nd['name']}: {nd['site_planner_url']}" for nd in res["nodes"])
+    if args.html:
+        out += f"\n\n{_kv([('HTML', args.html)])}"
     _emit(args, res, out)
     return EXIT[res["verdict"]]
+
+
+def cmd_tiles_fetch(args: argparse.Namespace) -> int:
+    lat, lon = args.around
+    res = terrain.fetch_tiles(lat, lon, args.radius)
+    mb = res["total_bytes"] / (1024 * 1024)
+    text = (
+        f"Fetched {len(res['downloaded'])} tile(s), {len(res['cached'])} already cached, "
+        f"{len(res['ocean'])} ocean ({mb:.1f} MB in {res['cache_dir']})."
+    )
+    _emit(args, res, text)
+    return 0
+
+
+def cmd_tiles_list(args: argparse.Namespace) -> int:
+    info = terrain.cache_info()
+    mb = info["total_bytes"] / (1024 * 1024)
+    lines = [f"{info['tile_count']} tile(s) cached ({mb:.1f} MB) in {info['cache_dir']}"]
+    for t in info["tiles"]:
+        lines.append(f"  {t['name']}  {t['size_bytes'] / (1024 * 1024):.1f} MB")
+    _emit(args, info, "\n".join(lines))
+    return 0
+
+
+def cmd_tiles_clear(args: argparse.Namespace) -> int:
+    res = terrain.clear_cache(older_than_days=args.older_than)
+    mb = res["freed_bytes"] / (1024 * 1024)
+    text = f"Removed {res['removed']} tile(s) ({mb:.1f} MB freed, {res['remaining']} remaining)."
+    _emit(args, res, text)
+    return 0
 
 
 def _radio_args(p: argparse.ArgumentParser, gains: bool = True) -> None:
@@ -283,14 +468,37 @@ def _radio_args(p: argparse.ArgumentParser, gains: bool = True) -> None:
 def parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         prog="ridgehop",
-        description="LoRa link planning over real terrain. Without a command it runs the MCP server over stdio.",
+        description="LoRa link planning over real terrain. Without a command it runs the MCP server.",
         epilog="Exit codes: 0 reachable, 1 marginal, 2 unreachable, 3 error. Coordinates are lat,lon.",
     )
     ap.add_argument("--version", action="version", version=f"ridgehop {version('ridgehop')}")
+    ap.add_argument(
+        "--offline",
+        action="store_true",
+        default=False,
+        help="use cached terrain tiles only; never download from Copernicus (also RIDGEHOP_OFFLINE=1)",
+    )
+    ap.add_argument(
+        "--transport",
+        choices=("stdio", "http"),
+        default="stdio",
+        help="MCP transport when running the server (default: stdio)",
+    )
+    ap.add_argument("--http", action="store_true", help="shorthand for --transport http (Streamable HTTP)")
+    ap.add_argument(
+        "--host", dest="http_host", default="127.0.0.1", help="bind address for HTTP transport (default: 127.0.0.1)"
+    )
+    ap.add_argument("--port", dest="http_port", type=int, default=8000, help="port for HTTP transport (default: 8000)")
     sub = ap.add_subparsers(dest="command", metavar="command")
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--json", action="store_true", help="print the full result as JSON")
     common.add_argument("--no-color", action="store_true", help="no colours, even on a terminal")
+    common.add_argument(
+        "--offline",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="use cached terrain tiles only (also RIDGEHOP_OFFLINE=1)",
+    )
 
     p = sub.add_parser("check", parents=[common], help="will A reach B?")
     p.add_argument("a", type=coords)
@@ -298,7 +506,10 @@ def parser() -> argparse.ArgumentParser:
     _radio_args(p)
     p.add_argument("--height-a", type=float, default=2.0, help="antenna height at A above ground (m, default 2)")
     p.add_argument("--height-b", type=float, default=2.0, help="antenna height at B above ground (m, default 2)")
+    p.add_argument("--clutter", action="store_true", help="experimental: apply ESA WorldCover 10 m clutter loss")
     p.add_argument("--site-planner-url", action="store_true", help="print a Meshtastic Site Planner link for A")
+    p.add_argument("--kml", metavar="FILE", help="write the link and its main obstruction as KML (Google Earth)")
+    p.add_argument("--html", metavar="FILE", help="write a self-contained interactive HTML map")
     p.set_defaults(func=cmd_check)
 
     p = sub.add_parser("repeater", parents=[common], help="where to put a repeater (or a chain) between A and B")
@@ -310,6 +521,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--height-a", type=float, default=2.0)
     p.add_argument("--height-b", type=float, default=2.0)
     p.add_argument("--repeater-height", type=float, default=5.0)
+    p.add_argument("--html", metavar="FILE", help="write a self-contained interactive HTML map")
     p.set_defaults(func=cmd_repeater)
 
     p = sub.add_parser("coverage", parents=[common], help="area a node covers")
@@ -322,6 +534,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--png", metavar="FILE", help="write a transparent PNG overlay")
     p.add_argument("--geojson", metavar="FILE", help="write the coverage bands as GeoJSON")
     p.add_argument("--kml", metavar="FILE", help="write the coverage bands as KML (Google Earth)")
+    p.add_argument("--html", metavar="FILE", help="write a self-contained interactive HTML map")
     p.add_argument("--site-planner-url", action="store_true", help="print a Meshtastic Site Planner link")
     p.set_defaults(func=cmd_coverage)
 
@@ -331,8 +544,17 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--samples", type=int, help="number of points (default one every ~30 m)")
     p.set_defaults(func=cmd_profile)
 
+    p = sub.add_parser("evaluate", parents=[common], help="compare predictions with observed field reports")
+    p.add_argument("path", nargs="?", default="data/field-reports", help="directory of field reports, or one file")
+    p.add_argument("--report", metavar="FILE", help="write the accuracy report as Markdown")
+    p.add_argument("--png", metavar="FILE", help="write the calibration chart as PNG")
+    p.set_defaults(func=cmd_evaluate)
+
     p = sub.add_parser("presets", parents=[common], help="list radio presets")
     p.add_argument("--region", help="only this region, e.g. ANZ, EU_868, US, AU915")
+    p.add_argument(
+        "--details", action="store_true", help="also show frequency, SF, bandwidth, TX power and sensitivity"
+    )
     p.set_defaults(func=cmd_presets)
 
     p = sub.add_parser("mesh", parents=[common], help="analyse a real mesh: links, groups, isolated nodes")
@@ -342,10 +564,28 @@ def parser() -> argparse.ArgumentParser:
     _radio_args(p, gains=False)
     p.add_argument("--max-nodes", type=int, default=mesh.MAX_NODES)
     p.add_argument("--no-repeaters", action="store_true", help="skip the repeater search between groups")
+    p.add_argument("--plan", action="store_true", help="suggest where to add the next node(s)")
+    p.add_argument("--max-new", type=int, default=1, help="number of new nodes to suggest with --plan (1-10)")
+    p.add_argument("--explain", action="store_true", help="include the reason for each --plan suggestion")
+    p.add_argument("--repeater-height", type=float, default=5.0, help="antenna height for suggested sites (m)")
     p.add_argument("--geojson", metavar="FILE", help="links and nodes as GeoJSON")
     p.add_argument("--kml", metavar="FILE", help="links and nodes as KML")
     p.add_argument("--png", metavar="FILE", help="links coloured by verdict as a PNG")
+    p.add_argument("--html", metavar="FILE", help="write a self-contained interactive HTML map")
+    p.add_argument("--site-planner-url", action="store_true", help="print a Meshtastic Site Planner link per node")
     p.set_defaults(func=cmd_mesh)
+
+    tp = sub.add_parser("tiles", help="pre-fetch and manage cached Copernicus GLO-30 terrain tiles")
+    tsub = tp.add_subparsers(dest="tiles_command", metavar="action", required=True)
+    tf = tsub.add_parser("fetch", parents=[common], help="download all tiles within a radius for offline field use")
+    tf.add_argument("--around", type=coords, required=True, metavar="LAT,LON", help="centre point as lat,lon")
+    tf.add_argument("--radius", type=float, required=True, metavar="KM", help="radius in km (0 < KM <= 500)")
+    tf.set_defaults(func=cmd_tiles_fetch)
+    tl = tsub.add_parser("list", parents=[common], help="list cached terrain tiles and disk usage")
+    tl.set_defaults(func=cmd_tiles_list)
+    tc = tsub.add_parser("clear", parents=[common], help="delete cached terrain tiles")
+    tc.add_argument("--older-than", type=float, metavar="DAYS", help="only remove tiles older than DAYS")
+    tc.set_defaults(func=cmd_tiles_clear)
     return ap
 
 
@@ -356,17 +596,37 @@ def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
     global _color
     _color = not getattr(args, "no_color", False)
-    if args.command is None:
-        from ridgehop import server
+    prev_offline = terrain._offline
+    terrain.set_offline(bool(getattr(args, "offline", False)))
+    try:
+        if args.command is None:
+            return _serve(args)
+        try:
+            return args.func(args)
+        except (ValueError, OSError) as e:
+            print(f"ridgehop: error: {e}", file=sys.stderr)
+            return EXIT_ERROR
+    finally:
+        terrain.set_offline(prev_offline)
 
-        logging.basicConfig(stream=sys.stderr, level=logging.INFO, format="ridgehop: %(message)s")
+
+def _serve(args) -> int:
+    """Run the MCP server over stdio (default) or Streamable HTTP."""
+    from ridgehop import server
+
+    logging.basicConfig(stream=sys.stderr, level=logging.INFO, format="ridgehop: %(message)s")
+    if not (args.http or args.transport == "http"):
         server.mcp.run("stdio")
         return 0
-    try:
-        return args.func(args)
-    except (ValueError, OSError) as e:
-        print(f"ridgehop: error: {e}", file=sys.stderr)
+    if not 1 <= args.http_port <= 65535:
+        print(f"ridgehop: error: --port must be between 1 and 65535, got {args.http_port}", file=sys.stderr)
         return EXIT_ERROR
+    if args.http_host not in ("127.0.0.1", "localhost", "::1"):
+        logging.warning(
+            "binding Streamable HTTP to %s without authentication; place behind a TLS + auth proxy", args.http_host
+        )
+    server.mcp.run("streamable-http", host=args.http_host, port=args.http_port)
+    return 0
 
 
 def run() -> None:

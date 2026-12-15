@@ -1,0 +1,11 @@
+{
+  "id": "funchal-gc-0047",
+  "date": "2025-03-12",
+  "campaign": "funchal-2025",
+  "a": {"name": "Gateway C", "lat": 32.65487, "lon": -16.9140664, "height_m": 20},
+  "b": {"name": "location 0047", "lat": 32.6580079, "lon": -16.9204681, "height_m": 3},
+  "radio": {"preset": "lorawan/AU915/DR0", "frequency_mhz": 868.5, "tx_power_dbm": 14, "antenna_gain_a_dbi": 1, "antenna_gain_b_dbi": 1},
+  "observed": {"worked": true, "direction": "both", "packets_sent": 8, "packets_received": 8, "rssi_dbm": -97.0, "snr_db": 6.5},
+  "source": {"url": "https://doi.org/10.17632/79vh7wnwhg.2", "license": "CC-BY-4.0", "attribution": "Joaquim Azevedo and Fábio Mendonça, Universidade da Madeira"},
+  "notes": "SF12, 125 kHz, CR 4/5, 14 dBm, 1 dBi antennas. Each sample is an uplink and the gateway's reply; both logs have gaps in the same places, so a sample counts only when both arrived. RSSI and SNR are uplink medians."
+}

@@ -1,0 +1,69 @@
+name: Field report
+description: A real link between two points, whether it worked or not
+title: "Field report: <place A> to <place B>"
+labels: [field-data]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Failed links are as useful as successful ones. Facts only: positions, heights, settings and the result.
+        Format and rules: [docs/field-reports.md](https://github.com/Joaquincuevas/ridgehop/blob/main/docs/field-reports.md).
+        Prefer a PR? Add one JSON file to `data/field-reports/` instead.
+  - type: textarea
+    id: endpoints
+    attributes:
+      label: Endpoints
+      description: Name, latitude, longitude (decimal degrees) and antenna height above the ground (m) for each end.
+      placeholder: |
+        A: Cerro San Cristóbal, -33.4250, -70.6330, 6 m
+        B: Cerro Manquehue, -33.3560, -70.5800, 2 m
+    validations:
+      required: true
+  - type: input
+    id: radio
+    attributes:
+      label: Radio
+      description: ridgehop preset name (`ridgehop presets`), plus TX power and antenna gains if you know them.
+      placeholder: "meshtastic/US/LONG_FAST, 22 dBm, 5.8 dBi at A, 2 dBi at B"
+    validations:
+      required: true
+  - type: dropdown
+    id: worked
+    attributes:
+      label: Did the direct link work?
+      description: Worked means at least one packet decoded over the direct link (no relay in between).
+      options: ["Worked", "Failed"]
+    validations:
+      required: true
+  - type: input
+    id: measurements
+    attributes:
+      label: Measurements (optional)
+      description: Direction, packets sent and received, median RSSI (dBm) and SNR (dB), date.
+      placeholder: "both directions, 20 sent, 17 received, RSSI -118, SNR -9.5, 2026-11-02"
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: Link to the public page or dataset, or "own measurement".
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: License of the source
+      description: For example CC-BY-4.0, or "not stated". Own measurements are published under the repository license.
+    validations:
+      required: true
+  - type: textarea
+    id: estimated
+    attributes:
+      label: Estimated values (optional)
+      description: Which of the values above are guesses (for example a height read from a photo).
+  - type: checkboxes
+    id: facts
+    attributes:
+      label: Facts only
+      options:
+        - label: I only reported facts and did not copy text or images from the source.
+          required: true

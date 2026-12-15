@@ -13,6 +13,12 @@ from ridgehop import link
 
 FIELD = json.loads((Path(__file__).parent / "reference" / "field_links.json").read_text())["links"]
 TOLERANCE_DB = 6.0
+# Regression targets published in docs/accuracy.md (Results table).
+DOCS_ACCURACY_EXPECTED = {
+    331: {"loss_db": 157.8, "margin_db": 5.7, "verdict": "marginal", "max_splat_diff_db": 0.3},
+    254: {"loss_db": 154.5, "margin_db": 4.4, "verdict": "marginal", "max_splat_diff_db": 0.3},
+    166: {"loss_db": 140.0, "margin_db": 27.5, "verdict": "reachable", "max_splat_diff_db": 0.3},
+}
 
 
 @pytest.mark.parametrize("rec", FIELD, ids=lambda rec: rec["name"])
@@ -27,3 +33,16 @@ def test_record_link(rec):
     assert e["verdict"] != "unreachable", e["margin_db"]
     # Distance matches the documented record within 1 %.
     assert rec["distance_km"] == pytest.approx(rec["documented_km"], rel=0.01)
+
+
+@pytest.mark.parametrize("rec", FIELD, ids=lambda rec: rec["name"])
+def test_docs_accuracy_regression_table(rec):
+    """Pin the exact numbers and verdicts reported in docs/accuracy.md against silent drift."""
+    exp = DOCS_ACCURACY_EXPECTED[rec["documented_km"]]
+    e = link.evaluate(
+        {"elevation_m": rec["elevation_m"], "step_m": rec["step_m"]}, rec["radio"], rec["height_m"], rec["height_m"]
+    )
+    assert e["loss"]["loss_db"] == pytest.approx(exp["loss_db"], abs=0.15)
+    assert e["margin_db"] == pytest.approx(exp["margin_db"], abs=0.15)
+    assert e["verdict"] == exp["verdict"]
+    assert abs(e["loss"]["loss_db"] - rec["splat_loss_db"]) <= exp["max_splat_diff_db"]

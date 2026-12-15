@@ -1,0 +1,50 @@
+{
+  "what": "Repeater chain quality benchmark: widest-path + height/visibility candidate selection vs exact brute-force enumeration",
+  "machine": "Linux-6.8.0-1060-aws-x86_64",
+  "python": "3.12.16",
+  "graph_optimality": {
+    "random_graphs": 100,
+    "nodes_per_graph": 10,
+    "max_repeaters": 3,
+    "exact_matches": 100,
+    "max_gap_db": 0.0,
+    "widest_path_total_s": 0.0162,
+    "brute_force_total_s": 0.1153,
+    "speedup": 7.1
+  },
+  "synthetic_terrain_scenarios": [
+    {
+      "scenario": "single_ridge_1rep",
+      "max_repeaters": 2,
+      "ridgehop_min_margin_db": 17.56,
+      "ridgehop_repeaters": 1,
+      "ridgehop_verdict": "reachable",
+      "brute_force_coarse_grid_min_margin_db": 14.04,
+      "ridgehop_minus_brute_force_db": 3.52,
+      "ridgehop_elapsed_s": 0.859,
+      "brute_force_elapsed_s": 0.02
+    },
+    {
+      "scenario": "twin_ridges_2rep",
+      "max_repeaters": 3,
+      "ridgehop_min_margin_db": 31.03,
+      "ridgehop_repeaters": 2,
+      "ridgehop_verdict": "reachable",
+      "brute_force_coarse_grid_min_margin_db": -18.47,
+      "ridgehop_minus_brute_force_db": 49.5,
+      "ridgehop_elapsed_s": 1.054,
+      "brute_force_elapsed_s": 0.025
+    },
+    {
+      "scenario": "wall_and_exposed_peak",
+      "max_repeaters": 2,
+      "ridgehop_min_margin_db": 32.38,
+      "ridgehop_repeaters": 1,
+      "ridgehop_verdict": "reachable",
+      "brute_force_coarse_grid_min_margin_db": 32.8,
+      "ridgehop_minus_brute_force_db": -0.42,
+      "ridgehop_elapsed_s": 0.876,
+      "brute_force_elapsed_s": 0.02
+    }
+  ]
+}

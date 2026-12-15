@@ -21,4 +21,5 @@ registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=ridgehop)
 | [chile-emergencias-es.md](chile-emergencias-es.md) | Chilean emergency and ham radio groups | Fri Dec 11 |
 | [reddit-amateurradio.md](reddit-amateurradio.md), [reddit-mcp.md](reddit-mcp.md), [reddit-claudeai.md](reddit-claudeai.md), [reddit-lora.md](reddit-lora.md) | one subreddit per week | Dec 22 – Jan 19 |
 | [x.md](x.md), [contribute.md](contribute.md) | X, call for contributors | later |
+| [first-timers.md](first-timers.md) | r/meshtastic, r/LoRa, r/opensource, Meshtastic Discord, goodfirstissue.dev, up-for-grabs.net, firsttimersonly.com | after the first-timers-only issues are open |
 | [outreach.md](outreach.md) | projects/people for integrations | as replies come |

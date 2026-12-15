@@ -28,6 +28,11 @@ The pending publisher turns into a normal one the first time the workflow upload
 git switch main && git pull
 uv version --bump patch            # or minor / major; edits pyproject.toml
 uv lock
+# server.json, manifest.json: set the new version (tests/test_registries.py and tests/test_mcpb.py check it)
+# docs/accuracy-report.md names the ridgehop version: re-run the "Accuracy report" workflow after the tag,
+# or regenerate it locally, so the nightly check stays green:
+uv run ridgehop evaluate data/field-reports --report docs/accuracy-report.md --png docs/accuracy-report.png \
+  --json | python -m json.tool --compact > docs/launch/runs/field-reports-accuracy.json
 git commit -am "chore: publicar v$(uv version --short)"
 git push
 git tag "v$(uv version --short)" && git push origin "v$(uv version --short)"

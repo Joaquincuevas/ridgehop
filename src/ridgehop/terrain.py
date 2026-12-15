@@ -1,16 +1,19 @@
-"""Terreno Copernicus GLO-30 desde AWS Open Data, con caché local y muestreo bilineal."""
+"""Copernicus GLO-30 terrain from AWS Open Data, with a local cache and bilinear sampling."""
 
 import functools
 import logging
 import math
 import os
 import tempfile
+import threading
+import time
 import urllib.error
 import urllib.request
+import weakref
 from pathlib import Path
 
 import numpy as np
-import rasterio
+from numpy.typing import ArrayLike
 
 log = logging.getLogger(__name__)
 
@@ -20,6 +23,20 @@ ATTRIBUTION = (
     "Copernicus DEM GLO-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, "
     "provided under COPERNICUS by the European Union and ESA; all rights reserved."
 )
+_offline = False
+
+
+class OfflineError(OSError):
+    """Raised when a required terrain tile is missing from the local cache in offline mode."""
+
+
+def set_offline(enabled: bool) -> None:
+    global _offline
+    _offline = bool(enabled)
+
+
+def is_offline() -> bool:
+    return _offline or os.environ.get("RIDGEHOP_OFFLINE", "").strip().lower() in ("1", "true", "yes", "on")
 
 
 def cache_dir() -> Path:
@@ -28,24 +45,32 @@ def cache_dir() -> Path:
     return path
 
 
-def tile_name(lat: float, lon: float) -> str:
-    """Nombre del tile 1°×1° que contiene el punto, p. ej. ..._S34_00_W071_00_DEM."""
-    la, lo = math.floor(lat), math.floor(lon)
+def _tile_name_int(la: int, lo: int) -> str:
     ns = f"{'N' if la >= 0 else 'S'}{abs(la):02d}"
     ew = f"{'E' if lo >= 0 else 'W'}{abs(lo):03d}"
     return f"Copernicus_DSM_COG_10_{ns}_00_{ew}_00_DEM"
 
 
+def tile_name(lat: float, lon: float) -> str:
+    """Name of the 1°×1° tile that contains the point, e.g. ..._S34_00_W071_00_DEM."""
+    return _tile_name_int(math.floor(lat), math.floor(lon))
+
+
 def _fetch(name: str) -> Path | None:
-    """Ruta local del tile; lo descarga si falta. None si el tile no existe (océano)."""
+    """Local path of the tile; downloads it if missing. None if the tile does not exist (ocean)."""
     path = cache_dir() / f"{name}.tif"
     missing = cache_dir() / f"{name}.missing"
     if path.exists():
         return path
     if missing.exists():
         return None
+    if is_offline():
+        raise OfflineError(
+            f"offline mode: tile {name} is not cached in {cache_dir()}. "
+            "Run `ridgehop tiles fetch --around LAT,LON --radius KM` before going offline."
+        )
     url = f"{BUCKET}/{name}/{name}.tif"
-    log.info("descargando %s", url)
+    log.info("downloading %s", url)
     try:
         with urllib.request.urlopen(url, timeout=60) as resp:
             with tempfile.NamedTemporaryFile(dir=cache_dir(), delete=False) as tmp:
@@ -53,22 +78,138 @@ def _fetch(name: str) -> Path | None:
                     tmp.write(chunk)
         os.replace(tmp.name, path)
     except urllib.error.HTTPError as e:
-        if e.code in (403, 404):  # S3 responde 403 a claves inexistentes en buckets públicos sin listado
+        if e.code in (403, 404):  # S3 answers 403 for missing keys in public buckets without listing
             missing.touch()
             return None
         raise
     return path
 
 
-@functools.lru_cache(
-    maxsize=8
-)  # ponytail: ~52 MB por tile en RAM; pasar a lectura por ventanas si se cargan muchos tiles
-def _load(name: str):
+def tiles_in_radius(lat: float, lon: float, radius_km: float) -> list[str]:
+    """Return sorted 1°×1° Copernicus tile names intersecting the radius around (lat, lon)."""
+    if not (-90.0 <= lat <= 90.0 and -180.0 <= lon <= 180.0):
+        raise ValueError(f"invalid coordinates: ({lat}, {lon})")
+    if not (0 < radius_km <= 500):
+        raise ValueError(f"radius_km must be in (0, 500], got {radius_km}")
+    dlat = radius_km / 111.32
+    lat_min = max(-90, math.floor(lat - dlat))
+    lat_max = min(89, math.floor(lat + dlat))
+    cos_lat = max(math.cos(math.radians(min(abs(lat) + dlat, 89.9))), 1e-6)
+    dlon = min(180.0, radius_km / (111.32 * cos_lat))
+    lon_start, lon_end = math.floor(lon - dlon), math.floor(lon + dlon)
+    names: set[str] = set()
+    for la in range(lat_min, lat_max + 1):
+        for lo in range(lon_start, lon_end + 1):
+            names.add(tile_name(la, ((lo + 180) % 360) - 180))
+    return sorted(names)
+
+
+def fetch_tiles(lat: float, lon: float, radius_km: float) -> dict:
+    """Pre-download all Copernicus GLO-30 tiles within radius_km of (lat, lon)."""
+    if is_offline():
+        raise OfflineError("cannot fetch tiles while offline mode is enabled")
+    names = tiles_in_radius(lat, lon, radius_km)
+    cdir = cache_dir()
+    downloaded, cached, ocean = [], [], []
+    total_bytes = 0
+    for name in names:
+        tif = cdir / f"{name}.tif"
+        if tif.exists():
+            cached.append(name)
+            total_bytes += tif.stat().st_size
+            continue
+        if (cdir / f"{name}.missing").exists():
+            ocean.append(name)
+            continue
+        res = _fetch(name)
+        if res is None:
+            ocean.append(name)
+        else:
+            downloaded.append(name)
+            total_bytes += res.stat().st_size
+    return {
+        "tiles": names,
+        "downloaded": downloaded,
+        "cached": cached,
+        "ocean": ocean,
+        "cache_dir": str(cdir),
+        "total_bytes": total_bytes,
+    }
+
+
+_TILE_GLOB = "Copernicus_DSM_COG_10_[NS][0-9][0-9]_00_[EW][0-9][0-9][0-9]_00_DEM"
+
+
+def cache_info() -> dict:
+    """Return metadata for locally cached terrain tiles."""
+    cdir = cache_dir()
+    tiles, total_bytes = [], 0
+    for p in sorted(cdir.glob(f"{_TILE_GLOB}.tif")):
+        st = p.stat()
+        tiles.append({"name": p.stem, "size_bytes": st.st_size, "mtime": st.st_mtime})
+        total_bytes += st.st_size
+    missing_markers = len(list(cdir.glob(f"{_TILE_GLOB}.missing")))
+    return {
+        "cache_dir": str(cdir),
+        "tile_count": len(tiles),
+        "missing_markers": missing_markers,
+        "total_bytes": total_bytes,
+        "tiles": tiles,
+    }
+
+
+def clear_cache(*, older_than_days: float | None = None) -> dict:
+    """Delete cached terrain tiles (all, or those older than older_than_days)."""
+    if older_than_days is not None and (not math.isfinite(older_than_days) or older_than_days < 0):
+        raise ValueError(f"older_than_days must be a finite number >= 0, got {older_than_days}")
+    cdir = cache_dir()
+    cutoff = None if older_than_days is None else time.time() - older_than_days * 86400.0
+    removed, freed_bytes, remaining = 0, 0, 0
+    # Release cached readers before unlinking their files on Windows.
+    _load.cache_clear()
+    for p in sorted(list(cdir.glob(f"{_TILE_GLOB}.tif")) + list(cdir.glob(f"{_TILE_GLOB}.missing"))):
+        st = p.stat()
+        if cutoff is not None and st.st_mtime >= cutoff:
+            if p.suffix == ".tif":
+                remaining += 1
+            continue
+        freed_bytes += st.st_size
+        p.unlink()
+        if p.suffix == ".tif":
+            removed += 1
+    return {"cache_dir": str(cdir), "removed": removed, "freed_bytes": freed_bytes, "remaining": remaining}
+
+
+class _Tile:
+    """Keep the reader warm for overlapping profiles and let GDAL cache raster blocks."""
+
+    def __init__(self, path: Path):
+        import rasterio
+
+        self.ds = rasterio.open(path)
+        weakref.finalize(self, self.ds.close)
+        self.transform = self.ds.transform
+        self.width = self.ds.width
+        self.height = self.ds.height
+        self.lock = threading.Lock()
+
+    def sample(self, rows, cols):
+        """Gather pixels using tile coordinates, reading only their bounding window."""
+        from rasterio.windows import Window
+
+        r0, r1 = int(np.min(rows)), int(np.max(rows)) + 1
+        c0, c1 = int(np.min(cols)), int(np.max(cols)) + 1
+        window = Window.from_slices((r0, r1), (c0, c1))
+        # A dataset handle cannot service concurrent reads.
+        with self.lock:
+            data = self.ds.read(1, window=window)
+        return data[rows - r0, cols - c0].astype(np.float64, copy=False)
+
+
+@functools.lru_cache(maxsize=8)
+def _load(name: str) -> _Tile | None:
     path = _fetch(name)
-    if path is None:
-        return None
-    with rasterio.open(path) as ds:
-        return ds.read(1).astype(np.float64), ds.transform
+    return None if path is None else _Tile(path)
 
 
 def _pixel_axis(coords, origin, step, size):
@@ -78,71 +219,85 @@ def _pixel_axis(coords, origin, step, size):
     return first, pixel - first
 
 
-def _interpolate_rows(tile, rows, lons, tile_lat, tile_lon):
-    data, transform = tile
-    width = data.shape[1]
-    x0, fx = _pixel_axis(lons, transform.c, transform.a, width)
-    rows = np.broadcast_to(rows, x0.shape)
-    left = data[rows, np.clip(x0, 0, width - 1)]
-    right = data[rows, np.clip(x0 + 1, 0, width - 1)]
+def _interpolate_rows(tile: _Tile, rows, lons, tile_lat, tile_lon):
+    x0, fx = _pixel_axis(lons, tile.transform.c, tile.transform.a, tile.width)
+    # Sample left and right columns for both rows in a single read.
+    rows, cols = np.broadcast_arrays(rows, x0)
+    left, right = tile.sample(rows, np.clip(np.stack((cols, cols + 1)), 0, tile.width - 1))
     # East and west neighbors share the row grid. Use their facing columns.
     for offset, edge, col, values in (
         (-1, (x0 < 0) & (fx < 1), -1, left),
-        (1, (x0 + 1 == width) & (fx > 0), 0, right),
+        (1, (x0 + 1 == tile.width) & (fx > 0), 0, right),
     ):
         if np.any(edge):
             neighbor_lon = (tile_lon + offset + 180) % 360 - 180
             neighbor = _load(tile_name(tile_lat, neighbor_lon))
             if neighbor is not None:
-                values[edge] = neighbor[0][rows[edge], col]
+                values[..., edge] = neighbor.sample(rows[..., edge], col % neighbor.width)
     return left * (1 - fx) + right * fx
 
 
-def elevation(lats, lons) -> np.ndarray:
-    """Elevación (m sobre el geoide EGM2008) con interpolación bilineal; 0 en océano."""
+def elevation(lats: ArrayLike, lons: ArrayLike) -> np.ndarray:
+    """Elevation (m above the EGM2008 geoid) with bilinear interpolation; 0 over the ocean."""
     lats = np.atleast_1d(np.asarray(lats, dtype=float))
     lons = np.atleast_1d(np.asarray(lons, dtype=float))
     if np.any(np.abs(lats) > 90) or np.any(np.abs(lons) > 180):
         raise ValueError("coordinates out of range")
     lons = np.where(lons == 180, -180, lons)
     out = np.zeros_like(lats)
-    keys = np.array([tile_name(a, o) for a, o in zip(lats, lons, strict=True)])
-    for name in np.unique(keys):
-        sel = keys == name
-        tile = _load(str(name))
+    if lats.size == 0:
+        return out
+    tile_la = np.floor(lats).astype(int)
+    tile_lo = np.floor(lons).astype(int)
+    if int(tile_la.min()) == int(tile_la.max()) and int(tile_lo.min()) == int(tile_lo.max()):
+        groups = [(int(tile_la[0]), int(tile_lo[0]), slice(None))]
+    else:
+        uniq, inv = np.unique(np.column_stack((tile_la, tile_lo)), axis=0, return_inverse=True)
+        order = np.argsort(inv, kind="mergesort")
+        counts = np.bincount(inv, minlength=len(uniq))
+        offsets = np.concatenate(([0], np.cumsum(counts)))
+        groups = [
+            (int(uniq[idx, 0]), int(uniq[idx, 1]), order[offsets[idx] : offsets[idx + 1]]) for idx in range(len(uniq))
+        ]
+    for tile_lat, tile_lon, sel in groups:
+        tile = _load(_tile_name_int(tile_lat, tile_lon))
         if tile is None:
             continue
-        data, transform = tile
         tile_lats, tile_lons = lats[sel], lons[sel]
-        tile_lat, tile_lon = math.floor(tile_lats[0]), math.floor(tile_lons[0])
-        height = data.shape[0]
-        y0, fy = _pixel_axis(tile_lats, transform.f, transform.e, height)
-        top = _interpolate_rows(tile, np.clip(y0, 0, height - 1), tile_lons, tile_lat, tile_lon)
-        bottom = _interpolate_rows(tile, np.clip(y0 + 1, 0, height - 1), tile_lons, tile_lat, tile_lon)
+        y0, fy = _pixel_axis(tile_lats, tile.transform.f, tile.transform.e, tile.height)
+        rows = np.clip(np.stack((y0, y0 + 1)), 0, tile.height - 1)
+        top, bottom = _interpolate_rows(tile, rows, tile_lons, tile_lat, tile_lon)
         # Longitude spacing can change at latitude seams. Interpolate each row on its own grid.
         for offset, edge, row, values in (
             (1, (y0 < 0) & (fy < 1), -1, top),
-            (-1, (y0 + 1 == height) & (fy > 0), 0, bottom),
+            (-1, (y0 + 1 == tile.height) & (fy > 0), 0, bottom),
         ):
             neighbor_lat = tile_lat + offset
             if -90 <= neighbor_lat < 90 and np.any(edge):
-                neighbor = _load(tile_name(neighbor_lat, tile_lon))
+                neighbor = _load(_tile_name_int(neighbor_lat, tile_lon))
                 if neighbor is not None:
-                    values[edge] = _interpolate_rows(neighbor, row, tile_lons[edge], neighbor_lat, tile_lon)
+                    values[edge] = _interpolate_rows(
+                        neighbor, row % neighbor.height, tile_lons[edge], neighbor_lat, tile_lon
+                    )
         out[sel] = top * (1 - fy) + bottom * fy
     return out
 
 
-def great_circle(a, b, samples: int):
-    """Puntos equiespaciados sobre el círculo máximo A→B y distancia total (m)."""
+def _distance_rad(a, b) -> float:
     la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
-    d = 2 * math.asin(
-        math.sqrt(math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2)
-    )
+    h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
+    return 2 * math.asin(math.sqrt(min(h, 1.0)))
+
+
+def great_circle(a: tuple[float, float], b: tuple[float, float], samples: int) -> tuple[np.ndarray, np.ndarray, float]:
+    """Evenly spaced points along the great circle A→B, and the total distance (m)."""
+    la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
+    d = _distance_rad(a, b)
     if d == 0:
         raise ValueError("A and B are the same point")
     f = np.linspace(0.0, 1.0, samples)
-    s1, s2 = np.sin((1 - f) * d) / math.sin(d), np.sin(f * d) / math.sin(d)
+    sin_d = math.sin(d)
+    s1, s2 = np.sin((1 - f) * d) / sin_d, np.sin(f * d) / sin_d
     x = s1 * math.cos(la1) * math.cos(lo1) + s2 * math.cos(la2) * math.cos(lo2)
     y = s1 * math.cos(la1) * math.sin(lo1) + s2 * math.cos(la2) * math.sin(lo2)
     z = s1 * math.sin(la1) + s2 * math.sin(la2)
@@ -151,7 +306,7 @@ def great_circle(a, b, samples: int):
     return lats, lons, d * EARTH_RADIUS_M
 
 
-def bearing_deg(a, b) -> float:
+def bearing_deg(a: tuple[float, float], b: tuple[float, float]) -> float:
     """Initial great-circle bearing from A to B, clockwise from true north."""
     lat_a, lon_a, lat_b, lon_b = map(math.radians, (*a, *b))
     delta_lon = lon_b - lon_a
@@ -160,18 +315,54 @@ def bearing_deg(a, b) -> float:
     return math.degrees(math.atan2(east, north)) % 360
 
 
-def profile(a, b, samples: int | None = None) -> dict:
-    """Perfil de terreno A→B. Por defecto un punto cada ~30 m (resolución de GLO-30)."""
-    _, _, dist = great_circle(a, b, 2)
+def _sample_count(dist_m: float, samples: int | None) -> int:
     if samples is None:
-        samples = int(min(max(dist / 30.0, 10), 4000)) + 1
+        samples = int(min(max(dist_m / 30.0, 10), 4000)) + 1
     if not 3 <= samples <= 10000:
         raise ValueError("samples must be between 3 and 10000")
-    lats, lons, dist = great_circle(a, b, samples)
+    return samples
+
+
+def profile(a: tuple[float, float], b: tuple[float, float], samples: int | None = None) -> dict:
+    """Terrain profile A→B. By default one point every ~30 m (the GLO-30 resolution)."""
+    d = _distance_rad(a, b)
+    if d == 0:
+        raise ValueError("A and B are the same point")
+    n = _sample_count(d * EARTH_RADIUS_M, samples)
+    lats, lons, dist = great_circle(a, b, n)
     return {
         "lats": lats,
         "lons": lons,
         "distance_m": dist,
-        "step_m": dist / (samples - 1),
+        "step_m": dist / (n - 1),
         "elevation_m": elevation(lats, lons),
     }
+
+
+def profiles_batch(
+    pairs: list[tuple[tuple[float, float], tuple[float, float]]], samples: int | None = None
+) -> list[dict]:
+    """Sample elevation profiles for many (a, b) pairs in a single vectorized DEM pass."""
+    if not pairs:
+        return []
+    lat_parts, lon_parts, meta = [], [], []
+    offset = 0
+    for a, b in pairs:
+        d = _distance_rad(a, b)
+        if d == 0:
+            raise ValueError("A and B are the same point")
+        n = _sample_count(d * EARTH_RADIUS_M, samples)
+        lats, lons, dist = great_circle(a, b, n)
+        lat_parts.append(lats)
+        lon_parts.append(lons)
+        meta.append((offset, offset + n, dist, dist / (n - 1)))
+        offset += n
+    elev = elevation(np.concatenate(lat_parts), np.concatenate(lon_parts))
+    return [
+        {
+            "distance_m": dist,
+            "step_m": step,
+            "elevation_m": elev[s:e].copy(),
+        }
+        for s, e, dist, step in meta
+    ]

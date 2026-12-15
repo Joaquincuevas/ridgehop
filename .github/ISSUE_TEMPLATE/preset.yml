@@ -1,0 +1,60 @@
+name: Radio preset
+description: Add or fix a Meshtastic, LoRaWAN or MeshCore preset in presets.yaml
+title: "[Preset]: <family>/<region> — <what to add or fix>"
+labels: [presets, region-preset]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Presets live in [`src/ridgehop/presets.yaml`](https://github.com/Joaquincuevas/ridgehop/blob/main/src/ridgehop/presets.yaml).
+        Every value cites a source, so the most useful thing here is a link to the firmware file, regional parameters
+        table or frequency plan the values come from. Run `uvx ridgehop presets` to see what exists today.
+  - type: dropdown
+    id: family
+    attributes:
+      label: Family
+      options:
+        - meshtastic
+        - lorawan
+        - meshcore
+        - other
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Preset name(s)
+      description: The names as you would pass them to `--preset`.
+      placeholder: "lorawan/EU868/DR0 … DR6"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Add or fix?
+      options:
+        - Add a missing preset or region
+        - A value is wrong
+    validations:
+      required: true
+  - type: textarea
+    id: values
+    attributes:
+      label: Values
+      description: Frequency, spreading factor, bandwidth, TX power or max EIRP; for a fix, the current and the correct value.
+      placeholder: |
+        DR0: SF12, 125 kHz
+        max EIRP: 16 dBm
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: Links to the firmware file, LoRa Alliance table or frequency plan (with a commit or version if you can).
+    validations:
+      required: true
+  - type: checkboxes
+    id: pr
+    attributes:
+      label: Contributing
+      options:
+        - label: I'd like to open the PR myself (CONTRIBUTING.md → "Your first contribution in 10 minutes").

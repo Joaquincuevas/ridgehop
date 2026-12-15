@@ -10,6 +10,16 @@ Attribution required:
    provided under COPERNICUS by the European Union and ESA; all rights reserved."
 No terrain data is redistributed with this package.
 
+Land cover data (optional, experimental)
+----------------------------------------
+ESA WorldCover 10 m 2021 v200, read at runtime from AWS Open Data
+(https://registry.opendata.aws/esa-worldcover/) only when `clutter=True`.
+License: Creative Commons Attribution 4.0 International (CC BY 4.0).
+Attribution required:
+  "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data
+   (2021) processed by ESA WorldCover consortium."
+No land-cover data is redistributed with this package.
+
 Propagation model
 -----------------
 itmlogic (https://github.com/edwardoughton/itmlogic), MIT License,
@@ -23,3 +33,10 @@ Telecommunication Sciences (NTIA/ITS). The NTIA reference implementation
 subject to copyright protection in the United States; NTIA grants a worldwide
 royalty-free right to use and distribute it. It is used only by the test
 reference script (tests/reference/), not shipped in this package.
+
+Interactive map viewer
+----------------------
+Leaflet 1.9.4 (https://leafletjs.com), BSD-2-Clause License,
+Copyright (c) 2010-2023, Volodymyr Agafonkin,
+Copyright (c) 2010-2011, CloudMade.
+Vendored in src/ridgehop/assets/ (full license in src/ridgehop/assets/LICENSE.leaflet).

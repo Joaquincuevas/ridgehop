@@ -2,6 +2,7 @@
 
 import numpy as np
 
+from ridgehop import clutter as clutter_mod
 from ridgehop import export, itm, radio, terrain
 
 K_FACTOR = 4 / 3  # standard effective Earth radius factor
@@ -9,6 +10,7 @@ C_M_S = 299_792_458.0
 FRESNEL_OK = 0.6  # usual minimum clearance of the first Fresnel zone
 MARGIN_OK_DB = 10.0  # see docs/decisions.md D3
 MAX_OBSTRUCTIONS = 5
+NEAR_ENDPOINT_M = 100  # an obstruction this close to an antenna is usually a placement problem, not a ridge
 
 
 def geometry(elev_m, step_m: float, h_a_m: float, h_b_m: float, f_mhz: float) -> dict:
@@ -74,6 +76,25 @@ def evaluate(prof: dict, r: dict, height_a_m: float, height_b_m: float) -> dict:
     }
 
 
+def endpoint_obstruction_warning(g: dict, total_km: float) -> str | None:
+    """Warn when the main obstruction (see geometry) blocks the line or the Fresnel zone right next to A or B."""
+    if g["fresnel_clear"]:
+        return None
+    m = g["main_obstruction"]
+    from_a_m = m["distance_km"] * 1000
+    from_b_m = (total_km - m["distance_km"]) * 1000
+    end, dist_m = ("A", from_a_m) if from_a_m <= from_b_m else ("B", from_b_m)
+    if round(dist_m) > NEAR_ENDPOINT_M:
+        return None
+    h = m["above_line_m"]
+    where = (
+        f"{h:.0f} m above the antenna line"
+        if h > 0
+        else f"{-h:.0f} m below the antenna line, inside the first Fresnel zone"
+    )
+    return f"terrain {dist_m:.0f} m from {end} is {where}; check the coordinates or raise the antenna"
+
+
 def _check_height(h: float, name: str) -> None:
     if not 0 <= h <= 3000:
         raise ValueError(f"{name} must be between 0 and 3000 m above ground")
@@ -100,6 +121,8 @@ def link_check(
     height_a_m: float = 2.0,
     height_b_m: float = 2.0,
     samples: int | None = None,
+    clutter: bool = False,
+    svg: bool = False,
 ) -> dict:
     _check_height(height_a_m, "height_a_m")
     _check_height(height_b_m, "height_b_m")
@@ -115,16 +138,31 @@ def link_check(
     )
     prof = terrain.profile(a, b, samples)
     e = evaluate(prof, r, height_a_m, height_b_m)
+    margin = e["margin_db"]
+    warnings = list(r["warnings"])
+    if w := endpoint_obstruction_warning(e, prof["distance_m"] / 1000):
+        warnings.append(w)
+    attribution = terrain.ATTRIBUTION
+    clutter_info = None
+    if clutter:
+        ca = clutter_mod.endpoint_clutter(a, r["frequency_mhz"], height_a_m)
+        cb = clutter_mod.endpoint_clutter(b, r["frequency_mhz"], height_b_m)
+        total_clutter = round(ca["loss_db"] + cb["loss_db"], 2)
+        margin -= total_clutter
+        clutter_info = {"a": ca, "b": cb, "total_loss_db": total_clutter}
+        warnings.append("Experimental ESA WorldCover clutter model enabled; validate with field measurements.")
+        attribution = f"{terrain.ATTRIBUTION} {clutter_mod.ATTRIBUTION}"
+    v = verdict(margin)
     z = prof["elevation_m"]
     m = e["main_obstruction"]
     if e["line_of_sight"]:
         why = f"clear line of sight; first Fresnel zone {e['fresnel_min_clearance_ratio']:.0%} clear"
     else:
         why = f"terrain blocks the line by {m['above_line_m']:.0f} m at {m['distance_km']:.2f} km from A"
-    return {
-        "verdict": e["verdict"],
-        "margin_db": e["margin_db"],
-        "summary": f"{e['verdict']}: margin {e['margin_db']:+.1f} dB ({why}).",
+    out = {
+        "verdict": v,
+        "margin_db": margin,
+        "summary": f"{v}: margin {margin:+.1f} dB ({why}).",
         "distance_km": prof["distance_m"] / 1000,
         "bearing_a_to_b_deg": round(terrain.bearing_deg(a, b), 1) % 360,
         "bearing_b_to_a_deg": round(terrain.bearing_deg(b, a), 1) % 360,
@@ -134,14 +172,14 @@ def link_check(
         "free_space_loss_db": e["loss"]["free_space_db"],
         "propagation_mode": e["loss"]["mode"],
         "itm_warning": e["loss"]["warning"],
-        "received_power_dbm": e["margin_db"] + r["sensitivity_dbm"],
+        "received_power_dbm": margin + r["sensitivity_dbm"],
         "line_of_sight": e["line_of_sight"],
         "fresnel_clear": e["fresnel_clear"],
         "fresnel_min_clearance_ratio": e["fresnel_min_clearance_ratio"],
         "main_obstruction": m,
         "obstructions": e["obstructions"],
         "radio": {k: v for k, v in r.items() if k != "warnings"},
-        "warnings": r["warnings"],
+        "warnings": warnings,
         "assumptions": {
             "itm": itm.DEFAULTS,
             "k_factor": K_FACTOR,
@@ -150,5 +188,12 @@ def link_check(
             "profile_points": len(z),
         },
         "site_planner_url": export.site_planner_url(a, r, height_a_m, height_b_m, prof["distance_m"] / 1000 + 1),
-        "attribution": terrain.ATTRIBUTION,
+        "attribution": attribution,
     }
+    if clutter_info is not None:
+        out["clutter"] = clutter_info
+    if svg:
+        from ridgehop import chart  # chart -> viewer -> link: imported here to avoid the cycle
+
+        out["svg_path"] = str(chart.write_link_svg(a, b, prof, out))
+    return out

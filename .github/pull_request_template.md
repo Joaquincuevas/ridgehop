@@ -1,3 +1,5 @@
+<!-- Preset, atlas case, field report or translation? There is a template for each: CONTRIBUTING.md#pr-templates -->
+
 ## What and why
 
 <!-- What does this change and why? Link the issue: Closes #N -->

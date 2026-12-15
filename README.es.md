@@ -7,9 +7,12 @@
 [![Licencia: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue.svg)](pyproject.toml)
 [![Good first issues](https://img.shields.io/github/issues/Joaquincuevas/ridgehop/good%20first%20issue?color=7057ff&label=good%20first%20issues)](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue)
+[![first-timers-only](https://img.shields.io/badge/first--timers--only-friendly-blue.svg)](https://github.com/Joaquincuevas/ridgehop/labels/first-timers-only)
+[![GitHub contributors](https://img.shields.io/github/contributors/Joaquincuevas/ridgehop)](https://github.com/Joaquincuevas/ridgehop/graphs/contributors)
+[![Validated on 16 reports (preliminary)](https://img.shields.io/badge/validated%20on-16%20reports%20%28preliminary%29-yellow)](docs/accuracy-report.md)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
-[![All Contributors](https://img.shields.io/badge/all_contributors-5-orange.svg?style=flat-square)](#contributors-)
+[![All Contributors](https://img.shields.io/badge/all_contributors-22-orange.svg?style=flat-square)](#contributors-)
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
 
 **Will your LoRa link reach? If not, where to hop.**
@@ -24,19 +27,35 @@ presets de Meshtastic. Corre en tu computador: no hay backend ni API keys.
 
 <sub>Una sesión real de Claude Code usando ridgehop, reproducida desde su log ([`docs/demo/`](docs/demo/)).</sub>
 
-📝 **El artículo:** [Predecir el alcance LoRa sobre terreno real con ITM, y dejar que tu agente de IA lo haga](https://joaquincuevas.github.io/ridgehop/es/posts/itm-alcance-lora/)
+📝 **El artículo:** [Predecir el alcance LoRa sobre terreno real con ITM, y dejar que tu agente de IA lo haga](https://joaquincuevas.github.io/ridgehop/es/posts/itm-alcance-lora/) · [Atlas de enlaces](https://joaquincuevas.github.io/ridgehop/es/atlas/) · [Sitio](https://joaquincuevas.github.io/ridgehop/es/) · [ITM en 10 minutos](https://joaquincuevas.github.io/ridgehop/es/posts/itm-en-10-minutos/) · [Por qué el cerro más alto no es el mejor repetidor](https://joaquincuevas.github.io/ridgehop/es/posts/por-que-el-cerro-mas-alto-no-es-el-mejor-repetidor/) · [Mitos del alcance LoRa frente al terreno](https://joaquincuevas.github.io/ridgehop/es/posts/mitos-alcance-lora-vs-terreno/)
+
+## Try it, no install (Pruébalo sin instalar)
+
+Abre un mapa interactivo directo en tu navegador — cada uno es un solo archivo HTML autocontenido generado con `ridgehop … --html` (funciona sin internet salvo las teselas; usa `RIDGEHOP_TILES` para otro proveedor):
+
+- [Malla de Santiago (8 nodos + repetidor sugerido)](https://joaquincuevas.github.io/ridgehop/maps/santiago-mesh.html)
+- [Enlace largo: Manquehue ↔ Cerro Chena (30,9 km, +33,3 dB)](https://joaquincuevas.github.io/ridgehop/maps/long-link.html)
+- [Cobertura: Cerro San Cristóbal (15 km de radio)](https://joaquincuevas.github.io/ridgehop/maps/santiago-coverage.html)
 
 ## Contribuir
 
 ridgehop es nuevo y se construye en abierto. **Cuentan el código, la documentación, las traducciones, los presets y los
-reportes de enlaces reales**, y cada persona que aporta aparece en la [tabla de contribuidores](#contribuidores).
+reportes de enlaces reales** (usa la plantilla [Add your region](https://github.com/Joaquincuevas/ridgehop/issues/new?template=add_region.yml) para proponer un enlace en `docs/atlas/cases.yaml`), y cada persona que aporta aparece en la [tabla de contribuidores](#contribuidores).
 
+- 🐣 ¿Tu primer PR? Los [issues first-timers-only](https://github.com/Joaquincuevas/ridgehop/labels/first-timers-only) están
+  reservados para ti (uno por persona), y [tu primera contribución en 10 minutos](CONTRIBUTING.md#your-first-contribution-in-10-minutes)
+  (en inglés) solo necesita un navegador.
 - 🟢 [Good first issues](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue): cada uno dice qué
-  archivos tocar, el criterio de aceptación y una pista.
+  archivos tocar, el criterio de aceptación y una pista. Comenta "I'd like to take this" y queda asignado a ti; si
+  pasan 14 días sin actividad, se libera.
+- 📊 Los tiempos de respuesta son públicos: el issue fijado [Weekly report](https://github.com/Joaquincuevas/ridgehop/labels/weekly-report) lista los PRs
+  abiertos, el tiempo hasta la primera revisión y los issues sin respuesta, y se actualiza cada lunes.
 - ⚡ Sin instalar nada: [![Abrir en GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Joaquincuevas/ridgehop?quickstart=1)
-- 📡 ¿No programas? [Reporta un enlace real](https://github.com/Joaquincuevas/ridgehop/labels/field-data): es el dato
-  más valioso para calibrar. Los nodos de MeshChile sirven.
-- 🗺️ [ROADMAP.md](ROADMAP.md) · [CONTRIBUTING.md](CONTRIBUTING.md) (en inglés) ·
+- 📡 ¿No programas? [Reporta un enlace real](https://github.com/Joaquincuevas/ridgehop/issues/new?template=field_data.yml) o agrega un JSON como en la
+  [guía de reportes de campo](docs/field-reports.md): es el dato más valioso para calibrar. Los nodos de MeshChile sirven.
+  El [dataset](data/field-reports) parte con una campaña de medición pública en Funchal (Madeira) y un récord de Meshtastic.
+  Explora 18 casos regionales, con la fuente de cada coordenada, en [`docs/atlas/cases.yaml`](docs/atlas/cases.yaml).
+- 🗺️ [ROADMAP.md](ROADMAP.md) · [CONTRIBUTING.md](CONTRIBUTING.md) (en inglés; de cero a tu primer PR en 15 minutos, [medido](docs/launch/runs/2026-12-11-first-pr-walkthrough.txt)) ·
   [Discussions](https://github.com/Joaquincuevas/ridgehop/discussions)
 
 ## Inicio rápido
@@ -55,11 +74,12 @@ Requiere [uv](https://docs.astral.sh/uv/); no hay que clonar nada. ridgehop est�
 Las mismas respuestas en la terminal, sin IA. `ridgehop` solo sigue levantando el servidor MCP.
 
 ```bash
-uvx ridgehop check -33.4261,-70.6106 -33.3497,-70.5178 --preset meshtastic/ANZ/LONG_FAST
-uvx ridgehop repeater A B [--max-repeaters 3] [--radius KM]
-uvx ridgehop coverage -33.4253,-70.6331 --radius 10 --png out.png --kml out.kml [--geojson out.geojson]
+uvx ridgehop check -33.4261,-70.6106 -33.3497,-70.5178 --preset meshtastic/ANZ/LONG_FAST --html enlace.html [--kml enlace.kml]
+uvx ridgehop repeater A B [--max-repeaters 3] [--radius KM] [--html repetidor.html]
+uvx ridgehop coverage -33.4253,-70.6331 --radius 10 --html cob.html [--png out.png] [--kml out.kml] [--geojson out.geojson]
 uvx ridgehop profile A B
 uvx ridgehop presets --region ANZ
+uvx ridgehop evaluate data/field-reports --report docs/accuracy-report.md --png docs/accuracy-report.png
 ```
 
 ![ridgehop check y repeater en la terminal](docs/demo/cli.gif)
@@ -68,13 +88,25 @@ Las coordenadas van como `lat,lon`. Todos los comandos aceptan `--json` para scr
 veredicto, así que sirve en scripts y CI: **0** reachable, **1** marginal, **2** unreachable, **3** error. `check` y
 `coverage` aceptan `--site-planner-url` para abrir el mismo sitio en el [Site Planner de Meshtastic](https://site.meshtastic.org).
 
+## API de Python
+
+```python
+import ridgehop
+
+link = ridgehop.check_link((-33.4261, -70.6106), (-33.3497, -70.5178), preset="meshtastic/ANZ/LONG_FAST")
+```
+
+Funciones estables (`check_link`, `suggest_repeater`, `coverage_map`, `check_mesh`) en la
+[referencia de la API](https://joaquincuevas.github.io/ridgehop/api/), con notebooks para Colab en [`notebooks/`](notebooks/).
+
 ## Tu malla
 
 Dale a ridgehop tus nodos reales y revisa todos los pares: qué enlaces funcionan, qué grupos se hablan, qué nodos
 quedan aislados y dónde poner el repetidor que une cada par de grupos.
 
 ```bash
-uvx ridgehop mesh examples/santiago-mesh.json --preset meshtastic/ANZ/LONG_FAST --kml malla.kml --png malla.png
+uvx ridgehop mesh examples/santiago-mesh.json --preset meshtastic/ANZ/LONG_FAST --html malla.html --kml malla.kml --png malla.png
+uvx ridgehop mesh examples/santiago-mesh.json --plan --max-new 3 --explain
 uvx --from 'ridgehop[meshtastic]' ridgehop mesh --port /dev/ttyUSB0   # lee las posiciones desde tu propia radio
 ```
 
@@ -87,27 +119,43 @@ Maipo, en el Cajón del Maipo, no llega a ninguno de los otros siete nodos, y pr
 exportan a GeoJSON, KML y PNG, coloreados por veredicto. Hasta 50 nodos por defecto; 50 nodos (1.225 enlaces) tardaron
 ~1 s en un portátil ([corrida](docs/launch/runs/v0.2.0-mesh-benchmark-50.json)). Los agentes usan lo mismo con la tool
 `mesh_check`.
+Al leer desde un equipo sin `--preset`, cada nodo usa la región y el preset de módem del propio equipo (`meshtastic/<REGION>/<PRESET>`); si tiene `use_preset` desactivado, no tiene región o usa una combinación de región y preset de módem para la que ridgehop no tiene preset, ridgehop usa el preset por defecto y muestra un aviso.
 
 ## Tools
 
 | Tool | Qué responde |
 |---|---|
-| `link_check(a, b, preset \| freq_mhz, tx_power_dbm, antenna_gain_a_dbi, antenna_gain_b_dbi, cable_loss_db, sensitivity_dbm, height_a_m, height_b_m)` | ¿A llega a B? Veredicto (`reachable` con margen ≥ 10 dB, `marginal` entre 0 y 10 dB, `unreachable`), margen, pérdida ITM, potencia recibida, despeje de la 1.ª zona de Fresnel y cada obstrucción. El preset da los valores por defecto y los parámetros explícitos lo sobrescriben. |
-| `suggest_repeater(a, b, preset, search_radius_km?, max_repeaters?)` | Busca puntos altos alrededor del trayecto y ordena los sitios para repetidor por el salto más débil (A→R, R→B). Con `max_repeaters` entre 2 y 4 también arma una cadena de repetidores: la menor cantidad que cierra el enlace, salto a salto. |
-| `coverage(point, radius_km, preset, height_m)` | Barrido radial con ITM: área por banda de margen, punto alcanzable más lejano, GeoJSON (un MultiPolygon por banda) y PNG transparente opcional. 10 km en ~1 s. |
+| `link_check(a, b, preset \| freq_mhz, tx_power_dbm, antenna_gain_a_dbi, antenna_gain_b_dbi, cable_loss_db, sensitivity_dbm, height_a_m, height_b_m, clutter?, svg?)` | ¿A llega a B? Veredicto (`reachable` con margen ≥ 10 dB, `marginal` entre 0 y 10 dB, `unreachable`), margen, pérdida ITM, potencia recibida, Fresnel, obstrucciones y pérdida experimental por vegetación/edificación con ESA WorldCover (`clutter=True`, CC BY 4.0, desactivada por defecto). Con `svg=True` también escribe un gráfico SVG del perfil del terreno (terreno con curvatura terrestre, línea de vista, 60 % de la primera zona de Fresnel, obstrucción principal) en `~/.cache/ridgehop/coverage/` y devuelve `svg_path`. |
+| `suggest_repeater(a, b, preset, search_radius_km?, max_repeaters?, candidates?)` | Busca puntos altos y visibles alrededor del trayecto (o evalúa `candidates` explícitos con `height_m` y `name` por sitio) y los ordena por el salto más débil (A→R, R→B). Con `max_repeaters` entre 2 y 4 arma una cadena que maximiza el peor salto ([benchmark](docs/launch/runs/repeater-chain-benchmark.json)). |
+| `coverage(point, radius_km, preset, height_m)` | Barrido radial con ITM: área por banda de margen (o bandas propias con `bands_db=[20, 10, 0, -10]`), punto alcanzable más lejano, GeoJSON (un MultiPolygon por banda) y PNG transparente opcional con leyenda. 10 km en ~1 s. |
 | `elevation_profile(a, b, samples)` | Perfil de terreno entre dos puntos. |
-| `mesh_check(nodes, preset, find_repeaters?, export?)` | Todos los enlaces entre tus nodos (veredicto y margen), los grupos que se hablan, los nodos aislados y el repetidor que une cada par de grupos; GeoJSON/KML/PNG opcional. |
+| `mesh_check(nodes, preset, find_repeaters?, plan_new?, explain?, export?)` | Todos los enlaces entre tus nodos (veredicto y margen), grupos conectados, nodos aislados, repetidores entre grupos y sugerencias de próximos nodos (`plan_new`, `explain`) maximizando conectividad y cobertura; GeoJSON/KML/PNG opcional. Los perfiles de terreno vectorizados y cacheados simétricamente escalan a 50 / 200 / 500 nodos en 0.53 s / 8.42 s / 56.03 s en frío y 0.39 s / 6.50 s / 41.57 s en caliente ([benchmark](docs/launch/runs/mesh-scale-benchmark.json)). |
 | `list_presets(filter?)` | Nombres de presets para el parámetro `preset`. Sin filtro: solo los nombres, agrupados por familia; con filtro (subcadena, p. ej. `EU_868`): frecuencia, ancho de banda, spreading factor y sensibilidad de cada coincidencia. |
+
+`link_check`, `suggest_repeater`, `coverage` y `mesh_check` también guardan un mapa HTML interactivo autocontenido en
+`~/.cache/ridgehop/maps/` y devuelven `html_path` (usa `html=false` para omitirlo).
 
 **Presets:**
 - `meshtastic/<REGIÓN>/<MODEM_PRESET>`: todas las regiones del firmware y todos los modem presets. **Chile usa la región `ANZ`**, por ejemplo `meshtastic/ANZ/LONG_FAST`.
 - `lorawan/AU915/DR0`–`DR6` (TTN Chile usa AU915 FSB2).
+- `lorawan/EU868/DR0`–`DR6` (868,3 MHz, EIRP máxima de 16 dBm).
 - `lorawan/US915/DR0`–`DR4` (uplink; DR5/DR6 son LR-FHSS y DR8–DR13 son solo de bajada).
+- `lorawan/KR920/DR0`–`DR5` (Corea del Sur, 14 dBm de PIRE).
+- `lorawan/IN865/DR0`–`DR5` (DR7 es FSK).
+- `lorawan/AS923_1/DR0`–`DR5` … `lorawan/AS923_4/DR0`–`DR5` (`AS923_N` es el grupo N de AS923 en RP002; canales por defecto 923,2/923,4, 921,4/921,6, 916,6/916,8 y 917,3/917,5 MHz; PIRE máxima de 16 dBm).
 - `meshcore/firmware_default`.
 
 Cada valor cita su fuente en [`src/ridgehop/presets.yaml`](src/ridgehop/presets.yaml).
 
 ## Configuración
+
+[![Instalar en Cursor](https://img.shields.io/badge/Cursor-Install_MCP-000000?logo=cursor&logoColor=white)](https://cursor.com/en/install-mcp?name=ridgehop&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJyaWRnZWhvcCJdfQ%3D%3D)
+[![Instalar en VS Code](https://img.shields.io/badge/VS_Code-Install_MCP-007ACC?logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=ridgehop&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22ridgehop%22%5D%7D)
+[![Guía de instalación](https://img.shields.io/badge/Install_guide-8_clients-009688)](https://joaquincuevas.github.io/ridgehop/install/)
+
+Para instalación en un clic en **Claude Desktop** (paquete `.mcpb`), genera `dist/ridgehop.mcpb` con
+`uv run python scripts/build_mcpb.py` (desde `manifest.json`) y ábrelo. Configuraciones verificadas para Claude Desktop,
+Claude Code, Cursor, VS Code, Cline, Zed, Gemini CLI y Codex CLI en [docs/site/install.md](docs/site/install.md).
 
 **Claude Code:** `claude mcp add ridgehop -- uvx ridgehop` (para desarrollar desde un clon: `uvx --from /ruta/a/ridgehop ridgehop`).
 
@@ -121,7 +169,39 @@ Cada valor cita su fuente en [`src/ridgehop/presets.yaml`](src/ridgehop/presets.
 }
 ```
 
-La primera consulta en una zona nueva descarga un tile de terreno de ~40 MB a `~/.cache/ridgehop`.
+La primera consulta en una zona nueva descarga un tile de terreno de ~40 MB a `~/.cache/ridgehop` (cambia con `RIDGEHOP_CACHE`).
+
+**Uso offline en terreno y gestión de caché:**
+
+```bash
+uvx ridgehop tiles fetch --around -33.45,-70.65 --radius 50   # pre-descarga tiles antes de salir a terreno
+uvx ridgehop check -33.4261,-70.6106 -33.3497,-70.5178 --offline   # o RIDGEHOP_OFFLINE=1
+uvx ridgehop tiles list                                      # ver tiles en caché y uso de disco
+uvx ridgehop tiles clear [--older-than 30]                   # limpiar caché completa o por antigüedad
+```
+
+**Streamable HTTP**
+
+Para clientes MCP que se conectan por HTTP en lugar de stdio:
+
+```bash
+uvx ridgehop --transport http --port 8000       # expone MCP en http://127.0.0.1:8000/mcp
+```
+
+Por defecto se enlaza solo a `127.0.0.1`. **ridgehop no tiene autenticación integrada**: no lo enlaces a `0.0.0.0` ni
+expongas el puerto directamente en red. Si lo alojas de forma remota, colócalo detrás de un proxy inverso con TLS y
+autenticación (las consultas pueden descargar tiles de terreno en la caché).
+
+**Docker**
+
+```bash
+docker run -i --rm -v ridgehop-cache:/tmp/ridgehop ghcr.io/joaquincuevas/ridgehop
+docker run --rm -p 127.0.0.1:8000:8000 -v ridgehop-cache:/tmp/ridgehop \
+  ghcr.io/joaquincuevas/ridgehop --transport http --host 0.0.0.0 --port 8000
+```
+
+Para construir en local: `docker build -t ridgehop .`. Usa `-i` sin `-t` para clientes stdio; monta un volumen en
+`/tmp/ridgehop` (`RIDGEHOP_CACHE`) para conservar los tiles entre reinicios.
 
 ## En qué se diferencia
 
@@ -133,8 +213,14 @@ ridgehop se llamaba **lorascope** antes de su primer release. Se renombró para 
 
 ## Precisión y limitaciones
 
+**Validado con 16 reportes (preliminar).** El [informe de precisión](docs/accuracy-report.md) compara cada
+[reporte de campo](data/field-reports) con la predicción de ridgehop: los enlaces predichos `reachable` funcionaron 10 de
+11 veces (intervalo de 95%: 62–98%). Los 16 reportes vienen de solo 2 sitios independientes, así que los umbrales por
+defecto no cambian hasta tener al menos 30. Un [job nocturno](.github/workflows/accuracy.yml) regenera el informe sobre
+terreno real ([corrida](docs/launch/runs/field-reports-accuracy.json)).
+
 Verificado con los tres récords tierra-tierra de la página oficial
-[Range Tests](https://meshtastic.org/docs/overview/range-tests/) de Meshtastic ([detalle](docs/accuracy.md)):
+[Range Tests](https://meshtastic.org/docs/overview/range-tests/) de Meshtastic ([detalle](docs/accuracy.es.md)):
 
 | Récord | ridgehop vs SPLAT! (Site Planner) | Predicción de ridgehop | Realidad |
 |---|---|---|---|
@@ -145,10 +231,14 @@ Verificado con los tres récords tierra-tierra de la página oficial
 - El motor ITM coincide con el de SPLAT! (el del Site Planner) y con la implementación de referencia de NTIA, con diferencias de hasta 0.01 dB en perfiles reales de Santiago ([método](tests/README.md)).
 - Eso valida el modelo, no el terreno. GLO-30 es un modelo de superficie de 30 m y no modela edificios individuales, follaje ni interferencia.
 - El umbral de 10 dB para `reachable` es una regla práctica, no una calibración ([#25](https://github.com/Joaquincuevas/ridgehop/issues/25)).
+- `suggest_repeater` encadena como máximo 4 repetidores (`max_repeaters`). Los sitios que encuentra solo usan `repeater_height_m`; pasa `candidates` para darle a cada sitio su propia altura.
+- `mesh --plan` estima el área nueva de cada nodo sugerido con una grilla gruesa de 6×6 puntos: sirve para ordenar sitios; para el área real del que elijas, usa `coverage`.
 
 Es una predicción: confírmala con una prueba de alcance.
 
 ## Contribuidores
+
+Hay plantillas de PR para presets, casos del atlas, reportes de campo y traducciones: [CONTRIBUTING.md](CONTRIBUTING.md#pr-templates).
 
 <!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
 <!-- prettier-ignore-start -->
@@ -167,6 +257,23 @@ Es una predicción: confírmala con una prueba de alcance.
     <tr>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/TheNinoDev"><img src="https://github.com/TheNinoDev.png?size=80" width="80px" height="80px" alt="TheNinoDev"/><br /><sub><b>TheNinoDev</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=TheNinoDev" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=TheNinoDev" title="Tests">⚠️</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=TheNinoDev" title="Documentation">📖</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/ktwu1997"><img src="https://github.com/ktwu1997.png?size=80" width="80px" height="80px" alt="ktwu1997"/><br /><sub><b>ktwu1997</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=ktwu1997" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=ktwu1997" title="Tests">⚠️</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=ktwu1997" title="Documentation">📖</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/suirindo"><img src="https://avatars.githubusercontent.com/u/45725946?v=4&size=80" width="80px" height="80px" alt="Tomohiro Iida"/><br /><sub><b>Tomohiro Iida</b></sub></a><br /><a href="#ideas-suirindo" title="Ideas, Planning, & Feedback">🤔</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/upasanaraut07"><img src="https://avatars.githubusercontent.com/u/228177353?v=4&size=80" width="80px" height="80px" alt="upasanaraut07"/><br /><sub><b>upasanaraut07</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/issues?q=author%3Aupasanaraut07" title="Bug reports">🐛</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/sharvilshimpi27-gif"><img src="https://github.com/sharvilshimpi27-gif.png?size=80" width="80px" height="80px" alt="sharvilshimpi27-gif"/><br /><sub><b>sharvilshimpi27-gif</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=sharvilshimpi27-gif" title="Documentation">📖</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/flaviomartil"><img src="https://github.com/flaviomartil.png?size=80" width="80px" height="80px" alt="Flavio Martil"/><br /><sub><b>Flavio Martil</b></sub></a><br /><a href="#research-flaviomartil" title="Research">🔬</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=flaviomartil" title="Documentation">📖</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/aetsr"><img src="https://avatars.githubusercontent.com/u/94400509?v=4&size=80" width="80px" height="80px" alt="aetsr"/><br /><sub><b>aetsr</b></sub></a><br /><a href="#translation-aetsr" title="Translation">🌍</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=aetsr" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=aetsr" title="Tests">⚠️</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=aetsr" title="Documentation">📖</a></td>
+    </tr>
+    <tr>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/pkray2012"><img src="https://github.com/pkray2012.png?size=80" width="80px" height="80px" alt="Pradipta Ray"/><br /><sub><b>Pradipta Ray</b></sub></a><br /><a href="#translation-pkray2012" title="Translation">🌍</a></td>
+          <td align="center" valign="top" width="14.28%"><a href="https://github.com/lumen482"><img src="https://github.com/lumen482.png?size=80" width="80px" height="80px" alt="lumen482"/><br /><sub><b>lumen482</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=lumen482" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=lumen482" title="Tests">⚠️</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/priyanshiranawat15"><img src="https://github.com/priyanshiranawat15.png?size=80" width="80px" height="80px" alt="priyanshiranawat15"/><br /><sub><b>priyanshiranawat15</b></sub></a><br /><a href="#translation-priyanshiranawat15" title="Translation">🌍</a> <a href="#data-priyanshiranawat15" title="Data">🔣</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/aarithooda"><img src="https://github.com/aarithooda.png?size=80" width="80px" height="80px" alt="aarithooda"/><br /><sub><b>aarithooda</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=aarithooda" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=aarithooda" title="Tests">⚠️</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/amirplop"><img src="https://github.com/amirplop.png?size=80" width="80px" height="80px" alt="amirplop"/><br /><sub><b>amirplop</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=amirplop" title="Tests">⚠️</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/YJuDeAd"><img src="https://github.com/YJuDeAd.png?size=80" width="80px" height="80px" alt="YJuDeAd"/><br /><sub><b>YJuDeAd</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=YJuDeAd" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=YJuDeAd" title="Tests">⚠️</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/qiaobochi040726-source"><img src="https://github.com/qiaobochi040726-source.png?size=80" width="80px" height="80px" alt="qiaobochi040726-source"/><br /><sub><b>qiaobochi040726-source</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=qiaobochi040726-source" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=qiaobochi040726-source" title="Tests">⚠️</a></td>
+    </tr>
+    <tr>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/exitliqllm"><img src="https://github.com/exitliqllm.png?size=80" width="80px" height="80px" alt="exitliqllm"/><br /><sub><b>exitliqllm</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=exitliqllm" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=exitliqllm" title="Tests">⚠️</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=exitliqllm" title="Documentation">📖</a></td>
     </tr>
   </tbody>
 </table>
@@ -176,12 +283,21 @@ Es una predicción: confírmala con una prueba de alcance.
 
 <!-- ALL-CONTRIBUTORS-LIST:END -->
 
+Toda ayuda tiene su fila: código, documentación, datos, traducciones, ideas y reportes de bugs. ¿Quieres aparecer
+aquí? Empieza por una [good first issue](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue).
+
 ## Proyectos hermanos
 
 - [**clarent**](https://github.com/Joaquincuevas/clarent): métodos clásicos de decisión, optimización e ingeniería
   (TRIZ, Kepner-Tregoe, ACH, SPC…) como herramientas que calculan, para desarrolladores y agentes de IA.
 - [**esp32-iot-kit**](https://github.com/Joaquincuevas/esp32-iot-kit): ESP32 + DHT22 por MQTT hacia InfluxDB y Grafana,
   con el servidor en un solo `docker compose`.
+
+## Registros y directorios
+
+Los manifiestos alineados están en [`server.json`](server.json) (Official MCP Registry),
+[`smithery.yaml`](smithery.yaml) y [`glama.json`](glama.json), con entradas listas para directorios en
+[`docs/registries.md`](docs/registries.md).
 
 ## Atribución y licencias
 

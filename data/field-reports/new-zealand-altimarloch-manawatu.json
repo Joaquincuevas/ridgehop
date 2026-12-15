@@ -1,0 +1,37 @@
+{
+  "id": "new-zealand-altimarloch-manawatu",
+  "campaign": "new-zealand-meshtastic",
+  "a": {
+    "name": "Altimarloch, South Island",
+    "lat": -41.75343418,
+    "lon": 173.77568487,
+    "height_m": 2
+  },
+  "b": {
+    "name": "ZL2VR Manawatu PRS repeater site",
+    "lat": -39.9950032,
+    "lon": 175.722634,
+    "height_m": 2
+  },
+  "radio": {
+    "preset": "meshtastic/ANZ/SHORT_FAST"
+  },
+  "observed": {
+    "worked": true
+  },
+  "estimated": [
+    "a.lat",
+    "a.lon",
+    "a.height_m",
+    "b.lat",
+    "b.lon",
+    "b.height_m",
+    "radio.preset"
+  ],
+  "source": {
+    "url": "https://zl2vh.nz/assets/pdf/newsletter/0179_zl2vh_Newsletter_Mar_25.pdf#page=5",
+    "license": "not-stated",
+    "attribution": "NZART Branch 63 Incorporated"
+  },
+  "notes": "Reported as a 254 km direct link with no intermediate hops between Altimarloch and ZL2VR's Manawatu PRS repeater site. Coordinates follow the named high sites; heights and preset are estimated."
+}

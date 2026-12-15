@@ -76,10 +76,68 @@ def test_lorawan_and_meshcore():
     assert (mc["spreading_factor"], mc["bandwidth_khz"], mc["tx_power_dbm"]) == (10, 250, 20)
 
 
+@pytest.mark.parametrize("country,region", [("CL", "ANZ"), ("BR", "BR_902"), ("DE", "EU_868"), ("AR", "ANZ")])
+def test_meshtastic_country_alias(country, region):
+    # Meshtastic's region-by-country table ([MT-DOCS-COUNTRY] in presets.yaml): an ISO 3166-1 alpha-2 code works in
+    # place of the region, and the result names the real region.
+    r = radio.resolve(f"meshtastic/{country}/LONG_FAST")
+    real = radio.resolve(f"meshtastic/{region}/LONG_FAST")
+    assert r == real
+    assert r["preset"] == f"meshtastic/{region}/LONG_FAST"
+    assert radio.resolve(f"meshtastic/{country.lower()}/long_fast")["preset"] == f"meshtastic/{region}/LONG_FAST"
+    with pytest.raises(ValueError, match="unknown preset"):
+        radio.resolve(f"meshtastic/{country}/NOT_A_MODEM")
+
+
+def test_meshtastic_country_aliases_point_at_regions():
+    d = radio.data()["meshtastic"]
+    aliases = d["country_aliases"]
+    assert all(len(code) == 2 and code.isupper() for code in aliases)
+    assert set(aliases.values()) <= set(d["regions"])
+    # A country code that is also a region name (US, JP, TW...) means that same region, so no alias hides a region.
+    assert all(region == code for code, region in aliases.items() if code in d["regions"])
+    # Aliases are not preset names of their own.
+    assert not any(n.split("/")[1] in set(aliases) - set(d["regions"]) for n in radio.preset_names())
+
+
 @pytest.mark.parametrize("bad", ["meshtastic/XX/LONG_FAST", "meshtastic/US/VERY_LONG_SLOW", "foo", "lorawan/AU915"])
 def test_unknown_preset(bad):
     with pytest.raises(ValueError, match="unknown preset"):
         radio.resolve(bad)
+
+
+@pytest.mark.parametrize("sf", [5, 13])
+def test_sensitivity_rejects_unsupported_spreading_factor(sf):
+    with pytest.raises(ValueError, match="unsupported spreading factor"):
+        radio.sensitivity_dbm(sf, 125)
+
+
+@pytest.mark.parametrize("freq", [10, 30000])
+def test_frequency_outside_itm_range_is_rejected(freq):
+    with pytest.raises(ValueError, match="between 20 and 20000"):
+        radio.resolve(freq_mhz=freq)
+
+
+@pytest.mark.parametrize("freq", [20, 20000])
+def test_frequency_range_is_inclusive(freq):
+    # The edges are accepted; with the default US preset they only add the region band warning.
+    r = radio.resolve(freq_mhz=freq)
+    assert r["frequency_mhz"] == freq
+    assert r["warnings"] == [f"freq_mhz {freq} is outside the region band [902.0, 928.0] MHz"]
+
+
+def test_unknown_preset_suggests_close_names():
+    with pytest.raises(ValueError, match=r"Did you mean: meshtastic/EU_868/LONG_FAST"):
+        radio.resolve("meshtastic/EU868/LONG_FAST")
+    with pytest.raises(ValueError, match=r"Did you mean: .*ANZ"):
+        radio.resolve("meshtastic/ANX/LONG_FAST")
+    # Up to three suggestions, and nonsense keeps the examples instead.
+    with pytest.raises(ValueError) as e:
+        radio.resolve("meshtastic/EU868/LONG_FAST")
+    suggestions = e.value.args[0].split("Did you mean: ")[1].rstrip("?").split(", ")
+    assert 1 <= len(suggestions) <= 3
+    with pytest.raises(ValueError, match="Examples: meshtastic/US/LONG_FAST"):
+        radio.resolve("foo")
 
 
 def test_lorawan_us915_presets():
@@ -107,6 +165,93 @@ def test_lorawan_us915_lists_uplink_data_rates_only(bad):
         radio.resolve(bad)
 
 
+def test_lorawan_eu868_dr0_and_dr6():
+    # RP002 EU863-870 data rate table ([TTS-EU868] in presets.yaml): DR0 is SF12/125 kHz, DR6 is SF7/250 kHz.
+    dr0 = radio.resolve("lorawan/EU868/DR0")
+    assert (dr0["spreading_factor"], dr0["bandwidth_khz"]) == (12, 125)
+    dr6 = radio.resolve("lorawan/EU868/DR6")
+    assert (dr6["spreading_factor"], dr6["bandwidth_khz"]) == (7, 250)
+
+
+def test_lorawan_eu868_presets():
+    drs = [radio.resolve(f"lorawan/EU868/DR{i}") for i in range(7)]
+    assert [(r["spreading_factor"], r["bandwidth_khz"]) for r in drs] == [
+        (12, 125),
+        (11, 125),
+        (10, 125),
+        (9, 125),
+        (8, 125),
+        (7, 125),
+        (7, 250),
+    ]
+    # 868.3 MHz: a default channel (DR0-DR5) and the channel TTN uses for DR6.
+    assert all(r["frequency_mhz"] == pytest.approx(868.3) for r in drs)
+    # Default max EIRP is +16 dBm, so the default TX power is 16 - 2 dBi antenna = 14 dBm (below the 22 dBm radio).
+    assert radio.data()["lorawan"]["regions"]["EU868"]["max_eirp_dbm"] == 16
+    assert all(r["tx_power_dbm"] == 14 and r["warnings"] == [] for r in drs)
+    assert any("EIRP exceeds" in w for w in radio.resolve("lorawan/EU868/DR0", tx_power_dbm=20)["warnings"])
+
+
+@pytest.mark.parametrize("bad", ["lorawan/EU868/DR7", "lorawan/EU868/DR8"])
+def test_lorawan_eu868_lists_lora_data_rates_only(bad):
+    # DR7 is FSK and DR8-DR11 are LR-FHSS: not LoRa presets.
+    with pytest.raises(ValueError, match="unknown preset"):
+        radio.resolve(bad)
+
+
+def test_lorawan_kr920_presets():
+    # RP002-1.0.4 KR920 table ([TTS-KR920] in presets.yaml): DR0-DR5 are SF12-SF7 at 125 kHz, CR 4/5.
+    drs = [radio.resolve(f"lorawan/KR920/DR{i}") for i in range(6)]
+    assert [(r["spreading_factor"], r["bandwidth_khz"]) for r in drs] == [
+        (12, 125),
+        (11, 125),
+        (10, 125),
+        (9, 125),
+        (8, 125),
+        (7, 125),
+    ]
+    # Centre of the seven KR_920_923_TTN uplinks (922.1-923.3 MHz).
+    assert all(r["frequency_mhz"] == pytest.approx(922.7) for r in drs)
+    # 14 dBm EIRP limit, well below AU915/US915: 12 dBm conducted plus the 2 dBi stock antenna.
+    assert all(r["tx_power_dbm"] == 12 and r["warnings"] == [] for r in drs)
+    assert any("limit of 14 dBm" in w for w in radio.resolve("lorawan/KR920/DR0", tx_power_dbm=14)["warnings"])
+    with pytest.raises(ValueError, match="unknown preset"):
+        radio.resolve("lorawan/KR920/DR6")
+
+
+def test_lorawan_in865_presets():
+    # RP002-1.0.4 IN865 data rates ([TTS-IN865] in presets.yaml): DR0-DR5 are LoRa SF12-SF7 at 125 kHz; DR7 is FSK.
+    drs = [radio.resolve(f"lorawan/IN865/DR{i}") for i in range(6)]
+    assert [(r["spreading_factor"], r["bandwidth_khz"]) for r in drs] == [(sf, 125) for sf in range(12, 6, -1)]
+    # Centre of the eight IN_865_867 uplinks (865.0625-866.785 MHz).
+    assert all(r["frequency_mhz"] == pytest.approx(865.9) for r in drs)
+    # 22 dBm radio plus 2 dBi antenna stays under the 30 dBm EIRP limit; a 10 dBi antenna does not.
+    assert all(r["tx_power_dbm"] + r["antenna_gain_a_dbi"] <= 30 for r in drs)
+    assert all(r["warnings"] == [] for r in drs)
+    assert any("EIRP exceeds" in w for w in radio.resolve("lorawan/IN865/DR0", antenna_gain_a_dbi=10)["warnings"])
+    with pytest.raises(ValueError, match="unknown preset"):
+        radio.resolve("lorawan/IN865/DR7")
+
+
+# Centre of the two RP002 default channels of each AS923 group ([TTN-FP-AS923] in presets.yaml).
+AS923_GROUP_CENTRE_MHZ = {"AS923_1": 923.3, "AS923_2": 921.5, "AS923_3": 916.7, "AS923_4": 917.4}
+
+
+@pytest.mark.parametrize("region,centre", AS923_GROUP_CENTRE_MHZ.items())
+def test_lorawan_as923_presets(region, centre):
+    # RP002-1.0.4 AS923 data rates ([TTS-AS923] in presets.yaml), the same for all four groups: DR0-DR5 are SF12-SF7
+    # at 125 kHz, the data rates of the default channels.
+    drs = [radio.resolve(f"lorawan/{region}/DR{i}") for i in range(6)]
+    assert [(r["spreading_factor"], r["bandwidth_khz"]) for r in drs] == [(sf, 125) for sf in range(12, 6, -1)]
+    assert all(r["frequency_mhz"] == pytest.approx(centre) for r in drs)
+    # 16 dBm EIRP limit: 14 dBm conducted plus the 2 dBi stock antenna.
+    assert radio.data()["lorawan"]["regions"][region]["max_eirp_dbm"] == 16
+    assert all(r["tx_power_dbm"] == 14 and r["warnings"] == [] for r in drs)
+    assert any("limit of 16 dBm" in w for w in radio.resolve(f"lorawan/{region}/DR0", tx_power_dbm=16)["warnings"])
+    with pytest.raises(ValueError, match="unknown preset"):
+        radio.resolve(f"lorawan/{region}/DR7")
+
+
 def test_every_listed_preset_resolves():
     for name in radio.preset_names():
         r = radio.resolve(name)
@@ -119,12 +264,13 @@ def test_list_presets_without_filter_groups_names_by_family():
     assert set(fams) == {"meshtastic", "lorawan", "meshcore"}
     assert "EU_868" in fams["meshtastic"]["regions"] and "LONG_FAST" in fams["meshtastic"]["modem_presets"]
     assert fams["lorawan"]["regions"]["US915"] == ["DR0", "DR1", "DR2", "DR3", "DR4"]
+    assert fams["lorawan"]["regions"]["EU868"] == [f"DR{i}" for i in range(7)]
     assert fams["meshcore"]["presets"] == ["firmware_default"]
     assert res["count"] == len(radio.preset_names())
     # names only: no radio numbers, and small enough for an agent's context
     assert "frequency_mhz" not in str(res) and len(str(res)) < 3000
     m = fams["meshtastic"]
-    assert len(m["regions"]) * len(m["modem_presets"]) + 12 + 1 == res["count"]
+    assert len(m["regions"]) * len(m["modem_presets"]) + 55 + 1 == res["count"]
 
 
 @pytest.mark.parametrize("empty", [None, "", "   "])

@@ -1,4 +1,4 @@
-"""ridgehop MCP server (stdio)."""
+"""ridgehop MCP server (stdio and Streamable HTTP)."""
 
 import json
 import sys
@@ -10,7 +10,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, Field
 
 from ridgehop import coverage as cov
-from ridgehop import link, mesh, radio, repeater, terrain
+from ridgehop import link, mesh, radio, repeater, terrain, viewer
 
 mcp = MCPServer(
     "ridgehop",
@@ -43,7 +43,7 @@ Height = Annotated[float, Field(ge=0, le=3000, description="Antenna height above
 def _tool_errors(fn, *args, **kwargs):
     try:
         return fn(*args, **kwargs)
-    except ValueError as e:
+    except (ValueError, terrain.OfflineError) as e:
         raise ToolError(str(e)) from e
 
 
@@ -89,12 +89,23 @@ def link_check(
     ] = None,
     height_a_m: Height = 2.0,
     height_b_m: Height = 2.0,
+    clutter: Annotated[
+        bool, Field(description="Experimental: apply ESA WorldCover 10 m terminal clutter loss (off by default)")
+    ] = False,
+    html: Annotated[bool, Field(description="Write a self-contained interactive HTML map and return html_path")] = True,
+    svg: Annotated[
+        bool,
+        Field(
+            description="Also write an SVG terrain profile chart (terrain with Earth bulge, line of sight, 60 % of "
+            "the first Fresnel zone, main obstruction) and return svg_path"
+        ),
+    ] = False,
 ) -> dict[str, Any]:
     """Will a LoRa radio at A reach B? ITM path loss over real terrain, received power, margin over sensitivity,
     first Fresnel zone clearance, obstructions and a verdict: reachable (margin >= 10 dB), marginal (0-10 dB)
     or unreachable. The preset gives defaults; explicit parameters override them.
     Returns initial bearings in both directions, clockwise from true north."""
-    return _tool_errors(
+    res = _tool_errors(
         link.link_check,
         (a.lat, a.lon),
         (b.lat, b.lon),
@@ -107,7 +118,41 @@ def link_check(
         sensitivity_dbm=sensitivity_dbm,
         height_a_m=height_a_m,
         height_b_m=height_b_m,
+        clutter=clutter,
+        svg=svg,
     )
+    if html:
+        key = json.dumps(
+            {
+                "a": (a.lat, a.lon),
+                "b": (b.lat, b.lon),
+                "preset": res["radio"]["preset"],
+                "freq_mhz": freq_mhz,
+                "tx_power_dbm": tx_power_dbm,
+                "antenna_gain_a_dbi": antenna_gain_a_dbi,
+                "antenna_gain_b_dbi": antenna_gain_b_dbi,
+                "cable_loss_db": cable_loss_db,
+                "sensitivity_dbm": sensitivity_dbm,
+                "height_a_m": height_a_m,
+                "height_b_m": height_b_m,
+                "clutter": clutter,
+            },
+            sort_keys=True,
+        )
+        path = viewer.write_html(
+            viewer.render_check((a.lat, a.lon), (b.lat, b.lon), res), viewer.default_html_path("check", key)
+        )
+        res["html_path"] = str(path)
+    return res
+
+
+class Candidate(BaseModel):
+    lat: float = Field(ge=-90, le=90)
+    lon: float = Field(ge=-180, le=180)
+    height_m: float | None = Field(
+        None, ge=0, le=3000, description="Site antenna height (m); default repeater_height_m"
+    )
+    name: str | None = Field(None, description="Optional label echoed back in results")
 
 
 @mcp.tool()
@@ -136,11 +181,16 @@ def suggest_repeater(
             "slower, use it for long links such as across a mountain range",
         ),
     ] = 1,
+    candidates: Annotated[
+        list[Candidate] | None,
+        Field(description="Optional known candidate sites with per-site height_m; skips grid search when given"),
+    ] = None,
+    html: Annotated[bool, Field(description="Write a self-contained interactive HTML map and return html_path")] = True,
 ) -> dict[str, Any]:
-    """When A can't reach B: search high points around the path and return the best repeater sites, ranked by the
-    weaker of the two hops (A->repeater, repeater->B), each with its margin and verdict. With max_repeaters > 1 it
-    also returns `chain`: the relay chain with the fewest repeaters that closes the link, hop by hop."""
-    return _tool_errors(
+    """When A can't reach B: search high points around the path (or evaluate explicit candidate sites with per-site
+    antenna heights) and return the best repeater sites, ranked by the weaker of the two hops (A->repeater,
+    repeater->B). With max_repeaters > 1 it also returns `chain`."""
+    res = _tool_errors(
         repeater.suggest_repeater,
         (a.lat, a.lon),
         (b.lat, b.lon),
@@ -151,7 +201,29 @@ def suggest_repeater(
         repeater_height_m=repeater_height_m,
         max_results=max_results,
         max_repeaters=max_repeaters,
+        candidates=[c.model_dump() for c in candidates] if candidates is not None else None,
     )
+    if html:
+        key = json.dumps(
+            {
+                "a": (a.lat, a.lon),
+                "b": (b.lat, b.lon),
+                "preset": res["radio"]["preset"],
+                "search_radius_km": search_radius_km,
+                "height_a_m": height_a_m,
+                "height_b_m": height_b_m,
+                "repeater_height_m": repeater_height_m,
+                "max_results": max_results,
+                "max_repeaters": max_repeaters,
+                "candidates": [c.model_dump() for c in candidates] if candidates is not None else None,
+            },
+            sort_keys=True,
+        )
+        path = viewer.write_html(
+            viewer.render_repeater((a.lat, a.lon), (b.lat, b.lon), res), viewer.default_html_path("repeater", key)
+        )
+        res["html_path"] = str(path)
+    return res
 
 
 @mcp.tool()
@@ -173,11 +245,21 @@ def coverage(
         ),
     ] = False,
     kml: Annotated[bool, Field(description="Also write a KML file (Google Earth) and return kml_path")] = False,
+    html: Annotated[bool, Field(description="Write a self-contained interactive HTML map and return html_path")] = True,
+    bands_db: Annotated[
+        list[float] | None,
+        Field(
+            description="Custom margin bands: up to 8 thresholds in dB, highest first, each between -200 and 200 "
+            "with at most one decimal place. [20, 10, 0, -10] gives "
+            "bands >= 20, 10-20, 0-10 and -10-0 dB, named ge_20_db, 10_to_20_db, 0_to_10_db and -10_to_0_db. "
+            "Default: reachable (>= 10 dB) and marginal (0-10 dB)"
+        ),
+    ] = None,
 ) -> dict[str, Any]:
     """Area a node at `point` covers: radial ITM sweep over real terrain. Returns area stats per margin band
-    (reachable >= 10 dB, marginal 0-10 dB), farthest reachable distance, a GeoJSON file with one MultiPolygon per
-    band and an optional PNG overlay."""
-    return _tool_errors(
+    (reachable >= 10 dB, marginal 0-10 dB, or the custom `bands_db`), farthest reachable distance, a GeoJSON file
+    with one MultiPolygon per band and an optional PNG overlay with a legend."""
+    res = _tool_errors(
         cov.coverage,
         (point.lat, point.lon),
         radius_km,
@@ -188,7 +270,27 @@ def coverage(
         png=png,
         include_geojson=include_geojson,
         kml=kml,
+        bands_db=bands_db,
     )
+    if html:
+        key = json.dumps(
+            {
+                "point": (point.lat, point.lon),
+                "radius_km": radius_km,
+                "preset": res["radio"]["preset"],
+                "height_m": height_m,
+                "rx_height_m": rx_height_m,
+                "radials": radials,
+                # Only custom bands change the key, so the default map keeps its path.
+                **({"bands_db": bands_db} if bands_db is not None else {}),
+            },
+            sort_keys=True,
+        )
+        path = viewer.write_html(
+            viewer.render_coverage((point.lat, point.lon), res), viewer.default_html_path("coverage", key)
+        )
+        res["html_path"] = str(path)
+    return res
 
 
 @mcp.tool()
@@ -219,14 +321,26 @@ def mesh_check(
     find_repeaters: Annotated[
         bool, Field(description="For each pair of disconnected groups, search the best repeater that joins them")
     ] = True,
+    plan_new: Annotated[
+        int, Field(ge=0, le=mesh.MAX_PLAN_NEW, description="Suggest up to N next-node sites to grow the mesh (0 = off)")
+    ] = 0,
+    explain: Annotated[bool, Field(description="Include reproducible reasons for each planned site")] = False,
     export: Annotated[
         bool, Field(description="Write GeoJSON, KML and PNG files of the links (coloured by verdict) and return paths")
     ] = False,
+    html: Annotated[bool, Field(description="Write a self-contained interactive HTML map and return html_path")] = True,
 ) -> dict[str, Any]:
     """Analyse a real mesh: the link between every pair of nodes (verdict and margin), the connected groups (links
     with margin >= 0 dB), isolated nodes and, for each pair of groups that can't talk, the best repeater site that
-    joins them. Nodes with different presets can't talk to each other."""
-    res = _tool_errors(mesh.mesh_check, [n.model_dump() for n in nodes], preset, bridges=find_repeaters)
+    joins them. With plan_new > 0, suggests where to place the next nodes to maximise connectivity and coverage."""
+    res = _tool_errors(
+        mesh.mesh_check,
+        [n.model_dump() for n in nodes],
+        preset,
+        bridges=find_repeaters,
+        plan_new=plan_new,
+        explain=explain,
+    )
     if export:
         stem = terrain.cache_dir() / "mesh" / f"mesh_{abs(hash(tuple((n.lat, n.lon) for n in nodes))):x}"
         stem.parent.mkdir(exist_ok=True)
@@ -238,7 +352,34 @@ def mesh_check(
             "kml_path": str(stem.with_suffix(".kml")),
             "png": {"path": str(png), "bounds": mesh.render_png(res, png)},
         }
+    if html:
+        key = json.dumps(
+            {
+                "nodes": [n.model_dump() for n in nodes],
+                "preset": preset,
+                "find_repeaters": find_repeaters,
+                "plan_new": plan_new,
+                "explain": explain,
+            },
+            sort_keys=True,
+        )
+        path = viewer.write_html(viewer.render_mesh(res), viewer.default_html_path("mesh", key))
+        res["html_path"] = str(path)
     return res
+
+
+@mcp.prompt()
+def plan_network(sites: str, preset: str = "") -> str:
+    """Plan a mesh from a list of sites: turn them into nodes, run mesh_check with plan_new, and explain the result."""
+    preset_text = f" with preset {preset.strip()}" if preset.strip() else ""
+    return (
+        "Plan a LoRa mesh from these sites:\n\n"
+        f"{sites.strip()}\n\n"
+        "Turn each site into a node with name, lat, lon and height_m (2 m when no height is given), "
+        f"then call mesh_check{preset_text} with plan_new=3 so it also suggests where new nodes help most. "
+        "Explain which links fail, which connected groups exist, which nodes are isolated, and where the "
+        "suggested new nodes go. Report what mesh_check returns; do not estimate radio range yourself."
+    )
 
 
 def main() -> None:

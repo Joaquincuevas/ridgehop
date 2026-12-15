@@ -1,0 +1,66 @@
+name: Add your region
+description: Propose a real LoRa / Meshtastic link case for the reproducible atlas (docs/atlas/cases.yaml)
+title: "[Atlas]: <region> — <link name>"
+labels: [enhancement, documentation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The reproducible link atlas is generated from [`docs/atlas/cases.yaml`](https://github.com/Joaquincuevas/ridgehop/blob/main/docs/atlas/cases.yaml).
+        Adding a new entry there automatically rebuilds the public site on GitHub Pages.
+        You can either open a PR editing `docs/atlas/cases.yaml` directly or fill out the fields below.
+  - type: dropdown
+    id: region
+    attributes:
+      label: Region
+      options:
+        - CL
+        - US
+        - EU
+        - ANZ
+        - BR
+        - IN
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Link name
+      placeholder: "e.g. Morro Reuter -> Porto Alegre"
+    validations:
+      required: true
+  - type: input
+    id: point_a
+    attributes:
+      label: Point A (lat, lon)
+      placeholder: "-29.5381, -51.0802"
+    validations:
+      required: true
+  - type: input
+    id: point_b
+    attributes:
+      label: Point B (lat, lon)
+      placeholder: "-30.0346, -51.2177"
+    validations:
+      required: true
+  - type: input
+    id: preset
+    attributes:
+      label: Radio preset
+      description: Run `ridgehop presets` for valid names.
+      placeholder: "meshtastic/US/LONG_FAST"
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source / context
+      description: Link to a range report, local mesh map, or brief description of the real-world link.
+    validations:
+      required: true
+  - type: textarea
+    id: field_result
+    attributes:
+      label: Observed field result (optional)
+      description: Did the link work in the field? Include antenna height, gain, or SNR/RSSI if known.

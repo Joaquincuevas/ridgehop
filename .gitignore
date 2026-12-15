@@ -5,3 +5,7 @@ __pycache__/
 dist/
 tests/reference/build/
 /site/
+docs/site/atlas/
+docs/site/es/atlas/
+docs/site/pt-BR/atlas/
+docs/site/assets/og/

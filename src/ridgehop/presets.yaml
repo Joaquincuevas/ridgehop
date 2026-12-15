@@ -4,6 +4,8 @@
 #   meshtastic/<REGION>/<MODEM_PRESET>   e.g. meshtastic/US/LONG_FAST, meshtastic/ANZ/MEDIUM_FAST
 #   lorawan/<REGION>/<DR>                e.g. lorawan/AU915/DR2
 #   meshcore/<NAME>                      e.g. meshcore/firmware_default
+#   A country code (ISO 3166-1 alpha-2) also works as a Meshtastic region, e.g. meshtastic/CL/LONG_FAST is
+#   meshtastic/ANZ/LONG_FAST: see meshtastic.country_aliases.
 #
 # Sources:
 #   [MT-FW-REGION] meshtastic/firmware, src/mesh/RadioInterface.cpp, regions[] (RDEF: freq_start, freq_end,
@@ -15,6 +17,9 @@
 #                  src/mesh/SX126xInterface.cpp: SX126X_MAX_POWER 22 (dBm). Default TX = min(power_limit, 22).
 #   [MT-DOCS-LB]   meshtastic/meshtastic docs/about/overview/radio-settings.mdx, preset table "Link Budget"
 #                  (22 dBm TX, 0 dBi antennas, from the Semtech LoRa calculator).
+#   [MT-DOCS-COUNTRY] meshtastic/meshtastic docs/configuration/region-by-country.mdx, the country -> LoRa Region
+#                  tables (the ITU amateur-radio table is by ITU region, not country, so it is not used). Read at
+#                  commit 632d9a95 (2026-12-10; read 2026-12-13; the file last changed in 738fc3b6, 2026-10-09).
 #   [SEMTECH-SNR]  Semtech SX1276/77/78/79 datasheet: minimum demodulation SNR per spreading factor.
 #   [SENS]         sensitivity = -174 + 10*log10(BW_Hz) + noise_figure + snr_limit(SF). With noise_figure = 6.5 dB
 #                  this reproduces all nine rows of [MT-DOCS-LB] exactly (tests/test_radio.py).
@@ -26,11 +31,41 @@
 #                  Regional Parameters RP002-1.0.4 US915 uplink table: DR0..DR3 (SF10/9/8/7, 125 kHz) and DR4
 #                  (SF8, 500 kHz), all CR 4/5; DR5/DR6 are LR-FHSS and DR8..DR13 are downlink-only 500 kHz.
 #                  DefaultMaxEIRP 30 dBm.
+#   [TTS-EU868]    TheThingsNetwork/lorawan-stack v3.37.0, pkg/band/eu_863_870_rp2_v1_0_4.go (RP002-1.0.4):
+#                  DR0..DR5 (SF12..SF7, 125 kHz) and DR6 (SF7, 250 kHz), all CR 4/5; DR7 is FSK and DR8..DR11
+#                  are LR-FHSS. DefaultMaxEIRP 16 dBm.
+#   [RP002-EU868]  LoRa Alliance RP002-1.0.3 LoRaWAN Regional Parameters (FINAL, 2021-05-05), section 2.4
+#                  EU863-870: Table 6 default channels 868.10/868.30/868.50 MHz (DR0..DR5), Table 8 data rates
+#                  (same as [TTS-EU868]), and "By default, the Max EIRP is considered to be +16 dBm."
+#   [TTN-FP-EU]    TheThingsNetwork/lorawan-frequency-plans, EU_863_870.yml ("Default frequency plan for Europe";
+#                  country-codes include at, be, fr, nl, ...): uplinks 868.1/868.3/868.5 and 867.1-867.9 MHz
+#                  (DR0..DR5); the DR6 (SF7, 250 kHz) LoRa standard channel is 868.3 MHz.
 #   [TTN-FP]       TheThingsNetwork/lorawan-frequency-plans, AU_915_928_FSB_2 ("used by TTN"; country-codes
 #                  include cl, ar, br, ...): uplinks 916.8-918.2 MHz.
 #   [TTN-FP-US]    TheThingsNetwork/lorawan-frequency-plans, US_902_928_FSB_2 ("used by TTN"; country-codes
 #                  include us, ca, mx, ...): eight 125 kHz uplinks 903.9-905.3 MHz plus the 500 kHz channel at
 #                  904.6 MHz (same centre).
+#   [TTS-KR920]    TheThingsNetwork/lorawan-stack v3.37.0, pkg/band/kr_920_923_rp2_v1_0_4.go (RP002-1.0.4): DR0..DR5
+#                  (SF12..SF7, 125 kHz, CR 4/5), DefaultMaxEIRP 14 dBm (the 920-923 MHz sub-band MaxEIRP is
+#                  14.0 + eirpDelta 2.15, i.e. 14 dBm ERP); pkg/band/kr_920_923.go: default channels 922.1, 922.3,
+#                  922.5 MHz.
+#   [TTN-FP-KR]    TheThingsNetwork/lorawan-frequency-plans, KR_920_923_TTN ("TTN Community Network frequency plan
+#                  for South Korea"; country-codes [kr]): seven uplinks 922.1-923.3 MHz, 200 kHz apart.
+#   [TTS-IN865]    TheThingsNetwork/lorawan-stack v3.37.0, pkg/band/in_865_867_rp2_v1_0_4.go (channels in
+#                  pkg/band/in_865_867.go), the LoRa Alliance Regional Parameters RP002-1.0.4 IN865 table: DR0..DR5
+#                  (SF12..SF7, 125 kHz, CR 4/5); there is no DR6 and DR7 is FSK 50 kbps, so neither is listed.
+#                  DefaultMaxEIRP 30 dBm.
+#   [TTN-FP-IN]    TheThingsNetwork/lorawan-frequency-plans, IN_865_867 ("Default frequency plan for India";
+#                  country-codes [in]): eight uplinks 865.0625-866.785 MHz.
+#   [TTS-AS923]    TheThingsNetwork/lorawan-stack v3.37.0, pkg/band/as_923_rp2_v1_0_4.go (channels and group
+#                  offsets in pkg/band/as_923.go), the LoRa Alliance Regional Parameters RP002-1.0.4 AS923 groups
+#                  1-4: the same data rates for every group, DR0..DR5 (SF12..SF7, 125 kHz, CR 4/5), DR6 (SF7,
+#                  250 kHz) and DR7 (FSK 50 kbps); the two default channels carry DR0..DR5 (MaxDataRate DR5) and
+#                  MaxADRDataRateIndex is DR5, so only DR0..DR5 are listed. Default channels 923.2/923.4 MHz shifted
+#                  by the group offset (group 2 -1.8 MHz, group 3 -6.6 MHz, group 4 -5.9 MHz). DefaultMaxEIRP 16 dBm.
+#   [TTN-FP-AS923] TheThingsNetwork/lorawan-frequency-plans at commit bdf685f5, AS_923, AS_923_2, AS_923_3 and
+#                  AS_923_4 ("Asia ... MHz (AS923 Group 1..4) with only default channels"): uplinks 923.2/923.4,
+#                  921.4/921.6, 916.6/916.8 and 917.3/917.5 MHz, radio centre 923.3, 921.5, 916.7 and 917.4 MHz.
 #   [MC-FW]        meshcore-dev/MeshCore, examples/companion_radio/MyMesh.h: LORA_FREQ 915.0, LORA_BW 250,
 #                  LORA_SF 10, LORA_CR 5, LORA_TX_POWER 20.
 
@@ -106,6 +141,72 @@ meshtastic:
     TINY_FAST:     {sf: 7,  bw_khz: 15.6, cr: 5}
     TINY_SLOW:     {sf: 8,  bw_khz: 15.6, cr: 6}
 
+  # Country code (ISO 3166-1 alpha-2) -> region, used when the name's region part is not a region above. Not
+  # listed as preset names of their own. Where a country lists two regions, the alias takes the one that is not
+  # a 433 MHz band, then the one named after the country, then the first listed; the other is in the comment.
+  country_aliases:           # [MT-DOCS-COUNTRY]
+    AL: EU_868   # Albania; also EU_433
+    AR: ANZ      # Argentina
+    AU: ANZ      # Australia
+    AT: EU_868   # Austria; also EU_433
+    BE: EU_868   # Belgium; also EU_433
+    BA: EU_868   # Bosnia-Herzegowina; also EU_433
+    BR: BR_902   # Brazil; also ANZ
+    BG: EU_868   # Bulgaria; also EU_433
+    CA: US       # Canada
+    CN: CN       # China
+    CL: ANZ      # Chile
+    CO: ANZ      # Colombia
+    HR: EU_868   # Croatia; also EU_433
+    CY: EU_868   # Cyprus; also EU_433
+    CZ: EU_868   # Czech Republic; also EU_433
+    DK: EU_868   # Denmark; also EU_433
+    EC: ANZ      # Ecuador
+    EE: EU_868   # Estonia; also EU_433
+    FR: EU_868   # France; also EU_433
+    FI: EU_868   # Finland; also EU_433
+    DE: EU_868   # Germany; also EU_433
+    GR: EU_868   # Greece; also EU_433
+    HU: EU_868   # Hungary; also EU_433
+    IN: IN       # India
+    ID: SG_923   # Indonesia
+    IE: EU_868   # Ireland; also EU_433
+    IT: EU_868   # Italy; also EU_433
+    JP: JP       # Japan
+    KZ: KZ_863   # Kazakhstan; also KZ_433
+    KR: KR       # Korea
+    LV: EU_868   # Latvia; also EU_433
+    LT: EU_868   # Lithuania; also EU_433
+    LU: EU_868   # Luxembourg; also EU_433
+    MY: MY_919   # Malaysia; also MY_433
+    MT: EU_868   # Malta; also EU_433
+    ME: EU_868   # Montenegro; also EU_433
+    NL: EU_868   # Netherlands; also EU_433
+    NZ: NZ_865   # New Zealand; also ANZ
+    MK: EU_868   # North Macedonia; also EU_433
+    "NO": EU_868 # Norway (quoted: YAML 1.1 reads a bare NO as false); also EU_433
+    NP: NP_865   # Nepal
+    PL: EU_868   # Poland; also EU_433
+    PT: EU_868   # Portugal; also EU_433
+    PH: PH_915   # Philippines; also PH_868
+    RO: EU_868   # Romania; also EU_433
+    RU: RU       # Russia
+    RS: EU_868   # Serbia; also EU_433
+    SG: SG_923   # Singapore
+    SK: EU_868   # Slovakia; also EU_433
+    SI: EU_868   # Slovenia; also EU_433
+    ZA: EU_868   # South Africa; also EU_433
+    ES: EU_868   # Spain; also EU_433
+    SE: EU_868   # Sweden; also EU_433
+    CH: EU_868   # Switzerland; also EU_433
+    TW: TW       # Taiwan
+    TH: TH       # Thailand
+    TR: EU_868   # Türkiye; also EU_433
+    UA: EU_868   # Ukraine; also UA_433
+    GB: EU_868   # United Kingdom; also EU_433
+    US: US       # United States of America
+    VA: EU_868   # Vatican City; also EU_433
+
 lorawan:
   regions:
     AU915:
@@ -119,6 +220,17 @@ lorawan:
         DR4: {sf: 8,  bw_khz: 125}
         DR5: {sf: 7,  bw_khz: 125}
         DR6: {sf: 8,  bw_khz: 500}
+    EU868:
+      frequency_mhz: 868.3     # [TTN-FP-EU] [RP002-EU868] default channel (DR0-DR5) and TTN's DR6 channel
+      max_eirp_dbm: 16         # [TTS-EU868] [RP002-EU868] default max EIRP +16 dBm
+      data_rates:              # [TTS-EU868] [RP002-EU868] LoRa only: DR7 is FSK, DR8..DR11 are LR-FHSS
+        DR0: {sf: 12, bw_khz: 125}
+        DR1: {sf: 11, bw_khz: 125}
+        DR2: {sf: 10, bw_khz: 125}
+        DR3: {sf: 9,  bw_khz: 125}
+        DR4: {sf: 8,  bw_khz: 125}
+        DR5: {sf: 7,  bw_khz: 125}
+        DR6: {sf: 7,  bw_khz: 250}
     US915:
       frequency_mhz: 904.6     # [TTN-FP-US] centre of FSB2 uplinks (903.9-905.3 MHz); the 500 kHz channel is at 904.6
       max_eirp_dbm: 30         # [TTS-US915] DefaultMaxEIRP 30 dBm
@@ -128,6 +240,66 @@ lorawan:
         DR2: {sf: 8,  bw_khz: 125}
         DR3: {sf: 7,  bw_khz: 125}
         DR4: {sf: 8,  bw_khz: 500}
+    KR920:
+      frequency_mhz: 922.7     # [TTN-FP-KR] centre of the seven uplinks (922.1-923.3 MHz)
+      max_eirp_dbm: 14         # [TTS-KR920] DefaultMaxEIRP 14 dBm
+      data_rates:              # [TTS-KR920]
+        DR0: {sf: 12, bw_khz: 125}
+        DR1: {sf: 11, bw_khz: 125}
+        DR2: {sf: 10, bw_khz: 125}
+        DR3: {sf: 9,  bw_khz: 125}
+        DR4: {sf: 8,  bw_khz: 125}
+        DR5: {sf: 7,  bw_khz: 125}
+    IN865:
+      frequency_mhz: 865.9     # [TTN-FP-IN] ~centre of the IN_865_867 uplinks (865.0625-866.785 MHz)
+      max_eirp_dbm: 30         # [TTS-IN865] DefaultMaxEIRP 30 dBm
+      data_rates:              # [TTS-IN865] LoRa only: no DR6, DR7 is FSK
+        DR0: {sf: 12, bw_khz: 125}
+        DR1: {sf: 11, bw_khz: 125}
+        DR2: {sf: 10, bw_khz: 125}
+        DR3: {sf: 9,  bw_khz: 125}
+        DR4: {sf: 8,  bw_khz: 125}
+        DR5: {sf: 7,  bw_khz: 125}
+    AS923_1:
+      frequency_mhz: 923.3     # [TTN-FP-AS923] [TTS-AS923] centre of the default channels 923.2/923.4 MHz
+      max_eirp_dbm: 16         # [TTS-AS923] DefaultMaxEIRP 16 dBm
+      data_rates:              # [TTS-AS923] default-channel data rates: DR6 (SF7, 250 kHz) and DR7 (FSK) not listed
+        DR0: {sf: 12, bw_khz: 125}
+        DR1: {sf: 11, bw_khz: 125}
+        DR2: {sf: 10, bw_khz: 125}
+        DR3: {sf: 9,  bw_khz: 125}
+        DR4: {sf: 8,  bw_khz: 125}
+        DR5: {sf: 7,  bw_khz: 125}
+    AS923_2:
+      frequency_mhz: 921.5     # [TTN-FP-AS923] [TTS-AS923] centre of the default channels 921.4/921.6 MHz
+      max_eirp_dbm: 16         # [TTS-AS923] DefaultMaxEIRP 16 dBm
+      data_rates:              # [TTS-AS923] same as AS923_1
+        DR0: {sf: 12, bw_khz: 125}
+        DR1: {sf: 11, bw_khz: 125}
+        DR2: {sf: 10, bw_khz: 125}
+        DR3: {sf: 9,  bw_khz: 125}
+        DR4: {sf: 8,  bw_khz: 125}
+        DR5: {sf: 7,  bw_khz: 125}
+    AS923_3:
+      frequency_mhz: 916.7     # [TTN-FP-AS923] [TTS-AS923] centre of the default channels 916.6/916.8 MHz
+      max_eirp_dbm: 16         # [TTS-AS923] DefaultMaxEIRP 16 dBm
+      data_rates:              # [TTS-AS923] same as AS923_1
+        DR0: {sf: 12, bw_khz: 125}
+        DR1: {sf: 11, bw_khz: 125}
+        DR2: {sf: 10, bw_khz: 125}
+        DR3: {sf: 9,  bw_khz: 125}
+        DR4: {sf: 8,  bw_khz: 125}
+        DR5: {sf: 7,  bw_khz: 125}
+    AS923_4:
+      frequency_mhz: 917.4     # [TTN-FP-AS923] [TTS-AS923] centre of the default channels 917.3/917.5 MHz
+      max_eirp_dbm: 16         # [TTS-AS923] DefaultMaxEIRP 16 dBm
+      data_rates:              # [TTS-AS923] same as AS923_1
+        DR0: {sf: 12, bw_khz: 125}
+        DR1: {sf: 11, bw_khz: 125}
+        DR2: {sf: 10, bw_khz: 125}
+        DR3: {sf: 9,  bw_khz: 125}
+        DR4: {sf: 8,  bw_khz: 125}
+        DR5: {sf: 7,  bw_khz: 125}
   # Other regions: issue #22.
 
 meshcore:

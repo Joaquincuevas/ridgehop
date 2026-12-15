@@ -1,11 +1,12 @@
 import argparse
 import csv
 import json
+import xml.etree.ElementTree as ET
 
 import numpy as np
 import pytest
 
-from ridgehop import cli, mesh, terrain
+from ridgehop import cli, export, mesh, radio, terrain
 
 PROVIDENCIA = "-33.4261,-70.6106"
 LO_BARNECHEA = "-33.3497,-70.5178"
@@ -66,12 +67,45 @@ def test_bad_arguments_exit_3(monkeypatch):
     assert e.value.code == cli.EXIT_ERROR
 
 
+def test_presets_region_typo_suggests(capsys):
+    code, _, err = run(capsys, "presets", "--region", "anx")
+    assert code == cli.EXIT_ERROR and "Did you mean: ANZ?" in err
+    code, _, err = run(capsys, "presets", "--region", "ATLANTIS")
+    assert code == cli.EXIT_ERROR and "no presets for region 'ATLANTIS'" in err and "Did you mean" not in err
+
+
 def test_presets_region(capsys):
     code, out, _ = run(capsys, "presets", "--region", "anz")
     names = out.split()
     assert code == 0 and ANZ in names and all(n.startswith("meshtastic/ANZ/") for n in names)
     code, out, _ = run(capsys, "presets", "--json")
     assert len(json.loads(out)["presets"]) > 500
+
+
+def test_presets_details(capsys):
+    names = [n for n in radio.preset_names() if n.startswith("meshtastic/ANZ/")]
+    assert run(capsys, "presets", "--region", "ANZ") == (0, "\n".join(names) + "\n", "")  # names only, as before
+    code, out, _ = run(capsys, "presets", "--region", "ANZ", "--details")
+    header, *rows = out.splitlines()
+    table = {r.split()[0]: r.split()[1:] for r in rows}
+    assert code == 0 and list(table) == names
+    assert all(h in header for h in ("preset", "MHz", "SF", "BW kHz", "TX dBm", "sensitivity dBm"))
+    assert table[ANZ] == ["921.500", "11", "250", "22", "-131.0"]
+
+
+def test_presets_details_json(capsys):
+    code, out, _ = run(capsys, "presets", "--region", "ANZ", "--details", "--json")
+    presets = json.loads(out)["presets"]
+    plain = json.loads(run(capsys, "presets", "--region", "ANZ", "--json")[1])["presets"]
+    assert code == 0 and [p["name"] for p in presets] == plain
+    assert next(p for p in presets if p["name"] == ANZ) == {
+        "name": ANZ,
+        "frequency_mhz": 921.5,
+        "spreading_factor": 11,
+        "bandwidth_khz": 250,
+        "tx_power_dbm": 22,
+        "sensitivity_dbm": -131.0,
+    }
 
 
 def test_profile(flat_terrain, capsys):
@@ -98,6 +132,48 @@ def test_coverage_writes_files(flat_terrain, capsys, tmp_path):
     assert json.loads(files["geojson"].read_text())["type"] == "FeatureCollection"
     kml = files["kml"].read_text()
     assert kml.startswith("<?xml") and "<Polygon>" in kml and "#reachable" in kml
+
+
+KML_NS = {"k": "http://www.opengis.net/kml/2.2"}
+
+
+def test_check_kml_line_and_obstruction(flat_terrain, capsys, tmp_path):
+    # 60 km over flat ground with 2 m antennas: the Earth bulge blocks the line near the middle.
+    kml = tmp_path / "link.kml"
+    a, b = (-33.40, -70.60), (-33.95, -70.60)
+    code, out, _ = run(capsys, "check", "-33.40,-70.60", "-33.95,-70.60", "--kml", str(kml), "--json")
+    d = json.loads(out)
+    assert code == cli.EXIT["unreachable"] and d["kml_path"] == str(kml)
+    doc = ET.parse(kml).getroot()
+    lines = doc.findall(".//k:LineString", KML_NS)
+    assert len(lines) == 1
+    assert [
+        tuple(map(float, c.split(",")))[::-1] for c in lines[0].findtext("k:coordinates", namespaces=KML_NS).split()
+    ] == [a, b]
+    placemarks = doc.findall(".//k:Placemark", KML_NS)
+    assert placemarks[0].findtext("k:styleUrl", namespaces=KML_NS) == "#unreachable"
+    points = doc.findall(".//k:Point", KML_NS)
+    assert len(points) == 1
+    m = d["main_obstruction"]
+    desc = placemarks[1].findtext("k:description", namespaces=KML_NS)
+    assert f"{m['distance_km']:.2f} km" in desc and f"{m['above_line_m']:+.0f} m" in desc
+    lon, lat = map(float, points[0].findtext("k:coordinates", namespaces=KML_NS).split(","))
+    # On the A-B path, at the obstruction's distance from A.
+    from_a = terrain._distance_rad(a, (lat, lon)) * terrain.EARTH_RADIUS_M / 1000
+    from_b = terrain._distance_rad((lat, lon), b) * terrain.EARTH_RADIUS_M / 1000
+    assert from_a == pytest.approx(m["distance_km"], abs=1e-3)
+    assert from_a + from_b == pytest.approx(d["distance_km"], abs=1e-3)
+
+
+def test_check_kml_clear_link_has_no_obstruction_point(flat_terrain, capsys, tmp_path):
+    # 100 m masts over 2 km of flat ground: the first Fresnel zone is clear, so there is nothing to mark.
+    kml = tmp_path / "link.kml"
+    args = ("check", "-33.40,-70.60", "-33.41,-70.62", "--height-a", "100", "--height-b", "100")
+    code, out, _ = run(capsys, *args, "--kml", str(kml))
+    assert code == cli.EXIT["reachable"] and f"KML  {kml}" in out
+    doc = ET.parse(kml).getroot()
+    assert len(doc.findall(".//k:LineString", KML_NS)) == 1 and not doc.findall(".//k:Point", KML_NS)
+    assert doc.find(".//k:Placemark/k:styleUrl", KML_NS).text == "#reachable"
 
 
 def test_repeater(flat_terrain, capsys):
@@ -160,6 +236,43 @@ def test_mesh_bridges_and_presets(flat_terrain):
     assert d["bridges"][0]["between"][1] == "c"
 
 
+def test_mesh_site_planner_url_per_node(flat_terrain):
+    nodes = [
+        {"name": "a", "lat": -33.40, "lon": -70.60, "height_m": 8},
+        {"name": "b", "lat": -33.41, "lon": -70.61},
+        {"name": "c", "lat": -33.45, "lon": -70.60, "preset": "meshtastic/ANZ/SHORT_FAST"},
+    ]
+    d = mesh.mesh_check(nodes, ANZ, bridges=False)
+    for nd in d["nodes"]:
+        assert nd["site_planner_url"].startswith("https://site.meshtastic.org/?lat=")
+        r = radio.resolve(nd["preset"] or ANZ)
+        far_km = max(
+            terrain._distance_rad((nd["lat"], nd["lon"]), (o["lat"], o["lon"])) * terrain.EARTH_RADIUS_M / 1000
+            for o in d["nodes"]
+            if o is not nd
+        )
+        assert nd["site_planner_url"] == export.site_planner_url((nd["lat"], nd["lon"]), r, nd["height_m"], 2.0, far_km)
+    a, c = d["nodes"][0], d["nodes"][2]
+    assert "tx_height=8.0" in a["site_planner_url"] and "max_range=6&" in a["site_planner_url"]  # c is ~5.6 km away
+    assert "rx_sensitivity=-121.0" in c["site_planner_url"]  # SHORT_FAST, not the mesh preset
+    with pytest.raises(ValueError, match="at least 2"):  # a single node has no farthest neighbour
+        mesh.mesh_check(nodes[:1], ANZ)
+
+
+def test_mesh_site_planner_url_flag_prints_one_link_per_node(flat_terrain, capsys, tmp_path):
+    nodes = [
+        {"name": "a", "lat": -33.40, "lon": -70.60, "height_m": 5},
+        {"name": "b", "lat": -33.41, "lon": -70.61, "height_m": 2},
+        {"name": "c", "lat": -33.42, "lon": -70.60, "height_m": 3},
+    ]
+    p = _write_nodes(tmp_path, nodes, "json")
+    _, out, _ = run(capsys, "mesh", str(p), "--no-repeaters", "--site-planner-url")
+    links = [ln for ln in out.splitlines() if "https://site.meshtastic.org/?lat=" in ln]
+    assert len(links) == 3 and [ln.split(":")[0].strip() for ln in links] == ["a", "b", "c"]
+    _, out, _ = run(capsys, "mesh", str(p), "--no-repeaters")
+    assert "site.meshtastic.org" not in out
+
+
 def test_mesh_validation():
     with pytest.raises(ValueError, match="unique"):
         mesh.mesh_check([{"name": "x", "lat": 0, "lon": 0}, {"name": "x", "lat": 0, "lon": 1}])
@@ -216,3 +329,25 @@ def test_no_color_on_a_terminal(flat_terrain, capsys, monkeypatch):
     code, out, _ = run(capsys, *args, "--no-color")
     assert code == cli.EXIT["reachable"] and "REACHABLE" in out and "\033[" not in out
     assert "\033[" in run(capsys, *args)[1]  # the flag does not stick to the next call
+
+
+def test_html_flag_on_check_repeater_coverage_mesh(flat_terrain, capsys, tmp_path, monkeypatch):
+    monkeypatch.setenv("RIDGEHOP_CACHE", str(tmp_path))
+    h_check = tmp_path / "check.html"
+    code, out, _ = run(capsys, "check", "-33.40,-70.60", "-33.41,-70.62", "--html", str(h_check), "--json")
+    assert code == 0 and json.loads(out)["html_path"] == str(h_check) and "ridgehop-data" in h_check.read_text()
+
+    h_rep = tmp_path / "rep.html"
+    run(capsys, "repeater", "-33.40,-70.60", "-33.50,-70.60", "--radius", "2", "--html", str(h_rep))
+    assert "ridgehop-data" in h_rep.read_text()
+
+    h_cov = tmp_path / "cov.html"
+    run(capsys, "coverage", "-33.40,-70.60", "--radius", "3", "--radials", "16", "--html", str(h_cov))
+    assert "ridgehop-data" in h_cov.read_text()
+
+    nodes = _write_nodes(
+        tmp_path, [{"name": "a", "lat": -33.40, "lon": -70.60}, {"name": "b", "lat": -33.41, "lon": -70.61}], "json"
+    )
+    h_mesh = tmp_path / "mesh.html"
+    run(capsys, "mesh", str(nodes), "--no-repeaters", "--html", str(h_mesh))
+    assert "ridgehop-data" in h_mesh.read_text()

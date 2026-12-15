@@ -7,22 +7,34 @@ mdvar=12 y avar(tiempo, 0, situación). Ver docs/decisions.md.
 """
 
 import math
+from typing import TypedDict
 
 import numpy as np
 from itmlogic.misc.qerfi import qerfi
 from itmlogic.preparatory_subroutines.qlrpfl import qlrpfl
 from itmlogic.statistics.avar import avar
 
+
+class ItmDefaults(TypedDict):
+    eps: float
+    sgm: float
+    n0: float
+    climate: int
+    vertical: bool
+    time: float
+    situation: float
+
+
 # Defaults del Site Planner de Meshtastic (parameters.md).
-DEFAULTS = dict(
-    eps=15.0,  # permitividad relativa del suelo
-    sgm=0.005,  # conductividad del suelo, S/m
-    n0=301.0,  # refractividad de superficie, N-units
-    climate=5,  # continental templado
-    vertical=True,
-    time=0.9,  # fracción de tiempo
-    situation=0.5,  # fracción de situaciones
-)
+DEFAULTS: ItmDefaults = {
+    "eps": 15.0,  # permitividad relativa del suelo
+    "sgm": 0.005,  # conductividad del suelo, S/m
+    "n0": 301.0,  # refractividad de superficie, N-units
+    "climate": 5,  # continental templado
+    "vertical": True,
+    "time": 0.9,  # fracción de tiempo
+    "situation": 0.5,  # fracción de situaciones
+}
 
 
 def path_loss(

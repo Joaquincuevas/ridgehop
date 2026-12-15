@@ -110,6 +110,134 @@
         "test",
         "doc"
       ]
+    },
+    {
+      "login": "suirindo",
+      "name": "Tomohiro Iida",
+      "avatar_url": "https://avatars.githubusercontent.com/u/45725946?v=4",
+      "profile": "https://github.com/suirindo",
+      "contributions": [
+        "ideas"
+      ]
+    },
+    {
+      "login": "upasanaraut07",
+      "name": "upasanaraut07",
+      "avatar_url": "https://avatars.githubusercontent.com/u/228177353?v=4",
+      "profile": "https://github.com/upasanaraut07",
+      "contributions": [
+        "bug"
+      ]
+    },
+    {
+      "login": "sharvilshimpi27-gif",
+      "name": "sharvilshimpi27-gif",
+      "avatar_url": "https://github.com/sharvilshimpi27-gif.png",
+      "profile": "https://github.com/sharvilshimpi27-gif",
+      "contributions": [
+        "doc"
+      ]
+    },
+    {
+      "login": "flaviomartil",
+      "name": "Flavio Martil",
+      "avatar_url": "https://github.com/flaviomartil.png",
+      "profile": "https://github.com/flaviomartil",
+      "contributions": [
+        "research",
+        "doc"
+      ]
+    },
+    {
+      "login": "aetsr",
+      "name": "aetsr",
+      "avatar_url": "https://github.com/aetsr.png",
+      "profile": "https://github.com/aetsr",
+      "contributions": [
+        "translation",
+        "code",
+        "test",
+        "doc"
+      ]
+    },
+    {
+      "login": "pkray2012",
+      "name": "Pradipta Ray",
+      "avatar_url": "https://github.com/pkray2012.png",
+      "profile": "https://github.com/pkray2012",
+      "contributions": [
+        "translation"
+      ]
+    },
+    {
+      "login": "lumen482",
+      "name": "lumen482",
+      "avatar_url": "https://avatars.githubusercontent.com/u/365275255?v=4",
+      "profile": "https://github.com/lumen482",
+      "contributions": [
+        "code",
+        "test"
+      ]
+    },
+    {
+      "login": "priyanshiranawat15",
+      "name": "priyanshiranawat15",
+      "avatar_url": "https://github.com/priyanshiranawat15.png",
+      "profile": "https://github.com/priyanshiranawat15",
+      "contributions": [
+        "translation",
+        "data"
+      ]
+    },
+    {
+      "login": "aarithooda",
+      "name": "aarithooda",
+      "avatar_url": "https://github.com/aarithooda.png",
+      "profile": "https://github.com/aarithooda",
+      "contributions": [
+        "code",
+        "test"
+      ]
+    },
+    {
+      "login": "amirplop",
+      "name": "amirplop",
+      "avatar_url": "https://github.com/amirplop.png",
+      "profile": "https://github.com/amirplop",
+      "contributions": [
+        "test"
+      ]
+    },
+    {
+      "login": "YJuDeAd",
+      "name": "YJuDeAd",
+      "avatar_url": "https://github.com/YJuDeAd.png",
+      "profile": "https://github.com/YJuDeAd",
+      "contributions": [
+        "code",
+        "test"
+      ]
+    },
+    {
+      "login": "qiaobochi040726-source",
+      "name": "qiaobochi040726-source",
+      "avatar_url": "https://github.com/qiaobochi040726-source.png",
+      "profile": "https://github.com/qiaobochi040726-source",
+      "contributions": [
+        "code",
+        "test"
+      ]
+    },
+    {
+      "login": "exitliqllm",
+      "name": "exitliqllm",
+      "avatar_url": "https://github.com/exitliqllm.png",
+      "profile": "https://github.com/exitliqllm",
+      "contributions": [
+        "code",
+        "test",
+        "doc"
+      ]
     }
   ]
 }

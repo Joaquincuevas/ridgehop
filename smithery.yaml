@@ -4,6 +4,20 @@ startCommand:
   type: stdio
   configSchema:
     type: object
-    properties: {}
+    properties:
+      cacheDir:
+        type: string
+        description: "Directory for cached Copernicus GLO-30 tiles (RIDGEHOP_CACHE)"
+      offline:
+        type: boolean
+        default: false
+        description: "Use cached terrain tiles only without downloading (RIDGEHOP_OFFLINE)"
   commandFunction: |-
-    (config) => ({ command: 'ridgehop', args: [] })
+    (config) => ({
+      command: 'ridgehop',
+      args: [],
+      env: {
+        ...(config.cacheDir ? { RIDGEHOP_CACHE: config.cacheDir } : {}),
+        ...(config.offline ? { RIDGEHOP_OFFLINE: '1' } : {}),
+      },
+    })

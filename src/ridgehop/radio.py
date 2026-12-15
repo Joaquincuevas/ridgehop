@@ -1,5 +1,6 @@
 """Radio presets: turn a preset name plus explicit overrides into the numbers a link check needs."""
 
+import difflib
 import functools
 import math
 from importlib.resources import files
@@ -15,12 +16,18 @@ def data() -> dict:
     return yaml.safe_load(files("ridgehop").joinpath("presets.yaml").read_text(encoding="utf-8"))
 
 
+def noise_floor_dbm(bw_khz: float, noise_figure_db: float | None = None) -> float:
+    """Thermal noise floor plus receiver noise figure: -174 + 10·log10(BW) + NF (see presets.yaml [SENS])."""
+    nf = data()["defaults"]["noise_figure_db"] if noise_figure_db is None else noise_figure_db
+    return -174 + 10 * math.log10(bw_khz * 1000) + nf
+
+
 def sensitivity_dbm(sf: int, bw_khz: float) -> float:
     """LoRa receiver sensitivity: -174 + 10·log10(BW) + NF + SNR limit (see presets.yaml [SENS])."""
     snr = data()["snr_limit_db"].get(sf)
     if snr is None:
         raise ValueError(f"unsupported spreading factor {sf}")
-    return -174 + 10 * math.log10(bw_khz * 1000) + data()["defaults"]["noise_figure_db"] + snr
+    return noise_floor_dbm(bw_khz) + snr
 
 
 def preset_names() -> list[str]:
@@ -54,7 +61,9 @@ def list_presets(filter: str | None = None) -> dict:
         }
     names = [n for n in preset_names() if query in n.lower()]
     if not names:
-        raise ValueError(f"no preset name contains '{filter.strip()}'; call without a filter to list the families")
+        raise ValueError(
+            f"no preset name contains '{(filter or '').strip()}'; call without a filter to list the families"
+        )
     presets = []
     for name in names[:MAX_LISTED_PRESETS]:
         r = resolve(name)
@@ -77,11 +86,17 @@ def _base(preset: str) -> dict:
     kind = parts[0].lower()
     try:
         if kind == "meshtastic" and len(parts) == 3:
-            region = d["meshtastic"]["regions"][parts[1].upper()]
-            modem = d["meshtastic"]["modem_presets"][parts[2].upper()]
+            region_name, modem_name = parts[1].upper(), parts[2].upper()
+            canonical = {}
+            if region_name not in d["meshtastic"]["regions"]:  # a country code, e.g. CL -> ANZ
+                region_name = d["meshtastic"]["country_aliases"][region_name]
+                canonical = {"preset": f"meshtastic/{region_name}/{modem_name}"}
+            region = d["meshtastic"]["regions"][region_name]
+            modem = d["meshtastic"]["modem_presets"][modem_name]
             wide = region.get("wide_lora", False)
             bw = modem.get("bw_wide_khz", modem["bw_khz"]) if wide else modem["bw_khz"]
             return {
+                **canonical,
                 "frequency_mhz": (region["freq_start_mhz"] + region["freq_end_mhz"]) / 2,
                 "sf": modem["sf"],
                 "bw_khz": bw,
@@ -104,10 +119,18 @@ def _base(preset: str) -> dict:
             return {k: p[k] for k in ("frequency_mhz", "sf", "bw_khz", "tx_power_dbm")}
     except KeyError:
         pass
-    raise ValueError(
-        f"unknown preset '{preset}'. Examples: meshtastic/US/LONG_FAST, meshtastic/EU_868/MEDIUM_FAST, "
-        "lorawan/AU915/DR2, meshcore/firmware_default"
-    )
+    msg = f"unknown preset '{preset}'."
+    names = preset_names()
+    by_upper = {n.upper(): n for n in names}
+    matches = difflib.get_close_matches(preset.strip().upper(), list(by_upper), n=3)
+    if matches:
+        msg += f" Did you mean: {', '.join(by_upper[m] for m in matches)}?"
+    else:
+        msg += (
+            " Examples: meshtastic/US/LONG_FAST, meshtastic/EU_868/MEDIUM_FAST, "
+            "lorawan/AU915/DR2, meshcore/firmware_default"
+        )
+    raise ValueError(msg)
 
 
 def resolve(
@@ -125,7 +148,7 @@ def resolve(
     base = _base(name)
     dflt = data()["defaults"]
     r = {
-        "preset": name,
+        "preset": base.get("preset", name),
         "frequency_mhz": base["frequency_mhz"] if freq_mhz is None else freq_mhz,
         "spreading_factor": base["sf"],
         "bandwidth_khz": base["bw_khz"],
