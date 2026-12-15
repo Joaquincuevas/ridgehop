@@ -162,8 +162,40 @@ claude mcp add ridgehop -- uvx --from /path/to/ridgehop ridgehop   # from a chec
 
 From a checkout, use `"args": ["--from", "/path/to/ridgehop", "ridgehop"]`.
 
-The first query in a new area downloads one ~40 MB terrain tile (1°×1°) to `~/.cache/ridgehop`
-(override with `RIDGEHOP_CACHE`). Coverage GeoJSON/PNG files go to `~/.cache/ridgehop/coverage/`.
+**Docker**
+
+Build the Docker image from the repository root:
+
+```bash
+docker build -t ridgehop .
+```
+
+To use ridgehop with an MCP client, configure it to run the Docker container:
+
+**Claude Desktop** (`claude_desktop_config.json`)
+
+```json
+
+{
+  "mcpServers": {
+    "ridgehop": {
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "-e",
+        "RIDGEHOP_CACHE=/tmp/ridgehop",
+        "-v",
+        "ridgehop-cache:/tmp/ridgehop",
+        "ridgehop"
+      ]
+    }
+  }
+}
+```
+
+The first query in a new area downloads one ~40 MB terrain tile (1°×1°) to `/tmp/ridgehop` inside the container. The Docker volume `ridgehop-cache` preserves cached data between container runs. Coverage GeoJSON/PNG files are stored in `/tmp/ridgehop/coverage/`.
 
 ## How it differs
 
