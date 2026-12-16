@@ -290,7 +290,9 @@ def cmd_evaluate(args) -> int:
     if args.png:
         ev.render_png(s, args.png)
     if args.report:
-        png = args.png and os.path.relpath(Path(args.png).resolve(), Path(args.report).resolve().parent)
+        png = args.png and Path(
+            os.path.relpath(Path(args.png).resolve(), Path(args.report).resolve().parent)
+        ).as_posix()
         Path(args.report).write_text(ev.markdown(s, cmd, png), encoding="utf-8")
     label = " (preliminary)" if s["preliminary"] else ""
     rows = [
