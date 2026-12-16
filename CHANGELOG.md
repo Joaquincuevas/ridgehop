@@ -119,6 +119,9 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - `terrain.py` docstrings, comments and its tile download log message (`downloading %s`) are in English (#54, @ktwu1997).
 - `terrain` and `clutter` import rasterio only when they open or read a tile, so `ridgehop.link` imports without it
   (needed for the browser map) (#227, @qiaobochi040726-source).
+- CONTRIBUTING (all three languages), the READMEs and the PR templates say to claim an issue before working on it,
+  and that `first-timers-only` issues are only for people who have never contributed to ridgehop.
+- ROADMAP links the tracking issues and sub-issues for pillars 2 to 4 (#241–#257) and marks the ones already done.
 
 ### Fixed
 - `ridgehop evaluate --report` writes the chart link with forward slashes on Windows too, so it shows on GitHub

@@ -4,7 +4,9 @@ ridgehop answers **"will this LoRa link reach, and if not, where do I hop?"** wi
 propagation model, for AI agents and the people using them. The roadmap follows from that: more correct answers, more
 radios and regions, and results people can see and trust.
 
-Want to help with something here? Comment on the issue. Items marked 🟢 are good first issues.
+Want to help with something here? Claim the issue first: comment *"I'd like to take this"* and it is assigned to you,
+then start. Items marked 🟢 are good first issues; issues labelled `first-timers-only` are only for people who have
+never contributed to ridgehop.
 
 ## Where this is going
 
@@ -98,39 +100,50 @@ margin and the terrain profile. The same Python model runs in the browser (Pyodi
 
 - Already in ridgehop: a self-contained HTML map with the profile chart for every result (`--html`, #48), example maps
   on the site, Site Planner links, and a pure-Python ITM model.
-- 🟢 The model without rasterio (#227) and `check_profile()` for a profile you already have (#228)
+- 🟢 The model without rasterio (#227, done) and `check_profile()` for a profile you already have (#228, done)
 - Where the browser gets terrain (#229) and a Pyodide proof of concept (#230)
-- 🟢 The page: reusable viewer script (#231), presets file (#232), place A and B on the map (#233), shareable URL (#234)
+- 🟢 The page: reusable viewer script (#231, done), presets file (#232), place A and B on the map (#233), shareable URL (#234)
 - 🟢 Links into it: `ridgehop check --web-url` (#235) and "Open in the web map" on every Link Atlas case (#236)
 - Verdict and terrain profile computed in the page (#237)
 
 ### 2. Plan a whole network
 
+Tracked in #241.
+
 - Already in ridgehop: `ridgehop mesh` from a file or a Meshtastic device, one repeater per gap, next-node planning
   (`--plan --max-new N`), repeater chains (#18) and single-site coverage.
+- 🟢 What breaks if a node goes down: nodes (#244) and links (#245) whose loss splits the mesh, then one report for a
+  node or link that goes down (#247)
+- 🟢 Mesh files from GeoJSON (#246)
 - Combined coverage of several nodes, and where a new node adds the most (#65)
 - Plan from a real mesh: node positions from Meshtastic MQTT or `meshtastic-mcp` (#47)
-- What breaks if a node goes down: nodes and links whose loss splits the mesh, and the backup link that fixes it
-- Cover an area: given a polygon and a number of repeaters, where to put them
+- Cover an area: given a polygon and a number of repeaters, where to put them (#248)
 
 ### 3. Calibrate with real measurements
 
+Tracked in #242.
+
 - Already in ridgehop: a field report format with a validator and an issue form (#39), 16 reports, `ridgehop evaluate`
   with a nightly [accuracy report](docs/accuracy-report.md), and the GLO-30 vs SRTM comparison (#24).
+- Done: predicted vs measured SNR in the accuracy report (#251) and Meshtastic Range Test CSV to field reports (#252)
+- 🟢 Accuracy report: packets received out of packets sent for each report (#249); `ridgehop evaluate --csv` (#250)
 - 🟢 Field reports from more countries (#126–#134) and the Madeira campaign (#118); a range-test guide (#58)
 - Tuned verdict thresholds once there are at least 30 independent sites (#25)
 - Neighbor SNR from a live Meshtastic mesh compared with predictions (#47)
 
 ### 4. More radios, formats and agents
 
+Tracked in #243.
+
 - Already in ridgehop: every Meshtastic region and modem preset, LoRaWAN US915, EU868, AS923, AU915, IN865 and KR920,
   the MeshCore firmware default, KML and GeoJSON for every result, and an MCP server (stdio and HTTP) with
   `link_check`, `suggest_repeater`, `coverage`, `mesh_check` and `list_presets`.
 - 🟢 MeshCore regional presets (#21); LoRaWAN CN470, RU864 and EU433 (#169, #179, #180)
-- Reticulum: RNode radio settings as presets
-- LoRaWAN gateways: combined coverage of several gateways and where the next one helps most
-- Google Earth: KMZ with coverage overlays, not only lines and points
-- Planning from an AI chat: one MCP tool that takes a list of sites and returns the whole plan
+- 🟢 Reticulum: RNode radio settings as presets (#255)
+- 🟢 GPS and spreadsheets: `ridgehop mesh --gpx` (#253) and `ridgehop mesh --csv` (#254)
+- Google Earth: `ridgehop coverage --kmz` with the coverage image, not only lines and points (#256)
+- Done: planning from an AI chat, a `plan_network` MCP prompt that plans a mesh from a list of sites (#257)
+- Later: LoRaWAN gateways, combined coverage of several gateways and where the next one helps most (builds on #65)
 
 ## Not planned
 

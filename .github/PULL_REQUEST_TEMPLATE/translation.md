@@ -6,6 +6,8 @@ Language: <!-- e.g. German (de) --> File(s): <!-- e.g. README.de.md -->
 
 ## Checklist
 
+- [ ] If this closes an issue: I claimed it and it was assigned to me before I started; if it is `first-timers-only`,
+  this is my first contribution to ridgehop
 - [ ] Same sections, in the same order, as `README.md`; code blocks, commands, tool names and links are not translated
 - [ ] The language switcher at the top of every README links the new file
 - [ ] Numbers are copied from `README.md`, not recomputed

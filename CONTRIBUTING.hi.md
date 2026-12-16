@@ -12,9 +12,9 @@ LoRa link पहुँचेगा, और अगर नहीं, तो hop �
 पड़ता: सारा काम browser में होता है, और checks CI आपके लिए चला देता है।
 
 1. **कोई issue चुनें।**
-   [first-timers-only](https://github.com/Joaquincuevas/ridgehop/labels/first-timers-only) सूची खोलें (यह उन लोगों
-   के लिए है जिनका यहाँ अभी तक कोई PR merge नहीं हुआ है), या अगर वह सूची खाली हो तो
-   [good first issues](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue) देखें। Issue पर
+   [first-timers-only](https://github.com/Joaquincuevas/ridgehop/labels/first-timers-only) सूची खोलें (यह सिर्फ़ उन लोगों
+   के लिए है जिन्होंने ridgehop में पहले कभी योगदान नहीं दिया है), या अगर वह सूची खाली हो तो
+   [good first issues](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue) देखें। **काम शुरू करने से पहले issue claim करें:** issue पर
    *"I'd like to take this"* comment करें (ये शब्द अंग्रेज़ी में ही लिखें, bot इन्हीं को पहचानता है) और issue आपको
    assign हो जाएगा। हर व्यक्ति एक ही first-timers-only issue ले, ताकि अगले नए साथी के लिए भी कुछ बचा रहे।
 2. **Browser में फ़ाइल खोलें।** Issue में "Files to touch" के नीचे दी गई फ़ाइल पर click करें, फिर pencil icon पर
@@ -47,8 +47,8 @@ directory से मापा गया है: [run log](docs/launch/runs/2026-
 
 1. **कोई issue चुनें।** [good first issues](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue)
    देखें। हर issue में बदलने वाली फ़ाइलें, acceptance criteria, एक hint और अनुमानित समय लिखा होता है।
-   *"I'd like to take this"* comment करें और issue आपका हो गया। काम शुरू करने के लिए जवाब का इंतज़ार करने की ज़रूरत
-   नहीं है।
+   **काम शुरू करने से पहले issue claim करें:** *"I'd like to take this"* comment करें और issue आपका हो गया। Bot उसे
+   तुरंत assign कर देता है, इसलिए किसी maintainer के जवाब का इंतज़ार करने की ज़रूरत नहीं है।
 2. **Dev environment तैयार करें।** इनमें से कोई एक चुनें:
    - **Codespaces / devcontainer (कुछ भी install नहीं करना):**
      [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Joaquincuevas/ridgehop?quickstart=1)
@@ -164,10 +164,14 @@ compare page से PR खोलें और उसके URL में `&templ
 - Terrain download करने वाले tests पर `@pytest.mark.network` mark लगा होता है।
 - Library code से **कभी stdout पर न लिखें**: MCP server stdio पर JSON-RPC के ज़रिए बात करता है। Log stderr पर करें।
 - **Package में कोई GPL कोड नहीं।** SPLAT! को सिर्फ़ reference script locally compile करती है।
-- **Claims।** किसी free issue पर "I'd like to take this" (या `/claim`) comment करें और वह तुरंत आपको assign हो
-  जाएगा। जिस claim पर 14 दिन तक कोई activity न हो (न कोई comment, न कोई linked PR), उसे छोड़ दिया जाता है ताकि कोई
+- **किसी issue पर काम करने से पहले उसे claim करें।** किसी free issue पर "I'd like to take this" (या `/claim`)
+  comment करें और वह तुरंत आपको assign हो जाएगा। जो issue आपको assign नहीं है, उस पर काम शुरू न करें: अगर किसी और ने
+  उसे ले लिया है, तो कोई दूसरा issue चुनें या issue पर पूछें। जिस claim पर 14 दिन तक कोई activity न हो (न कोई comment, न कोई linked PR), उसे छोड़ दिया जाता है ताकि कोई
   और ले सके; आप उसे कभी भी फिर से claim कर सकते हैं। Issue का हवाला देने वाला खुला PR claim को बनाए रखता है। देखें
   `scripts/claims.py`।
+- **first-timers-only issues सिर्फ़ पहली बार योगदान देने वालों के लिए हैं।** अगर आप ridgehop में पहले योगदान दे चुके
+  हैं (कोई merged PR, या contributors table में आपकी row), तो उन्हें नए लोगों के लिए छोड़ दें और कोई good first issue
+  या दूसरा issue लें।
 
 ## श्रेय
 

@@ -12,10 +12,10 @@ Nunca enviou um pull request? Comece aqui. Issues de tradução, documentação 
 você faz tudo no navegador, e a CI executa as verificações para você.
 
 1. **Escolha uma issue.** Abra a lista de
-   [first-timers-only](https://github.com/Joaquincuevas/ridgehop/labels/first-timers-only) (reservada para pessoas que
-   ainda não tiveram nenhum PR aceito aqui) ou, se a lista estiver vazia, veja as
-   [good first issues](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue). Comente
-   *"I'd like to take this"* e a issue será atribuída a você. Cada pessoa pode assumir uma issue first-timers-only,
+   [first-timers-only](https://github.com/Joaquincuevas/ridgehop/labels/first-timers-only) (só para pessoas que
+   nunca contribuíram com o ridgehop) ou, se a lista estiver vazia, veja as
+   [good first issues](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue). **Assuma a issue antes
+   de começar:** comente *"I'd like to take this"* e a issue será atribuída a você. Cada pessoa pode assumir uma issue first-timers-only,
    para que ainda sobrem algumas para a próxima pessoa que chegar.
 2. **Abra o arquivo no navegador.** Clique no arquivo indicado em "Files to touch" e depois no ícone de lápis (ou
    pressione `.` para abrir o editor web). O GitHub cria um fork do repositório para você.
@@ -46,8 +46,9 @@ alguns minutos.
 | 5 | Fazer push e abrir o PR | 2 min |
 
 1. **Escolha uma issue.** Veja as [good first issues](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue).
-   Cada uma informa os arquivos a alterar, os critérios de aceite, uma dica e o tempo estimado. Comente *"I'd like to
-   take this"* e ela será sua. Não é necessário esperar uma resposta para começar.
+   Cada uma informa os arquivos a alterar, os critérios de aceite, uma dica e o tempo estimado. **Assuma a issue antes
+   de começar:** comente *"I'd like to take this"* e ela será sua. Um bot faz a atribuição na hora, então não é
+   necessário esperar uma pessoa responder.
 2. **Prepare um ambiente de desenvolvimento.** Escolha uma opção:
    - **Codespaces / devcontainer (nada para instalar):**
      [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Joaquincuevas/ridgehop?quickstart=1)
@@ -165,10 +166,14 @@ PR pela página de comparação do GitHub e acrescente `&template=<file>` à URL
 - **Nunca escreva em stdout** a partir do código da biblioteca: o servidor MCP se comunica por JSON-RPC sobre stdio.
   Registre logs em stderr.
 - **Nenhum código GPL no pacote.** O SPLAT! só é compilado localmente pelo script de referência.
-- **Atribuições.** Comente "I'd like to take this" (ou `/claim`) em uma issue livre e ela será atribuída imediatamente
-  a você. Uma atribuição sem atividade por 14 dias (sem comentários nem PR vinculado) é liberada para que outra pessoa
+- **Assuma a issue antes de trabalhar nela.** Comente "I'd like to take this" (ou `/claim`) em uma issue livre e ela
+  será atribuída imediatamente a você. Não comece uma issue que não esteja atribuída a você: se alguém já a assumiu,
+  escolha outra ou pergunte na issue. Uma atribuição sem atividade por 14 dias (sem comentários nem PR vinculado) é liberada para que outra pessoa
   possa assumi-la; você pode assumi-la novamente a qualquer momento. Um PR aberto que menciona a issue mantém a
   atribuição. Veja `scripts/claims.py`.
+- **Issues first-timers-only são só para quem contribui pela primeira vez.** Se você já contribuiu com o ridgehop (um
+  PR aceito ou uma linha na tabela de contribuidores), deixe-as para quem está chegando e escolha uma good first issue
+  ou qualquer outra issue.
 
 ## Reconhecimento
 

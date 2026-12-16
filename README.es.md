@@ -45,10 +45,10 @@ ridgehop es nuevo y se construye en abierto. **Cuentan el código, la documentac
 reportes de enlaces reales** (usa la plantilla [Add your region](https://github.com/Joaquincuevas/ridgehop/issues/new?template=add_region.yml) para proponer un enlace en `docs/atlas/cases.yaml`), y cada persona que aporta aparece en la [tabla de contribuidores](#contribuidores).
 
 - 🐣 ¿Tu primer PR? Los [issues first-timers-only](https://github.com/Joaquincuevas/ridgehop/labels/first-timers-only) están
-  reservados para ti (uno por persona), y [tu primera contribución en 10 minutos](CONTRIBUTING.md#your-first-contribution-in-10-minutes)
+  reservados para quienes nunca han contribuido aquí (uno por persona), y [tu primera contribución en 10 minutos](CONTRIBUTING.md#your-first-contribution-in-10-minutes)
   (en inglés) solo necesita un navegador.
 - 🟢 [Good first issues](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue): cada uno dice qué
-  archivos tocar, el criterio de aceptación y una pista. Comenta "I'd like to take this" y queda asignado a ti; si
+  archivos tocar, el criterio de aceptación y una pista. Reclámalo antes de empezar: comenta "I'd like to take this" y queda asignado a ti; si
   pasan 14 días sin actividad, se libera.
 - 📊 Los tiempos de respuesta son públicos: el issue fijado [Weekly report](https://github.com/Joaquincuevas/ridgehop/labels/weekly-report) lista los PRs
   abiertos, el tiempo hasta la primera revisión y los issues sin respuesta, y se actualiza cada lunes.

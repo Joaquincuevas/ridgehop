@@ -6,6 +6,8 @@ Link and question: <!-- e.g. "Do two nodes 12 km apart in Santiago talk directly
 
 ## Checklist
 
+- [ ] If this closes an issue: I claimed it and it was assigned to me before I started; if it is `first-timers-only`,
+  this is my first contribution to ridgehop
 - [ ] One new entry in `docs/atlas/cases.yaml`, with the fields described at the top of that file
 - [ ] `source` (and `source_url` if there is one) says where the coordinates come from
 - [ ] `reality` is only set if someone tried the link on the ground (`worked` or `failed`); otherwise `untested`

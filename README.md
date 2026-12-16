@@ -48,10 +48,10 @@ ridgehop is young and built in the open. **Code, docs, translations, presets and
 and every contributor goes in the [table below](#contributors).
 
 - 🐣 First PR ever? [First-timers-only issues](https://github.com/Joaquincuevas/ridgehop/labels/first-timers-only) are
-  reserved for you (one each), and [your first contribution in 10 minutes](CONTRIBUTING.md#your-first-contribution-in-10-minutes)
+  only for people who have never contributed here (one each), and [your first contribution in 10 minutes](CONTRIBUTING.md#your-first-contribution-in-10-minutes)
   needs nothing but a browser.
 - 🟢 [Good first issues](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue): each one lists the
-  files to touch, acceptance criteria and a hint. Comment "I'd like to take this" and it is assigned to you; claims
+  files to touch, acceptance criteria and a hint. Claim it before you start: comment "I'd like to take this" and it is assigned to you; claims
   with no activity for 14 days are released.
 - 📊 Response times are public: the pinned [Weekly report](https://github.com/Joaquincuevas/ridgehop/labels/weekly-report) issue lists open PRs, time to
   first review and unanswered issues, updated every Monday.

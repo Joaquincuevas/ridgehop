@@ -6,6 +6,8 @@
 
 ## How it was checked
 
+- [ ] If this closes an issue: I claimed it and it was assigned to me before I started; if it is `first-timers-only`,
+  this is my first contribution to ridgehop
 - [ ] `uv run pytest` (or `-m "not network"` and CI for the rest)
 - [ ] `uv run ruff check . && uv run ruff format --check .`
 - [ ] `uv run python scripts/smoke_stdio.py` if a tool's inputs or outputs changed

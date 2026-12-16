@@ -12,10 +12,10 @@ Never sent a pull request? Start here. Translation, docs and preset issues need 
 in the browser, and CI runs the checks for you.
 
 1. **Pick an issue.** Open the
-   [first-timers-only](https://github.com/Joaquincuevas/ridgehop/labels/first-timers-only) list (reserved for people
-   with no merged PR here yet), or [good first issues](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue)
-   if that list is empty. Comment *"I'd like to take this"* and it is assigned to you. One first-timers-only issue per
-   person, so there are some left for the next newcomer.
+   [first-timers-only](https://github.com/Joaquincuevas/ridgehop/labels/first-timers-only) list (only for people who
+   have never contributed to ridgehop), or [good first issues](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue)
+   if that list is empty. **Claim it before you start:** comment *"I'd like to take this"* and it is assigned to you.
+   One first-timers-only issue per person, so there are some left for the next newcomer.
 2. **Open the file in the browser.** Click the file named under "Files to touch", then the pencil icon (or press `.`
    for the web editor). GitHub forks the repository for you.
 3. **Make the change** the issue describes. Keep commands, file names and links exactly as they are.
@@ -44,8 +44,8 @@ Downloads are about 350 MB the first time (Python and the dependencies), so a sl
 | 5 | Push and open the PR | 2 min |
 
 1. **Pick an issue.** Browse [good first issues](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue).
-   Each one lists the files to touch, acceptance criteria, a hint and an estimated time. Comment *"I'd like to take
-   this"* and it's yours. No need to wait for an answer to start.
+   Each one lists the files to touch, acceptance criteria, a hint and an estimated time. **Claim it before you start:**
+   comment *"I'd like to take this"* and it's yours. A bot assigns it right away, so no need to wait for a maintainer.
 2. **Get a dev environment.** Pick one:
    - **Codespaces / devcontainer (nothing to install):**
      [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/Joaquincuevas/ridgehop?quickstart=1)
@@ -156,9 +156,14 @@ The default template fits code changes. For the four kinds below, open the PR fr
 - Tests that download terrain are marked `@pytest.mark.network`.
 - **Never write to stdout** from library code: the MCP server talks JSON-RPC over stdio. Log to stderr.
 - **No GPL code in the package.** SPLAT! is only compiled locally by the reference script.
-- **Claims.** Comment "I'd like to take this" (or `/claim`) on a free issue and it is assigned to you right away. A
-  claim with no activity for 14 days (no comment, no linked PR) is released so someone else can take it; you can
-  claim it again any time. An open PR that references the issue keeps the claim. See `scripts/claims.py`.
+- **Claim an issue before you work on it.** Comment "I'd like to take this" (or `/claim`) on a free issue and it is
+  assigned to you right away. Don't start on an issue that isn't assigned to you: if someone already has it, pick
+  another one or ask on the issue. A claim with no activity for 14 days (no comment, no linked PR) is released so
+  someone else can take it; you can claim it again any time. An open PR that references the issue keeps the claim.
+  See `scripts/claims.py`.
+- **first-timers-only issues are only for first-time contributors.** If you have already contributed to ridgehop (a
+  merged PR, or a row in the contributors table), please leave them for newcomers and take a good first issue or any
+  other issue instead.
 
 ## Recognition
 

@@ -10,6 +10,8 @@ Preset name(s): `meshtastic/<REGION>/<MODEM_PRESET>` or `lorawan/<REGION>/<DR>`
 
 ## Checklist
 
+- [ ] If this closes an issue: I claimed it and it was assigned to me before I started; if it is `first-timers-only`,
+  this is my first contribution to ridgehop
 - [ ] Every new or changed value in `src/ridgehop/presets.yaml` names its source (a tag from the header, or a new tag
       with a link, file and commit or version). Values without a source are marked `TODO`.
 - [ ] `tests/test_radio.py` has a line for the new preset (frequency, power or sensitivity)
