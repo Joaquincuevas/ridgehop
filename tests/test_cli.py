@@ -60,6 +60,13 @@ def test_errors_exit_3(flat_terrain, capsys):
     assert run(capsys, "presets", "--region", "ATLANTIS")[0] == cli.EXIT_ERROR
 
 
+def test_mesh_without_input_is_an_error(capsys):
+    code, out, err = run(capsys, "mesh")
+    assert code == 3
+    assert out == ""
+    assert "give a nodes file (JSON or CSV), --port or --host" in err
+
+
 def test_bad_arguments_exit_3(monkeypatch):
     monkeypatch.setattr("sys.argv", ["ridgehop", "check", "1,2", "x"])
     with pytest.raises(SystemExit) as e:
