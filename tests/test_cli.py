@@ -35,6 +35,19 @@ def test_coords_accepts_negative_lat_lon():
             cli.coords(bad)
 
 
+@pytest.mark.parametrize("cmd", ["check", "repeater", "profile", "coverage"])
+def test_help_shows_coordinate_format_for_each_point(cmd, capsys):
+    with pytest.raises(SystemExit) as exc:
+        cli.main([cmd, "--help"])
+    assert exc.value.code == 0
+    help_text = " ".join(capsys.readouterr().out.split())
+    if cmd == "coverage":
+        assert "point site as lat,lon" in help_text
+    else:
+        assert "a point A as lat,lon" in help_text
+        assert "b point B as lat,lon" in help_text
+
+
 def test_check_exit_code_follows_verdict(flat_terrain, capsys):
     # Flat ground: 2 km is reachable, 60 km with 2 m antennas is not.
     code, out, _ = run(capsys, "check", "-33.40,-70.60", "-33.41,-70.62", "--preset", ANZ)

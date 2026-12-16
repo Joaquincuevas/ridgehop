@@ -458,6 +458,11 @@ def cmd_tiles_clear(args: argparse.Namespace) -> int:
     return 0
 
 
+def _endpoint_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument("a", type=coords, help="point A as lat,lon in decimal degrees, e.g. -33.4253,-70.6331")
+    p.add_argument("b", type=coords, help="point B as lat,lon in decimal degrees, e.g. -33.3497,-70.5178")
+
+
 def _radio_args(p: argparse.ArgumentParser, gains: bool = True) -> None:
     p.add_argument("--preset", help=f"radio preset (default {radio.DEFAULT_PRESET}); see `ridgehop presets`")
     if gains:
@@ -503,8 +508,7 @@ def parser() -> argparse.ArgumentParser:
     )
 
     p = sub.add_parser("check", parents=[common], help="will A reach B?")
-    p.add_argument("a", type=coords)
-    p.add_argument("b", type=coords)
+    _endpoint_args(p)
     _radio_args(p)
     p.add_argument("--height-a", type=float, default=2.0, help="antenna height at A above ground (m, default 2)")
     p.add_argument("--height-b", type=float, default=2.0, help="antenna height at B above ground (m, default 2)")
@@ -515,8 +519,7 @@ def parser() -> argparse.ArgumentParser:
     p.set_defaults(func=cmd_check)
 
     p = sub.add_parser("repeater", parents=[common], help="where to put a repeater (or a chain) between A and B")
-    p.add_argument("a", type=coords)
-    p.add_argument("b", type=coords)
+    _endpoint_args(p)
     _radio_args(p, gains=False)
     p.add_argument("--max-repeaters", type=int, default=1, help="1-4; more than 1 also plans a relay chain")
     p.add_argument("--radius", type=float, help="search distance from the A-B line (km)")
@@ -527,7 +530,7 @@ def parser() -> argparse.ArgumentParser:
     p.set_defaults(func=cmd_repeater)
 
     p = sub.add_parser("coverage", parents=[common], help="area a node covers")
-    p.add_argument("point", type=coords)
+    p.add_argument("point", type=coords, help="site as lat,lon in decimal degrees")
     p.add_argument("--radius", type=float, default=10.0, help="km (default 10)")
     _radio_args(p, gains=False)
     p.add_argument("--height", type=float, default=2.0, help="antenna height (m, default 2)")
@@ -541,8 +544,7 @@ def parser() -> argparse.ArgumentParser:
     p.set_defaults(func=cmd_coverage)
 
     p = sub.add_parser("profile", parents=[common], help="terrain profile between A and B")
-    p.add_argument("a", type=coords)
-    p.add_argument("b", type=coords)
+    _endpoint_args(p)
     p.add_argument("--samples", type=int, help="number of points (default one every ~30 m)")
     p.set_defaults(func=cmd_profile)
 
