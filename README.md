@@ -224,7 +224,6 @@ To use ridgehop with an MCP client, configure it to run the Docker container:
 **Claude Desktop** (`claude_desktop_config.json`)
 
 ```json
-
 {
   "mcpServers": {
     "ridgehop": {
@@ -233,16 +232,13 @@ To use ridgehop with an MCP client, configure it to run the Docker container:
         "run",
         "-i",
         "--rm",
-        "-e",
-        "RIDGEHOP_CACHE=/tmp/ridgehop",
         "-v",
         "ridgehop-cache:/tmp/ridgehop",
-        "ridgehop"
+        "ghcr.io/joaquincuevas/ridgehop"
       ]
     }
   }
 }
-```
 
 The first query in a new area downloads one ~40 MB terrain tile (1°×1°) to `/tmp/ridgehop` inside the container. The Docker volume `ridgehop-cache` preserves cached data between container runs. Coverage GeoJSON/PNG files are stored in `/tmp/ridgehop/coverage/`.
 **Streamable HTTP**
