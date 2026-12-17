@@ -246,6 +246,21 @@ def _components(n: int, edges: list[tuple[int, int]]) -> list[list[int]]:
     return sorted(groups.values(), key=lambda g: (-len(g), g[0]))
 
 
+def _cut_links(n: int, edges: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    """Links whose removal increases the number of groups (bridges), sorted.
+
+    A mesh has at most 50 nodes, so counting groups once per edge with the
+    existing union-find is fast enough and needs no extra algorithm. Each
+    link is returned once as ``(i, j)`` with ``i < j``; duplicate edges and
+    reversed input order do not change the answer. The count is relative to
+    the input as given, so an already disconnected mesh still reports the
+    links that split one of its islands further.
+    """
+    unique = sorted({(min(i, j), max(i, j)) for i, j in edges})
+    before = len(_components(n, unique))
+    return [(i, j) for i, j in unique if len(_components(n, [e for e in unique if e != (i, j)])) > before]
+
+
 def _plan_candidates(nodes: list[dict]) -> tuple[list[dict], list[tuple[float, float]], float]:
     """Deterministic high-point candidates and coverage probe grid over the mesh bounding box."""
     lat0 = sum(nd["lat"] for nd in nodes) / len(nodes)

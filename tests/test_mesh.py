@@ -354,3 +354,36 @@ def test_cli_mesh_from_device_preset_and_fallback_warning(device, tmp_path, monk
     cli.main(["mesh", str(path), "--no-repeaters", "--json"])
     assert json.loads(capsys.readouterr().out)["warnings"] == []  # always present, also for a nodes file
     mesh._profile.cache_clear()
+
+
+# --- _cut_links (#245): links whose loss splits the mesh ----------------------
+
+
+def test_cut_links_line_has_both_links():
+    # 0-1-2: removing either link splits it into two groups.
+    assert mesh._cut_links(3, [(0, 1), (1, 2)]) == [(0, 1), (1, 2)]
+
+
+def test_cut_links_triangle_has_none():
+    # A cycle: every node still reaches the others through the third link.
+    assert mesh._cut_links(3, [(0, 1), (1, 2), (0, 2)]) == []
+
+
+def test_cut_links_two_triangles_joined_by_one_link():
+    edges = [(0, 1), (1, 2), (0, 2), (2, 3), (3, 4), (4, 5), (3, 5)]
+    assert mesh._cut_links(6, edges) == [(2, 3)]
+
+
+def test_cut_links_empty_edges():
+    assert mesh._cut_links(4, []) == []
+
+
+def test_cut_links_is_sorted_and_normalized():
+    # Reversed input order and a duplicate edge must not change the answer.
+    assert mesh._cut_links(3, [(1, 2), (0, 1), (1, 0)]) == [(0, 1), (1, 2)]
+
+
+def test_cut_links_disconnected_input_still_reports_bridges_inside_islands():
+    # Two islands already: a link that splits an island adds a group, so by
+    # the issue's own definition it is still a cut link.
+    assert mesh._cut_links(5, [(0, 1), (1, 2), (3, 4)]) == [(0, 1), (1, 2), (3, 4)]
