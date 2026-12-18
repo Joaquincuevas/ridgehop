@@ -77,6 +77,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 **Site and docs**
 
 - Spanish translation of the accuracy page (`docs/accuracy.es.md`, #115, @aetsr).
+- Spanish translation of the field-reports guide (`docs/field-reports.es.md`, #163, @gardemia-desing).
 - Reproducible link atlas generator (`scripts/build_atlas.py`, `docs/atlas/cases.yaml`) with PNG profiles, GeoJSON exports, en/es/pt-BR indices, and automatic GitHub Pages builds.
 - 18 cited link-atlas cases across CL, US, EU, ANZ, BR, and IN (including the three Meshtastic ground range records) with measured JSON runs in `docs/launch/runs/atlas/`.
 - Per-page Open Graph social cards (1200×630), canonical/Twitter meta tags, `robots.txt` sitemap pointer, and a Portuguese site landing page (`docs/site/pt-BR/index.md`).

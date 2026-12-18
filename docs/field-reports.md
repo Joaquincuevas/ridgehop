@@ -1,5 +1,7 @@
 # Field reports
 
+**English** · [Español](field-reports.es.md)
+
 A field report is one observed link between two points: where both antennas were, how high, which radio settings, and
 whether packets got through. ridgehop compares its prediction for each report with what happened, so failed links
 matter as much as successful ones.
