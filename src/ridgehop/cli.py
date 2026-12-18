@@ -570,7 +570,9 @@ def parser() -> argparse.ArgumentParser:
     p.set_defaults(func=cmd_presets)
 
     p = sub.add_parser("mesh", parents=[common], help="analyse a real mesh: links, groups, isolated nodes")
-    p.add_argument("file", nargs="?", help="nodes as JSON or CSV: name, lat, lon, optional height_m and preset")
+    p.add_argument(
+        "file", nargs="?", help="nodes as JSON, GeoJSON or CSV: name, lat, lon, optional height_m and preset"
+    )
     p.add_argument("--port", help="read node positions from a Meshtastic device on this serial port")
     p.add_argument("--host", help="read node positions from a Meshtastic device over TCP")
     _radio_args(p, gains=False)

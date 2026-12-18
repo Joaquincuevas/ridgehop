@@ -127,7 +127,8 @@ The same nodes as CSV: [examples/santiago-mesh.csv](examples/santiago-mesh.csv).
 
 ![ridgehop mesh on eight nodes around Santiago](docs/demo/mesh.gif)
 
-Nodes come from a JSON or CSV file (`name, lat, lon`, optional `height_m` and `preset`; `latitude`, `longitude`
+Nodes come from a JSON, GeoJSON or CSV file (`name, lat, lon`, optional `height_m` and `preset`; a GeoJSON
+FeatureCollection of Points is read with longitude first, as GeoJSON stores it; `latitude`, `longitude`
 and `lng` are accepted as aliases, case-insensitive, and `lat`/`lon` win when both spellings are present), or
 from a Meshtastic device over USB (`--port`) or TCP (`--host`). On the
 [Santiago example](examples/santiago-mesh.json) it finds that San José de Maipo, down in the Cajón del Maipo, can't

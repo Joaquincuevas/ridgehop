@@ -65,8 +65,33 @@ def normalize(nodes: list[dict]) -> list[dict]:
     return out
 
 
+def _geojson_rows(data: dict) -> list[dict]:
+    """Rows from a GeoJSON FeatureCollection of Points (#246).
+
+    GeoJSON stores coordinates longitude-first, and only Point features make
+    sense as mesh nodes, so anything else fails with the feature number.
+    """
+    rows = []
+    for i, feature in enumerate(data.get("features") or []):
+        geometry = (feature or {}).get("geometry") or {}
+        if geometry.get("type") != "Point":
+            raise ValueError(f"feature {i + 1}: only Point geometries are supported")
+        coords = geometry.get("coordinates") or []
+        if len(coords) < 2:
+            raise ValueError(f"feature {i + 1}: needs at least a longitude and a latitude")
+        lon, lat = coords[0], coords[1]
+        props = {str(k).strip().lower(): v for k, v in ((feature or {}).get("properties") or {}).items()}
+        row = {"lat": lat, "lon": lon}
+        for key in ("name", "height_m", "preset"):
+            if props.get(key) not in (None, ""):
+                row[key] = props[key]
+        rows.append(row)
+    return rows
+
+
 def load(path: str | Path) -> list[dict]:
-    """Nodes from a JSON file (a list, or {"nodes": [...]}) or a CSV with columns name,lat,lon[,height_m][,preset].
+    """Nodes from a JSON file (a list, {"nodes": [...]} or a GeoJSON FeatureCollection of Points),
+    or a CSV with columns name,lat,lon[,height_m][,preset].
 
     Coordinate names are case-insensitive; latitude, longitude and lng are accepted as aliases of lat and lon.
     """
@@ -76,7 +101,10 @@ def load(path: str | Path) -> list[dict]:
         rows = list(csv.DictReader(text.splitlines()))
     else:
         data = json.loads(text)
-        rows = data["nodes"] if isinstance(data, dict) else data
+        if isinstance(data, dict) and data.get("type") == "FeatureCollection":
+            rows = _geojson_rows(data)
+        else:
+            rows = data["nodes"] if isinstance(data, dict) else data
     return normalize(rows)
 
 

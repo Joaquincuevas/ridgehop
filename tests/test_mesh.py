@@ -433,3 +433,85 @@ def test_geojson_marks_critical_parts_and_keeps_the_flag_always(monkeypatch):
     assert all("critical" in f["properties"] for f in points + lines)
     assert {f["properties"]["name"] for f in points if f["properties"]["critical"]} == {"b"}
     assert sum(1 for f in lines if f["properties"]["critical"]) == 2
+
+
+# --- GeoJSON node loading (#246) --------------------------------------------
+
+
+def _write_geojson(tmp_path, features, suffix=".geojson"):
+    import json
+
+    path = tmp_path / f"nodes{suffix}"
+    path.write_text(json.dumps({"type": "FeatureCollection", "features": features}), encoding="utf-8")
+    return path
+
+
+def test_load_reads_a_geojson_feature_collection(tmp_path):
+    path = _write_geojson(
+        tmp_path,
+        [
+            {
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [-70.6, -33.4]},
+                "properties": {"name": "santiago", "height_m": 12, "preset": "meshtastic/ANZ/LONG_FAST"},
+            },
+            {
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [-70.7, -33.5]},
+                "properties": {"name": "cerro"},
+            },
+        ],
+    )
+    assert mesh.load(path) == [
+        {"name": "santiago", "lat": -33.4, "lon": -70.6, "height_m": 12.0, "preset": "meshtastic/ANZ/LONG_FAST"},
+        {"name": "cerro", "lat": -33.5, "lon": -70.7, "height_m": 2.0, "preset": None},
+    ]
+
+
+def test_geojson_keeps_longitude_first_and_is_not_swapped(tmp_path):
+    # A point in the southern and western hemispheres: swapping would give
+    # lat=-120 (out of range) or a wrong-but-valid pair.
+    path = _write_geojson(
+        tmp_path,
+        [
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [-70.6, -33.4]}, "properties": {}},
+        ],
+    )
+    (node,) = mesh.load(path)
+    assert (node["lat"], node["lon"]) == (-33.4, -70.6)
+    assert node["name"] == "node1"  # missing name gets the default
+
+
+def test_geojson_works_from_a_json_extension(tmp_path):
+    path = _write_geojson(
+        tmp_path,
+        [
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [10.0, 45.0]}, "properties": {}},
+        ],
+        suffix=".json",
+    )
+    assert mesh.load(path)[0]["lat"] == 45.0
+
+
+def test_a_non_point_feature_names_its_number(tmp_path):
+    path = _write_geojson(
+        tmp_path,
+        [
+            {"type": "Feature", "geometry": {"type": "Point", "coordinates": [1.0, 2.0]}, "properties": {}},
+            {
+                "type": "Feature",
+                "geometry": {"type": "LineString", "coordinates": [[1.0, 2.0], [3.0, 4.0]]},
+                "properties": {},
+            },
+        ],
+    )
+    with pytest.raises(ValueError, match=r"feature 2: only Point geometries are supported"):
+        mesh.load(path)
+
+
+def test_a_plain_json_list_still_loads(tmp_path):
+    import json
+
+    path = tmp_path / "nodes.json"
+    path.write_text(json.dumps([{"name": "a", "lat": 1.0, "lon": 2.0}]), encoding="utf-8")
+    assert mesh.load(path) == [{"name": "a", "lat": 1.0, "lon": 2.0, "height_m": 2.0, "preset": None}]
