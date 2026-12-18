@@ -246,6 +246,40 @@ def _components(n: int, edges: list[tuple[int, int]]) -> list[list[int]]:
     return sorted(groups.values(), key=lambda g: (-len(g), g[0]))
 
 
+def _cut_links(n: int, edges: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    """Links whose removal increases the number of groups (bridges), sorted.
+
+    A mesh has at most 50 nodes, so counting groups once per edge with the
+    existing union-find is fast enough and needs no extra algorithm. Each
+    link is returned once as ``(i, j)`` with ``i < j``; duplicate edges and
+    reversed input order do not change the answer. The count is relative to
+    the input as given, so an already disconnected mesh still reports the
+    links that split one of its islands further.
+    """
+    unique = sorted({(min(i, j), max(i, j)) for i, j in edges})
+    before = len(_components(n, unique))
+    return [(i, j) for i, j in unique if len(_components(n, [e for e in unique if e != (i, j)])) > before]
+
+
+def _cut_nodes(n: int, edges: list[tuple[int, int]]) -> list[int]:
+    """Nodes whose removal disconnects the rest of the mesh (articulation points).
+
+    A removed node is always its own group, so counting groups naively would
+    make every node critical (a leaf would count too). The removed node's own
+    singleton is therefore excluded: what is compared is the number of groups
+    the *remaining* nodes form, so a leaf and a node in a cycle are both
+    correctly not critical. Sorted, so the output is deterministic.
+    """
+    unique = sorted({(min(i, j), max(i, j)) for i, j in edges})
+
+    def remaining_groups(without: int | None) -> int:
+        groups = _components(n, [e for e in unique if without is None or without not in e])
+        return len([g for g in groups if without is None or g != [without]])
+
+    before = remaining_groups(None)
+    return [node for node in range(n) if remaining_groups(node) > before]
+
+
 def _plan_candidates(nodes: list[dict]) -> tuple[list[dict], list[tuple[float, float]], float]:
     """Deterministic high-point candidates and coverage probe grid over the mesh bounding box."""
     lat0 = sum(nd["lat"] for nd in nodes) / len(nodes)
@@ -504,6 +538,10 @@ def mesh_check(
     edges = [(i, j) for i in range(n) for j in range(i + 1, n) if margin[i, j] >= 0]
     comps = _components(n, edges)
     strong = _components(n, [(i, j) for i, j in edges if margin[i, j] >= link.MARGIN_OK_DB])
+    # The single points of failure, on the same edges as the groups: losing one
+    # of these splits the mesh, so it is where a backup is worth it (#247).
+    cut_node_idx = _cut_nodes(n, edges)
+    cut_link_idx = _cut_links(n, edges)
 
     bridge_list = []
     if bridges and len(comps) > 1:
@@ -557,6 +595,20 @@ def mesh_check(
     joined = [b for b in bridge_list if b["repeater"] and b["repeater"]["verdict"] != "unreachable"]
     if joined:
         summary += f" {len(joined)} of {len(bridge_list)} gaps can be closed with one repeater."
+    critical_nodes = [names[i] for i in cut_node_idx]
+    critical_links = [
+        {"a": names[i], "b": names[j], "margin_db": round(float(margin[i, j]), 1)} for i, j in cut_link_idx
+    ]
+    if critical_nodes or critical_links:
+        # Name the worst dependency so the sentence is actionable, not just a count.
+        if critical_nodes:
+            summary += (
+                f" If {critical_nodes[0]} goes down, the mesh splits"
+                f" ({len(critical_nodes)} critical node(s),"
+                f" {len(critical_links)} critical link(s))."
+            )
+        else:
+            summary += f" {len(critical_links)} link(s) are single points of failure."
     plan = (
         _plan_next_nodes(
             nodes,
@@ -575,6 +627,8 @@ def mesh_check(
         "verdict": verdict,
         "nodes": nodes,
         "links": links,
+        "critical_nodes": critical_nodes,
+        "critical_links": critical_links,
         "matrix": {
             "names": names,
             "margin_db": [[None if np.isnan(v) else round(float(v), 1) for v in row] for row in margin],
@@ -597,12 +651,19 @@ def mesh_check(
 
 
 def to_geojson(result: dict) -> dict:
-    """Links as LineStrings (property `verdict`), nodes and suggested repeaters as Points."""
+    """Links as LineStrings (property `verdict`), nodes and suggested repeaters as Points.
+
+    Every feature carries `critical` (bool), so a consumer can style single
+    points of failure without knowing which list they came from (#247).
+    """
     pos = {nd["name"]: [nd["lon"], nd["lat"]] for nd in result["nodes"]}
+    critical_nodes = set(result.get("critical_nodes", ()))
+    critical_links = {frozenset((lk["a"], lk["b"])) for lk in result.get("critical_links", ())}
     feats = [
         {
             "type": "Feature",
-            "properties": {k: v for k, v in lk.items() if k not in ("a", "b")} | {"name": f"{lk['a']} – {lk['b']}"},
+            "properties": {k: v for k, v in lk.items() if k not in ("a", "b")}
+            | {"name": f"{lk['a']} – {lk['b']}", "critical": frozenset((lk["a"], lk["b"])) in critical_links},
             "geometry": {"type": "LineString", "coordinates": [pos[lk["a"]], pos[lk["b"]]]},
         }
         for lk in result["links"]
@@ -611,7 +672,7 @@ def to_geojson(result: dict) -> dict:
     feats += [
         {
             "type": "Feature",
-            "properties": {"name": nd["name"], "kind": "node"},
+            "properties": {"name": nd["name"], "kind": "node", "critical": nd["name"] in critical_nodes},
             "geometry": {"type": "Point", "coordinates": pos[nd["name"]]},
         }
         for nd in result["nodes"]

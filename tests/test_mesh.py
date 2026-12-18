@@ -354,3 +354,82 @@ def test_cli_mesh_from_device_preset_and_fallback_warning(device, tmp_path, monk
     cli.main(["mesh", str(path), "--no-repeaters", "--json"])
     assert json.loads(capsys.readouterr().out)["warnings"] == []  # always present, also for a nodes file
     mesh._profile.cache_clear()
+
+
+# --- critical nodes and links (#247) ----------------------------------------
+
+
+def _line_mesh(monkeypatch):
+    """Three nodes forced into a line a−b−c: only a-b and b-c are viable links."""
+    import numpy as np
+
+    from ridgehop import terrain
+
+    def flat(lats, lons):
+        return np.zeros_like(np.asarray(lats, dtype=float))
+
+    monkeypatch.setattr(terrain, "elevation", flat)
+    mesh._profile.cache_clear()
+    nodes = [
+        {"name": "a", "lat": 0.0, "lon": 0.0, "height_m": 10.0},
+        {"name": "b", "lat": 0.0, "lon": 0.01, "height_m": 10.0},
+        {"name": "c", "lat": 0.0, "lon": 0.02, "height_m": 10.0},
+    ]
+    return nodes
+
+
+def _force_margins(monkeypatch, by_km):
+    """Give each pair the margin keyed by its rounded distance in km."""
+    real = mesh.link.evaluate
+
+    def evaluate(prof, radio, h_a, h_b):
+        out = real(prof, radio, h_a, h_b)
+        km = round(prof["distance_m"] / 1000)
+        return {**out, "margin_db": by_km.get(km, -50.0)}
+
+    monkeypatch.setattr(mesh.link, "evaluate", evaluate)
+
+
+def test_cut_nodes_line_has_the_middle_and_a_triangle_has_none():
+    assert mesh._cut_nodes(3, [(0, 1), (1, 2)]) == [1]
+    assert mesh._cut_nodes(3, [(0, 1), (1, 2), (0, 2)]) == []
+
+
+def test_cut_nodes_is_sorted_and_ignores_duplicate_edges():
+    assert mesh._cut_nodes(3, [(2, 1), (1, 0), (0, 1)]) == [1]
+
+
+def test_mesh_check_reports_critical_nodes_and_links(monkeypatch):
+    nodes = _line_mesh(monkeypatch)
+    # a-b at 1 km and b-c at 1 km are viable; a-c (2 km) is not.
+    _force_margins(monkeypatch, {1: 10.0, 2: -50.0})
+    res = mesh.mesh_check(nodes, "meshtastic/ANZ/LONG_FAST", bridges=False)
+
+    assert res["critical_nodes"] == ["b"]
+    assert [(lk["a"], lk["b"]) for lk in res["critical_links"]] == [("a", "b"), ("b", "c")]
+    assert all(lk["margin_db"] == 10.0 for lk in res["critical_links"])
+    assert "If b goes down, the mesh splits" in res["summary"]
+
+
+def test_mesh_check_with_a_cycle_has_no_critical_parts(monkeypatch):
+    nodes = _line_mesh(monkeypatch)
+    # Every pair viable: a triangle, so nothing is a single point of failure.
+    _force_margins(monkeypatch, {1: 10.0, 2: 10.0})
+    res = mesh.mesh_check(nodes, "meshtastic/ANZ/LONG_FAST", bridges=False)
+
+    assert res["critical_nodes"] == []
+    assert res["critical_links"] == []
+    assert "splits" not in res["summary"]
+
+
+def test_geojson_marks_critical_parts_and_keeps_the_flag_always(monkeypatch):
+    nodes = _line_mesh(monkeypatch)
+    _force_margins(monkeypatch, {1: 10.0, 2: -50.0})
+    res = mesh.mesh_check(nodes, "meshtastic/ANZ/LONG_FAST", bridges=False)
+    geo = mesh.to_geojson(res)
+
+    points = [f for f in geo["features"] if f["geometry"]["type"] == "Point"]
+    lines = [f for f in geo["features"] if f["geometry"]["type"] == "LineString"]
+    assert all("critical" in f["properties"] for f in points + lines)
+    assert {f["properties"]["name"] for f in points if f["properties"]["critical"]} == {"b"}
+    assert sum(1 for f in lines if f["properties"]["critical"]) == 2

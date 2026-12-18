@@ -385,6 +385,12 @@ def cmd_mesh(args) -> int:
     out += "\n\n" + _table(rows, ["link", "km", "margin dB", "verdict"], [lk[3] for lk in rows])
     groups = [f"  {k + 1}. {', '.join(g)}" for k, g in enumerate(res["components"])]
     out += "\n\n" + _paint("groups", "bold") + "\n" + "\n".join(groups)
+    if res["critical_nodes"] or res["critical_links"]:
+        out += "\n\n" + _paint("single points of failure", "bold")
+        for name in res["critical_nodes"]:
+            out += f"\n  node {name}: the mesh splits without it"
+        for lk in res["critical_links"]:
+            out += f"\n  link {lk['a']} ↔ {lk['b']}: {lk['margin_db']:+.1f} dB, the mesh splits without it"
     if res["bridges"]:
         out += "\n\n" + _paint("repeaters to join groups", "bold")
         for b in res["bridges"]:
