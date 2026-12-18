@@ -48,6 +48,30 @@ def test_help_shows_coordinate_format_for_each_point(cmd, capsys):
         assert "b point B as lat,lon" in help_text
 
 
+@pytest.mark.parametrize(
+    ("cmd", "descriptions"),
+    [
+        (
+            "repeater",
+            (
+                "antenna height at A above ground (m, default 2)",
+                "antenna height at B above ground (m, default 2)",
+                "antenna height for suggested sites (m, default 5)",
+            ),
+        ),
+        ("coverage", ("number of radial lines, 8-720 (default 120)",)),
+        ("mesh", (f"maximum number of nodes (default {mesh.MAX_NODES})",)),
+    ],
+)
+def test_help_describes_height_and_count_options(cmd, descriptions, capsys):
+    with pytest.raises(SystemExit) as exc:
+        cli.main([cmd, "--help"])
+    assert exc.value.code == 0
+    help_text = " ".join(capsys.readouterr().out.split())
+    for description in descriptions:
+        assert description in help_text
+
+
 def test_check_exit_code_follows_verdict(flat_terrain, capsys):
     # Flat ground: 2 km is reachable, 60 km with 2 m antennas is not.
     code, out, _ = run(capsys, "check", "-33.40,-70.60", "-33.41,-70.62", "--preset", ANZ)

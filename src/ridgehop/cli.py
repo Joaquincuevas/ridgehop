@@ -523,9 +523,11 @@ def parser() -> argparse.ArgumentParser:
     _radio_args(p, gains=False)
     p.add_argument("--max-repeaters", type=int, default=1, help="1-4; more than 1 also plans a relay chain")
     p.add_argument("--radius", type=float, help="search distance from the A-B line (km)")
-    p.add_argument("--height-a", type=float, default=2.0)
-    p.add_argument("--height-b", type=float, default=2.0)
-    p.add_argument("--repeater-height", type=float, default=5.0)
+    p.add_argument("--height-a", type=float, default=2.0, help="antenna height at A above ground (m, default 2)")
+    p.add_argument("--height-b", type=float, default=2.0, help="antenna height at B above ground (m, default 2)")
+    p.add_argument(
+        "--repeater-height", type=float, default=5.0, help="antenna height for suggested sites (m, default 5)"
+    )
     p.add_argument("--html", metavar="FILE", help="write a self-contained interactive HTML map")
     p.set_defaults(func=cmd_repeater)
 
@@ -535,7 +537,7 @@ def parser() -> argparse.ArgumentParser:
     _radio_args(p, gains=False)
     p.add_argument("--height", type=float, default=2.0, help="antenna height (m, default 2)")
     p.add_argument("--rx-height", type=float, default=2.0, help="receiver height (m, default 2)")
-    p.add_argument("--radials", type=int, default=120)
+    p.add_argument("--radials", type=int, default=120, help="number of radial lines, 8-720 (default 120)")
     p.add_argument("--png", metavar="FILE", help="write a transparent PNG overlay")
     p.add_argument("--geojson", metavar="FILE", help="write the coverage bands as GeoJSON")
     p.add_argument("--kml", metavar="FILE", help="write the coverage bands as KML (Google Earth)")
@@ -566,7 +568,9 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--port", help="read node positions from a Meshtastic device on this serial port")
     p.add_argument("--host", help="read node positions from a Meshtastic device over TCP")
     _radio_args(p, gains=False)
-    p.add_argument("--max-nodes", type=int, default=mesh.MAX_NODES)
+    p.add_argument(
+        "--max-nodes", type=int, default=mesh.MAX_NODES, help="maximum number of nodes (default %(default)s)"
+    )
     p.add_argument("--no-repeaters", action="store_true", help="skip the repeater search between groups")
     p.add_argument("--plan", action="store_true", help="suggest where to add the next node(s)")
     p.add_argument("--max-new", type=int, default=1, help="number of new nodes to suggest with --plan (1-10)")
