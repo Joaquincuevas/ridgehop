@@ -31,6 +31,18 @@ def test_tiles_in_radius_single_border_and_antimeridian():
         terrain.tiles_in_radius(95.0, 0.0, 10)
 
 
+@pytest.mark.parametrize("age", [-1, -0.5, float("nan"), float("inf")])
+def test_clear_cache_rejects_invalid_age_without_deleting_tiles(monkeypatch, tmp_path, age):
+    monkeypatch.setenv("RIDGEHOP_CACHE", str(tmp_path))
+    tile = tmp_path / f"{terrain.tile_name(-33.5, -70.5)}.tif"
+    tile.write_bytes(b"cached tile")
+
+    with pytest.raises(ValueError, match="finite number >= 0"):
+        terrain.clear_cache(older_than_days=age)
+
+    assert tile.read_bytes() == b"cached tile"
+
+
 def test_fetch_tiles_and_cache_management(monkeypatch, tmp_path):
     monkeypatch.setenv("RIDGEHOP_CACHE", str(tmp_path))
     terrain._load.cache_clear()
