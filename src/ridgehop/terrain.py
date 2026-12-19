@@ -149,27 +149,49 @@ def cache_info() -> dict:
         tiles.append({"name": p.stem, "size_bytes": st.st_size, "mtime": st.st_mtime})
         total_bytes += st.st_size
     missing_markers = len(list(cdir.glob(f"{_TILE_GLOB}.missing")))
+    # Coverage outputs (PNG/GeoJSON/KML) live in a subdirectory and were
+    # invisible in the report, so nobody could tell what the cache weighed (#64).
+    coverage_files = (
+        [p for p in sorted((cdir / "coverage").glob("*")) if p.is_file()] if (cdir / "coverage").is_dir() else []
+    )
+    coverage_bytes = sum(p.stat().st_size for p in coverage_files)
     return {
         "cache_dir": str(cdir),
         "tile_count": len(tiles),
         "missing_markers": missing_markers,
+        "coverage_count": len(coverage_files),
+        "coverage_bytes": coverage_bytes,
         "total_bytes": total_bytes,
         "tiles": tiles,
     }
 
 
+def _last_used(st: os.stat_result, now: float) -> float:
+    """When a cache file was last used, tolerating a useless atime.
+
+    Many systems mount with `noatime` (Docker, NFS), where the atime never
+    moves past the mtime; a restored archive or a clock skew can also leave
+    it in the future. In both cases the mtime is the safer signal (#64).
+    """
+    atime = st.st_atime
+    if atime <= st.st_mtime or atime > now:
+        return st.st_mtime
+    return atime
+
+
 def clear_cache(*, older_than_days: float | None = None) -> dict:
-    """Delete cached terrain tiles (all, or those older than older_than_days)."""
+    """Delete cached terrain tiles (all, or those not used in older_than_days)."""
     if older_than_days is not None and (not math.isfinite(older_than_days) or older_than_days < 0):
         raise ValueError(f"older_than_days must be a finite number >= 0, got {older_than_days}")
     cdir = cache_dir()
-    cutoff = None if older_than_days is None else time.time() - older_than_days * 86400.0
+    now = time.time()
+    cutoff = None if older_than_days is None else now - older_than_days * 86400.0
     removed, freed_bytes, remaining = 0, 0, 0
     # Release cached readers before unlinking their files on Windows.
     _load.cache_clear()
     for p in sorted(list(cdir.glob(f"{_TILE_GLOB}.tif")) + list(cdir.glob(f"{_TILE_GLOB}.missing"))):
         st = p.stat()
-        if cutoff is not None and st.st_mtime >= cutoff:
+        if cutoff is not None and _last_used(st, now) >= cutoff:
             if p.suffix == ".tif":
                 remaining += 1
             continue
