@@ -219,3 +219,14 @@ def test_profiles_batch_matches_single_profile(monkeypatch):
         assert bp["distance_m"] == pytest.approx(sp["distance_m"])
         assert bp["step_m"] == pytest.approx(sp["step_m"])
         np.testing.assert_allclose(bp["elevation_m"], sp["elevation_m"])
+
+
+def test_profiles_batch_rejects_same_point():
+    with pytest.raises(ValueError, match="same point"):
+        terrain.profiles_batch([((0, 0), (0, 0))])
+
+
+@pytest.mark.parametrize("samples", [2, 10001])
+def test_profile_rejects_out_of_range_samples(samples):
+    with pytest.raises(ValueError, match="samples must be between 3 and 10000"):
+        terrain.profile((0, 0), (0, 0.1), samples=samples)
