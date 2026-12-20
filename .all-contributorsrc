@@ -320,6 +320,15 @@
       "contributions": [
         "test"
       ]
+    },
+    {
+      "login": "mrorobot",
+      "name": "mrorobot",
+      "avatar_url": "https://github.com/mrorobot.png",
+      "profile": "https://github.com/mrorobot",
+      "contributions": [
+        "test"
+      ]
     }
   ]
 }

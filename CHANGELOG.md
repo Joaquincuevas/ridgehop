@@ -126,6 +126,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
   before reading any tile, and accepts the exact bounds (#194, @lumen482).
 - Tests check that `reports.files` rejects a missing path, accepts a single report, and lists only the reports in a
   directory in sorted order (#199, @k48561276-a11y).
+- Tests check that `mesh.normalize` rejects coordinates past ±90/±180, names the bad node by its number, and rejects
+  duplicate node names (#193, @mrorobot).
 - A test checks that every numeric value in `presets.yaml` cites a source tag (or `TODO`), on its line or on a parent
   block, and that every source tag is defined and used (#57, @NginxL).
 - `typecheck` CI job: pyright (pinned, basic mode, settings in `pyproject.toml`) over `src/`, with the errors it found fixed (#45, @ktwu1997).
@@ -167,7 +169,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
   suggested next nodes.
 
 ### Contributors
-@ktwu1997, @TheNinoDev, @mir-ashiq, @maoji-y, @flaviomartil, @sharvilshimpi27-gif, @suirindo, @upasanaraut07, @pkray2012, @priyanshiranawat15, @aarithooda, @amirplop, @YJuDeAd, @aetsr, @qiaobochi040726-source, @exitliqllm, @atom2558, @Kadafimuamar, @mahdi-taghi, @kristianalbertyn-svg, @gardemia-desing, @RamiNoodle733, @NginxL, @FuzzyLogic112, @k48561276-a11y
+@ktwu1997, @TheNinoDev, @mir-ashiq, @maoji-y, @flaviomartil, @sharvilshimpi27-gif, @suirindo, @upasanaraut07, @pkray2012, @priyanshiranawat15, @aarithooda, @amirplop, @YJuDeAd, @aetsr, @qiaobochi040726-source, @exitliqllm, @atom2558, @Kadafimuamar, @mahdi-taghi, @kristianalbertyn-svg, @gardemia-desing, @RamiNoodle733, @NginxL, @FuzzyLogic112, @k48561276-a11y, @mrorobot
 
 ## [0.2.0] - 2026-12-07
 
