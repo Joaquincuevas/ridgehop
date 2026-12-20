@@ -1,6 +1,6 @@
 # Contributing to ridgehop
 
-**English** · [Português](CONTRIBUTING.pt-BR.md) · [हिन्दी](CONTRIBUTING.hi.md)
+**English** · [Português](CONTRIBUTING.pt-BR.md) · [हिन्दी](CONTRIBUTING.hi.md) · [简体中文](CONTRIBUTING.zh-CN.md)
 
 Thanks for helping! ridgehop answers "will this LoRa link reach, and if not, where do I hop?" with real terrain and
 a real propagation model. Code, docs, translations, presets and **field measurements** all count, and every kind of

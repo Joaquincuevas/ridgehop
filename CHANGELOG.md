@@ -92,6 +92,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - `CITATION.cff` (CFF 1.2.0), so GitHub shows "Cite this repository" (#40, @ktwu1997).
 - Hindi translation of CONTRIBUTING (`CONTRIBUTING.hi.md`), linked from a language line at the top of
   `CONTRIBUTING.md` (#171, @pkray2012).
+- Simplified Chinese translation of CONTRIBUTING (`CONTRIBUTING.zh-CN.md`), linked from a language line at the top of
+  `CONTRIBUTING.md` (#170, @FuzzyLogic112).
 - Brazilian Portuguese translation of CONTRIBUTING (`CONTRIBUTING.pt-BR.md`), linked from the English guide and the
   Portuguese README (#114, @priyanshiranawat15).
 - CONTRIBUTING: zero to first PR in 15 minutes, with a step budget and `scripts/first_pr_walkthrough.sh`, which

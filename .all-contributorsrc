@@ -302,6 +302,15 @@
       "contributions": [
         "test"
       ]
+    },
+    {
+      "login": "FuzzyLogic112",
+      "name": "FuzzyLogic",
+      "avatar_url": "https://github.com/FuzzyLogic112.png",
+      "profile": "https://github.com/FuzzyLogic112",
+      "contributions": [
+        "translation"
+      ]
     }
   ]
 }
