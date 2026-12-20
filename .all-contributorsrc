@@ -311,6 +311,15 @@
       "contributions": [
         "translation"
       ]
+    },
+    {
+      "login": "k48561276-a11y",
+      "name": "k48561276-a11y",
+      "avatar_url": "https://github.com/k48561276-a11y.png",
+      "profile": "https://github.com/k48561276-a11y",
+      "contributions": [
+        "test"
+      ]
     }
   ]
 }
