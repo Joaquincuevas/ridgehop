@@ -1,6 +1,8 @@
 """Outputs other tools can open: KML (Google Earth) and Meshtastic Site Planner links."""
 
+import io
 import math
+import zipfile
 from urllib.parse import urlencode
 from xml.sax.saxutils import escape
 
@@ -87,3 +89,22 @@ def geojson_to_kml(fc: dict, name: str) -> str:
             raise ValueError(f"unsupported geometry {geom['type']}")
         body.append(f"<Placemark><name>{title}</name><description>{desc}</description>{style}{shape}</Placemark>")
     return _document(name, body)
+
+
+def coverage_kmz(fc: dict, png_bytes: bytes, bounds: dict, name: str, image_name: str = "coverage.png") -> bytes:
+    """KMZ archive containing doc.kml (ground overlay + clickable GeoJSON bands) and the coverage PNG."""
+    kml = geojson_to_kml(fc, name)
+    overlay = (
+        f"<GroundOverlay><name>{escape(name)}</name>"
+        f"<Icon><href>{escape(image_name)}</href></Icon>"
+        "<LatLonBox>"
+        f"<north>{bounds['north']}</north><south>{bounds['south']}</south>"
+        f"<east>{bounds['east']}</east><west>{bounds['west']}</west>"
+        "</LatLonBox></GroundOverlay>"
+    )
+    kml = kml.replace("</Document></kml>", f"{overlay}</Document></kml>", 1)
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("doc.kml", kml.encode("utf-8"))
+        zf.writestr(image_name, png_bytes)
+    return buf.getvalue()
