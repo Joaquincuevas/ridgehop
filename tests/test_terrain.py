@@ -230,3 +230,23 @@ def test_profiles_batch_rejects_same_point():
 def test_profile_rejects_out_of_range_samples(samples):
     with pytest.raises(ValueError, match="samples must be between 3 and 10000"):
         terrain.profile((0, 0), (0, 0.1), samples=samples)
+
+
+def test_elevation_empty_input_returns_empty_array(monkeypatch):
+    monkeypatch.setattr(terrain, "_load", lambda *a, **k: pytest.fail("no tile should be read"))
+    out = terrain.elevation([], [])
+    assert out.shape == (0,)
+
+
+@pytest.mark.parametrize("lat,lon", [(91, 0), (-91, 0), (0, 181), (0, -181)])
+def test_elevation_rejects_out_of_range_coordinates_before_reading_a_tile(monkeypatch, lat, lon):
+    monkeypatch.setattr(terrain, "_load", lambda *a, **k: pytest.fail("no tile should be read"))
+    with pytest.raises(ValueError, match="coordinates out of range"):
+        terrain.elevation([lat], [lon])
+
+
+def test_elevation_accepts_the_exact_bounds(monkeypatch):
+    # 90/-90 and 180/-180 are valid: only |lat| > 90 or |lon| > 180 is rejected.
+    monkeypatch.setattr(terrain, "_load", lambda *a, **k: None)
+    out = terrain.elevation([90, -90, 0, 0], [0, 0, 180, -180])
+    assert out.shape == (4,)
