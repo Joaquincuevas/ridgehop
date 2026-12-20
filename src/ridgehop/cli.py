@@ -227,7 +227,7 @@ def cmd_coverage(args) -> int:
         height_m=args.height,
         rx_height_m=args.rx_height,
         radials=args.radials,
-        png=bool(args.png),
+        png=bool(args.png or args.kmz),
         kml=bool(args.kml),
     )
     _copy(c["geojson_path"], args.geojson)
@@ -235,11 +235,18 @@ def cmd_coverage(args) -> int:
         _copy(c["kml_path"], args.kml)
     if args.png:
         _copy(c["png"]["path"], args.png)
+    if args.kmz:
+        fc = json.loads(Path(c["geojson_path"]).read_text(encoding="utf-8"))
+        name = f"ridgehop coverage {args.point[0]:.5f}, {args.point[1]:.5f}"
+        kmz_bytes = export.coverage_kmz(fc, Path(c["png"]["path"]).read_bytes(), c["png"]["bounds"], name)
+        Path(args.kmz).write_bytes(kmz_bytes)
+        c["kmz_path"] = args.kmz
     st = c["stats"]
     rows = [[b, f"{st[b]['area_km2']:.1f}", f"{st[b]['max_distance_km']:.1f}"] for b in ("reachable", "marginal")]
     out = c["summary"] + "\n\n" + _table(rows, ["band", "area km²", "farthest km"], ["reachable", "marginal"])
     files = [("GeoJSON", args.geojson or c["geojson_path"])]
     files += [("KML", args.kml)] if args.kml else []
+    files += [("KMZ", args.kmz)] if args.kmz else []
     files += [("PNG", args.png)] if args.png else []
     if args.html:
         viewer.write_html(viewer.render_coverage(args.point, c), args.html)
@@ -547,6 +554,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--png", metavar="FILE", help="write a transparent PNG overlay")
     p.add_argument("--geojson", metavar="FILE", help="write the coverage bands as GeoJSON")
     p.add_argument("--kml", metavar="FILE", help="write the coverage bands as KML (Google Earth)")
+    p.add_argument("--kmz", metavar="FILE", help="write the coverage PNG and bands as KMZ (Google Earth)")
     p.add_argument("--html", metavar="FILE", help="write a self-contained interactive HTML map")
     p.add_argument("--site-planner-url", action="store_true", help="print a Meshtastic Site Planner link")
     p.set_defaults(func=cmd_coverage)

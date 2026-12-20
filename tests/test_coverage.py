@@ -1,12 +1,15 @@
+import io
 import json
 import math
 import time
+import xml.etree.ElementTree as ET
+import zipfile
 import zlib
 
 import numpy as np
 import pytest
 
-from ridgehop import coverage, radio, terrain
+from ridgehop import cli, coverage, export, radio, terrain
 
 SAN_CRISTOBAL = (-33.4253, -70.6331)
 ANZ = "meshtastic/ANZ/LONG_FAST"
@@ -183,3 +186,44 @@ def test_legend_labels_match_band_names():
     assert labels == [">=200 dB", ">=12.5 dB", ">=0.1 dB", ">=0 dB", ">=-0.5 dB", ">=-10 dB", ">=-199.9 dB"]
     assert all(ch in coverage.GLYPHS for label in labels for ch in label)  # nothing drawn as a blank
     assert [coverage._legend_label(lo) for _, lo, _, _ in coverage.BANDS] == [">=10 dB", ">=0 dB"]
+
+
+def _check_kmz(kmz_bytes: bytes, expected_bounds: dict, expected_bands: list[str]) -> None:
+    ns = {"kml": "http://www.opengis.net/kml/2.2"}
+    with zipfile.ZipFile(io.BytesIO(kmz_bytes)) as zf:
+        names = zf.namelist()
+        assert len(names) == 2
+        assert names[0] == "doc.kml"
+        png_name = names[1]
+        assert zf.read(png_name)[:8] == b"\x89PNG\r\n\x1a\n"
+        root = ET.fromstring(zf.read("doc.kml"))
+
+    overlay = root.find("kml:Document/kml:GroundOverlay", ns)
+    assert overlay is not None
+    href = overlay.findtext("kml:Icon/kml:href", namespaces=ns)
+    assert href == png_name
+
+    box = overlay.find("kml:LatLonBox", ns)
+    assert box is not None
+    for edge in ("north", "south", "east", "west"):
+        assert float(box.findtext(f"kml:{edge}", namespaces=ns)) == pytest.approx(expected_bounds[edge])
+
+    placemark_names = [p.findtext("kml:name", namespaces=ns) for p in root.findall("kml:Document/kml:Placemark", ns)]
+    assert placemark_names == expected_bands
+
+
+def test_coverage_kmz(flat_terrain):
+    out = coverage.coverage((-33.4, -70.6), 2, ANZ, radials=16, png=True, include_geojson=True)
+    with open(out["png"]["path"], "rb") as f:
+        png_bytes = f.read()
+    kmz_bytes = export.coverage_kmz(out["geojson"], png_bytes, out["png"]["bounds"], "ridgehop test")
+    _check_kmz(kmz_bytes, out["png"]["bounds"], ["reachable", "marginal"])
+
+
+def test_cli_coverage_kmz(flat_terrain, tmp_path, capsys):
+    kmz_path = tmp_path / "cov.kmz"
+    code = cli.main(["coverage", "-33.4,-70.6", "--radius", "2", "--radials", "16", "--kmz", str(kmz_path), "--json"])
+    assert code in (0, 1, 2)
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["kmz_path"] == str(kmz_path)
+    _check_kmz(kmz_path.read_bytes(), payload["png"]["bounds"], ["reachable", "marginal"])
