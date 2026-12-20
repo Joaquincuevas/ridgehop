@@ -11,6 +11,24 @@ DATA = Path(__file__).parent.parent / "data" / "field-reports"
 EXAMPLE = "meshtastic-254km-hailstone-west-butte"
 
 
+def test_files_rejects_missing_path(tmp_path):
+    with pytest.raises(ValueError, match="is not a file or directory"):
+        reports.files(tmp_path / "missing")
+
+
+def test_files_accepts_a_single_report(tmp_path):
+    report = tmp_path / "one.json"
+    report.touch()
+    assert reports.files(report) == [report]
+
+
+def test_files_lists_only_reports_in_sorted_order(tmp_path):
+    for name in ("b.json", "a.json", reports.SCHEMA, "notes.txt"):
+        (tmp_path / name).touch()
+
+    assert reports.files(tmp_path) == [tmp_path / "a.json", tmp_path / "b.json"]
+
+
 def test_dataset_is_valid():
     ok, errs = reports.load(DATA)
     assert errs == []
