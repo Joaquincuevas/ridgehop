@@ -61,6 +61,24 @@ def test_missing_coordinate_reports_one_based_node_index(tmp_path, kind):
         mesh.load(path)
 
 
+@pytest.mark.parametrize(("lat", "lon"), [(95, 0), (-91, 0), (0, 181), (0, -181)])
+def test_normalize_rejects_out_of_range_coordinates(lat, lon):
+    with pytest.raises(ValueError, match="node 1: lat/lon out of range"):
+        mesh.normalize([{"name": "a", "lat": lat, "lon": lon}])
+
+
+def test_out_of_range_coordinate_reports_one_based_node_index():
+    nodes = [{"name": "a", "lat": 0, "lon": 0}, {"name": "b", "lat": 0, "lon": 181}]
+    with pytest.raises(ValueError, match="node 2: lat/lon out of range"):
+        mesh.normalize(nodes)
+
+
+def test_normalize_rejects_duplicate_names():
+    nodes = [{"name": "a", "lat": 0, "lon": 0}, {"name": "a", "lat": 1, "lon": 1}]
+    with pytest.raises(ValueError, match="node names must be unique"):
+        mesh.normalize(nodes)
+
+
 @pytest.mark.parametrize("kind", ["csv", "json"])
 @pytest.mark.parametrize("bad", ["abc", "@#$%", "5m"])
 def test_non_numeric_height_reports_one_based_node_index(tmp_path, kind, bad):
