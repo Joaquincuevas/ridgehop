@@ -2,6 +2,20 @@
 // from the All Contributors file). Without JavaScript or network the page still reads, with "–" for the numbers.
 (() => {
   const REPO = "Joaquincuevas/ridgehop";
+  const home = document.querySelector(".rh-home");
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Scroll reveal, with a stagger index for the cards in each section.
+  if (home && "IntersectionObserver" in window && !calm) {
+    home.classList.add("rh-js");
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
+    }), { threshold: 0.12 });
+    document.querySelectorAll(".rh-reveal").forEach((el) => {
+      el.querySelectorAll(".rh-feat").forEach((f, i) => f.style.setProperty("--i", String(i)));
+      io.observe(el);
+    });
+  }
 
   document.querySelectorAll("[data-rh-tabs]").forEach((box) => {
     const tabs = box.querySelectorAll("[data-rh-tab]");
@@ -22,8 +36,18 @@
     setTimeout(() => { btn.textContent = "Copy"; }, 1600);
   }));
 
+  // Count up to the live number.
   const setStat = (name, value) => document.querySelectorAll(`[data-rh-stat="${name}"]`).forEach((el) => {
-    el.textContent = Number(value).toLocaleString("en");
+    const end = Number(value);
+    const fmt = (n) => Math.round(n).toLocaleString("en");
+    if (calm || !Number.isFinite(end) || end < 2) { el.textContent = fmt(end); return; }
+    const t0 = performance.now();
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / 1200);
+      el.textContent = fmt(end * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   });
 
   const cached = async (key, url) => {

@@ -9,11 +9,21 @@
 
 {% block tabs %}
   {{ super() }}
+  <script>
+    /* The landing is always dark: keep the slate scheme even if a visitor chose light on another page. */
+    (function () {
+      var b = document.body;
+      var keep = function () { if (b.getAttribute("data-md-color-scheme") !== "slate") b.setAttribute("data-md-color-scheme", "slate"); };
+      keep();
+      new MutationObserver(keep).observe(b, { attributes: true, attributeFilter: ["data-md-color-scheme"] });
+      b.classList.add("rh-is-home");
+    })();
+  </script>
   {% set repo = "https://github.com/Joaquincuevas/ridgehop" %}
   <div class="rh-home">
 
     <section class="rh-hero rh-wrap">
-      <div class="rh-hero__text">
+      <div class="rh-hero__text rh-enter">
         <p class="rh-pill">
           <span>MIT</span> Open source · runs locally · no account or API key
         </p>
@@ -51,7 +61,7 @@
         </div>
       </div>
 
-      <a class="rh-card" href="{{ repo }}" aria-label="ridgehop on GitHub">
+      <a class="rh-card rh-enter" href="{{ repo }}" aria-label="ridgehop on GitHub">
         <div class="rh-card__head">
           <svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
           <span>Joaquincuevas/<strong>ridgehop</strong></span>
@@ -64,9 +74,38 @@
         <div class="rh-avatars" data-rh-avatars="12" aria-hidden="true"></div>
         <span class="rh-card__cta">★ Star on GitHub</span>
       </a>
+
+      <figure class="rh-terrain" aria-label="Animated terrain profile: the direct link is blocked by a ridge, and a repeater on the highest peak closes it in two hops">
+        <svg viewBox="0 -40 1200 260" preserveAspectRatio="xMidYMax meet" role="img" aria-hidden="true">
+          <defs>
+            <linearGradient id="rh-tg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="currentColor" stop-opacity="0.28"/>
+              <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path class="rh-t-fill" d="M0,220 L0,168.6 L8,166.1 L16,166.4 L24,168.3 L32,169.9 L40,169.6 L48,167.7 L56,165.8 L64,165.9 L72,168.9 L80,174.0 L88,178.8 L96,181.1 L104,180.2 L112,177.0 L120,173.7 L128,172.2 L136,172.6 L144,173.8 L152,173.9 L160,171.5 L168,167.4 L176,163.3 L184,161.6 L192,163.2 L200,167.2 L208,171.4 L216,173.6 L224,172.9 L232,170.3 L240,167.6 L248,166.4 L256,166.5 L264,166.2 L272,163.5 L280,157.2 L288,148.0 L296,138.3 L304,130.4 L312,125.5 L320,123.2 L328,121.7 L336,119.2 L344,115.5 L352,111.9 L360,110.5 L368,112.5 L376,117.6 L384,123.6 L392,128.2 L400,129.8 L408,128.7 L416,126.7 L424,125.7 L432,126.5 L440,128.0 L448,128.4 L456,125.8 L464,120.3 L472,113.4 L480,107.3 L488,103.6 L496,102.0 L504,100.6 L512,97.3 L520,90.8 L528,82.0 L536,72.7 L544,65.2 L552,60.0 L560,56.3 L568,52.3 L576,46.5 L584,39.2 L592,32.3 L600,28.2 L608,28.5 L616,32.8 L624,39.4 L632,45.9 L640,51.2 L648,55.7 L656,61.3 L664,69.3 L672,79.9 L680,91.3 L688,101.2 L696,107.7 L704,110.7 L712,111.9 L720,113.6 L728,117.0 L736,121.8 L744,126.2 L752,128.4 L760,127.7 L768,125.0 L776,122.6 L784,122.2 L792,124.0 L800,126.7 L808,127.9 L816,126.2 L824,121.7 L832,116.2 L840,112.1 L848,110.6 L856,111.4 L864,112.8 L872,112.9 L880,111.3 L888,109.3 L896,109.1 L904,112.2 L912,118.8 L920,127.1 L928,134.5 L936,139.3 L944,141.3 L952,142.2 L960,143.7 L968,146.7 L976,150.5 L984,153.2 L992,153.1 L1000,150.1 L1008,145.7 L1016,142.4 L1024,142.2 L1032,145.2 L1040,150.0 L1048,154.4 L1056,156.9 L1064,157.7 L1072,158.5 L1080,161.2 L1088,166.3 L1096,172.7 L1104,178.0 L1112,180.3 L1120,179.1 L1128,175.8 L1136,172.6 L1144,171.3 L1152,172.0 L1160,173.1 L1168,173.0 L1176,170.5 L1184,166.5 L1192,163.1 L1200,162.4 L1200,220 Z" fill="url(#rh-tg)"/>
+          <path class="rh-t-ridge" d="M0,168.6 L8,166.1 L16,166.4 L24,168.3 L32,169.9 L40,169.6 L48,167.7 L56,165.8 L64,165.9 L72,168.9 L80,174.0 L88,178.8 L96,181.1 L104,180.2 L112,177.0 L120,173.7 L128,172.2 L136,172.6 L144,173.8 L152,173.9 L160,171.5 L168,167.4 L176,163.3 L184,161.6 L192,163.2 L200,167.2 L208,171.4 L216,173.6 L224,172.9 L232,170.3 L240,167.6 L248,166.4 L256,166.5 L264,166.2 L272,163.5 L280,157.2 L288,148.0 L296,138.3 L304,130.4 L312,125.5 L320,123.2 L328,121.7 L336,119.2 L344,115.5 L352,111.9 L360,110.5 L368,112.5 L376,117.6 L384,123.6 L392,128.2 L400,129.8 L408,128.7 L416,126.7 L424,125.7 L432,126.5 L440,128.0 L448,128.4 L456,125.8 L464,120.3 L472,113.4 L480,107.3 L488,103.6 L496,102.0 L504,100.6 L512,97.3 L520,90.8 L528,82.0 L536,72.7 L544,65.2 L552,60.0 L560,56.3 L568,52.3 L576,46.5 L584,39.2 L592,32.3 L600,28.2 L608,28.5 L616,32.8 L624,39.4 L632,45.9 L640,51.2 L648,55.7 L656,61.3 L664,69.3 L672,79.9 L680,91.3 L688,101.2 L696,107.7 L704,110.7 L712,111.9 L720,113.6 L728,117.0 L736,121.8 L744,126.2 L752,128.4 L760,127.7 L768,125.0 L776,122.6 L784,122.2 L792,124.0 L800,126.7 L808,127.9 L816,126.2 L824,121.7 L832,116.2 L840,112.1 L848,110.6 L856,111.4 L864,112.8 L872,112.9 L880,111.3 L888,109.3 L896,109.1 L904,112.2 L912,118.8 L920,127.1 L928,134.5 L936,139.3 L944,141.3 L952,142.2 L960,143.7 L968,146.7 L976,150.5 L984,153.2 L992,153.1 L1000,150.1 L1008,145.7 L1016,142.4 L1024,142.2 L1032,145.2 L1040,150.0 L1048,154.4 L1056,156.9 L1064,157.7 L1072,158.5 L1080,161.2 L1088,166.3 L1096,172.7 L1104,178.0 L1112,180.3 L1120,179.1 L1128,175.8 L1136,172.6 L1144,171.3 L1152,172.0 L1160,173.1 L1168,173.0 L1176,170.5 L1184,166.5 L1192,163.1 L1200,162.4" pathLength="1"/>
+          <line class="rh-t-ghost" x1="283" y1="154.2" x2="1090" y2="145.9"/>
+          <line class="rh-t-bad" x1="110" y1="155.9" x2="283" y2="154.2" pathLength="1"/>
+          <g transform="translate(283 154.2)"><g class="rh-t-x"><path d="M-7,-7 L7,7 M7,-7 L-7,7"/></g></g>
+          <line class="rh-t-hop rh-t-hop--1" x1="110" y1="155.9" x2="604" y2="1.8" pathLength="1"/>
+          <line class="rh-t-hop rh-t-hop--2" x1="604" y1="1.8" x2="1090" y2="145.9" pathLength="1"/>
+          <g class="rh-t-node rh-t-node--a"><line x1="110" y1="177.9" x2="110" y2="155.9"/><circle cx="110" cy="155.9" r="6"/></g>
+          <g class="rh-t-node rh-t-node--b"><line x1="1090" y1="167.9" x2="1090" y2="145.9"/><circle cx="1090" cy="145.9" r="6"/></g>
+          <g class="rh-t-rep">
+            <circle class="rh-t-ring" cx="604" cy="1.8" r="10"/>
+            <circle class="rh-t-ring rh-t-ring--2" cx="604" cy="1.8" r="10"/>
+            <line x1="604" y1="27.8" x2="604" y2="1.8"/><circle cx="604" cy="1.8" r="6"/>
+          </g>
+        </svg>
+        <figcaption class="rh-legend">
+          <span class="rh-legend__bad">Direct link: <strong>UNREACHABLE</strong>, −20.1&nbsp;dB, terrain 157&nbsp;m above the line of sight</span>
+          <span class="rh-legend__good">Hop via a 1,314&nbsp;m peak: both hops above <strong>+44&nbsp;dB</strong></span>
+        </figcaption>
+      </figure>
     </section>
 
-    <section class="rh-demo rh-wrap">
+    <section class="rh-demo rh-wrap rh-reveal">
       <a href="https://github.com/user-attachments/assets/72085a45-4247-4025-b148-a9a904d53c78" class="rh-demo__media">
         <img src="https://raw.githubusercontent.com/Joaquincuevas/ridgehop/main/docs/demo/promo.gif"
              alt="ridgehop checking a blocked link and finding a repeater" loading="lazy" width="1280" height="720">
@@ -83,7 +122,7 @@
       </div>
     </section>
 
-    <section class="rh-how rh-wrap">
+    <section class="rh-how rh-wrap rh-reveal">
       <h2>How it works</h2>
       <p class="rh-sub">Real terrain, a real propagation model, presets for every Meshtastic region and modem preset.</p>
       <div class="rh-grid">
@@ -120,7 +159,7 @@
       </div>
     </section>
 
-    <section class="rh-example rh-wrap">
+    <section class="rh-example rh-wrap rh-reveal">
       <div>
         <h2>Ask in plain words</h2>
         <p>Your agent calls <code>link_check</code> and gets back numbers it can explain, from 30&nbsp;m terrain.</p>
@@ -141,7 +180,7 @@
 }</code></pre>
     </section>
 
-    <section class="rh-contrib rh-wrap">
+    <section class="rh-contrib rh-wrap rh-reveal">
       <h2>Built in the open by <span data-rh-stat="contributors">many</span> people</h2>
       <p class="rh-sub">Code, docs, translations, presets and real-world link reports all count, and every contributor goes in the README.</p>
       <div class="rh-avatars rh-avatars--big" data-rh-avatars="all"></div>
@@ -161,7 +200,7 @@
       </div>
     </section>
 
-    <section class="rh-close rh-wrap">
+    <section class="rh-close rh-wrap rh-reveal">
       <h2>Check your first link in one command</h2>
       <div class="rh-ctas rh-ctas--center">
         <a class="rh-btn rh-btn--primary" href="{{ 'install/' | url }}">Get started</a>

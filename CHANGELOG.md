@@ -84,6 +84,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - CLI reference page on the docs site, generated from argparse by `scripts/gen_cli_reference.py`, with a test that
   fails when it is out of date (#296, @KangW1201).
 - Landing page at the site root (`docs/site/overrides/home.html`, `home.css`, `home.js`): the problem, a copyable one-command try for the terminal or an AI agent, live stars, forks and contributors, the demo, the six things ridgehop answers, how to contribute, light and dark mode.
+- Landing page at the site root (`docs/site/overrides/home.html`, `home.css`, `home.js`): the problem, a copyable one-command try for the terminal or an AI agent, live stars, forks and contributors, the demo, the six things ridgehop answers, how to contribute. The landing is always dark, with an animated terrain profile (a blocked link, then the hop over a peak), scroll reveals and count-up numbers, all off under `prefers-reduced-motion`; the rest of the site now opens in dark mode with a toggle to light.
 - Spanish translation of the accuracy page (`docs/accuracy.es.md`, #115, @aetsr).
 - Spanish translation of the field-reports guide (`docs/field-reports.es.md`, #163, @gardemia-desing).
 - Reproducible link atlas generator (`scripts/build_atlas.py`, `docs/atlas/cases.yaml`) with PNG profiles, GeoJSON exports, en/es/pt-BR indices, and automatic GitHub Pages builds.
