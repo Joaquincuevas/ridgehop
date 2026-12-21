@@ -91,6 +91,24 @@ def test_check_json_and_overrides(flat_terrain, capsys):
     assert code == cli.EXIT[d["verdict"]]
 
 
+def test_check_imperial_units_only_change_text_output(flat_terrain, capsys):
+    a, b = "-33.40,-70.60", "-33.95,-70.60"
+    code, metric_json, _ = run(capsys, "check", a, b, "--json")
+    json_code, imperial_json, _ = run(capsys, "check", a, b, "--json", "--units", "imperial")
+    assert code == json_code == cli.EXIT["unreachable"]
+    assert imperial_json == metric_json
+    d = json.loads(metric_json)
+    m = d["main_obstruction"]
+
+    code, metric, _ = run(capsys, "check", a, b)
+    imperial_code, imperial, _ = run(capsys, "check", a, b, "--units", "imperial")
+    assert code == imperial_code
+    assert f"{d['distance_km']:.2f} km" in metric and f"{d['distance_km'] / 1.609344:.2f} mi" in imperial
+    assert f"{m['above_line_m']:.0f} m" in metric and f"{m['above_line_m'] / 0.3048:.0f} ft" in imperial
+    assert f"{m['terrain_m']:.0f} m" in metric and f"{m['terrain_m'] / 0.3048:.0f} ft" in imperial
+    assert f"{m['distance_km']:.2f} km" in metric and f"{m['distance_km'] / 1.609344:.2f} mi" in imperial
+
+
 def test_errors_exit_3(flat_terrain, capsys):
     assert run(capsys, "check", "-33.40,-70.60", "-33.40,-70.60")[0] == cli.EXIT_ERROR  # same point
     assert run(capsys, "check", "-33.40,-70.60", "-33.41,-70.62", "--preset", "nope")[0] == cli.EXIT_ERROR

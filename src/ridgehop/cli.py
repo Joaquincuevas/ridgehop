@@ -63,6 +63,19 @@ def _verdict(v: str) -> str:
     return _paint(v.upper(), v)
 
 
+def _dist(km: float, units: str) -> str:
+    """Distance in km (metric) or miles (imperial)."""
+    if units == "imperial":
+        return f"{km / 1.609344:.2f} mi"
+    return f"{km:.2f} km"
+
+
+def _height(m: float, units: str, signed: bool = False) -> str:
+    """Height or vertical obstruction in metres (metric) or feet (imperial)."""
+    value, suffix = (m / 0.3048, "ft") if units == "imperial" else (m, "m")
+    return f"{value:+.0f} {suffix}" if signed else f"{value:.0f} {suffix}"
+
+
 def _emit(args, data: dict, human: str) -> None:
     if args.json:
         print(json.dumps(data, indent=2, default=float))
@@ -123,9 +136,9 @@ def cmd_check(args) -> int:
     rows = [
         ("verdict", _verdict(r["verdict"])),
         ("margin", f"{r['margin_db']:+.1f} dB"),
-        ("distance", f"{r['distance_km']:.2f} km"),
+        ("distance", _dist(r["distance_km"], args.units)),
         ("bearings", f"A→B {r['bearing_a_to_b_deg']:.1f}°   B→A {r['bearing_b_to_a_deg']:.1f}°"),
-        ("line of sight", "yes" if r["line_of_sight"] else f"no, blocked by {m['above_line_m']:.0f} m"),
+        ("line of sight", "yes" if r["line_of_sight"] else f"no, blocked by {_height(m['above_line_m'], args.units)}"),
         (
             "Fresnel",
             "blocked"
@@ -144,9 +157,9 @@ def cmd_check(args) -> int:
     if r["obstructions"]:
         obs = [
             [
-                f"{o['distance_km']:.2f} km",
-                f"{o['terrain_m']:.0f} m",
-                f"{o['above_line_m']:+.0f} m",
+                _dist(o["distance_km"], args.units),
+                _height(o["terrain_m"], args.units),
+                _height(o["above_line_m"], args.units, signed=True),
                 f"{o['fresnel_clearance_ratio']:.0%}",
             ]
             for o in r["obstructions"]
@@ -523,6 +536,12 @@ def parser() -> argparse.ArgumentParser:
     p = sub.add_parser("check", parents=[common], help="will A reach B?")
     _endpoint_args(p)
     _radio_args(p)
+    p.add_argument(
+        "--units",
+        choices=("metric", "imperial"),
+        default="metric",
+        help="distance and height units in the text output (default metric)",
+    )
     p.add_argument("--height-a", type=float, default=2.0, help="antenna height at A above ground (m, default 2)")
     p.add_argument("--height-b", type=float, default=2.0, help="antenna height at B above ground (m, default 2)")
     p.add_argument("--clutter", action="store_true", help="experimental: apply ESA WorldCover 10 m clutter loss")
