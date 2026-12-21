@@ -1,4 +1,6 @@
 ---
+template: home.html
+hide: [navigation, toc]
 title: "ridgehop — LoRa and Meshtastic range over real terrain"
 description: "Check whether a LoRa or Meshtastic link will reach using Copernicus GLO-30 (30 m) terrain and ITM, from a CLI or MCP server."
 ---
