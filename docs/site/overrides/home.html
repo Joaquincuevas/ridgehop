@@ -1,14 +1,18 @@
 {% extends "main.html" %}
 
-{#- Landing page for the site root. Every claim below comes from README.md; live numbers are fetched by home.js. -#}
+{#- Landing page for the site root. Every claim and number below comes from README.md; live numbers are fetched by
+    home.js. The look (boot screen, scrambled mono labels, giant staggered type, point cloud) is our own take on the
+    dark "new media" style; no content or assets are copied from anywhere. -#}
 
 {% block extrahead %}
   {{ super() }}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;800;900&display=swap">
   <link rel="stylesheet" href="{{ 'assets/stylesheets/home.css' | url }}">
 {% endblock %}
 
 {% block tabs %}
-  {{ super() }}
   <script>
     /* The landing is always dark: keep the slate scheme even if a visitor chose light on another page. */
     (function () {
@@ -20,66 +24,86 @@
     })();
   </script>
   {% set repo = "https://github.com/Joaquincuevas/ridgehop" %}
-  <div class="rh-home">
+  <div class="rh-home" id="top">
+    <div class="rh-scan" aria-hidden="true"></div>
+    <div class="rh-cursor" aria-hidden="true"></div>
 
-    <section class="rh-hero rh-wrap">
-      <div class="rh-hero__text rh-enter">
-        <p class="rh-pill">
-          <span>MIT</span> Open source · runs locally · no account or API key
-        </p>
-        <h1>Will your LoRa link reach?<br><span class="rh-accent">If not, where to hop.</span></h1>
+    <nav class="rh-nav" aria-label="Site">
+      <a href="#top" data-scramble>ridgehop</a>
+      <a href="{{ 'install/' | url }}" data-scramble>install</a>
+      <a href="{{ 'atlas/' | url }}" data-scramble>link atlas</a>
+      <a href="{{ repo }}" data-scramble>github ↗</a>
+    </nav>
+
+    <section class="rh-hero" aria-labelledby="rh-title">
+      <canvas class="rh-cloud" aria-hidden="true"></canvas>
+
+      <div class="rh-hero__meta rh-hero__meta--left">
+        <p class="rh-name">ridgehop<br><span>if not, where to hop.</span></p>
+      </div>
+      <div class="rh-hero__meta rh-hero__meta--right rh-mono">
+        <span>utc <b data-rh-clock>--:--:--.---</b></span>
+        <span class="rh-dim">example link · santiago, chile</span>
+      </div>
+
+      <p class="rh-note rh-note--1 rh-mono" data-rotate="copernicus glo-30|30 m terrain|real, not a range guess"></p>
+      <p class="rh-note rh-note--2 rh-mono" data-rotate="longley-rice / itm|propagation model|within 0.01 db of site planner"></p>
+      <p class="rh-note rh-note--3 rh-mono" data-rotate="every meshtastic|region and|modem preset"></p>
+      <p class="rh-note rh-note--4 rh-mono" data-rotate="cli · python · mcp|runs locally|no account, no api key"></p>
+
+      <h1 class="rh-title" id="rh-title">
+        <span class="rh-line"><span>Will your link</span></span>
+        <span class="rh-line rh-line--shift"><span>reach over</span></span>
+        <span class="rh-line rh-line--back"><span>real terrain?</span></span>
+      </h1>
+
+      <div class="rh-hero__foot">
         <p class="rh-lead">
-          ridgehop checks LoRa and Meshtastic links over real terrain (Copernicus GLO-30, 30&nbsp;m) with the
-          Longley-Rice / ITM propagation model. Use it from a terminal, or give it to your AI agent as an
-          <a href="https://modelcontextprotocol.io">MCP</a> server.
+          ridgehop checks LoRa and Meshtastic links over Copernicus GLO-30 terrain (30&nbsp;m) with the Longley-Rice / ITM
+          model, and finds where to put a repeater when a link won't reach. From a terminal, or as an
+          <a href="https://modelcontextprotocol.io">MCP</a> server for your AI agent.
         </p>
-
         <div class="rh-cmd" data-rh-tabs>
-          <div class="rh-cmd__tabs" role="tablist">
-            <button role="tab" aria-selected="true" data-rh-tab="cli">Terminal</button>
-            <button role="tab" aria-selected="false" data-rh-tab="mcp">AI agent</button>
+          <div class="rh-cmd__tabs rh-mono" role="tablist">
+            <button role="tab" aria-selected="true" data-rh-tab="cli">terminal</button>
+            <button role="tab" aria-selected="false" data-rh-tab="mcp">ai agent</button>
           </div>
           <div class="rh-cmd__body" data-rh-panel="cli">
             <code>uvx ridgehop check -33.4261,-70.6106 -33.3497,-70.5178 --preset meshtastic/ANZ/LONG_FAST</code>
-            <button class="rh-copy" type="button" aria-label="Copy command">Copy</button>
+            <button class="rh-copy rh-mono" type="button" aria-label="Copy command">copy</button>
           </div>
           <div class="rh-cmd__body" data-rh-panel="mcp" hidden>
             <code>claude mcp add ridgehop -- uvx ridgehop</code>
-            <button class="rh-copy" type="button" aria-label="Copy command">Copy</button>
+            <button class="rh-copy rh-mono" type="button" aria-label="Copy command">copy</button>
           </div>
         </div>
-        <p class="rh-note">
-          Needs only <a href="https://docs.astral.sh/uv/">uv</a>. Two points in Santiago, Chile:
-          <strong>UNREACHABLE</strong>, −20.1&nbsp;dB, with the terrain 157&nbsp;m above the line of sight.
-          Swap <code>check</code> for <code>repeater</code> to see where to hop.
-        </p>
-
         <div class="rh-ctas">
-          <a class="rh-btn rh-btn--primary" href="{{ 'install/' | url }}">Get started</a>
-          <a class="rh-btn" href="{{ repo }}">View on GitHub</a>
-          <span class="rh-langs"><a href="{{ 'es/' | url }}">Español</a> · <a href="{{ 'pt-BR/' | url }}">Português</a></span>
+          <a class="rh-btn rh-btn--solid" href="{{ 'install/' | url }}" data-magnetic><span>get started</span><i>→</i></a>
+          <a class="rh-btn" href="{{ repo }}" data-magnetic><span>★ star on github</span></a>
+          <span class="rh-langs rh-mono"><a href="{{ 'es/' | url }}">es</a> / <a href="{{ 'pt-BR/' | url }}">pt</a></span>
         </div>
       </div>
 
-      <a class="rh-card rh-enter" href="{{ repo }}" aria-label="ridgehop on GitHub">
-        <div class="rh-card__head">
-          <svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-          <span>Joaquincuevas/<strong>ridgehop</strong></span>
-        </div>
-        <dl class="rh-stats">
-          <div><dt>Stars</dt><dd data-rh-stat="stars">–</dd></div>
-          <div><dt>Forks</dt><dd data-rh-stat="forks">–</dd></div>
-          <div><dt>Contributors</dt><dd data-rh-stat="contributors">–</dd></div>
-        </dl>
-        <div class="rh-avatars" data-rh-avatars="12" aria-hidden="true"></div>
-        <span class="rh-card__cta">★ Star on GitHub</span>
-      </a>
+      <p class="rh-hold rh-mono rh-dim">hold to raise the terrain</p>
+      <p class="rh-side rh-mono rh-dim">mit · open source · runs locally</p>
+      <a class="rh-scroll rh-mono" href="#problem" aria-label="Scroll down"><span></span>scroll</a>
+    </section>
 
-      <figure class="rh-terrain" aria-label="Animated terrain profile: the direct link is blocked by a ridge, and a repeater on the highest peak closes it in two hops">
-        <svg viewBox="0 -40 1200 260" preserveAspectRatio="xMidYMax meet" role="img" aria-hidden="true">
+    <div class="rh-marquee rh-mono" aria-hidden="true">
+      <div>
+        <span>copernicus glo-30</span><span>longley-rice / itm</span><span>meshtastic</span><span>lorawan</span><span>meshcore</span><span>repeater search</span><span>relay chains</span><span>mesh planning</span><span>kml · geojson · png</span><span>mcp server</span>
+        <span>copernicus glo-30</span><span>longley-rice / itm</span><span>meshtastic</span><span>lorawan</span><span>meshcore</span><span>repeater search</span><span>relay chains</span><span>mesh planning</span><span>kml · geojson · png</span><span>mcp server</span>
+      </div>
+    </div>
+
+    <section class="rh-sec rh-problem" id="problem">
+      <p class="rh-kicker rh-mono" data-scramble-in>[01] the problem</p>
+      <h2 class="rh-h2 rh-split">A ridge 157&nbsp;m above the line kills the link. A peak saves it.</h2>
+      <figure class="rh-terrain" aria-label="Terrain profile: the direct link is blocked by a ridge, and a repeater on the highest peak closes it in two hops">
+        <svg viewBox="0 -40 1200 260" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
           <defs>
             <linearGradient id="rh-tg" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="currentColor" stop-opacity="0.28"/>
+              <stop offset="0" stop-color="currentColor" stop-opacity="0.22"/>
               <stop offset="1" stop-color="currentColor" stop-opacity="0"/>
             </linearGradient>
           </defs>
@@ -98,76 +122,67 @@
             <line x1="604" y1="27.8" x2="604" y2="1.8"/><circle cx="604" cy="1.8" r="6"/>
           </g>
         </svg>
-        <figcaption class="rh-legend">
-          <span class="rh-legend__bad">Direct link: <strong>UNREACHABLE</strong>, −20.1&nbsp;dB, terrain 157&nbsp;m above the line of sight</span>
-          <span class="rh-legend__good">Hop via a 1,314&nbsp;m peak: both hops above <strong>+44&nbsp;dB</strong></span>
-        </figcaption>
       </figure>
-    </section>
-
-    <section class="rh-demo rh-wrap rh-reveal">
-      <a href="https://github.com/user-attachments/assets/72085a45-4247-4025-b148-a9a904d53c78" class="rh-demo__media">
-        <img src="https://raw.githubusercontent.com/Joaquincuevas/ridgehop/main/docs/demo/promo.gif"
-             alt="ridgehop checking a blocked link and finding a repeater" loading="lazy" width="1280" height="720">
-        <span class="rh-demo__play">▶ Watch the full 47&nbsp;s demo</span>
-      </a>
-      <div class="rh-demo__maps">
-        <h2>Try it, no install</h2>
-        <p>Each map is one self-contained HTML file written by <code>ridgehop … --html</code>.</p>
-        <ul>
-          <li><a href="{{ 'maps/santiago-mesh.html' | url }}"><strong>Santiago mesh</strong><span>8 nodes and a suggested repeater</span></a></li>
-          <li><a href="{{ 'maps/long-link.html' | url }}"><strong>Long link</strong><span>Manquehue ↔ Cerro Chena, 30.9&nbsp;km, +33.3&nbsp;dB</span></a></li>
-          <li><a href="{{ 'maps/santiago-coverage.html' | url }}"><strong>Coverage</strong><span>Cerro San Cristóbal, 15&nbsp;km radius</span></a></li>
-        </ul>
+      <div class="rh-verdicts">
+        <div class="rh-verdict rh-verdict--bad">
+          <p class="rh-mono rh-dim">ridgehop check a b</p>
+          <p class="rh-big"><span data-count="-20.1" data-dec="1">−20.1</span><small>dB</small></p>
+          <p class="rh-mono">unreachable · terrain 157 m above the line of sight</p>
+        </div>
+        <div class="rh-verdict rh-verdict--good">
+          <p class="rh-mono rh-dim">ridgehop repeater a b</p>
+          <p class="rh-big"><small>&gt;</small>+<span data-count="44" data-dec="0">44</span><small>dB</small></p>
+          <p class="rh-mono">both hops above +44 dB via a 1,314 m peak</p>
+        </div>
       </div>
     </section>
 
-    <section class="rh-how rh-wrap rh-reveal">
-      <h2>How it works</h2>
-      <p class="rh-sub">Real terrain, a real propagation model, presets for every Meshtastic region and modem preset.</p>
-      <div class="rh-grid">
-        <a class="rh-feat" href="{{ repo }}#cli">
-          <code>ridgehop check</code>
-          <h3>Will this link work?</h3>
-          <p>A verdict and the margin in dB, the main obstruction and first Fresnel zone clearance. Not a range guess.</p>
+    <section class="rh-sec rh-demo" id="demo">
+      <p class="rh-kicker rh-mono" data-scramble-in>[02] see it run</p>
+      <div class="rh-demo__grid">
+        <a href="https://github.com/user-attachments/assets/72085a45-4247-4025-b148-a9a904d53c78" class="rh-demo__media rh-reveal" data-tilt>
+          <img src="https://raw.githubusercontent.com/Joaquincuevas/ridgehop/main/docs/demo/promo.gif"
+               alt="ridgehop checking a blocked link and finding a repeater" loading="lazy" width="1280" height="720">
+          <span class="rh-demo__play rh-mono">▶ watch the full 47 s demo</span>
         </a>
-        <a class="rh-feat" href="{{ 'posts/why-highest-hill-is-not-best-repeater/' | url }}">
-          <code>ridgehop repeater</code>
-          <h3>Where do I put a repeater?</h3>
-          <p>Ranked sites that close the link, or a relay chain of up to 4 repeaters that maximises the weakest hop.</p>
-        </a>
-        <a class="rh-feat" href="{{ repo }}#your-mesh">
-          <code>ridgehop mesh</code>
-          <h3>Check your whole mesh</h3>
-          <p>Every pair of nodes, connected groups, isolated nodes and the links your mesh can't lose. Read nodes from your own radio.</p>
-        </a>
-        <a class="rh-feat" href="{{ repo }}#your-mesh">
-          <code>mesh --plan</code>
-          <h3>Plan the next node</h3>
-          <p>Candidate sites ranked by connected nodes and new covered area, with <code>--explain</code> for the reasoning.</p>
-        </a>
-        <a class="rh-feat" href="{{ 'maps/santiago-coverage.html' | url }}">
-          <code>--html --kml</code>
-          <h3>Maps and exports</h3>
-          <p>Interactive HTML maps, coverage bands, KML, GeoJSON and PNG, and a link to the Meshtastic Site Planner.</p>
-        </a>
-        <a class="rh-feat" href="{{ 'install/' | url }}">
-          <code>uvx ridgehop</code>
-          <h3>An MCP server for your agent</h3>
-          <p>Six tools for Claude or any MCP client. Verified setups for 8 clients, from Claude Code to Cursor and VS Code.</p>
-        </a>
+        <div class="rh-demo__maps">
+          <h3 class="rh-h3 rh-split">Try it, no install.</h3>
+          <p class="rh-dim">Each map is one self-contained HTML file written by <code>ridgehop … --html</code>.</p>
+          <ul class="rh-rows rh-rows--compact">
+            <li><a href="{{ 'maps/santiago-mesh.html' | url }}"><b>santiago mesh</b><span>8 nodes and a suggested repeater</span><i>↗</i></a></li>
+            <li><a href="{{ 'maps/long-link.html' | url }}"><b>long link</b><span>Manquehue ↔ Cerro Chena, 30.9 km, +33.3 dB</span><i>↗</i></a></li>
+            <li><a href="{{ 'maps/santiago-coverage.html' | url }}"><b>coverage</b><span>Cerro San Cristóbal, 15 km radius</span><i>↗</i></a></li>
+          </ul>
+        </div>
       </div>
     </section>
 
-    <section class="rh-example rh-wrap rh-reveal">
-      <div>
-        <h2>Ask in plain words</h2>
-        <p>Your agent calls <code>link_check</code> and gets back numbers it can explain, from 30&nbsp;m terrain.</p>
-        <pre class="rh-pre"><code>claude "Does a Meshtastic node at -33.4261,-70.6106 reach
--33.3497,-70.5178? If not, where do I put a repeater?"</code></pre>
-        <p class="rh-note">Every preset value cites its source. <a href="{{ repo }}/blob/main/docs/accuracy-report.md">Accuracy and limits</a> are public.</p>
-      </div>
-      <pre class="rh-pre"><code>{
+    <section class="rh-sec rh-how" id="how">
+      <p class="rh-kicker rh-mono" data-scramble-in>[03] what it answers</p>
+      <h2 class="rh-h2 rh-split">Real terrain, a real model, every Meshtastic preset.</h2>
+      <ol class="rh-rows">
+        <li><a href="{{ repo }}#cli"><em>01</em><b>Will this link work?</b><span>A verdict, the margin in dB, the main obstruction and first Fresnel zone clearance.</span><code>ridgehop check</code></a></li>
+        <li><a href="{{ 'posts/why-highest-hill-is-not-best-repeater/' | url }}"><em>02</em><b>Where do I put a repeater?</b><span>Ranked sites that close the link, or a relay chain of up to 4 repeaters.</span><code>ridgehop repeater</code></a></li>
+        <li><a href="{{ repo }}#your-mesh"><em>03</em><b>Check the whole mesh.</b><span>Every pair of nodes, connected groups, isolated nodes, and the links your mesh can't lose.</span><code>ridgehop mesh</code></a></li>
+        <li><a href="{{ repo }}#your-mesh"><em>04</em><b>Plan the next node.</b><span>Sites ranked by connected nodes and new covered area, with the reasoning.</span><code>mesh --plan --explain</code></a></li>
+        <li><a href="{{ 'maps/santiago-coverage.html' | url }}"><em>05</em><b>Maps and exports.</b><span>Interactive HTML maps, coverage bands, KML, GeoJSON, PNG and the Meshtastic Site Planner.</span><code>--html --kml</code></a></li>
+        <li><a href="{{ 'install/' | url }}"><em>06</em><b>An MCP server for your agent.</b><span>Six tools for Claude or any MCP client, with verified setups for 8 clients.</span><code>uvx ridgehop</code></a></li>
+      </ol>
+    </section>
+
+    <section class="rh-sec rh-example" id="agent">
+      <p class="rh-kicker rh-mono" data-scramble-in>[04] ask your agent</p>
+      <div class="rh-example__grid">
+        <div>
+          <h2 class="rh-h2 rh-split">Ask in plain words. Get numbers back.</h2>
+          <p class="rh-dim">Your agent calls <code>link_check</code> and gets an answer it can explain, from 30&nbsp;m terrain. Every preset value cites its source, and the <a href="{{ repo }}/blob/main/docs/accuracy-report.md">accuracy and limits</a> are public.</p>
+        </div>
+        <div class="rh-term" data-type>
+          <div class="rh-term__bar rh-mono"><i></i><i></i><i></i><span>claude · ridgehop</span></div>
+          <pre><code data-type-src>&gt; Does a Meshtastic node at -33.4261,-70.6106 reach
+  -33.3497,-70.5178? If not, where do I put a repeater?
+
+{
   "verdict": "unreachable",
   "margin_db": -20.1,
   "summary": "unreachable: margin -20.1 dB (terrain blocks
@@ -178,43 +193,44 @@
   "radio": {"preset": "meshtastic/ANZ/LONG_FAST",
     "frequency_mhz": 921.5, "tx_power_dbm": 22}
 }</code></pre>
-    </section>
-
-    <section class="rh-contrib rh-wrap rh-reveal">
-      <h2>Built in the open by <span data-rh-stat="contributors">many</span> people</h2>
-      <p class="rh-sub">Code, docs, translations, presets and real-world link reports all count, and every contributor goes in the README.</p>
-      <div class="rh-avatars rh-avatars--big" data-rh-avatars="all"></div>
-      <div class="rh-grid rh-grid--3">
-        <a class="rh-feat" href="{{ repo }}/labels/first-timers-only">
-          <h3>🐣 First PR ever?</h3>
-          <p>First-timers-only issues are kept for people who have never contributed here, one each.</p>
-        </a>
-        <a class="rh-feat" href="{{ repo }}/labels/good%20first%20issue">
-          <h3>🟢 Good first issues</h3>
-          <p>Each lists the files to touch and acceptance criteria. Comment to claim it before you start.</p>
-        </a>
-        <a class="rh-feat" href="{{ repo }}/issues/new?template=field_data.yml">
-          <h3>📡 No code?</h3>
-          <p>Report a real link: positions, heights and whether it worked. It is the most valuable data for calibration.</p>
-        </a>
+        </div>
       </div>
     </section>
 
-    <section class="rh-close rh-wrap rh-reveal">
-      <h2>Check your first link in one command</h2>
+    <section class="rh-sec rh-contrib" id="contribute">
+      <p class="rh-kicker rh-mono" data-scramble-in>[05] built in the open</p>
+      <div class="rh-contrib__head">
+        <p class="rh-huge" data-rh-stat="contributors">—</p>
+        <div>
+          <h2 class="rh-h2 rh-split">people built ridgehop so far.</h2>
+          <p class="rh-mono rh-dim"><span data-rh-stat="stars">–</span> stars · <span data-rh-stat="forks">–</span> forks · every contributor goes in the README</p>
+        </div>
+      </div>
+      <div class="rh-avatars" data-rh-avatars="all"></div>
+      <ul class="rh-rows rh-rows--compact">
+        <li><a href="{{ repo }}/labels/first-timers-only"><b>first pr ever?</b><span>First-timers-only issues are kept for people who have never contributed here, one each.</span><i>↗</i></a></li>
+        <li><a href="{{ repo }}/labels/good%20first%20issue"><b>good first issues</b><span>Each lists the files to touch and acceptance criteria. Comment to claim it before you start.</span><i>↗</i></a></li>
+        <li><a href="{{ repo }}/issues/new?template=field_data.yml"><b>no code?</b><span>Report a real link: positions, heights and whether it worked. It is the most valuable data for calibration.</span><i>↗</i></a></li>
+      </ul>
+    </section>
+
+    <section class="rh-close" id="star">
+      <a class="rh-bigmarquee" href="{{ repo }}" aria-label="Star ridgehop on GitHub">
+        <div><span>★ star on github</span><span>★ star on github</span><span>★ star on github</span><span>★ star on github</span></div>
+      </a>
       <div class="rh-ctas rh-ctas--center">
-        <a class="rh-btn rh-btn--primary" href="{{ 'install/' | url }}">Get started</a>
-        <a class="rh-btn" href="{{ repo }}">★ Star on GitHub</a>
+        <a class="rh-btn rh-btn--solid" href="{{ 'install/' | url }}" data-magnetic><span>get started</span><i>→</i></a>
+        <a class="rh-btn" href="{{ 'posts/itm-lora-range/' | url }}" data-magnetic><span>read the story</span></a>
       </div>
-      <p class="rh-links">
-        <a href="{{ 'posts/itm-lora-range/' | url }}">Read the story</a> ·
-        <a href="{{ 'posts/itm-in-10-minutes/' | url }}">ITM in 10 minutes</a> ·
-        <a href="{{ 'atlas/' | url }}">Link Atlas</a> ·
-        <a href="{{ 'api/' | url }}">Python API</a> ·
-        <a href="{{ repo }}/blob/main/ROADMAP.md">Roadmap</a> ·
-        <a href="https://pypi.org/project/ridgehop/">PyPI</a>
-      </p>
     </section>
+
+    <footer class="rh-foot rh-mono">
+      <a href="https://pypi.org/project/ridgehop/" data-scramble>pypi</a>
+      <a href="{{ repo }}/blob/main/ROADMAP.md" data-scramble>roadmap</a>
+      <a href="{{ 'api/' | url }}" data-scramble>python api</a>
+      <a href="{{ repo }}/discussions" data-scramble>discussions</a>
+      <span class="rh-dim">mit license</span>
+    </footer>
   </div>
   <script src="{{ 'assets/javascripts/home.js' | url }}" defer></script>
 {% endblock %}
