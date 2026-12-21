@@ -42,31 +42,34 @@ will A reach B?
 
 ```text
 usage: ridgehop check [-h] [--json] [--no-color] [--offline] [--preset PRESET] [--freq FREQ]
-                      [--power POWER] [--gain-a GAIN_A] [--gain-b GAIN_B] [--height-a HEIGHT_A]
-                      [--height-b HEIGHT_B] [--clutter] [--site-planner-url] [--kml FILE]
-                      [--html FILE]
+                      [--power POWER] [--gain-a GAIN_A] [--gain-b GAIN_B]
+                      [--units {metric,imperial}] [--height-a HEIGHT_A] [--height-b HEIGHT_B]
+                      [--clutter] [--site-planner-url] [--kml FILE] [--qth DIR] [--html FILE]
                       a b
 
 positional arguments:
-  a                    point A as lat,lon in decimal degrees, e.g. -33.4253,-70.6331
-  b                    point B as lat,lon in decimal degrees, e.g. -33.3497,-70.5178
+  a                     point A as lat,lon in decimal degrees, e.g. -33.4253,-70.6331
+  b                     point B as lat,lon in decimal degrees, e.g. -33.3497,-70.5178
 
 options:
-  -h, --help           show this help message and exit
-  --json               print the full result as JSON
-  --no-color           no colours, even on a terminal
-  --offline            use cached terrain tiles only (also RIDGEHOP_OFFLINE=1)
-  --preset PRESET      radio preset (default meshtastic/US/LONG_FAST); see `ridgehop presets`
-  --freq FREQ          override the frequency (MHz)
-  --power POWER        override the TX power (dBm)
-  --gain-a GAIN_A      antenna gain at A (dBi, default 2)
-  --gain-b GAIN_B      antenna gain at B (dBi, default 2)
-  --height-a HEIGHT_A  antenna height at A above ground (m, default 2)
-  --height-b HEIGHT_B  antenna height at B above ground (m, default 2)
-  --clutter            experimental: apply ESA WorldCover 10 m clutter loss
-  --site-planner-url   print a Meshtastic Site Planner link for A
-  --kml FILE           write the link and its main obstruction as KML (Google Earth)
-  --html FILE          write a self-contained interactive HTML map
+  -h, --help            show this help message and exit
+  --json                print the full result as JSON
+  --no-color            no colours, even on a terminal
+  --offline             use cached terrain tiles only (also RIDGEHOP_OFFLINE=1)
+  --preset PRESET       radio preset (default meshtastic/US/LONG_FAST); see `ridgehop presets`
+  --freq FREQ           override the frequency (MHz)
+  --power POWER         override the TX power (dBm)
+  --gain-a GAIN_A       antenna gain at A (dBi, default 2)
+  --gain-b GAIN_B       antenna gain at B (dBi, default 2)
+  --units {metric,imperial}
+                        distance and height units in the text output (default metric)
+  --height-a HEIGHT_A   antenna height at A above ground (m, default 2)
+  --height-b HEIGHT_B   antenna height at B above ground (m, default 2)
+  --clutter             experimental: apply ESA WorldCover 10 m clutter loss
+  --site-planner-url    print a Meshtastic Site Planner link for A
+  --kml FILE            write the link and its main obstruction as KML (Google Earth)
+  --qth DIR             write A.qth and B.qth site files for SPLAT! into DIR
+  --html FILE           write a self-contained interactive HTML map
 ```
 
 ## ridgehop repeater

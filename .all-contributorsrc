@@ -329,6 +329,37 @@
       "contributions": [
         "test"
       ]
+    },
+    {
+      "login": "maxlongartist",
+      "name": "maxlongartist",
+      "avatar_url": "https://github.com/maxlongartist.png",
+      "profile": "https://github.com/maxlongartist",
+      "contributions": [
+        "code",
+        "test"
+      ]
+    },
+    {
+      "login": "zigma51",
+      "name": "zigma51",
+      "avatar_url": "https://github.com/zigma51.png",
+      "profile": "https://github.com/zigma51",
+      "contributions": [
+        "code",
+        "test"
+      ]
+    },
+    {
+      "login": "KangW1201",
+      "name": "KangW1201",
+      "avatar_url": "https://github.com/KangW1201.png",
+      "profile": "https://github.com/KangW1201",
+      "contributions": [
+        "doc",
+        "infra",
+        "test"
+      ]
     }
   ]
 }

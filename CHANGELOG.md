@@ -42,6 +42,9 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
   failing links, groups, isolated nodes and suggested new nodes (#257, @aetsr).
 - `link_check(..., svg=True)` writes an SVG terrain profile chart (terrain with Earth bulge, line of sight, 60 % of the first Fresnel zone, main obstruction, axes in km and m) next to the coverage outputs and returns `svg_path`; standard library only (#63, @ktwu1997).
 - `ridgehop check --kml FILE`: the A→B link styled by verdict, plus a point on the path at the main obstruction (distance from A, metres above the line) (#81, @ktwu1997).
+- `ridgehop check --units imperial` shows distances in miles and heights in feet in the text output; `--json` stays
+  metric (#294, @maxlongartist).
+- `ridgehop check --qth DIR` writes `A.qth` and `B.qth` site files for SPLAT! (#295, @zigma51).
 - Custom coverage margin bands via `coverage(..., bands_db=[20, 10, 0, -10])`, and a legend in the coverage PNG; the default bands stay reachable (≥10 dB) and marginal (0–10 dB) (#44, @ktwu1997).
 - Aligned MCP registry metadata across `server.json` (PyPI `uvx`, `RIDGEHOP_CACHE`, `RIDGEHOP_OFFLINE`),
   `smithery.yaml`, and `glama.json`, plus directory and awesome-MCP entries in `docs/registries.md`.
@@ -78,6 +81,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 **Site and docs**
 
+- CLI reference page on the docs site, generated from argparse by `scripts/gen_cli_reference.py`, with a test that
+  fails when it is out of date (#296, @KangW1201).
 - Spanish translation of the accuracy page (`docs/accuracy.es.md`, #115, @aetsr).
 - Spanish translation of the field-reports guide (`docs/field-reports.es.md`, #163, @gardemia-desing).
 - Reproducible link atlas generator (`scripts/build_atlas.py`, `docs/atlas/cases.yaml`) with PNG profiles, GeoJSON exports, en/es/pt-BR indices, and automatic GitHub Pages builds.
@@ -169,7 +174,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
   suggested next nodes.
 
 ### Contributors
-@ktwu1997, @TheNinoDev, @mir-ashiq, @maoji-y, @flaviomartil, @sharvilshimpi27-gif, @suirindo, @upasanaraut07, @pkray2012, @priyanshiranawat15, @aarithooda, @amirplop, @YJuDeAd, @aetsr, @qiaobochi040726-source, @exitliqllm, @atom2558, @Kadafimuamar, @mahdi-taghi, @kristianalbertyn-svg, @gardemia-desing, @RamiNoodle733, @NginxL, @FuzzyLogic112, @k48561276-a11y, @mrorobot
+@ktwu1997, @TheNinoDev, @mir-ashiq, @maoji-y, @flaviomartil, @sharvilshimpi27-gif, @suirindo, @upasanaraut07, @pkray2012, @priyanshiranawat15, @aarithooda, @amirplop, @YJuDeAd, @aetsr, @qiaobochi040726-source, @exitliqllm, @atom2558, @Kadafimuamar, @mahdi-taghi, @kristianalbertyn-svg, @gardemia-desing, @RamiNoodle733, @NginxL, @FuzzyLogic112, @k48561276-a11y, @mrorobot, @maxlongartist, @zigma51, @KangW1201
 
 ## [0.2.0] - 2026-12-07
 
