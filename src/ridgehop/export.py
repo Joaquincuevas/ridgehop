@@ -1,4 +1,4 @@
-"""Outputs other tools can open: KML (Google Earth) and Meshtastic Site Planner links."""
+"""Outputs other tools can open: KML (Google Earth), SPLAT! .qth site files, and Meshtastic Site Planner links."""
 
 import io
 import math
@@ -11,6 +11,12 @@ SITE_PLANNER_MAX_RANGE_KM = 150  # the planner's own limit at normal resolution 
 
 # KML colours are aabbggrr.
 KML_COLORS = {"reachable": "b0509818", "marginal": "b04fc4fe", "unreachable": "b02c2cd7"}
+
+
+def qth(name: str, lat: float, lon: float, height_m: float) -> str:
+    """SPLAT! .qth site file: name, latitude (deg N), longitude (deg W, 0-360), antenna height in meters."""
+    west_lon = (-lon) % 360
+    return f"{name}\n{lat}\n{west_lon}\n{height_m:.2f} meters\n"
 
 
 def site_planner_url(point, r: dict, height_m: float, rx_height_m: float, max_range_km: float, name: str = "") -> str:

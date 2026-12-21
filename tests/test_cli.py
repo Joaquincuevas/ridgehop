@@ -238,6 +238,37 @@ def test_check_kml_clear_link_has_no_obstruction_point(flat_terrain, capsys, tmp
     assert doc.find(".//k:Placemark/k:styleUrl", KML_NS).text == "#reachable"
 
 
+def test_check_qth_writes_site_files(flat_terrain, capsys, tmp_path):
+    qth_dir = tmp_path / "nested" / "qth"
+    code, out, _ = run(
+        capsys,
+        "check",
+        "-33.4261,-70.6106",
+        "47.3769,8.5",
+        "--height-a",
+        "3.5",
+        "--height-b",
+        "10",
+        "--qth",
+        str(qth_dir),
+    )
+    qth_a = qth_dir / "A.qth"
+    qth_b = qth_dir / "B.qth"
+    assert qth_a.exists() and qth_b.exists()
+    assert qth_a.read_text(encoding="utf-8").splitlines() == ["A", "-33.4261", "70.6106", "3.50 meters"]
+    assert qth_b.read_text(encoding="utf-8").splitlines() == ["B", "47.3769", "351.5", "10.00 meters"]
+    assert f"QTH  {qth_a}, {qth_b}" in out
+    assert code in cli.EXIT.values()
+
+
+def test_check_qth_json_includes_paths(flat_terrain, capsys, tmp_path):
+    qth_dir = tmp_path / "out"
+    code, out, _ = run(capsys, "check", "-33.40,-70.60", "-33.41,-70.62", "--qth", str(qth_dir), "--json")
+    d = json.loads(out)
+    assert code == cli.EXIT["reachable"]
+    assert d["qth_paths"] == [str(qth_dir / "A.qth"), str(qth_dir / "B.qth")]
+
+
 def test_repeater(flat_terrain, capsys):
     code, out, _ = run(capsys, "repeater", "-33.40,-70.60", "-33.50,-70.60", "--radius", "2", "--json")
     d = json.loads(out)

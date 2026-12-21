@@ -174,6 +174,15 @@ def cmd_check(args) -> int:
         Path(args.kml).write_text(_check_kml(args.a, args.b, r), encoding="utf-8")
         r["kml_path"] = args.kml
         files.append(("KML", args.kml))
+    if args.qth:
+        qth_dir = Path(args.qth)
+        qth_dir.mkdir(parents=True, exist_ok=True)
+        qth_a = qth_dir / "A.qth"
+        qth_b = qth_dir / "B.qth"
+        qth_a.write_text(export.qth("A", args.a[0], args.a[1], args.height_a), encoding="utf-8")
+        qth_b.write_text(export.qth("B", args.b[0], args.b[1], args.height_b), encoding="utf-8")
+        r["qth_paths"] = [str(qth_a), str(qth_b)]
+        files.append(("QTH", f"{qth_a}, {qth_b}"))
     if args.html:
         viewer.write_html(viewer.render_check(args.a, args.b, r), args.html)
         r["html_path"] = args.html
@@ -547,6 +556,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--clutter", action="store_true", help="experimental: apply ESA WorldCover 10 m clutter loss")
     p.add_argument("--site-planner-url", action="store_true", help="print a Meshtastic Site Planner link for A")
     p.add_argument("--kml", metavar="FILE", help="write the link and its main obstruction as KML (Google Earth)")
+    p.add_argument("--qth", metavar="DIR", help="write A.qth and B.qth site files for SPLAT! into DIR")
     p.add_argument("--html", metavar="FILE", help="write a self-contained interactive HTML map")
     p.set_defaults(func=cmd_check)
 
