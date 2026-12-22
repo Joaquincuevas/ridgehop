@@ -9,3 +9,6 @@ docs/site/atlas/
 docs/site/es/atlas/
 docs/site/pt-BR/atlas/
 docs/site/assets/og/
+# Web map files written by scripts/build_web_map.sh at site build time
+docs/site/playground/vendor/
+docs/site/playground/py/

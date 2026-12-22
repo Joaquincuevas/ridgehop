@@ -64,3 +64,44 @@ ITM con un perfil de 1000 puntos tarda ~0,2 ms (medido en un portátil); lo que 
 **Context.** Copernicus GLO-30 is a 30 m DSM that includes tree canopy and buildings as elevation, but handheld terminals inside forest or urban canyons experience extra local attenuation (#16).
 
 **Decision.** Add an optional, off-by-default (`clutter=False`) terminal clutter model in `src/ridgehop/clutter.py` using [ESA WorldCover 10 m v200 (2021)](https://esa-worldcover.org) (CC BY 4.0, streamed as 3°×3° COGs from AWS Open Data and cached locally under `~/.cache/ridgehop/worldcover/`). Tree cover and mangroves use ITU-R P.833-inspired frequency scaling (`(f/900)^0.39`), built-up uses ITU-R P.2108-inspired scaling (`(f/900)^0.25`), and loss tapers linearly to 0 dB once the antenna exceeds typical canopy/building height (15 m / 12 m). Default predictions remain unchanged until calibrated with field measurements (#25).
+
+## D7. Web map terrain: AWS Terrain Tiles in the browser, GLO-30 stays in the CLI — 2026-12-22
+
+**Context.** The web map (`docs/site/playground/`, #226) has no server, so the browser must read terrain itself (#229).
+
+**Can the browser read GLO-30?** No. A request to a GLO-30 COG with an `Origin` header (2026-12-22) returns
+`206 Partial Content` and no `Access-Control-Allow-Origin`, from both `copernicus-dem-30m.s3.amazonaws.com` and the
+regional endpoint `copernicus-dem-30m.s3.eu-central-1.amazonaws.com`, so `fetch()` and geotiff.js are blocked:
+
+```bash
+curl -s -o /dev/null -D - -H "Origin: https://joaquincuevas.github.io" -r 0-15 \
+  https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_S34_00_W071_00_DEM/Copernicus_DSM_COG_10_S34_00_W071_00_DEM.tif
+# HTTP/1.1 206 Partial Content, no Access-Control-Allow-Origin header
+```
+
+| Option | Same data as the CLI | Cost and limits | Licence | Verdict |
+|---|---|---|---|---|
+| GLO-30 bucket directly | yes | free | Copernicus DEM licence | ❌ no CORS |
+| Small proxy (e.g. a Cloudflare Worker) adding CORS in front of the bucket | yes | free tier is 100k requests/day; needs an account and someone to run it | same | later, if the difference below matters |
+| [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Terrarium PNG, `elevation-tiles-prod`) | no: mostly SRTM 30 m, plus NED, GMTED, ETOPO1 and others | free, no key, AWS Open Data; tiles answer with `Access-Control-Allow-Origin: *` | [per source, attribution required](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) | ✅ |
+
+**Decision.** The web map samples AWS Terrain Tiles at zoom 12 (about 38 m per pixel at the equator, finer at higher
+latitudes) with bilinear interpolation at the same points as `terrain.profile()` (`terrain.sample_points()`), clamps
+the sea to 0 m as the CLI does, and runs the real model (`webmap.check()` → `check_profile()`) with Pyodide. The page
+says the terrain differs from the CLI's and shows the `ridgehop check` command for the GLO-30 answer.
+
+**How far it differs.** Six Link Atlas cases with no radio overrides, CLI (GLO-30) against the web map's terrain:
+
+| Case | Distance | CLI margin | Web map margin | Difference |
+|---|---|---|---|---|
+| Providencia → Lo Barnechea | 12.1 km | −20.1 dB unreachable | −20.6 dB unreachable | −0.5 dB |
+| San Cristóbal → Cerro Calán | 9.5 km | +43.7 dB reachable | +43.7 dB reachable | 0.0 dB |
+| Santiago → Valparaíso | 101.8 km | −58.1 dB unreachable | −58.2 dB unreachable | −0.1 dB |
+| Twin Peaks → Mt Diablo | 49.0 km | −34.7 dB unreachable | −33.1 dB unreachable | +1.6 dB |
+| Uetliberg → Rigi | 32.6 km | +33.3 dB reachable | +33.3 dB reachable | 0.0 dB |
+| Corcovado → Pão de Açúcar | 5.7 km | −34.8 dB unreachable | −32.8 dB unreachable | +2.1 dB |
+
+Same verdict in all six; four within 0.5 dB. The two larger gaps are short, steep paths, likely where SRTM (2000) and
+GLO-30 (2011–2015) see different surfaces. So the promise is "same model as the CLI", not "same number": the
+accuracy report (`docs/accuracy-report.md`) still describes the CLI. A CORS proxy in front of GLO-30 would close the
+gap; it needs someone to own the account, so it is left for when field data shows the gap matters.
