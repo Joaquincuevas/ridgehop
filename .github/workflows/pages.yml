@@ -13,6 +13,9 @@ on:
       - src/ridgehop/**
       - pyproject.toml
       - scripts/build_web_map.sh
+      - scripts/_brand.py
+      - src/ridgehop/_api.py
+      - src/ridgehop/__init__.py
       - mkdocs.yml
       - .github/workflows/pages.yml
   workflow_dispatch:

@@ -1,4 +1,9 @@
-# ridgehop
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Joaquincuevas/ridgehop/main/docs/site/assets/brand/logo.svg">
+    <img src="https://raw.githubusercontent.com/Joaquincuevas/ridgehop/main/docs/site/assets/brand/logo-ink-1200.png" alt="ridgehop" width="420">
+  </picture>
+</h1>
 
 <!-- mcp-name: io.github.Joaquincuevas/ridgehop -->
 

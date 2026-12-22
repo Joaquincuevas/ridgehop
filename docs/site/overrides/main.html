@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 {% block extrahead %}
+  <link rel="icon" href="{{ 'assets/brand/favicon.svg' | url }}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ 'assets/brand/apple-touch-icon.png' | url }}">
   {% set og_title = page.meta.title if page and page.meta and page.meta.title else (page.title ~ " — " ~ config.site_name if page and page.title else config.site_name) %}
   {% set og_desc = page.meta.description if page and page.meta and page.meta.description else config.site_description %}
   {% set og_url = page.canonical_url if page and page.canonical_url else config.site_url %}

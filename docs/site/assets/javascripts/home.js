@@ -150,7 +150,7 @@
     boot.innerHTML = `
       <p class="rh-boot__corner rh-boot__corner--l rh-mono">ridgehop<br><span class="rh-dim">${new Date().toISOString().slice(0, 10).replace(/-/g, ".")}</span></p>
       <p class="rh-boot__corner rh-boot__corner--r rh-mono">terrain<br><span class="rh-dim">glo-30 · 30 m</span></p>
-      <p class="rh-boot__word">ridgehop</p>
+      <div class="rh-boot__center"><img class="rh-boot__mark" src="${home.dataset.mark}" alt=""><p class="rh-boot__word">ridgehop</p></div>
       <p class="rh-boot__log rh-mono"></p>
       <p class="rh-boot__skip rh-mono">click to skip</p>`;
     home.appendChild(boot);

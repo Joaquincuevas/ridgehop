@@ -58,6 +58,8 @@
 }
 .rh-nav a { opacity: 0.8; transition: opacity 0.2s; }
 .rh-nav a:hover { opacity: 1; }
+.rh-brand { display: inline-flex; align-items: center; gap: 8px; }
+.rh-brand img { display: block; height: 13px; width: auto; }
 
 /* Hero */
 .rh-hero {
@@ -258,6 +260,8 @@
   clip-path: inset(0 0 0 0); cursor: pointer;
 }
 .rh-boot.is-out { clip-path: inset(0 0 100% 0); }
+.rh-boot__center { display: grid; justify-items: center; gap: clamp(14px, 2.4vw, 26px); }
+.rh-boot__mark { width: clamp(120px, 16vw, 220px); height: auto; }
 .rh-boot__word { font-family: var(--sans); font-weight: 900; font-size: clamp(2.6rem, 7vw, 5.6rem); letter-spacing: -0.04em; text-transform: lowercase; }
 .rh-boot__log { position: absolute; left: var(--pad); bottom: 28px; color: var(--mut); white-space: pre; }
 .rh-boot__log b { color: var(--fg); font-weight: 400; }
