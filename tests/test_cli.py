@@ -35,12 +35,43 @@ def test_coords_accepts_negative_lat_lon():
             cli.coords(bad)
 
 
+@pytest.mark.parametrize(
+    ("locator", "centre"),
+    [
+        ("ff46", (-33.5, -71.0)),
+        ("JJ00aa", (0.0208333333, 0.0416666667)),
+        ("Ff46Ql37", (-33.5104166667, -70.6375)),
+        ("RR99xx99", (89.9979166667, 179.9958333333)),
+    ],
+)
+def test_coords_returns_maidenhead_centre(locator, centre):
+    assert cli.coords(locator) == pytest.approx(centre, abs=1e-9)
+
+
+@pytest.mark.parametrize(
+    ("a", "b"),
+    [("FF46", "FF47"), ("FF46ql", "FF46rm"), ("ff46QL37", "FF46rm12"), ("FF46ql", PROVIDENCIA)],
+)
+def test_check_accepts_maidenhead(flat_terrain, capsys, a, b):
+    code, out, _ = run(capsys, "check", a, b, "--json")
+    assert code == cli.EXIT[json.loads(out)["verdict"]]
+
+
+@pytest.mark.parametrize("bad", ["ZZ99", "AS00", "FF4", "FF46q", "FF46ay", "FF46ql1", "FF46ql12a", "FF4612"])
+def test_check_rejects_invalid_maidenhead(bad, capsys):
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["check", bad, "FF46rm"])
+    assert exc.value.code == 2
+    assert "expected lat,lon" in capsys.readouterr().err
+
+
 @pytest.mark.parametrize("cmd", ["check", "repeater", "profile", "coverage"])
 def test_help_shows_coordinate_format_for_each_point(cmd, capsys):
     with pytest.raises(SystemExit) as exc:
         cli.main([cmd, "--help"])
     assert exc.value.code == 0
     help_text = " ".join(capsys.readouterr().out.split())
+    assert "Maidenhead locator" in help_text
     if cmd == "coverage":
         assert "point site as lat,lon" in help_text
     else:
