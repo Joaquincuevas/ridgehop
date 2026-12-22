@@ -1,0 +1,124 @@
+/* Web map (docs/site/playground/). Same palette as the landing page (assets/stylesheets/home.css): always dark. */
+:root {
+  --bg: #080808;
+  --panel: #111110;
+  --fg: #e7e3d7;
+  --mut: #9a968c;
+  --dim: #5d5a53;
+  --line: rgba(231, 227, 215, 0.14);
+  --green: #5ee0a0;
+  --amber: #f5b84a;
+  --red: #ff6b5e;
+  --a: #5ec8e0;
+  --b: #e7e3d7;
+  --sans: "Inter Tight", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 15px/1.45 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: underline; text-decoration-color: var(--dim); text-underline-offset: 3px; }
+a:hover { text-decoration-color: var(--fg); }
+.mono { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+:focus-visible { outline: 2px solid var(--a); outline-offset: 2px; }
+
+.wm { position: relative; height: 100vh; height: 100dvh; }
+.wm-map { position: absolute; inset: 0; background: #1a1a18; }
+/* OpenStreetMap tiles darkened to match the page, as the CLI's HTML viewer does in dark mode. */
+.wm-map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.6); }
+.leaflet-container { font: 12px/1.4 var(--sans); }
+.leaflet-control-attribution { background: rgba(8, 8, 8, 0.75) !important; color: var(--mut) !important; }
+.leaflet-control-attribution a { color: var(--fg) !important; }
+.leaflet-bar a { background: var(--panel) !important; color: var(--fg) !important; border-color: var(--line) !important; }
+
+.wm-panel {
+  position: absolute; z-index: 1000; top: 12px; left: 12px; bottom: 12px; width: min(400px, calc(100% - 24px));
+  overflow-y: auto; padding: 16px 16px 12px; background: rgba(17, 17, 16, 0.94); border: 1px solid var(--line); border-radius: 4px;
+  display: flex; flex-direction: column; gap: 12px; backdrop-filter: blur(6px);
+}
+.wm-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.wm-brand { font-weight: 800; font-size: 20px; letter-spacing: -0.02em; text-decoration: none; }
+.wm-tag { color: var(--mut); }
+.wm-hint { margin: 0; color: var(--mut); font-size: 14px; }
+.wm-hint b { color: var(--fg); }
+
+.wm-form { display: flex; flex-direction: column; gap: 10px; }
+.wm-row { display: grid; grid-template-columns: 1fr 76px; grid-template-rows: auto auto; column-gap: 8px; row-gap: 3px; align-items: end; }
+.wm-row label:nth-of-type(1) { grid-column: 1; grid-row: 1; }
+.wm-row label:nth-of-type(2) { grid-column: 2; grid-row: 1; }
+.wm-row input:nth-of-type(1) { grid-column: 1; grid-row: 2; }
+.wm-row input:nth-of-type(2) { grid-column: 2; grid-row: 2; }
+.wm-preset { display: flex; flex-direction: column; gap: 3px; }
+label { font-size: 12px; color: var(--mut); display: flex; align-items: center; gap: 6px; }
+input {
+  width: 100%; min-width: 0; padding: 8px 9px; font: 14px var(--mono); color: var(--fg); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 3px;
+}
+input:focus { border-color: var(--mut); outline: none; }
+input[aria-invalid="true"] { border-color: var(--red); }
+.dot { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; font: 700 10px var(--sans); color: #080808; }
+.dot-a { background: var(--a); }
+.dot-b { background: var(--b); }
+
+.wm-actions { display: flex; gap: 8px; }
+.btn {
+  appearance: none; cursor: pointer; padding: 9px 14px; font: 600 13px var(--sans); color: var(--fg); background: transparent;
+  border: 1px solid var(--line); border-radius: 999px;
+}
+.btn:hover { border-color: var(--fg); }
+.btn-solid { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.btn-solid:hover { background: #fff; }
+.btn[disabled] { opacity: 0.55; cursor: progress; }
+.btn-small { padding: 4px 10px; font-size: 12px; }
+
+.wm-status { margin: 0; min-height: 1.2em; font-size: 13px; color: var(--mut); }
+.wm-status.is-error { color: var(--red); }
+.wm-status.is-busy::before {
+  content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%;
+  background: var(--fg); animation: wm-pulse 1s ease-in-out infinite;
+}
+@keyframes wm-pulse { 50% { opacity: 0.2; } }
+
+.wm-result { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 12px; }
+.wm-result[hidden] { display: none; }
+.wm-verdict { display: flex; align-items: baseline; gap: 10px; }
+.badge { padding: 3px 10px; border-radius: 999px; font: 700 12px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: #080808; }
+.badge.reachable { background: var(--green); }
+.badge.marginal { background: var(--amber); }
+.badge.unreachable { background: var(--red); }
+.wm-margin { font-weight: 800; font-size: 26px; letter-spacing: -0.02em; }
+.wm-facts { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0; font-size: 13px; }
+.wm-facts dt { color: var(--mut); }
+.wm-facts dd { margin: 0; }
+.wm-warnings { margin: 0; padding-left: 18px; color: var(--amber); font-size: 13px; }
+.wm-warnings:empty { display: none; }
+.wm-profile { margin: 0; }
+.wm-profile figcaption { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--mut); margin-bottom: 4px; }
+#profile { width: 100%; height: 150px; display: block; background: var(--bg); border: 1px solid var(--line); border-radius: 3px; }
+.wm-note { margin: 0; font-size: 12px; color: var(--mut); }
+.wm-cmd { display: flex; gap: 8px; align-items: flex-start; }
+.wm-cmd code {
+  flex: 1; min-width: 0; padding: 7px 9px; font: 12px/1.45 var(--mono); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 3px; overflow-wrap: anywhere;
+}
+.wm-foot { margin-top: auto; display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--dim); border-top: 1px solid var(--line); padding-top: 10px; }
+.wm-foot a { color: var(--mut); }
+
+.rh-marker {
+  display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%;
+  font: 800 12px var(--sans); color: #080808; border: 2px solid #080808; box-shadow: 0 0 0 1px rgba(231, 227, 215, 0.6);
+}
+.rh-marker.a { background: var(--a); }
+.rh-marker.b { background: var(--b); }
+.rh-marker.obs { width: 18px; height: 18px; background: var(--red); font-size: 10px; }
+
+/* Phones: map on top, panel underneath. */
+@media (max-width: 700px) {
+  .wm { display: flex; flex-direction: column; }
+  .wm-map { position: relative; inset: auto; flex: 0 0 46vh; flex-basis: 46dvh; }
+  .wm-panel { position: relative; inset: auto; width: auto; flex: 1 1 auto; border: 0; border-top: 1px solid var(--line); border-radius: 0; backdrop-filter: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

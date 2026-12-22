@@ -1,0 +1,82 @@
+"""The web map's Python side (src/ridgehop/webmap.py), which the browser runs through Pyodide. Offline."""
+
+import json
+import subprocess
+import sys
+
+import numpy as np
+import pytest
+
+from ridgehop import check_profile, terrain, webmap
+
+A, B = (-33.4253, -70.6331), (-33.3934, -70.5853)
+PRESET = "meshtastic/US/LONG_FAST"
+
+
+def test_sample_points_are_the_points_profile_reads(monkeypatch):
+    seen = {}
+
+    def fake_elevation(lats, lons):
+        seen["lats"], seen["lons"] = np.asarray(lats), np.asarray(lons)
+        return np.zeros(len(lats))
+
+    monkeypatch.setattr(terrain, "elevation", fake_elevation)
+    prof = terrain.profile(A, B)
+    pts = terrain.sample_points(A, B)
+    assert np.array_equal(pts["lats"], seen["lats"]) and np.array_equal(pts["lons"], seen["lons"])
+    assert pts["step_m"] == prof["step_m"] and pts["distance_m"] == prof["distance_m"]
+
+
+def test_plan_matches_terrain_spacing_and_is_json():
+    p = webmap.plan(list(A), list(B))
+    pts = terrain.sample_points(A, B)
+    assert len(p["lats"]) == len(pts["lats"])
+    assert p["step_m"] == pytest.approx(pts["step_m"])
+    json.dumps(p)
+
+
+@pytest.mark.parametrize(
+    ("a", "b", "message"),
+    [((0, 0), (0, 0), "same point"), ((91, 0), (0, 1), "out of range"), ((0, 0), (0, 30), "2000 km")],
+)
+def test_plan_rejects_bad_links(a, b, message):
+    with pytest.raises(ValueError, match=message):
+        webmap.plan(a, b)
+
+
+def test_check_matches_check_profile_and_draws_the_obstruction():
+    p = webmap.plan(A, B)
+    n = len(p["lats"])
+    hill = (300 * np.exp(-(((np.arange(n) - n / 2) / (n / 10)) ** 2)) + 600).tolist()
+    r = webmap.check(A, B, hill, p["step_m"], PRESET, 2, 10, p["lats"], p["lons"])
+    ref = check_profile(hill, p["step_m"], PRESET, height_a_m=2, height_b_m=10)
+    assert r["verdict"] == ref["verdict"]
+    assert r["margin_db"] == pytest.approx(ref["margin_db"])
+    assert r["line_of_sight"] is False and r["fresnel_clear"] is False
+    assert r["obstruction_at"] is not None and r["profile"]["obstruction"] == r["main_obstruction"]
+    assert len(r["profile"]["d_km"]) == len(r["profile"]["terrain_m"])
+    assert r["command"] == (
+        "uvx ridgehop check -33.42530,-70.63310 -33.39340,-70.58530 "
+        "--preset meshtastic/US/LONG_FAST --height-a 2 --height-b 10"
+    )
+    json.dumps(r, default=float)
+
+
+def test_check_on_a_clear_path_has_no_obstruction_marker():
+    p = webmap.plan(A, B)
+    flat = [500.0] * len(p["lats"])
+    r = webmap.check(A, B, flat, p["step_m"], PRESET, 30, 30, p["lats"], p["lons"])
+    assert r["fresnel_clear"] is True
+    assert r["obstruction_at"] is None and r["profile"]["obstruction"] is None
+
+
+def test_unknown_preset_is_a_value_error():
+    p = webmap.plan(A, B)
+    with pytest.raises(ValueError):
+        webmap.check(A, B, [0.0] * len(p["lats"]), p["step_m"], "meshtastic/XX/NOPE")
+
+
+def test_webmap_imports_without_what_pyodide_lacks():
+    # The web map installs the ridgehop wheel without its dependencies (docs/site/playground/app.js).
+    code = "import sys\nfor m in ('rasterio', 'mcp', 'jsonschema'): sys.modules[m] = None\nimport ridgehop.webmap\n"
+    subprocess.run([sys.executable, "-c", code], check=True)

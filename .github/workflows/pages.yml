@@ -9,8 +9,10 @@ on:
       - docs/launch/runs/atlas/**
       - scripts/build_atlas.py
       - scripts/build_social_cards.py
-      - src/ridgehop/_api.py
-      - src/ridgehop/__init__.py
+      # The web map runs the package itself in the browser, so any change to it redeploys the site.
+      - src/ridgehop/**
+      - pyproject.toml
+      - scripts/build_web_map.sh
       - mkdocs.yml
       - .github/workflows/pages.yml
   workflow_dispatch:
@@ -37,6 +39,7 @@ jobs:
       - run: uv sync --locked
       - run: uv run python scripts/build_atlas.py
       - run: uv run python scripts/build_social_cards.py
+      - run: scripts/build_web_map.sh
       - run: uvx --with mkdocs-material==9.6.23 --with "mkdocstrings[python]==0.29.1" mkdocs build --strict
       - uses: actions/upload-pages-artifact@v4
         with:

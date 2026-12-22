@@ -345,20 +345,24 @@ def _sample_count(dist_m: float, samples: int | None) -> int:
     return samples
 
 
-def profile(a: tuple[float, float], b: tuple[float, float], samples: int | None = None) -> dict:
-    """Terrain profile A→B. By default one point every ~30 m (the GLO-30 resolution)."""
+def sample_points(a: tuple[float, float], b: tuple[float, float], samples: int | None = None) -> dict:
+    """Where profile() samples terrain between A and B, without reading any terrain.
+
+    Lets another elevation source (for example the web map in the browser) sample the
+    same points and pass them to ``check_profile()``.
+    """
     d = _distance_rad(a, b)
     if d == 0:
         raise ValueError("A and B are the same point")
     n = _sample_count(d * EARTH_RADIUS_M, samples)
     lats, lons, dist = great_circle(a, b, n)
-    return {
-        "lats": lats,
-        "lons": lons,
-        "distance_m": dist,
-        "step_m": dist / (n - 1),
-        "elevation_m": elevation(lats, lons),
-    }
+    return {"lats": lats, "lons": lons, "distance_m": dist, "step_m": dist / (n - 1)}
+
+
+def profile(a: tuple[float, float], b: tuple[float, float], samples: int | None = None) -> dict:
+    """Terrain profile A→B. By default one point every ~30 m (the GLO-30 resolution)."""
+    pts = sample_points(a, b, samples)
+    return {**pts, "elevation_m": elevation(pts["lats"], pts["lons"])}
 
 
 def profiles_batch(

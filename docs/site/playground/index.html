@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ridgehop web map · will your LoRa link reach?</title>
+<meta name="description" content="Click two points and check whether a LoRa or Meshtastic link reaches over real terrain, with the ITM model ridgehop uses. Runs in your browser, nothing to install.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="vendor/leaflet.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wm">
+  <div id="map" class="wm-map" role="application" aria-label="Map. Click to place point A, then point B."></div>
+
+  <section class="wm-panel" aria-label="Link check">
+    <header class="wm-head">
+      <a class="wm-brand" href="../">ridgehop</a>
+      <span class="wm-tag mono">web map · beta</span>
+    </header>
+
+    <p class="wm-hint" id="hint">Click the map to place <b>A</b>, then <b>B</b>. Drag a marker to move it.</p>
+
+    <form id="form" class="wm-form" autocomplete="off">
+      <div class="wm-row">
+        <label for="a-in"><span class="dot dot-a">A</span> lat, lon</label>
+        <input id="a-in" name="a" inputmode="decimal" placeholder="-33.42530,-70.63310" spellcheck="false">
+        <label for="ha-in" class="mono">height m</label>
+        <input id="ha-in" name="ha" type="number" min="0" max="3000" step="any" value="2">
+      </div>
+      <div class="wm-row">
+        <label for="b-in"><span class="dot dot-b">B</span> lat, lon</label>
+        <input id="b-in" name="b" inputmode="decimal" placeholder="-33.39610,-70.53690" spellcheck="false">
+        <label for="hb-in" class="mono">height m</label>
+        <input id="hb-in" name="hb" type="number" min="0" max="3000" step="any" value="2">
+      </div>
+      <div class="wm-preset">
+        <label for="preset-in">Radio preset</label>
+        <input id="preset-in" name="preset" list="presets" value="meshtastic/US/LONG_FAST" spellcheck="false">
+        <datalist id="presets"></datalist>
+      </div>
+      <div class="wm-actions">
+        <button id="check-btn" class="btn btn-solid" type="submit">Check link</button>
+        <button id="copy-btn" class="btn" type="button">Copy link</button>
+      </div>
+    </form>
+
+    <p id="status" class="wm-status" role="status" aria-live="polite"></p>
+
+    <div id="result" class="wm-result" hidden>
+      <div class="wm-verdict"><span id="verdict" class="badge"></span><span id="margin" class="wm-margin"></span></div>
+      <dl id="facts" class="wm-facts"></dl>
+      <ul id="warnings" class="wm-warnings"></ul>
+      <figure class="wm-profile">
+        <figcaption><span>Terrain, line of sight and 1st Fresnel zone (k=4/3)</span><span id="readout" class="mono"></span></figcaption>
+        <svg id="profile" viewBox="0 0 800 150" preserveAspectRatio="none" role="img" aria-label="Elevation profile from A to B"></svg>
+      </figure>
+      <p class="wm-note">Terrain here comes from <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a> (mostly SRTM, about 30&nbsp;m), not the Copernicus GLO-30 the CLI reads, so the margin can differ by a few dB. The model is the same. For the CLI answer, run:</p>
+      <div class="wm-cmd"><code id="cmd"></code><button id="cmd-btn" class="btn btn-small" type="button">Copy</button></div>
+    </div>
+
+    <footer class="wm-foot">
+      <span>Model: <a href="https://github.com/Joaquincuevas/ridgehop">ridgehop</a> (ITM via <a href="https://github.com/edwardoughton/itmlogic">itmlogic</a>) running in your browser with <a href="https://pyodide.org">Pyodide</a>.</span>
+      <span>Terrain: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles</a> (Mapzen and others). Map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, Leaflet.</span>
+      <span>Planning aid only: check the result in the field. <a href="https://github.com/Joaquincuevas/ridgehop/issues/226">Help build this page</a>.</span>
+    </footer>
+  </section>
+</main>
+<script src="vendor/leaflet.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -119,6 +119,7 @@ server.py ── 6 tools: elevation_profile · link_check · suggest_repeater ·
 | improve repeater search | `src/ridgehop/repeater.py`, `tests/test_repeater.py` |
 | new output format (KML, Site Planner link…) | `src/ridgehop/coverage.py` / `link.py` |
 | terrain sources or caching | `src/ridgehop/terrain.py`, `tests/test_terrain.py` |
+| the web map in the browser | `docs/site/playground/` (`app.js`, `core.js`), `src/ridgehop/webmap.py`; run `scripts/build_web_map.sh`, then `mkdocs serve` (see `.github/workflows/pages.yml`); tests: `tests/test_webmap.py`, `node --test tests/js/*.test.mjs` |
 | docs, translations, examples | `README*.md`, `docs/` |
 | atlas case / field report | `docs/atlas/cases.yaml`, `data/field-reports/` |
 

@@ -7,6 +7,15 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ### Added
 
+**Web map**
+
+- Web map at [joaquincuevas.github.io/ridgehop/playground/](https://joaquincuevas.github.io/ridgehop/playground/): click
+  two points (or type them), pick a preset and heights, and get the verdict, margin, main obstruction and terrain
+  profile with ridgehop's own model running in the browser (Pyodide). Every check is a share link
+  (`#a=LAT,LON&b=LAT,LON&preset=NAME&ha=M&hb=M`). Terrain comes from AWS Terrain Tiles, not GLO-30; see
+  `docs/decisions.md` D7 (#229, #230, #233, #234, #237).
+- `terrain.sample_points()`: the points `terrain.profile()` samples, so other elevation sources can use the same spacing.
+
 **Planning and radio**
 
 - Vectorized tile grouping in `terrain.elevation`, batched `terrain.profiles_batch`, and a compact symmetric LRU profile cache in `mesh_check`, with measured 50/200/500-node benchmarks in `docs/launch/runs/mesh-scale-benchmark.json`.
