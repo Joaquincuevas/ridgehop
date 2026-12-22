@@ -9,6 +9,8 @@ docs_dir: docs/site
 theme:
   name: material
   custom_dir: docs/site/overrides
+  logo: assets/brand/mark.svg
+  favicon: assets/brand/favicon-32.png
   # Dark by default; the docs pages keep a toggle to light. The landing page is always dark.
   palette:
     - scheme: slate
@@ -18,6 +20,8 @@ theme:
       primary: teal
       toggle: {icon: material/weather-night, name: Dark mode}
   features: [content.code.copy, navigation.sections]
+extra_css:
+  - assets/stylesheets/brand.css
 plugins:
   - search
   - mkdocstrings:

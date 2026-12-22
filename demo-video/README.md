@@ -13,6 +13,6 @@ npm run gif                   # docs/demo/promo.gif, a 10 s cut for the README (
 ```
 
 - Scene texts, durations and which capture each scene shows: `src/config.ts`.
-- Logo: `assets/logo.svg` is a placeholder mark. Replace the file to change it everywhere.
+- Logo: `assets/logo.svg` is the ridgehop app icon (a copy of `docs/site/assets/brand/icon.svg`). Replace the file to change it everywhere.
 - The Range Test scene uses `tests/data/rangetest.csv`, which is synthetic test data, so it is labelled "sample data".
 - Rendering runs with concurrency 1 on purpose: with 2 parallel tabs, headless Chrome sometimes captured garbled frames.

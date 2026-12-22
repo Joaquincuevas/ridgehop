@@ -1,4 +1,9 @@
-# ridgehop
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/site/assets/brand/logo.svg">
+    <img src="docs/site/assets/brand/logo-ink.svg" alt="ridgehop" width="420">
+  </picture>
+</h1>
 
 [English](README.md) · **Español** · [Português](README.pt-BR.md)
 

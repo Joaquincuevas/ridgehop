@@ -11,10 +11,12 @@ from pathlib import Path
 
 import numpy as np
 import yaml
+from _brand import BG, BONE, BRAND_DIR, MINT, MUTED, paste_rgba, read_png_rgba
 
 from ridgehop import coverage
 
 ROOT = Path(__file__).resolve().parents[1]
+LOGO_PATH = BRAND_DIR / "og-logo.png"
 WIDTH, HEIGHT = 1200, 630
 
 # Minimal 5x7 uppercase/digit/symbol bitmap font (each row is a 5-bit mask, MSB left).
@@ -109,8 +111,8 @@ def page_slug(md_path: Path, site_dir: Path) -> str:
 
 
 def render_card(title: str, subtitle: str, out_path: Path, *, width: int = WIDTH, height: int = HEIGHT) -> None:
-    img = np.full((height, width, 4), [15, 23, 42, 255], dtype=np.uint8)
-    img[:12, :] = [20, 184, 166, 255]  # teal top accent bar
+    img = np.full((height, width, 4), BG, dtype=np.uint8)
+    img[:8, :] = MINT  # top accent bar
 
     # Subtle terrain ridge silhouette at the bottom
     xs = np.linspace(0, 1, width)
@@ -121,15 +123,15 @@ def render_card(title: str, subtitle: str, out_path: Path, *, width: int = WIDTH
     )
     for x in range(width):
         y = int(height - 30 - ridge[x] * height)
-        img[y:height, x] = [30, 41, 59, 255]
-        img[max(0, y - 2) : y + 1, x] = [20, 184, 166, 255]
+        img[y:height, x] = [17, 17, 15, 255]
+        img[max(0, y - 2) : y + 1, x] = [36, 36, 32, 255]
 
-    _draw_text(img, "RIDGEHOP  /  LORA + ITM OVER REAL TERRAIN", 72, 64, 4, [94, 234, 212, 255])
+    paste_rgba(img, read_png_rgba(LOGO_PATH), 72, 52)
     for i, line in enumerate(textwrap.wrap(title, width=26)[:3]):
-        _draw_text(img, line, 72, 150 + i * 74, 7, [248, 250, 252, 255])
+        _draw_text(img, line, 72, 150 + i * 74, 7, list(BONE))
     for i, line in enumerate(textwrap.wrap(subtitle, width=56)[:2]):
-        _draw_text(img, line, 72, 405 + i * 38, 3, [148, 163, 184, 255])
-    _draw_text(img, "JOAQUINCUEVAS.GITHUB.IO/RIDGEHOP", 72, 545, 3, [94, 234, 212, 255])
+        _draw_text(img, line, 72, 405 + i * 38, 3, list(MUTED))
+    _draw_text(img, "JOAQUINCUEVAS.GITHUB.IO/RIDGEHOP", 72, 545, 3, list(MINT))
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     coverage._write_png(out_path, img)

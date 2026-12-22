@@ -9,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TOP_FILES = ("manifest.json", "pyproject.toml", "uv.lock", "README.md", "LICENSE", "NOTICE")
+ICON = ROOT / "docs/site/assets/brand/icon-512.png"  # shipped as icon.png, see "icon" in manifest.json
 
 
 def build_mcpb(output: Path) -> Path:
@@ -16,6 +17,7 @@ def build_mcpb(output: Path) -> Path:
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         for name in TOP_FILES:
             zf.write(ROOT / name, name)
+        zf.write(ICON, "icon.png")
         for path in sorted((ROOT / "src" / "ridgehop").rglob("*")):
             if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc":
                 zf.write(path, path.relative_to(ROOT).as_posix())

@@ -1,0 +1,5 @@
+/* Brand: the header uses the logo's near-black so the bone-and-mint mark reads on every page. */
+.md-header,
+.md-tabs { background-color: #070706; color: #eae5d8; }
+.md-header__button.md-logo img,
+.md-header__button.md-logo svg { height: 1.5rem; width: auto; }

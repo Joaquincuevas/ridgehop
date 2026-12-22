@@ -24,12 +24,12 @@
     })();
   </script>
   {% set repo = "https://github.com/Joaquincuevas/ridgehop" %}
-  <div class="rh-home" id="top">
+  <div class="rh-home" id="top" data-mark="{{ 'assets/brand/mark.svg' | url }}">
     <div class="rh-scan" aria-hidden="true"></div>
     <div class="rh-cursor" aria-hidden="true"></div>
 
     <nav class="rh-nav" aria-label="Site">
-      <a href="#top" data-scramble>ridgehop</a>
+      <a href="#top" class="rh-brand"><img src="{{ 'assets/brand/mark.svg' | url }}" alt="" width="34" height="13"><span data-scramble>ridgehop</span></a>
       <a href="{{ 'install/' | url }}" data-scramble>install</a>
       <a href="{{ 'atlas/' | url }}" data-scramble>link atlas</a>
       <a href="{{ 'playground/' | url }}" data-scramble>web map</a>

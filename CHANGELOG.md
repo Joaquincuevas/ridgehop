@@ -16,6 +16,10 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
   `docs/decisions.md` D7 (#229, #230, #233, #234, #237).
 - `terrain.sample_points()`: the points `terrain.profile()` samples, so other elevation sources can use the same spacing.
 
+**Brand**
+
+- New ridgehop logo (a ridge with a link hopping over it) as SVG and PNG in `docs/site/assets/brand/`: mark, mark + wordmark, light and dark variants, app icon and favicons. Used in the READMEs, the docs site header, favicon and landing page, the HTML map viewer, the repository social preview, the Open Graph cards, the MCP bundle icon and the demo video. Guide in `docs/brand.md`.
+
 **Planning and radio**
 
 - Vectorized tile grouping in `terrain.elevation`, batched `terrain.profiles_batch`, and a compact symmetric LRU profile cache in `mesh_check`, with measured 50/200/500-node benchmarks in `docs/launch/runs/mesh-scale-benchmark.json`.

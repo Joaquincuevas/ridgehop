@@ -36,7 +36,8 @@ def test_build_mcpb_archive(tmp_path):
     assert out.is_file()
     with zipfile.ZipFile(out) as zf:
         names = set(zf.namelist())
-    assert {"manifest.json", "pyproject.toml", "src/ridgehop/server.py", "src/ridgehop/presets.yaml"} <= names
+    expected = {"manifest.json", "pyproject.toml", "icon.png", "src/ridgehop/server.py", "src/ridgehop/presets.yaml"}
+    assert expected <= names
     assert not any(n.startswith(("tests/", ".git/", ".venv/")) or "__pycache__" in n for n in names)
 
 
