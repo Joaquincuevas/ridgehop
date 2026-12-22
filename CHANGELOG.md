@@ -22,6 +22,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - `ridgehop presets --details`: frequency, SF, bandwidth, TX power and sensitivity per preset (#91, @maoji-y).
 - `list_presets` MCP tool to discover preset names (#90, @ktwu1997).
 - `link_check` accepts `cable_loss_db` and `sensitivity_dbm` overrides (#89, @ktwu1997).
+- CLI points accept 4-, 6- and 8-character Maidenhead locators and use the centre of the square (#293, @KangW1201).
 - `--no-color` flag on every CLI subcommand (#88, @ktwu1997).
 - `mesh` accepts `latitude`, `longitude` and `lng` as coordinate aliases in CSV and JSON (#87, @TheNinoDev).
 - LoRaWAN EU868 presets, DR0–DR6 (#49, @ktwu1997).

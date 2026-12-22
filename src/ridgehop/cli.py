@@ -22,17 +22,41 @@ from ridgehop import export, link, mesh, radio, repeater, terrain, viewer
 EXIT = {"reachable": 0, "marginal": 1, "unreachable": 2}
 EXIT_ERROR = 3
 COORD = re.compile(r"^\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?\s*$")
+MAIDENHEAD = re.compile(r"[A-R]{2}[0-9]{2}(?:[A-X]{2}(?:[0-9]{2})?)?", re.ASCII | re.IGNORECASE)
 COLORS = {"reachable": "32", "marginal": "33", "unreachable": "31", "incompatible": "90", "bold": "1", "dim": "2"}
 _color = True  # main() sets it from --no-color
 
 
+def maidenhead(s: str) -> tuple[float, float]:
+    """Return the centre (lat, lon) of a validated Maidenhead locator."""
+    s = s.upper()
+    # Each pair gives longitude first, then latitude. Start at the square's southwest corner.
+    lon = (ord(s[0]) - ord("A")) * 20 - 180 + int(s[2]) * 2
+    lat = (ord(s[1]) - ord("A")) * 10 - 90 + int(s[3])
+    width, height = 2.0, 1.0
+    if len(s) >= 6:
+        width /= 24
+        height /= 24
+        lon += (ord(s[4]) - ord("A")) * width
+        lat += (ord(s[5]) - ord("A")) * height
+    if len(s) == 8:
+        width /= 10
+        height /= 10
+        lon += int(s[6]) * width
+        lat += int(s[7]) * height
+    return lat + height / 2, lon + width / 2
+
+
 def coords(s: str) -> tuple[float, float]:
-    """argparse type for "lat,lon"."""
+    """argparse type for decimal coordinates or a Maidenhead locator."""
+    s = s.strip()
+    if MAIDENHEAD.fullmatch(s):
+        return maidenhead(s)
     if not COORD.match(s):
-        raise argparse.ArgumentTypeError(f"expected lat,lon (e.g. -33.4253,-70.6331), got '{s.strip()}'")
+        raise argparse.ArgumentTypeError(f"expected lat,lon or a Maidenhead locator (e.g. FF46ql), got '{s}'")
     lat, lon = (float(v) for v in s.split(","))
     if not (-90 <= lat <= 90 and -180 <= lon <= 180):
-        raise argparse.ArgumentTypeError(f"lat,lon out of range: '{s.strip()}'")
+        raise argparse.ArgumentTypeError(f"lat,lon out of range: '{s}'")
     return lat, lon
 
 
@@ -494,8 +518,9 @@ def cmd_tiles_clear(args: argparse.Namespace) -> int:
 
 
 def _endpoint_args(p: argparse.ArgumentParser) -> None:
-    p.add_argument("a", type=coords, help="point A as lat,lon in decimal degrees, e.g. -33.4253,-70.6331")
-    p.add_argument("b", type=coords, help="point B as lat,lon in decimal degrees, e.g. -33.3497,-70.5178")
+    point = "as lat,lon in decimal degrees or a 4-, 6- or 8-character Maidenhead locator"
+    p.add_argument("a", type=coords, help=f"point A {point} (e.g. -33.4253,-70.6331 or FF46ql)")
+    p.add_argument("b", type=coords, help=f"point B {point} (e.g. -33.3497,-70.5178 or FF46rm)")
 
 
 def _radio_args(p: argparse.ArgumentParser, gains: bool = True) -> None:
@@ -511,7 +536,10 @@ def parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         prog="ridgehop",
         description="LoRa link planning over real terrain. Without a command it runs the MCP server.",
-        epilog="Exit codes: 0 reachable, 1 marginal, 2 unreachable, 3 error. Coordinates are lat,lon.",
+        epilog=(
+            "Exit codes: 0 reachable, 1 marginal, 2 unreachable, 3 error. "
+            "Coordinates are lat,lon or Maidenhead locators (square centre)."
+        ),
     )
     ap.add_argument("--version", action="version", version=f"ridgehop {version('ridgehop')}")
     ap.add_argument(
@@ -574,7 +602,7 @@ def parser() -> argparse.ArgumentParser:
     p.set_defaults(func=cmd_repeater)
 
     p = sub.add_parser("coverage", parents=[common], help="area a node covers")
-    p.add_argument("point", type=coords, help="site as lat,lon in decimal degrees")
+    p.add_argument("point", type=coords, help="site as lat,lon in decimal degrees or a Maidenhead locator")
     p.add_argument("--radius", type=float, default=10.0, help="km (default 10)")
     _radio_args(p, gains=False)
     p.add_argument("--height", type=float, default=2.0, help="antenna height (m, default 2)")
@@ -629,7 +657,13 @@ def parser() -> argparse.ArgumentParser:
     tp = sub.add_parser("tiles", help="pre-fetch and manage cached Copernicus GLO-30 terrain tiles")
     tsub = tp.add_subparsers(dest="tiles_command", metavar="action", required=True)
     tf = tsub.add_parser("fetch", parents=[common], help="download all tiles within a radius for offline field use")
-    tf.add_argument("--around", type=coords, required=True, metavar="LAT,LON", help="centre point as lat,lon")
+    tf.add_argument(
+        "--around",
+        type=coords,
+        required=True,
+        metavar="LAT,LON",
+        help="centre point as lat,lon or a Maidenhead locator",
+    )
     tf.add_argument("--radius", type=float, required=True, metavar="KM", help="radius in km (0 < KM <= 500)")
     tf.set_defaults(func=cmd_tiles_fetch)
     tl = tsub.add_parser("list", parents=[common], help="list cached terrain tiles and disk usage")

@@ -33,7 +33,8 @@ options:
   --host HTTP_HOST      bind address for HTTP transport (default: 127.0.0.1)
   --port HTTP_PORT      port for HTTP transport (default: 8000)
 
-Exit codes: 0 reachable, 1 marginal, 2 unreachable, 3 error. Coordinates are lat,lon.
+Exit codes: 0 reachable, 1 marginal, 2 unreachable, 3 error. Coordinates are lat,lon or Maidenhead
+locators (square centre).
 ```
 
 ## ridgehop check
@@ -48,8 +49,10 @@ usage: ridgehop check [-h] [--json] [--no-color] [--offline] [--preset PRESET] [
                       a b
 
 positional arguments:
-  a                     point A as lat,lon in decimal degrees, e.g. -33.4253,-70.6331
-  b                     point B as lat,lon in decimal degrees, e.g. -33.3497,-70.5178
+  a                     point A as lat,lon in decimal degrees or a 4-, 6- or 8-character
+                        Maidenhead locator (e.g. -33.4253,-70.6331 or FF46ql)
+  b                     point B as lat,lon in decimal degrees or a 4-, 6- or 8-character
+                        Maidenhead locator (e.g. -33.3497,-70.5178 or FF46rm)
 
 options:
   -h, --help            show this help message and exit
@@ -83,8 +86,10 @@ usage: ridgehop repeater [-h] [--json] [--no-color] [--offline] [--preset PRESET
                          a b
 
 positional arguments:
-  a                     point A as lat,lon in decimal degrees, e.g. -33.4253,-70.6331
-  b                     point B as lat,lon in decimal degrees, e.g. -33.3497,-70.5178
+  a                     point A as lat,lon in decimal degrees or a 4-, 6- or 8-character
+                        Maidenhead locator (e.g. -33.4253,-70.6331 or FF46ql)
+  b                     point B as lat,lon in decimal degrees or a 4-, 6- or 8-character
+                        Maidenhead locator (e.g. -33.3497,-70.5178 or FF46rm)
 
 options:
   -h, --help            show this help message and exit
@@ -114,7 +119,7 @@ usage: ridgehop coverage [-h] [--json] [--no-color] [--offline] [--radius RADIUS
                          point
 
 positional arguments:
-  point                 site as lat,lon in decimal degrees
+  point                 site as lat,lon in decimal degrees or a Maidenhead locator
 
 options:
   -h, --help            show this help message and exit
@@ -143,8 +148,10 @@ terrain profile between A and B
 usage: ridgehop profile [-h] [--json] [--no-color] [--offline] [--samples SAMPLES] a b
 
 positional arguments:
-  a                  point A as lat,lon in decimal degrees, e.g. -33.4253,-70.6331
-  b                  point B as lat,lon in decimal degrees, e.g. -33.3497,-70.5178
+  a                  point A as lat,lon in decimal degrees or a 4-, 6- or 8-character Maidenhead
+                     locator (e.g. -33.4253,-70.6331 or FF46ql)
+  b                  point B as lat,lon in decimal degrees or a 4-, 6- or 8-character Maidenhead
+                     locator (e.g. -33.3497,-70.5178 or FF46rm)
 
 options:
   -h, --help         show this help message and exit
@@ -256,7 +263,7 @@ options:
   --json            print the full result as JSON
   --no-color        no colours, even on a terminal
   --offline         use cached terrain tiles only (also RIDGEHOP_OFFLINE=1)
-  --around LAT,LON  centre point as lat,lon
+  --around LAT,LON  centre point as lat,lon or a Maidenhead locator
   --radius KM       radius in km (0 < KM <= 500)
 ```
 
