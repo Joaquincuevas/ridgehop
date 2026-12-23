@@ -51,6 +51,7 @@ contributors.
 
 **Maps, server and install**
 - [x] Self-contained HTML map for every result (`--html`, `html_path`) (#48), with three example maps on the site
+- [x] HTML maps say so when the basemap does not load, and point to `RIDGEHOP_TILES` (#318)
 - [x] Offline field mode and terrain cache management: `ridgehop tiles fetch|list|clear`, `--offline` (#64)
 - [x] Streamable HTTP transport (#46) and a GHCR Docker image (#61)
 - [x] Install guide for Claude Desktop, Claude Code, Cursor and other clients, and an MCPB bundle (#55)

@@ -49,7 +49,7 @@ agente: `claude mcp add ridgehop -- uvx ridgehop` (otros clientes en [Configurac
 
 ## Try it, no install (Pruébalo sin instalar)
 
-Abre un mapa interactivo directo en tu navegador — cada uno es un solo archivo HTML autocontenido generado con `ridgehop … --html` (funciona sin internet salvo las teselas; usa `RIDGEHOP_TILES` para otro proveedor):
+Abre un mapa interactivo directo en tu navegador — cada uno es un solo archivo HTML autocontenido generado con `ridgehop … --html` (funciona sin internet salvo las teselas; usa `RIDGEHOP_TILES` para otro proveedor). Las teselas de OpenStreetMap, que se usan por defecto, siguen la [política de uso de teselas de OSM](https://operations.osmfoundation.org/policies/tiles/); si están bloqueadas, `RIDGEHOP_TILES` cambia a otro servidor:
 
 - [Malla de Santiago (8 nodos + repetidor sugerido)](https://joaquincuevas.github.io/ridgehop/maps/santiago-mesh.html)
 - [Enlace largo: Manquehue ↔ Cerro Chena (30,9 km, +33,3 dB)](https://joaquincuevas.github.io/ridgehop/maps/long-link.html)

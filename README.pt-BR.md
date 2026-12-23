@@ -50,7 +50,7 @@ ao seu agente: `claude mcp add ridgehop -- uvx ridgehop` (outros clientes em [Co
 
 ## Try it, no install (Experimente sem instalar)
 
-Abra um mapa interativo direto no navegador — cada um é um único arquivo HTML autocontido gerado por `ridgehop … --html` (funciona sem internet exceto pelos tiles; defina `RIDGEHOP_TILES` para outro provedor):
+Abra um mapa interativo direto no navegador — cada um é um único arquivo HTML autocontido gerado por `ridgehop … --html` (funciona sem internet exceto pelos tiles; defina `RIDGEHOP_TILES` para outro provedor). Os tiles do OpenStreetMap, usados por padrão, seguem a [política de uso de tiles do OSM](https://operations.osmfoundation.org/policies/tiles/); se estiverem bloqueados, `RIDGEHOP_TILES` muda para outro servidor:
 
 - [Malha de Santiago (8 nós + repetidor sugerido)](https://joaquincuevas.github.io/ridgehop/maps/santiago-mesh.html)
 - [Enlace longo: Manquehue ↔ Cerro Chena (30,9 km, +33,3 dB)](https://joaquincuevas.github.io/ridgehop/maps/long-link.html)
