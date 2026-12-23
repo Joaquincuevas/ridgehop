@@ -56,6 +56,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - MCPB bundle manifest (`manifest.json`) and builder (`scripts/build_mcpb.py`) for one-click Claude Desktop install.
 - Verified multi-client Install guide (`docs/site/install.md`) for Claude Desktop, Claude Code, Cursor, VS Code, Cline, Zed, Gemini CLI, and Codex CLI, plus one-click install buttons in READMEs (#55).
 - Self-contained interactive HTML map viewer (`--html FILE` on `check`, `repeater`, `coverage` and `mesh`; `html_path` returned by MCP tools) with vendored Leaflet (BSD-2), elevation/Fresnel profile, dark mode, configurable `RIDGEHOP_TILES`, and Meshtastic Site Planner link (#48).
+- HTML maps show a note when the basemap does not load (after 3 failed tile requests) and point to `RIDGEHOP_TILES`
+  (#318, @KangW1201).
 - Optional `screenshots` extra (`playwright`, Apache-2.0) and `scripts/capture_maps.py` for reproducible map captures.
 - Three interactive example maps in `docs/site/maps/` linked from the READMEs.
 

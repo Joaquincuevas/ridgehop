@@ -7,7 +7,8 @@ const vb=document.getElementById("verdict");vb.textContent=D.verdict;vb.classLis
 if(D.site_planner_url){const a=document.getElementById("sp-btn");a.href=D.site_planner_url;a.style.display="";}
 document.getElementById("attr").textContent=[D.attribution.terrain,D.attribution.model,D.tiles.attribution,"Leaflet (BSD-2)"].filter(Boolean).join(" · ");
 const map=L.map("map",{zoomControl:true,attributionControl:false}),blank="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
-if(D.tiles&&D.tiles.url)L.tileLayer(D.tiles.url,{maxZoom:19,errorTileUrl:blank}).addTo(map);
+let tileErrors=0;const onTileError=()=>{if(++tileErrors===3)document.getElementById("tile-note").hidden=false;};
+if(D.tiles&&D.tiles.url)L.tileLayer(D.tiles.url,{maxZoom:19,errorTileUrl:blank}).on("tileerror",onTileError).addTo(map);
 const bounds=[],overlays={};
 if(D.coverage&&D.coverage.features){for(const band of new Set(D.coverage.features.map(f=>f.properties&&f.properties.band))){const feats=D.coverage.features.filter(f=>f.properties&&f.properties.band===band);if(!band||!feats.length)continue;const col=C[band]||feats[0].properties.color||"#666";const grp=L.geoJSON({type:"FeatureCollection",features:feats},{style:{color:col,weight:1,fillColor:col,fillOpacity:.45}}).addTo(map);overlays[band==="reachable"?"Reachable (≥10 dB)":band==="marginal"?"Marginal (0–10 dB)":band]=grp;const b=grp.getBounds();if(b.isValid())bounds.push(b);}}
 if(D.links&&D.links.length){for(const v of["unreachable","incompatible","marginal","reachable"]){const ls=D.links.filter(l=>l.verdict===v);if(!ls.length)continue;const grp=L.layerGroup();for(const l of ls){const pl=L.polyline(l.coords,{color:C[v]||"#666",weight:v==="reachable"?3:2.5,opacity:v==="unreachable"?.65:.9,dashArray:l.dashed?"6 6":null}).bindPopup(l.popup).addTo(grp);bounds.push(pl.getBounds());}grp.addTo(map);overlays[v+" links"]=grp;}}

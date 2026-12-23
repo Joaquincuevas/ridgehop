@@ -87,6 +87,14 @@ def test_render_html_inlines_viewer_script():
     assert f"<script>{script}</script>" in doc
 
 
+def test_render_html_has_a_hidden_note_for_failed_tiles():
+    doc = viewer.render_html({})
+    assert '.on("tileerror",onTileError)' in doc
+    assert "++tileErrors===3" in doc
+    note = re.search(r'<div id="tile-note" role="status" hidden>(.*?)</div>', doc)
+    assert note is not None and "RIDGEHOP_TILES" in note.group(1)
+
+
 def test_render_html_escapes_script_tag():
     doc = viewer.render_html(
         {"title": "x", "summary": "</script><b>x</b>", "verdict": "reachable", "tiles": {}, "attribution": {}}
