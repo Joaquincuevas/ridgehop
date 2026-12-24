@@ -101,6 +101,12 @@ input[aria-invalid="true"] { border-color: var(--red); }
   flex: 1; min-width: 0; padding: 7px 9px; font: 12px/1.45 var(--mono); background: var(--bg); border: 1px solid var(--line);
   border-radius: 3px; overflow-wrap: anywhere;
 }
+.wm-recent { font-size: 13px; border-top: 1px solid var(--line); padding-top: 10px; }
+.wm-recent[hidden] { display: none; }
+.wm-recent summary { cursor: pointer; color: var(--mut); }
+.wm-recent ul { margin: 8px 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.wm-recent a { font: 12px var(--mono); }
+.wm-recent li span { display: block; color: var(--mut); font-size: 12px; }
 .wm-foot { margin-top: auto; display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--dim); border-top: 1px solid var(--line); padding-top: 10px; }
 .wm-foot a { color: var(--mut); }
 

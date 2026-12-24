@@ -20,24 +20,32 @@
     </header>
 
     <p class="wm-hint" id="hint">Click the map to place <b>A</b>, then <b>B</b>. Drag a marker to move it.</p>
+    <p class="wm-hint" id="example"><button id="example-btn" class="btn btn-small" type="button">Try an example</button></p>
 
     <form id="form" class="wm-form" autocomplete="off">
       <div class="wm-row">
         <label for="a-in"><span class="dot dot-a">A</span> lat, lon</label>
         <input id="a-in" name="a" inputmode="decimal" placeholder="-33.42530,-70.63310" spellcheck="false">
         <label for="ha-in" class="mono">height m</label>
-        <input id="ha-in" name="ha" type="number" min="0" max="3000" step="any" value="2">
+        <input id="ha-in" name="ha" list="heights" type="number" min="0" max="3000" step="any" value="2">
       </div>
       <div class="wm-row">
         <label for="b-in"><span class="dot dot-b">B</span> lat, lon</label>
         <input id="b-in" name="b" inputmode="decimal" placeholder="-33.39610,-70.53690" spellcheck="false">
         <label for="hb-in" class="mono">height m</label>
-        <input id="hb-in" name="hb" type="number" min="0" max="3000" step="any" value="2">
+        <input id="hb-in" name="hb" list="heights" type="number" min="0" max="3000" step="any" value="2">
       </div>
       <div class="wm-preset">
         <label for="preset-in">Radio preset</label>
         <input id="preset-in" name="preset" list="presets" value="meshtastic/US/LONG_FAST" spellcheck="false">
         <datalist id="presets"></datalist>
+        <datalist id="heights">
+          <option value="1.5" label="In your hand"></option>
+          <option value="5" label="Window or balcony"></option>
+          <option value="8" label="Roof of a house"></option>
+          <option value="15" label="Mast"></option>
+          <option value="30" label="Building"></option>
+        </datalist>
       </div>
       <div class="wm-actions">
         <button id="check-btn" class="btn btn-solid" type="submit">Check link</button>
@@ -58,6 +66,12 @@
       <p class="wm-note">Terrain here comes from <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a> (mostly SRTM, about 30&nbsp;m), not the Copernicus GLO-30 the CLI reads, so the margin can differ by a few dB. The model is the same. For the CLI answer, run:</p>
       <div class="wm-cmd"><code id="cmd"></code><button id="cmd-btn" class="btn btn-small" type="button">Copy</button></div>
     </div>
+
+    <details id="recent" class="wm-recent" hidden>
+      <summary>Your recent links</summary>
+      <ul id="recent-list"></ul>
+      <p class="wm-note">Saved only in this browser. <button id="recent-clear" class="btn btn-small" type="button">Clear</button></p>
+    </details>
 
     <footer class="wm-foot">
       <span>Model: <a href="https://github.com/Joaquincuevas/ridgehop">ridgehop</a> (ITM via <a href="https://github.com/edwardoughton/itmlogic">itmlogic</a>) running in your browser with <a href="https://pyodide.org">Pyodide</a>.</span>

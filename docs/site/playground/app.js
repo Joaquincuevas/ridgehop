@@ -1,6 +1,7 @@
 // ridgehop web map: place A and B, sample terrain in the browser, run ridgehop's Python model with Pyodide.
 // Pure helpers live in core.js; the Python side is src/ridgehop/webmap.py. Tracking issue: #226.
 import {
+  addRecent,
   DEFAULTS,
   MAX_LAT,
   TERRAIN_URL,
@@ -11,6 +12,7 @@ import {
   formatLatLon,
   parseHash,
   parseLatLon,
+  parseRecent,
   sampleElevation,
   tilesFor,
 } from "./core.js";
@@ -40,6 +42,9 @@ def _check(s):
     r = webmap.check(q["a"], q["b"], q["elevation_m"], q["step_m"], q["preset"], q["ha"], q["hb"], q["lats"], q["lons"])
     return json.dumps(r, default=float)
 `;
+// The example in the form's placeholders: a hill in Santiago, Chile, and the foothills 10 km away.
+const EXAMPLE = "a=-33.42530,-70.63310&b=-33.39610,-70.53690&preset=meshtastic/US/LONG_FAST&ha=2&hb=2";
+const RECENT_KEY = "ridgehop.recent"; // only in this browser; nothing is sent anywhere
 const COLORS = { reachable: "#5ee0a0", marginal: "#f5b84a", unreachable: "#ff6b5e" };
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (id) => document.getElementById(id);
@@ -132,6 +137,7 @@ function syncFields() {
   if (document.activeElement !== fields.hb) fields.hb.value = state.hb;
   if (document.activeElement !== fields.preset) fields.preset.value = state.preset;
   $("hint").hidden = Boolean(state.a && state.b);
+  $("example").hidden = Boolean(state.a || state.b);
 }
 
 function writeHash() {
@@ -331,6 +337,7 @@ async function check() {
       r.warnings.unshift(`point ${water.join(" and ")} looks like it is over water; the terrain there is taken as 0 m`);
     }
     showResult(r);
+    remember(snapshot, r);
     setStatus("");
   } catch (err) {
     if (run !== runId) return;
@@ -419,7 +426,51 @@ function drawProfile(P, verdict) {
   svg.onpointerleave = () => { ro.textContent = `${P.distance_km.toFixed(2)} km`; };
 }
 
+// ---------- recent links (kept in this browser) ----------
+const knownPreset = (p) => !fullPresetList || presetList.includes(p);
+
+function readRecent() {
+  try {
+    return parseRecent(localStorage.getItem(RECENT_KEY), knownPreset);
+  } catch {
+    return []; // storage can be blocked
+  }
+}
+
+function writeRecent(list) {
+  try {
+    localStorage.setItem(RECENT_KEY, JSON.stringify(list));
+  } catch {
+    // The map works the same without it.
+  }
+  drawRecent(list);
+}
+
+function remember(s, r) {
+  writeRecent(addRecent(readRecent(), {
+    hash: formatHash(s), verdict: r.verdict, margin_db: r.margin_db, distance_km: r.distance_km,
+  }));
+}
+
+function drawRecent(list) {
+  $("recent").hidden = list.length === 0;
+  $("recent-list").replaceChildren(...list.map((r) => {
+    const h = parseHash(r.hash);
+    const a = Object.assign(document.createElement("a"), {
+      href: `#${r.hash}`,
+      textContent: `${formatLatLon(h.a)} → ${formatLatLon(h.b)}`,
+    });
+    const margin = `${r.margin_db >= 0 ? "+" : ""}${r.margin_db.toFixed(1)} dB`;
+    const note = Object.assign(document.createElement("span"), { textContent: ` ${r.verdict}, ${margin}, ${h.preset}` });
+    const li = document.createElement("li");
+    li.append(a, note);
+    return li;
+  }));
+}
+$("recent-clear").addEventListener("click", () => writeRecent([]));
+
 // ---------- buttons ----------
+$("example-btn").addEventListener("click", () => { location.hash = EXAMPLE; });
 $("form").addEventListener("submit", (e) => {
   e.preventDefault();
   for (const k of Object.keys(fields)) if (fields[k] === document.activeElement) onField(k);
@@ -447,9 +498,12 @@ $("cmd-btn").addEventListener("click", () => copy($("cmd").textContent, $("cmd-b
 // ---------- start ----------
 await loadPresets();
 fillPresets();
+drawRecent(readRecent());
 function fromHash() {
-  const h = parseHash(location.hash, (p) => !fullPresetList || presetList.includes(p));
-  Object.assign(state, { a: h.a ?? null, b: h.b ?? null, preset: h.preset ?? DEFAULTS.preset, ha: h.ha ?? DEFAULTS.ha, hb: h.hb ?? DEFAULTS.hb });
+  const h = parseHash(location.hash, knownPreset);
+  // Without a preset in the link, start with the one of the last link checked here.
+  const last = parseHash(readRecent()[0]?.hash).preset;
+  Object.assign(state, { a: h.a ?? null, b: h.b ?? null, preset: h.preset ?? last ?? DEFAULTS.preset, ha: h.ha ?? DEFAULTS.ha, hb: h.hb ?? DEFAULTS.hb });
   changed();
   fitPoints();
   if (state.a && state.b) check();
