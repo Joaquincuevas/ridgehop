@@ -21,6 +21,8 @@
 
 **Will your LoRa link reach? If not, where to hop.**
 
+🗺️ **[Experimente o mapa web](https://ridgehop.org/playground/)** (em inglês): marque dois pontos e veja se o enlace alcança. Sem instalar nada.
+
 Pergunte ao seu agente de IA se o seu enlace LoRa / Meshtastic vai alcançar, e onde colocar o repetidor se não alcançar.
 Terreno real e modelo de propagação real, sem chute.
 

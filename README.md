@@ -23,6 +23,8 @@
 
 **Will your LoRa link reach? If not, where to hop.**
 
+🗺️ **[Try the web map](https://ridgehop.org/playground/)**: click two points and see if the link reaches. Nothing to install.
+
 Ask your AI agent whether a LoRa / Meshtastic link will reach, and where to put the repeater when it won't. Real terrain,
 real propagation model, no guessing.
 
