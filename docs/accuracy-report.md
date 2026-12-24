@@ -50,7 +50,13 @@ A link is predicted to work when its margin is at least the threshold.
 
 Measured RSSI minus predicted received power over 12 reports: mean -3.3 dB, median absolute 20.6 dB.
 
+## SNR
+
+Measured SNR minus predicted SNR over 12 reports: mean -24.2 dB, median absolute 31.0 dB.
+
 ## Reports
+
+1 report(s) with an estimated position (`lat` or `lon` in the last column) are listed here but left out of everything above: near a hilltop, a few metres can change the margin by tens of dB.
 
 | report | km | margin | verdict | observed | RSSI | SNR | estimated |
 |---|---|---|---|---|---|---|---|
@@ -70,3 +76,4 @@ Measured RSSI minus predicted received power over 12 reports: mean -3.3 dB, medi
 | [funchal-gc-0189](https://doi.org/10.17632/79vh7wnwhg.2) | 1.4 | +9.8 dB | marginal | failed |  |  |  |
 | [funchal-gc-0629](https://doi.org/10.17632/79vh7wnwhg.2) | 0.3 | +69.6 dB | reachable | worked | -89.5 dBm | +7.5 dB |  |
 | [meshtastic-254km-hailstone-west-butte](https://meshtastic.discourse.group/t/practical-range-test-results/692/137) | 254.1 | +3.2 dB | marginal | worked |  |  | a.height_m, b.height_m |
+| [new-zealand-altimarloch-manawatu](https://zl2vh.nz/assets/pdf/newsletter/0179_zl2vh_Newsletter_Mar_25.pdf#page=5) | 255.0 | -70.9 dB | unreachable | worked |  |  | a.lat, a.lon, a.height_m, b.lat, b.lon, b.height_m, radio.preset |

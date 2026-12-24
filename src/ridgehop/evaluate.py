@@ -13,6 +13,7 @@ THRESHOLDS_DB = (-10.0, -5.0, 0.0, 5.0, 10.0, 15.0, 20.0)
 CALIBRATION_EDGES_DB = (-math.inf, -20.0, -10.0, 0.0, 10.0, 20.0, 30.0, math.inf)
 MIN_INDEPENDENT = 30  # below this the results are preliminary and the default thresholds stay as they are
 SAME_SITE_M = 500.0
+POSITION = {"a.lat", "a.lon", "b.lat", "b.lon"}
 DIGITS = 6  # JSON precision; more digits only carry float noise between machines
 
 
@@ -61,6 +62,11 @@ def predict(rep: dict, profile=terrain.profile) -> dict:
         "estimated": rep.get("estimated", []),
         "source": rep["source"].get("url"),
     }
+
+
+def located(x: dict) -> bool:
+    """False for a report (or its row) with an estimated position: on a hilltop, a few metres change the result."""
+    return POSITION.isdisjoint(x.get("estimated", []))
 
 
 def independent(reps: list[dict]) -> int:
@@ -131,7 +137,9 @@ def _residual(res: list[float]) -> dict:
     }
 
 
-def summarize(rows: list[dict], n_independent: int) -> dict:
+def summarize(all_rows: list[dict], n_independent: int) -> dict:
+    """Numbers over the located reports; the others stay in "rows" and are counted in "not_located"."""
+    rows = [r for r in all_rows if located(r)]
     worked = sum(r["worked"] for r in rows)
     rssi_res = [r["rssi_dbm"] - r["received_power_dbm"] for r in rows if r.get("rssi_dbm") is not None]
     snr_res = [
@@ -142,6 +150,7 @@ def summarize(rows: list[dict], n_independent: int) -> dict:
     return {
         "preliminary": n_independent < MIN_INDEPENDENT,
         "reports": len(rows),
+        "not_located": len(all_rows) - len(rows),
         "independent": n_independent,
         "sources": len({r["source"] or r["id"] for r in rows}),
         "worked": worked,
@@ -155,7 +164,7 @@ def summarize(rows: list[dict], n_independent: int) -> dict:
         "calibration": calibration(rows),
         "rssi_residual_db": _residual(rssi_res),
         "snr_residual_db": _residual(snr_res),
-        "rows": sorted(rows, key=lambda r: r["id"]),
+        "rows": sorted(all_rows, key=lambda r: r["id"]),
         "ridgehop": version("ridgehop"),
     }
 
@@ -177,7 +186,7 @@ def run(path: str | Path, profile=terrain.profile) -> dict:
         raise ValueError("invalid field reports:\n" + "\n".join(errs))
     if not reps:
         raise ValueError(f"no field reports in {path}")
-    out = _round(summarize([predict(rep, profile) for rep in reps], independent(reps)))
+    out = _round(summarize([predict(rep, profile) for rep in reps], independent([r for r in reps if located(r)])))
     assert isinstance(out, dict)  # _round keeps a dict a dict
     return out
 
@@ -279,6 +288,16 @@ def markdown(s: dict, command: str, png: str | None = None) -> str:
         "",
         "## Reports",
         "",
+        *(
+            [
+                f"{s['not_located']} report(s) with an estimated position (`lat` or `lon` in the last column) are "
+                "listed here but left out of everything above: near a hilltop, a few metres can change the margin by "
+                "tens of dB.",
+                "",
+            ]
+            if s["not_located"]
+            else []
+        ),
         "| report | km | margin | verdict | observed | RSSI | SNR | estimated |",
         "|---|---|---|---|---|---|---|---|",
     ]
@@ -342,7 +361,7 @@ def render_png(s: dict, path: str | Path) -> None:
         lo, hi = c["ci95"]
         img[py(hi) : py(lo) + 1, x - 1 : x + 2] = BLUE
         img[(xx - x) ** 2 + (yy - py(c["rate"])) ** 2 <= 25] = BLUE
-    for r in s["rows"]:
+    for r in filter(located, s["rows"]):
         y = y1 + 2 if r["worked"] else y0 - 8
         img[y : y + 7, px(r["margin_db"])] = link_color("reachable" if r["worked"] else "unreachable")
     _write_png(Path(path), img)

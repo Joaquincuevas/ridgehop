@@ -173,6 +173,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - `ridgehop tiles clear --older-than DAYS` removes tiles not used in that time (last access, or the modification time
   where the file system does not record access), and `cache_info()` (also in `ridgehop tiles list --json`) counts the
   coverage files (#64, @lumen482).
+- `ridgehop evaluate` lists field reports with an estimated position (`a.lat`, `a.lon`, `b.lat` or `b.lon` in
+  `estimated`) but leaves them out of the totals; `not_located` in the JSON counts them.
 
 ### Fixed
 - Web map: "Check link" works with one click right after typing B. The hint above the form disappeared under the pointer
