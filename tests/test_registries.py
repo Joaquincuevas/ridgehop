@@ -16,7 +16,7 @@ def test_server_json_aligned_with_package():
     assert len(data["description"]) <= 100
     assert data["version"] == pkg_ver
     assert data["repository"]["url"] == "https://github.com/Joaquincuevas/ridgehop"
-    assert data["websiteUrl"] == "https://joaquincuevas.github.io/ridgehop/"
+    assert data["websiteUrl"] == "https://ridgehop.org/"
 
     by_type = {p["registryType"]: p for p in data["packages"]}
     assert "pypi" in by_type

@@ -14,8 +14,8 @@
     "type": "git",
     "url": "https://github.com/Joaquincuevas/ridgehop.git"
   },
-  "homepage": "https://joaquincuevas.github.io/ridgehop/",
-  "documentation": "https://joaquincuevas.github.io/ridgehop/install/",
+  "homepage": "https://ridgehop.org/",
+  "documentation": "https://ridgehop.org/install/",
   "support": "https://github.com/Joaquincuevas/ridgehop/issues",
   "server": {
     "type": "uv",

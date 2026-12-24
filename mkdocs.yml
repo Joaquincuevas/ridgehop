@@ -1,6 +1,6 @@
 site_name: ridgehop
 site_description: Check whether a LoRa or Meshtastic link will reach over real Copernicus GLO-30 terrain with ITM.
-site_url: https://joaquincuevas.github.io/ridgehop/
+site_url: https://ridgehop.org/
 repo_url: https://github.com/Joaquincuevas/ridgehop
 repo_name: Joaquincuevas/ridgehop
 edit_uri: edit/main/docs/site/
