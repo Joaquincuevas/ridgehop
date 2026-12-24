@@ -71,7 +71,8 @@ link).
   repository's license. `source.url` is required unless the data is your own measurement.
 - **Say what you guessed.** If a value is not stated by the source (a height read from a photo, a position placed on a
   map), list it in `estimated`, for example `["a.height_m", "radio.tx_power_dbm"]`. Fields you leave out of `radio`
-  take the preset value.
+  take the preset value. A report with an estimated position (`a.lat`, `a.lon`, `b.lat` or `b.lon`) is listed in the
+  accuracy report but does not count in its numbers until the position is confirmed.
 - **One file per link.** Reports from the same campaign or network share a `campaign` slug.
 
 ## Sources in the dataset

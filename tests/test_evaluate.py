@@ -79,6 +79,24 @@ def test_run_on_fixture_terrain_is_preliminary_and_deterministic(flat_terrain, t
     assert "# Accuracy report (preliminary)" in md and "| [near](" in md and "Wilson" in md
 
 
+def test_estimated_position_is_listed_but_not_counted(flat_terrain, tmp_path):
+    reps = [report("known", (40.0, -3.0), (40.01, -3.0)), report("height", (41.0, -3.0), (41.01, -3.0))]
+    reps.append(report("guessed", (45.0, -3.0), (45.9, -3.0)))
+    reps[1]["estimated"] = ["a.height_m", "radio.preset"]
+    reps[2]["estimated"] = ["b.lat", "b.lon"]
+    for rep in reps:
+        (tmp_path / f"{rep['id']}.json").write_text(json.dumps(rep))
+    shutil.copy(DATA / "schema.json", tmp_path)
+    s = ev.run(tmp_path)
+    assert (s["reports"], s["not_located"], s["independent"], s["worked"]) == (2, 1, 2, 2)
+    assert s["by_verdict"]["unreachable"]["n"] == 0 and len(s["rows"]) == 3
+    md = ev.markdown(s, "ridgehop evaluate x")
+    assert "1 report(s) with an estimated position" in md and "| [guessed](" in md
+    ev.render_png(s, tmp_path / "all.png")
+    ev.render_png(s | {"rows": [r for r in s["rows"] if r["id"] != "guessed"]}, tmp_path / "counted.png")
+    assert (tmp_path / "all.png").read_bytes() == (tmp_path / "counted.png").read_bytes()
+
+
 def test_run_rounds_away_float_noise():
     assert ev._round({"a": [1.0000000001, (2.1234564999, 3)], "b": "x"}) == {"a": [1.0, (2.123456, 3)], "b": "x"}
 

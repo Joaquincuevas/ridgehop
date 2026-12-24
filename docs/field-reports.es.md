@@ -74,7 +74,8 @@ como el mismo enlace).
   bajo la licencia de este repositorio. `source.url` es requerido salvo que los datos sean tu propia medición.
 - **Di qué estimaste.** Si un valor no lo dice la fuente (una altura leída de una foto, una posición puesta en un
   mapa), ponlo en `estimated`, por ejemplo `["a.height_m", "radio.tx_power_dbm"]`. Los campos que dejas fuera de
-  `radio` toman el valor del preset.
+  `radio` toman el valor del preset. Un informe con una posición estimada (`a.lat`, `a.lon`, `b.lat` o `b.lon`) aparece
+  en el informe de precisión, pero no cuenta en sus números hasta que se confirme la posición.
 - **Un archivo por enlace.** Los informes de la misma campaña o red comparten un slug de `campaign`.
 
 ## Fuentes en el conjunto de datos
