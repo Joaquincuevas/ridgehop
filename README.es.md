@@ -50,15 +50,15 @@ terreno 157 m sobre la línea de vista. Cambia `check` por `repeater` para ver d
 ambos saltos sobre +44 dB. La primera vez descarga unos 40 MB de terreno, que quedan en caché. Para preguntarle a tu
 agente: `claude mcp add ridgehop -- uvx ridgehop` (otros clientes en [Configuración](#configuración)).
 
-📝 **El artículo:** [Predecir el alcance LoRa sobre terreno real con ITM, y dejar que tu agente de IA lo haga](https://joaquincuevas.github.io/ridgehop/es/posts/itm-alcance-lora/) · [Atlas de enlaces](https://joaquincuevas.github.io/ridgehop/es/atlas/) · [Sitio](https://joaquincuevas.github.io/ridgehop/es/) · [ITM en 10 minutos](https://joaquincuevas.github.io/ridgehop/es/posts/itm-en-10-minutos/) · [Por qué el cerro más alto no es el mejor repetidor](https://joaquincuevas.github.io/ridgehop/es/posts/por-que-el-cerro-mas-alto-no-es-el-mejor-repetidor/) · [Mitos del alcance LoRa frente al terreno](https://joaquincuevas.github.io/ridgehop/es/posts/mitos-alcance-lora-vs-terreno/)
+📝 **El artículo:** [Predecir el alcance LoRa sobre terreno real con ITM, y dejar que tu agente de IA lo haga](https://ridgehop.org/es/posts/itm-alcance-lora/) · [Atlas de enlaces](https://ridgehop.org/es/atlas/) · [Sitio](https://ridgehop.org/es/) · [ITM en 10 minutos](https://ridgehop.org/es/posts/itm-en-10-minutos/) · [Por qué el cerro más alto no es el mejor repetidor](https://ridgehop.org/es/posts/por-que-el-cerro-mas-alto-no-es-el-mejor-repetidor/) · [Mitos del alcance LoRa frente al terreno](https://ridgehop.org/es/posts/mitos-alcance-lora-vs-terreno/)
 
 ## Try it, no install (Pruébalo sin instalar)
 
 Abre un mapa interactivo directo en tu navegador — cada uno es un solo archivo HTML autocontenido generado con `ridgehop … --html` (funciona sin internet salvo las teselas; usa `RIDGEHOP_TILES` para otro proveedor). Las teselas de OpenStreetMap, que se usan por defecto, siguen la [política de uso de teselas de OSM](https://operations.osmfoundation.org/policies/tiles/); si están bloqueadas, `RIDGEHOP_TILES` cambia a otro servidor:
 
-- [Malla de Santiago (8 nodos + repetidor sugerido)](https://joaquincuevas.github.io/ridgehop/maps/santiago-mesh.html)
-- [Enlace largo: Manquehue ↔ Cerro Chena (30,9 km, +33,3 dB)](https://joaquincuevas.github.io/ridgehop/maps/long-link.html)
-- [Cobertura: Cerro San Cristóbal (15 km de radio)](https://joaquincuevas.github.io/ridgehop/maps/santiago-coverage.html)
+- [Malla de Santiago (8 nodos + repetidor sugerido)](https://ridgehop.org/maps/santiago-mesh.html)
+- [Enlace largo: Manquehue ↔ Cerro Chena (30,9 km, +33,3 dB)](https://ridgehop.org/maps/long-link.html)
+- [Cobertura: Cerro San Cristóbal (15 km de radio)](https://ridgehop.org/maps/santiago-coverage.html)
 
 ## Contribuir
 
@@ -120,7 +120,7 @@ link = ridgehop.check_link((-33.4261, -70.6106), (-33.3497, -70.5178), preset="m
 ```
 
 Funciones estables (`check_link`, `suggest_repeater`, `coverage_map`, `check_mesh`) en la
-[referencia de la API](https://joaquincuevas.github.io/ridgehop/api/), con notebooks para Colab en [`notebooks/`](notebooks/).
+[referencia de la API](https://ridgehop.org/api/), con notebooks para Colab en [`notebooks/`](notebooks/).
 
 ## Tu malla
 
@@ -174,7 +174,7 @@ Cada valor cita su fuente en [`src/ridgehop/presets.yaml`](src/ridgehop/presets.
 
 [![Instalar en Cursor](https://img.shields.io/badge/Cursor-Install_MCP-000000?logo=cursor&logoColor=white)](https://cursor.com/en/install-mcp?name=ridgehop&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJyaWRnZWhvcCJdfQ%3D%3D)
 [![Instalar en VS Code](https://img.shields.io/badge/VS_Code-Install_MCP-007ACC?logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=ridgehop&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22ridgehop%22%5D%7D)
-[![Guía de instalación](https://img.shields.io/badge/Install_guide-8_clients-009688)](https://joaquincuevas.github.io/ridgehop/install/)
+[![Guía de instalación](https://img.shields.io/badge/Install_guide-8_clients-009688)](https://ridgehop.org/install/)
 
 Para instalación en un clic en **Claude Desktop** (paquete `.mcpb`), genera `dist/ridgehop.mcpb` con
 `uv run python scripts/build_mcpb.py` (desde `manifest.json`) y ábrelo. Configuraciones verificadas para Claude Desktop,

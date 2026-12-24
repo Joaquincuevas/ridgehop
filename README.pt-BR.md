@@ -51,15 +51,15 @@ com o terreno 157 m acima da linha de visada. Troque `check` por `repeater` para
 deixa os dois saltos acima de +44 dB. A primeira execução baixa uns 40 MB de terreno, que ficam em cache. Para perguntar
 ao seu agente: `claude mcp add ridgehop -- uvx ridgehop` (outros clientes em [Configuração](#configuração)).
 
-📝 **O artigo (em inglês):** [Predicting LoRa range over real terrain with ITM, and letting your AI agent do it](https://joaquincuevas.github.io/ridgehop/posts/itm-lora-range/) · [Atlas de enlaces](https://joaquincuevas.github.io/ridgehop/pt-BR/atlas/) · [Site em português](https://joaquincuevas.github.io/ridgehop/pt-BR/) · [ITM in 10 minutes](https://joaquincuevas.github.io/ridgehop/posts/itm-in-10-minutes/) · [Why the highest hill is not the best repeater site](https://joaquincuevas.github.io/ridgehop/posts/why-highest-hill-is-not-best-repeater/) · [LoRa range myths vs terrain](https://joaquincuevas.github.io/ridgehop/posts/lora-range-myths-vs-terrain/)
+📝 **O artigo (em inglês):** [Predicting LoRa range over real terrain with ITM, and letting your AI agent do it](https://ridgehop.org/posts/itm-lora-range/) · [Atlas de enlaces](https://ridgehop.org/pt-BR/atlas/) · [Site em português](https://ridgehop.org/pt-BR/) · [ITM in 10 minutes](https://ridgehop.org/posts/itm-in-10-minutes/) · [Why the highest hill is not the best repeater site](https://ridgehop.org/posts/why-highest-hill-is-not-best-repeater/) · [LoRa range myths vs terrain](https://ridgehop.org/posts/lora-range-myths-vs-terrain/)
 
 ## Try it, no install (Experimente sem instalar)
 
 Abra um mapa interativo direto no navegador — cada um é um único arquivo HTML autocontido gerado por `ridgehop … --html` (funciona sem internet exceto pelos tiles; defina `RIDGEHOP_TILES` para outro provedor). Os tiles do OpenStreetMap, usados por padrão, seguem a [política de uso de tiles do OSM](https://operations.osmfoundation.org/policies/tiles/); se estiverem bloqueados, `RIDGEHOP_TILES` muda para outro servidor:
 
-- [Malha de Santiago (8 nós + repetidor sugerido)](https://joaquincuevas.github.io/ridgehop/maps/santiago-mesh.html)
-- [Enlace longo: Manquehue ↔ Cerro Chena (30,9 km, +33,3 dB)](https://joaquincuevas.github.io/ridgehop/maps/long-link.html)
-- [Cobertura: Cerro San Cristóbal (15 km de raio)](https://joaquincuevas.github.io/ridgehop/maps/santiago-coverage.html)
+- [Malha de Santiago (8 nós + repetidor sugerido)](https://ridgehop.org/maps/santiago-mesh.html)
+- [Enlace longo: Manquehue ↔ Cerro Chena (30,9 km, +33,3 dB)](https://ridgehop.org/maps/long-link.html)
+- [Cobertura: Cerro San Cristóbal (15 km de raio)](https://ridgehop.org/maps/santiago-coverage.html)
 
 ## Como contribuir
 
@@ -123,7 +123,7 @@ link = ridgehop.check_link((-33.4261, -70.6106), (-33.3497, -70.5178), preset="m
 ```
 
 Funções estáveis (`check_link`, `suggest_repeater`, `coverage_map`, `check_mesh`) na
-[referência da API](https://joaquincuevas.github.io/ridgehop/api/), com notebooks para Colab em [`notebooks/`](notebooks/).
+[referência da API](https://ridgehop.org/api/), com notebooks para Colab em [`notebooks/`](notebooks/).
 
 ## Sua malha
 
@@ -201,7 +201,7 @@ qualidade e chamá-las pelo [MCP Inspector](https://glama.ai/mcp/inspector) ante
 
 [![Instalar no Cursor](https://img.shields.io/badge/Cursor-Install_MCP-000000?logo=cursor&logoColor=white)](https://cursor.com/en/install-mcp?name=ridgehop&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyJyaWRnZWhvcCJdfQ%3D%3D)
 [![Instalar no VS Code](https://img.shields.io/badge/VS_Code-Install_MCP-007ACC?logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=ridgehop&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22ridgehop%22%5D%7D)
-[![Guia de instalação](https://img.shields.io/badge/Install_guide-8_clients-009688)](https://joaquincuevas.github.io/ridgehop/install/)
+[![Guia de instalação](https://img.shields.io/badge/Install_guide-8_clients-009688)](https://ridgehop.org/install/)
 
 Para instalação em um clique no **Claude Desktop** (pacote `.mcpb`), gere `dist/ridgehop.mcpb` com
 `uv run python scripts/build_mcpb.py` (a partir de `manifest.json`) e abra o arquivo. Configurações verificadas para

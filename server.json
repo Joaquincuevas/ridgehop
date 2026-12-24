@@ -3,7 +3,7 @@
   "name": "io.github.Joaquincuevas/ridgehop",
   "title": "ridgehop",
   "description": "Will your LoRa link reach? If not, where to hop. Real terrain + ITM for Meshtastic/LoRa agents.",
-  "websiteUrl": "https://joaquincuevas.github.io/ridgehop/",
+  "websiteUrl": "https://ridgehop.org/",
   "repository": {
     "url": "https://github.com/Joaquincuevas/ridgehop",
     "source": "github"
