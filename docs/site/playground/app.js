@@ -128,6 +128,14 @@ map.on("click", (e) => {
 // ---------- form, hash ----------
 const fields = { a: $("a-in"), b: $("b-in"), ha: $("ha-in"), hb: $("hb-in"), preset: $("preset-in") };
 
+// Follows what the fields show, not the committed state: hiding the hint when a field loses focus would move
+// "Check link" from under the pointer and the click that took the focus would be lost.
+function syncHint() {
+  const typed = (k) => fields[k].value.trim() !== "";
+  $("hint").hidden = typed("a") && typed("b");
+  $("example").hidden = typed("a") || typed("b");
+}
+
 function syncFields() {
   for (const k of ["a", "b"]) {
     if (document.activeElement !== fields[k]) fields[k].value = state[k] ? formatLatLon(state[k]) : "";
@@ -136,8 +144,7 @@ function syncFields() {
   if (document.activeElement !== fields.ha) fields.ha.value = state.ha;
   if (document.activeElement !== fields.hb) fields.hb.value = state.hb;
   if (document.activeElement !== fields.preset) fields.preset.value = state.preset;
-  $("hint").hidden = Boolean(state.a && state.b);
-  $("example").hidden = Boolean(state.a || state.b);
+  syncHint();
 }
 
 function writeHash() {
@@ -191,6 +198,7 @@ function onField(k) {
   }
 }
 for (const k of Object.keys(fields)) fields[k].addEventListener("change", () => onField(k));
+for (const k of ["a", "b"]) fields[k].addEventListener("input", syncHint);
 
 function fillPresets() {
   const dl = $("presets");
