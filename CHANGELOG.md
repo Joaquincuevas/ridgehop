@@ -16,6 +16,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
   `docs/decisions.md` D7 (#229, #230, #233, #234, #237).
 - Web map: an example link to try, height suggestions, and your last eight checks kept in the browser so you can come
   back to them. Nothing is sent anywhere.
+- CI runs the web map in a real browser (`scripts/smoke_web_map.py`): type a link, check it, come back to it.
 - `terrain.sample_points()`: the points `terrain.profile()` samples, so other elevation sources can use the same spacing.
 
 **Brand**
@@ -174,6 +175,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
   coverage files (#64, @lumen482).
 
 ### Fixed
+- Web map: "Check link" works with one click right after typing B. The hint above the form disappeared under the pointer
+  and moved the button, so the first click was lost.
 - `check`, `repeater` and `profile` help shows A and B as `lat,lon` in decimal degrees with an example, and
   `coverage` help does the same for `point` (#203, @mahdi-taghi).
 - `repeater` help gives units and defaults for `--height-a`, `--height-b` and `--repeater-height`, `coverage` help gives the
