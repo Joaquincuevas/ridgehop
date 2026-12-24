@@ -28,6 +28,11 @@ def test_build_social_cards_for_markdown_tree(tmp_path: Path):
     assert (tmp_path / "assets/og/posts-demo.png").exists()
 
 
+def test_sitemap_lists_the_web_map():
+    sitemap = (ROOT / "docs/site/overrides/sitemap.xml").read_text(encoding="utf-8")
+    assert "{{ config.site_url|e }}playground/" in sitemap
+
+
 def test_robots_and_og_override_present():
     robots = (ROOT / "docs/site/robots.txt").read_text(encoding="utf-8")
     assert "Sitemap: https://ridgehop.org/sitemap.xml" in robots

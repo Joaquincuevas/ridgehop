@@ -21,6 +21,8 @@
 
 **Will your LoRa link reach? If not, where to hop.**
 
+🗺️ **[Prueba el mapa web](https://ridgehop.org/playground/)** (en inglés): marca dos puntos y mira si el enlace alcanza. Sin instalar nada.
+
 Pregúntale a tu agente de IA si tu enlace LoRa / Meshtastic alcanza, y dónde poner el repetidor si no. Terreno real y modelo de propagación real, sin adivinar.
 
 ridgehop es un servidor [MCP](https://modelcontextprotocol.io). Le da a Claude (o a cualquier cliente MCP) el terreno
