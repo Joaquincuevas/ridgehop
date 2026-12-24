@@ -63,6 +63,30 @@ export function formatHash(s) {
   return parts.join("&");
 }
 
+export const MAX_RECENT = 8;
+
+/** Recent links read from storage: anything that is not a complete, valid link is dropped. */
+export function parseRecent(text, isPreset = () => true) {
+  let list;
+  try {
+    list = JSON.parse(text ?? "[]");
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(list)) return [];
+  return list
+    .filter((r) => {
+      const h = parseHash(r?.hash, isPreset);
+      return h.a && h.b && h.preset && typeof r.verdict === "string" && Number.isFinite(r.margin_db);
+    })
+    .slice(0, MAX_RECENT);
+}
+
+/** Put a link first; checking the same one again moves it up instead of repeating it. */
+export function addRecent(list, item) {
+  return [item, ...list.filter((r) => r.hash !== item.hash)].slice(0, MAX_RECENT);
+}
+
 /** Terrarium RGBA bytes (256×256) to elevation in metres. */
 export function decodeTerrarium(rgba) {
   const out = new Float32Array(rgba.length / 4);

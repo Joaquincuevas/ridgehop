@@ -14,6 +14,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
   profile with ridgehop's own model running in the browser (Pyodide). Every check is a share link
   (`#a=LAT,LON&b=LAT,LON&preset=NAME&ha=M&hb=M`). Terrain comes from AWS Terrain Tiles, not GLO-30; see
   `docs/decisions.md` D7 (#229, #230, #233, #234, #237).
+- Web map: an example link to try, height suggestions, and your last eight checks kept in the browser so you can come
+  back to them. Nothing is sent anywhere.
 - `terrain.sample_points()`: the points `terrain.profile()` samples, so other elevation sources can use the same spacing.
 
 **Brand**

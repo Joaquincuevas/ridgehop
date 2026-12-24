@@ -2,11 +2,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  MAX_RECENT,
+  addRecent,
   cliCommand,
   decodeTerrarium,
   formatHash,
   parseHash,
   parseLatLon,
+  parseRecent,
   sampleElevation,
   tilesFor,
   worldPixels,
@@ -69,4 +72,25 @@ test("bilinear sampling interpolates between pixel centres and clamps the sea to
   const sea = sampleElevation([0], [-170], tiles, zoom);
   assert.ok(sea.raw[0] < 0);
   assert.equal(sea.elevation[0], 0);
+});
+
+test("recent links: newest first, no repeats, at most MAX_RECENT", () => {
+  const item = (n) => ({ hash: `a=1.00000,${n}.00000&b=2.00000,2.00000&preset=x/Y`, verdict: "reachable", margin_db: 3 });
+  let list = [];
+  for (let n = 0; n < MAX_RECENT + 3; n++) list = addRecent(list, item(n));
+  assert.equal(list.length, MAX_RECENT);
+  assert.deepEqual(list[0], item(MAX_RECENT + 2));
+  list = addRecent(list, item(5));
+  assert.equal(list.filter((r) => r.hash === item(5).hash).length, 1);
+  assert.deepEqual(list[0], item(5));
+  assert.deepEqual(parseRecent(JSON.stringify(list)), list);
+});
+
+test("recent links: broken or foreign storage is ignored", () => {
+  assert.deepEqual(parseRecent(null), []);
+  assert.deepEqual(parseRecent("{oops"), []);
+  assert.deepEqual(parseRecent('{"a":1}'), []);
+  const good = { hash: "a=1.00000,1.00000&b=2.00000,2.00000&preset=x/Y", verdict: "marginal", margin_db: 0 };
+  assert.deepEqual(parseRecent(JSON.stringify([null, { hash: "a=1,1" }, { ...good, margin_db: "3" }, good])), [good]);
+  assert.deepEqual(parseRecent(JSON.stringify([good]), () => false), []);
 });
