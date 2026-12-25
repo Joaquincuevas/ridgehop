@@ -42,6 +42,22 @@ a:hover { text-decoration-color: var(--fg); }
 .wm-hint { margin: 0; color: var(--mut); font-size: 14px; }
 .wm-hint b { color: var(--fg); }
 
+.wm-place { display: flex; flex-direction: column; gap: 5px; }
+.wm-place-row { display: flex; gap: 8px; align-items: center; }
+.wm-place-row input { flex: 1; }
+.wm-place-row .btn { padding: 8px 12px; }
+.wm-place .wm-status:empty { display: none; }
+.wm-places { margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: 3px; }
+.wm-places:empty { display: none; }
+.wm-places li + li { border-top: 1px solid var(--line); }
+.wm-places button {
+  appearance: none; cursor: pointer; display: block; width: 100%; min-height: 32px; padding: 6px 9px; font: 13px/1.35 var(--sans);
+  color: var(--fg); text-align: left; background: none; border: 0; border-left: 2px solid transparent; overflow-wrap: anywhere;
+}
+.wm-places button:hover { background: var(--bg); }
+.wm-places button[aria-pressed="true"] { border-left-color: var(--green); }
+.wm-places span { display: block; color: var(--mut); font-size: 12px; }
+
 .wm-form { display: flex; flex-direction: column; gap: 10px; }
 .wm-row { display: grid; grid-template-columns: 1fr 76px; grid-template-rows: auto auto; column-gap: 8px; row-gap: 3px; align-items: end; }
 .wm-row label:nth-of-type(1) { grid-column: 1; grid-row: 1; }
@@ -133,6 +149,7 @@ input[aria-invalid="true"] { border-color: var(--red); }
 .rh-marker.b { background: var(--b); }
 .rh-marker.spot { width: 24px; height: 24px; background: var(--mut); }
 .rh-marker.spot.is-on { background: var(--green); }
+.rh-place { width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--green); box-shadow: 0 0 0 2px #080808, inset 0 0 0 1px #080808; }
 .rh-marker.obs { width: 18px; height: 18px; background: var(--red); font-size: 10px; }
 
 /* Phones: map on top, panel underneath. */

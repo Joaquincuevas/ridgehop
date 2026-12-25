@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  MAX_PLACES,
   MAX_RECENT,
   addRecent,
   cliCommand,
@@ -9,7 +10,10 @@ import {
   formatHash,
   parseHash,
   parseLatLon,
+  parsePlace,
+  parsePlaces,
   parseRecent,
+  placeUrl,
   sampleElevation,
   tilesFor,
   worldPixels,
@@ -99,4 +103,48 @@ test("recent links: broken or foreign storage is ignored", () => {
   const good = { hash: "a=1.00000,1.00000&b=2.00000,2.00000&preset=x/Y", verdict: "marginal", margin_db: 0 };
   assert.deepEqual(parseRecent(JSON.stringify([null, { hash: "a=1,1" }, { ...good, margin_db: "3" }, good])), [good]);
   assert.deepEqual(parseRecent(JSON.stringify([good]), () => false), []);
+});
+
+test("a place name is looked up, a readable position is not", () => {
+  for (const name of ["Cerro San Cristóbal", "Boulder, Colorado", "90210", "110 00", "10001-1234", "SE1 9GF", "N1 5SN", "100 Mile House", "Ñuñoa", "富士山", "Weston 5"]) {
+    assert.deepEqual(parsePlace(name), { query: name });
+  }
+  assert.deepEqual(parsePlace("  Mt   Diablo "), { query: "Mt Diablo" });
+  assert.deepEqual(parsePlace(" -33.42530, -70.63310 "), { point: [-33.4253, -70.6331] });
+  assert.deepEqual(parsePlace("-33.4253 -70.6331"), { point: [-33.4253, -70.6331] });
+  assert.equal(parsePlace("   "), null);
+  assert.equal(parsePlace(null), null);
+});
+
+test("anything else that looks like a position stays in the browser", () => {
+  for (const text of [
+    "33.4253° S, 70.6331° W", "33°25'31\"S 70°37'59\"W", "33 25 31 S 70 37 59 W", "S 33.4253 W 70.6331", "33.4253 south, 70.6331 west",
+    "-33,4253 -70,6331", "-33,4253; -70,6331", "−33.4253, −70.6331", "(-33.4, -70.6)", "-33.4253", "-33.4253,", "95.5, 200.1",
+    "lat: -33.4, lon: -70.6", "latitude -33 longitude -70", "geo:-33.4253,-70.6331", "https://www.google.com/maps/@-33.4253,-70.6331,15z",
+    "home -33.4253,-70.6331",
+  ]) {
+    assert.deepEqual(parsePlace(text), { coordinates: true }, text);
+  }
+});
+
+test("the search request carries the name and nothing else about the visitor", () => {
+  const url = new URL(placeUrl("Cerro Ñielol & co #1"));
+  assert.equal(url.origin + url.pathname, "https://nominatim.openstreetmap.org/search");
+  assert.deepEqual(Object.fromEntries(url.searchParams), { q: "Cerro Ñielol & co #1", format: "jsonv2", limit: String(MAX_PLACES) });
+});
+
+test("search answers: names, bounds as [south-west, north-east], and nothing invalid", () => {
+  const peak = { lat: "-33.4251", lon: "-70.6333", type: "peak", display_name: "Cerro San Cristóbal, Santiago, Chile", boundingbox: ["-33.4252", "-33.4250", "-70.6334", "-70.6332"] };
+  assert.deepEqual(parsePlaces([peak]), [
+    { name: "Cerro San Cristóbal", detail: "peak · Santiago, Chile", at: [-33.4251, -70.6333], bounds: [[-33.4252, -70.6334], [-33.425, -70.6332]] },
+  ]);
+  assert.equal(parsePlaces([{ ...peak, type: "administrative" }])[0].detail, "Santiago, Chile");
+  assert.equal(parsePlaces([{ ...peak, type: "bus_stop", display_name: "Fiji" }])[0].detail, "bus stop");
+  // Fiji and others cross the date line; a missing or broken box falls back to the point too.
+  for (const boundingbox of [["-21", "-12", "-180", "180"], undefined, ["a", "b", "c", "d"], []]) {
+    assert.equal(parsePlaces([{ ...peak, boundingbox }])[0].bounds, null);
+  }
+  assert.deepEqual(parsePlaces([null, {}, { ...peak, lat: "x" }, { ...peak, lat: "99" }, { ...peak, display_name: 3 }]), []);
+  assert.equal(parsePlaces(Array(20).fill(peak)).length, MAX_PLACES);
+  assert.throws(() => parsePlaces({ error: "Bandwidth limit exceeded" }));
 });

@@ -8,16 +8,57 @@ uv run --no-project --with playwright python scripts/smoke_web_map.py
 from __future__ import annotations
 
 import functools
+import re
 import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
-from playwright.sync_api import Page, expect, sync_playwright
+from playwright.sync_api import Page, Route, expect, sync_playwright
 
 SITE = Path(__file__).resolve().parent.parent / "docs" / "site"
 A, B = "-33.42530,-70.63310", "-33.39610,-70.53690"
 PROVIDENCIA, LO_BARNECHEA = "-33.42610,-70.61060", "-33.34970,-70.51780"  # a ridge in Santiago blocks this one
+PLACE_API = "https://nominatim.openstreetmap.org/**"
 FIRST_CHECK_MS = 180_000  # the first check downloads Pyodide and the model
+
+
+PLACES = [  # what Nominatim answers, shortened; CI never calls the real service, which is for people
+    {
+        "lat": "-33.4253",
+        "lon": "-70.6331",
+        "type": "peak",
+        "display_name": "Cerro San Cristóbal, Providencia, Santiago, Región Metropolitana de Santiago, Chile",
+        "boundingbox": ["-33.4254", "-33.4252", "-70.6332", "-70.6330"],
+    },
+    {
+        "lat": "7.7669",
+        "lon": "-72.2250",
+        "type": "administrative",
+        "display_name": "San Cristóbal, Táchira, Venezuela",
+        "boundingbox": ["7.70", "7.83", "-72.27", "-72.15"],
+    },
+]
+MARKUP = [{**PLACES[0], "display_name": "<img src=x onerror=alert(1)>, Chile"}]
+
+
+class FakeNominatim:
+    """Stands in for OpenStreetMap's search on every page of this run, and records what the page asked it."""
+
+    def __init__(self) -> None:
+        self.asked: list[str] = []
+        self.down = False
+
+    def __call__(self, route: Route) -> None:
+        query = parse_qs(urlsplit(route.request.url).query)
+        self.asked.append(query["q"][0])
+        if set(query) != {"q", "format", "limit"}:
+            raise SystemExit(f"the search sends more than the name: {route.request.url}")
+        if self.down:
+            route.abort()
+            return
+        found = {"Cerro San Cristóbal": PLACES, "Markup": MARKUP}.get(query["q"][0], [])
+        route.fulfill(json=found, headers={"Access-Control-Allow-Origin": "*"})
 
 
 class Quiet(SimpleHTTPRequestHandler):
@@ -119,30 +160,118 @@ def find_a_spot(page: Page, url: str, shot: str) -> None:
         raise SystemExit(f"the page is {overflow}px wider than the screen")
 
 
+def go_to_a_place(page: Page, url: str, osm: FakeNominatim, shot: str) -> None:
+    """Search a hill, pick another result, then no result, no service, and coordinates, which are never sent."""
+    osm.asked.clear()
+    page.goto("about:blank")
+    page.goto(url)
+    box, status, found = page.locator("#place-in"), page.locator("#place-status"), page.locator("#place-list button")
+    box.press_sequentially("Cerro San Cristóbal")
+    if osm.asked:
+        raise SystemExit("the page searched while typing")
+    box.press("Enter")
+    expect(status).to_contain_text("Map moved to Cerro San Cristóbal.")
+    expect(found).to_have_count(2)
+    expect(found.first).to_have_attribute("aria-pressed", "true")
+    page.wait_for_timeout(1500)  # map tiles
+    in_view(page, "#place-in", "#place-btn", "#place-list li:first-child", "#a-in")
+    pin_in_view(page)
+    page.screenshot(path=f"web-map-{shot}-place.png")
+    found.nth(1).click()
+    expect(status).to_contain_text("Map moved to San Cristóbal.")
+    expect(found.nth(1)).to_have_attribute("aria-pressed", "true")
+
+    box.fill("cerro san cristóbal")
+    page.locator("#place-btn").click()
+    expect(status).to_contain_text("Map moved to Cerro San Cristóbal.")
+    if osm.asked != ["Cerro San Cristóbal"]:
+        raise SystemExit(f"the same search was sent twice: {osm.asked}")
+
+    box.fill("Xyzzy")
+    box.press("Enter")
+    expect(status).to_contain_text("found no place called “Xyzzy”")
+    expect(found).to_have_count(0)
+    page.screenshot(path=f"web-map-{shot}-place-none.png")
+
+    osm.down = True
+    box.fill("Markup")
+    box.press("Enter")
+    expect(status).to_contain_text("did not answer")
+    expect(page.locator("#place-btn")).to_be_enabled()
+    page.screenshot(path=f"web-map-{shot}-place-down.png")
+    osm.down = False
+    box.press("Enter")  # a failure is not remembered
+    expect(found).to_contain_text("<img src=x onerror=alert(1)>")  # names are shown as text, never as HTML
+
+    sent = len(osm.asked)
+    box.fill("-33.39610, -70.53690")
+    box.press("Enter")
+    expect(status).to_contain_text("Map moved to -33.39610,-70.53690.")
+    pin_in_view(page)
+    box.fill("33.39610° S, 70.53690° W")
+    box.press("Enter")
+    expect(status).to_contain_text("was not sent")
+    page.screenshot(path=f"web-map-{shot}-place-coordinates.png")
+    if len(osm.asked) != sent:
+        raise SystemExit(f"coordinates were sent: {osm.asked[sent:]}")
+
+    # The place found is where a click puts A, and the search leaves the rest of the page alone.
+    box.fill("Cerro San Cristóbal")
+    box.press("Enter")
+    expect(found).to_have_count(2)
+    page.wait_for_timeout(800)
+    pin = page.locator(".rh-place").bounding_box()
+    page.mouse.click(pin["x"] + pin["width"] / 2, pin["y"] + pin["height"] / 2)  # type: ignore[index]
+    expect(page.locator("#a-in")).to_have_value(re.compile(r"^-33\.42\d+,-70\.63\d+$"))
+    expect(page.locator(".rh-place")).to_have_count(0)
+    expect(found).to_have_count(0)
+
+
+def pin_in_view(page: Page) -> None:
+    """The place's pin is on the part of the map the panel does not cover."""
+    page.wait_for_timeout(600)  # the map may still be moving
+    pin, panel, area = (page.locator(s).bounding_box() for s in (".rh-place", ".wm-panel", "#map"))
+    if pin is None or panel is None or area is None:
+        raise SystemExit("the place has no pin")
+    x, y = pin["x"] + pin["width"] / 2, pin["y"] + pin["height"] / 2
+    on_map = area["x"] < x < area["x"] + area["width"] and area["y"] < y < area["y"] + area["height"]
+    covered = panel["x"] < x < panel["x"] + panel["width"] and panel["y"] < y < panel["y"] + panel["height"]
+    if not on_map or covered:
+        raise SystemExit(f"the pin is off the map or behind the panel: {x:.0f}, {y:.0f}")
+
+
 def main() -> None:
     handler = functools.partial(Quiet, directory=str(SITE))
     server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{server.server_port}/playground/"
+    osm = FakeNominatim()
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 1280, "height": 900})
+        page.route(PLACE_API, osm)
         errors: list[str] = []
         page.on("pageerror", lambda e: errors.append(str(e)))
+        go_to_a_place(page, url, osm, "7-desktop")
+        osm.asked.clear()
         typed_link(page, url)
         comes_back(page, url)
         example(page, url)
         find_a_spot(page, url, "5-desktop")
         phone = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
         phone.on("pageerror", lambda e: errors.append(str(e)))
+        phone.route(PLACE_API, osm)
         phone.goto(url)
         phone.screenshot(path="web-map-4-phone.png", full_page=True)
         find_a_spot(phone, url, "6-phone")
+        if osm.asked:
+            raise SystemExit(f"checking a link searched for a place: {osm.asked}")
+        go_to_a_place(phone, url, osm, "8-phone")
         browser.close()
     server.shutdown()
     if errors:
         raise SystemExit("JavaScript errors:\n" + "\n".join(errors))
-    print("web map: typed link, recent links, example and Find a spot all work")
+    print("web map: place search, typed link, recent links, example and Find a spot all work")
 
 
 if __name__ == "__main__":

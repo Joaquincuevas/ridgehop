@@ -136,3 +136,33 @@ Scoring those spots on GLO-30, with 2 m antennas:
 
 Neither terrain is the truth, so this is not accuracy in the field: it says how much a suggestion depends on the terrain
 source. A field report from a spot the page suggested would say more.
+
+## D9. "Go to a place" in the web map: OpenStreetMap's Nominatim, names only — 2026-12-25
+
+**Context.** The web map opens on the whole world, and people had to pan and zoom to find their hill. The page has no
+server and no budget, so the search must be free, need no key and answer a browser directly.
+
+**Decision.** Use the public [Nominatim](https://nominatim.org/) service, which knows hills as well as towns and sends
+[permissive CORS headers by default](https://nominatim.org/release-docs/latest/customize/Settings/). Its
+[usage policy](https://operations.osmfoundation.org/policies/nominatim/) (read 2026-12-25) accepts searches that a
+visitor of a website with moderate traffic starts, on these conditions:
+
+| The policy asks for | The page |
+|---|---|
+| No autocomplete | searches only on Enter or the Search button |
+| At most 1 request per second, for all visitors together | waits 1.1 s between requests of one visitor; it cannot see the others |
+| No repeated queries | keeps every answer while the page is open |
+| A valid Referer | the browser sends the site's address |
+| Attribution | in the page's footer and on the map |
+| A way to switch the service off | `PLACE_URL` in `core.js`; the site is redeployed on every merge |
+
+CI answers these requests itself (`scripts/smoke_web_map.py`): the public service is for people, not for test runs.
+
+**What leaves the browser.** The typed name, and only when the visitor asks. The page says so next to the box. A
+`lat, lon` moves the map without a request, and anything else that looks like a position (degrees, compass letters, a
+map link) is refused with the format to use, because it can be somebody's home. Nominatim can rank results near a given
+area first; the page does not use it, since that would send where the visitor is looking.
+
+**When it stops fitting.** If the site grows past moderate traffic, or OpenStreetMap asks us to stop, the options are a
+small caching proxy or another geocoder. Until then the map still works by hand and with typed coordinates when the
+search does not answer.
