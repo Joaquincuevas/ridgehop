@@ -13,3 +13,7 @@
 - [ ] `uv run python scripts/smoke_stdio.py` if a tool's inputs or outputs changed
 - [ ] New or changed preset values cite their source in `presets.yaml`
 - [ ] If `itm.py` changed: reference regenerated (`tests/reference/make_reference.py`) and differences explained
+
+## How did you find ridgehop? (optional)
+
+<!-- GitHub issue search, up-for-grabs, Reddit, Instagram, a friend, an AI agent picked it, another project... One line is enough. -->
