@@ -118,7 +118,8 @@ Tracked in #241.
 - 🟢 What breaks if a node goes down: nodes (#244) and links (#245) whose loss splits the mesh, then one report for a
   node or link that goes down (#247)
 - 🟢 Mesh files from GeoJSON (#246)
-- Combined coverage of several nodes, and where a new node adds the most (#65)
+- Done: combined coverage of several nodes and which node covers each area (`ridgehop mesh --coverage`), and where a new
+  node adds the most (`--plan`) (#65)
 - Plan from a real mesh: node positions from Meshtastic MQTT or `meshtastic-mcp` (#47)
 - Cover an area: given a polygon and a number of repeaters, where to put them (#248)
 

@@ -9,6 +9,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 - Web map: optional **Relief** hillshade overlay drawn in the browser from the Terrarium terrain tiles, off by default, with terrain source attribution shown while on (#317).
 - `ridgehop check --min-height {a,b,both}` (up to `--max-height`, default 30 m) and `link.find_min_height()` to find the lowest antenna height that makes a link reachable or marginal on the already sampled terrain profile (#307).
+- `ridgehop mesh --coverage` (`--coverage-radius KM`, default 10): one map with the combined coverage of the nodes and the best node for each area, in the text and JSON output and in `--html`, `--geojson` and `--kml` (#65).
 
 ### Changed
 

@@ -295,8 +295,8 @@ def render_repeater(a, b, result: dict, prof: dict | None = None, *, tiles: str 
     )
 
 
-def render_mesh(result: dict, *, tiles: str | None = None) -> str:
-    """Build an interactive HTML map for a mesh_check result."""
+def render_mesh(result: dict, *, coverage_fc: dict | None = None, tiles: str | None = None) -> str:
+    """Build an interactive HTML map for a mesh_check result, over the polygons of mesh_coverage if given."""
     pos = {nd["name"]: (nd["lat"], nd["lon"]) for nd in result["nodes"]}
     n0 = result["nodes"][0]
     r0 = result["radio"].get(n0.get("preset"), next(iter(result["radio"].values())))
@@ -349,5 +349,13 @@ def render_mesh(result: dict, *, tiles: str | None = None) -> str:
         )
         for lk in result["links"]
     ]
+    layers: dict = {"markers": markers, "links": links}
+    if coverage_fc:
+        feats = []
+        for f in coverage_fc["features"]:
+            p = f["properties"]
+            rows = {"Best node": p["best_node"], "Band": p["band"], "Area": f"{p['area_km2']:.1f} km²"}
+            feats.append({**f, "properties": {"band": p["band"], "popup": _popup("Mesh coverage", rows)}})
+        layers["coverage"] = {**coverage_fc, "features": feats}
     title = f"ridgehop mesh · {len(result['nodes'])} nodes ({result['verdict']})"
-    return _build("mesh", title, result, result["verdict"], r0, sp_url, tiles, markers=markers, links=links)
+    return _build("mesh", title, result, result["verdict"], r0, sp_url, tiles, **layers)

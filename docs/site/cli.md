@@ -220,7 +220,8 @@ analyse a real mesh: links, groups, isolated nodes
 usage: ridgehop mesh [-h] [--json] [--no-color] [--offline] [--port PORT] [--host HOST]
                      [--preset PRESET] [--max-nodes MAX_NODES] [--no-repeaters] [--plan]
                      [--max-new MAX_NEW] [--explain] [--repeater-height REPEATER_HEIGHT]
-                     [--geojson FILE] [--kml FILE] [--png FILE] [--html FILE] [--site-planner-url]
+                     [--coverage] [--coverage-radius KM] [--geojson FILE] [--kml FILE]
+                     [--png FILE] [--html FILE] [--site-planner-url]
                      [file]
 
 positional arguments:
@@ -242,6 +243,8 @@ options:
   --explain             include the reason for each --plan suggestion
   --repeater-height REPEATER_HEIGHT
                         antenna height for suggested sites (m)
+  --coverage            combined coverage of the nodes and the best node per area
+  --coverage-radius KM  km around each node (default 10)
   --geojson FILE        links and nodes as GeoJSON
   --kml FILE            links and nodes as KML
   --png FILE            links coloured by verdict as a PNG

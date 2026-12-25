@@ -18,7 +18,7 @@ from pathlib import Path
 
 from ridgehop import coverage as cov
 from ridgehop import evaluate as ev
-from ridgehop import export, link, mesh, radio, repeater, terrain, viewer
+from ridgehop import export, link, mesh, mesh_coverage, radio, repeater, terrain, viewer
 
 EXIT = {"reachable": 0, "marginal": 1, "unreachable": 2}
 EXIT_ERROR = 3
@@ -519,14 +519,15 @@ def cmd_mesh(args) -> int:
     )
     warnings = [*warnings, *res.get("warnings", [])]
     res["warnings"] = warnings
+    cov_fc = mesh_coverage.add_to(res, args.preset, args.coverage_radius) if args.coverage else None
     if args.geojson:
-        Path(args.geojson).write_text(json.dumps(mesh.to_geojson(res)))
+        Path(args.geojson).write_text(json.dumps(mesh.to_geojson(res, cov_fc)))
     if args.kml:
-        Path(args.kml).write_text(mesh.to_kml(res))
+        Path(args.kml).write_text(mesh.to_kml(res, cov_fc))
     if args.png:
         res["png"] = {"path": args.png, "bounds": mesh.render_png(res, Path(args.png))}
     if args.html:
-        viewer.write_html(viewer.render_mesh(res), args.html)
+        viewer.write_html(viewer.render_mesh(res, coverage_fc=cov_fc), args.html)
         res["html_path"] = args.html
     rows = [
         [f"{lk['a']} ↔ {lk['b']}", "" if lk["distance_km"] is None else f"{lk['distance_km']:.1f}"]
@@ -577,6 +578,16 @@ def cmd_mesh(args) -> int:
         if args.explain:
             for p in res["plan"]:
                 out += f"\n  #{p['rank']}: {p['reason']}"
+    if args.coverage:
+        c = res["coverage"]
+        crows = [
+            [nd["name"]] + [f"{nd[k]:.1f}" for k in ("reachable_km2", "marginal_km2", "only_this_node_km2")]
+            for nd in c["nodes"]
+        ]
+        out += f"\n\n{_paint('coverage', 'bold')}\n{c['summary']}\n\n"
+        out += _table(crows, ["node", "reachable km²", "marginal km²", "only this node km²"])
+        for nd in c["not_merged"]:
+            out += "\n" + _paint(f"not merged: {nd['name']} uses {nd['preset']}, not {c['preset']}", "marginal")
     if args.site_planner_url:
         out += "\n\n" + _paint("Site Planner", "bold")
         out += "".join(f"\n  {nd['name']}: {nd['site_planner_url']}" for nd in res["nodes"])
@@ -766,6 +777,8 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--max-new", type=int, default=1, help="number of new nodes to suggest with --plan (1-10)")
     p.add_argument("--explain", action="store_true", help="include the reason for each --plan suggestion")
     p.add_argument("--repeater-height", type=float, default=5.0, help="antenna height for suggested sites (m)")
+    p.add_argument("--coverage", action="store_true", help="combined coverage of the nodes and the best node per area")
+    p.add_argument("--coverage-radius", type=float, default=10.0, metavar="KM", help="km around each node (default 10)")
     p.add_argument("--geojson", metavar="FILE", help="links and nodes as GeoJSON")
     p.add_argument("--kml", metavar="FILE", help="links and nodes as KML")
     p.add_argument("--png", metavar="FILE", help="links coloured by verdict as a PNG")

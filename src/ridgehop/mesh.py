@@ -655,8 +655,10 @@ def mesh_check(
     return out
 
 
-def to_geojson(result: dict) -> dict:
+def to_geojson(result: dict, coverage_fc: dict | None = None) -> dict:
     """Links as LineStrings (property `verdict`), nodes and suggested repeaters as Points.
+
+    `coverage_fc` (from mesh_coverage) puts the coverage polygons first, so maps draw them under the links.
 
     Every feature carries `critical` (bool), so a consumer can style single
     points of failure without knowing which list they came from (#247).
@@ -692,11 +694,13 @@ def to_geojson(result: dict) -> dict:
                     "geometry": {"type": "Point", "coordinates": [r["lon"], r["lat"]]},
                 }
             )
+    if coverage_fc:
+        feats = coverage_fc["features"] + feats
     return {"type": "FeatureCollection", "features": feats}
 
 
-def to_kml(result: dict) -> str:
-    return export.geojson_to_kml(to_geojson(result), "ridgehop mesh")
+def to_kml(result: dict, coverage_fc: dict | None = None) -> str:
+    return export.geojson_to_kml(to_geojson(result, coverage_fc), "ridgehop mesh")
 
 
 def render_png(result: dict, path: Path, size: int = PNG_SIZE) -> dict:
