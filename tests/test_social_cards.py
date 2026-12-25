@@ -19,6 +19,13 @@ def test_render_card_writes_1200x630_png(tmp_path: Path):
     assert (w, h) == (1200, 630)
 
 
+def test_card_prints_the_address_of_the_site(tmp_path: Path, monkeypatch):
+    drawn: list[str] = []
+    monkeypatch.setattr(build_social_cards, "_draw_text", lambda _img, text, *_: drawn.append(text))
+    build_social_cards.render_card("Title", "Subtitle", tmp_path / "card.png")
+    assert drawn[-1] == "ridgehop.org"
+
+
 def test_build_social_cards_for_markdown_tree(tmp_path: Path):
     (tmp_path / "posts").mkdir(parents=True)
     (tmp_path / "index.md").write_text("---\ntitle: Home\ndescription: Desc\n---\n# Home\n", encoding="utf-8")

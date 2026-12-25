@@ -189,6 +189,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
   `estimated`) but leaves them out of the totals; `not_located` in the JSON counts them.
 
 ### Fixed
+- The preview image of every site page prints `ridgehop.org`. It still showed the old GitHub Pages address.
 - Web map: "Check link" works with one click right after typing B. The hint above the form disappeared under the pointer
   and moved the button, so the first click was lost.
 - `check`, `repeater` and `profile` help shows A and B as `lat,lon` in decimal degrees with an example, and
