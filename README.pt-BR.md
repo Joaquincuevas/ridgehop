@@ -423,7 +423,7 @@ Os manifestos alinhados estão em [`server.json`](server.json) (Official MCP Reg
 ## Atribuição e licenças
 
 - **ridgehop:** MIT ([LICENSE](LICENSE)).
-- **Terreno:** Copernicus DEM GLO-30. *© DLR e.V. 2010-2014 e © Airbus Defence and Space GmbH 2014-2018, fornecido sob
+- **Terreno:** Copernicus DEM GLO-30 (com fallback para GLO-90 onde um tile GLO-30 não é público). *© DLR e.V. 2010-2014 e © Airbus Defence and Space GmbH 2014-2018, fornecido sob
   o COPERNICUS pela União Europeia e pela ESA; todos os direitos reservados.* Lido em tempo de execução do
   [AWS Open Data](https://registry.opendata.aws/copernicus-dem/); o ridgehop não redistribui dados de terreno.
 - **Modelo de propagação:** o Irregular Terrain Model (Longley-Rice) da NTIA/ITS. Em tempo de execução o ridgehop usa o

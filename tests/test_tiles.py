@@ -119,3 +119,75 @@ def test_cli_tiles_subcommands(monkeypatch, tmp_path, capsys):
     assert cli.main(["tiles", "clear", "--json"]) == 0
     cleared = json.loads(capsys.readouterr().out)
     assert cleared["removed"] == 1 and cleared["remaining"] == 0
+
+
+def test_glo90_fetch_tiles_cache_info_clear_and_offline(monkeypatch, tmp_path):
+    import io
+    import urllib.error
+
+    monkeypatch.setenv("RIDGEHOP_CACHE", str(tmp_path))
+    terrain._load.cache_clear()
+    name30 = terrain.tile_name(40.18, 44.51)
+    name90 = terrain._glo90_name(name30)
+    url90 = f"{terrain.BUCKET_90}/{name90}/{name90}.tif"
+
+    with rasterio.MemoryFile() as mem:
+        tf = rasterio.transform.from_bounds(44.0, 40.0, 45.0, 41.0, 4, 4)
+        with mem.open(driver="GTiff", width=4, height=4, count=1, crs="EPSG:4326", transform=tf, dtype="float32") as ds:
+            ds.write(np.full((4, 4), 1050.0, dtype=np.float32), 1)
+        tif90 = bytes(mem.read())
+
+    calls: list[str] = []
+
+    def fake_urlopen(url, timeout=60):
+        calls.append(url)
+        if url == url90:
+            return io.BytesIO(tif90)
+        raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+
+    monkeypatch.setattr(terrain.urllib.request, "urlopen", fake_urlopen)
+
+    # Pre-existing 30 m .missing marker must still lead fetch_tiles to download GLO-90.
+    (tmp_path / f"{name30}.missing").touch()
+    res = terrain.fetch_tiles(40.18, 44.51, 5)
+    assert res["downloaded"] == [name90]
+    assert res["ocean"] == []
+    assert res["terrain_fallback"] == ["N40_00_E044_00"]
+    assert calls == [url90]
+
+    # Second fetch_tiles sees the GLO-90 tile as already cached with zero network calls.
+    res2 = terrain.fetch_tiles(40.18, 44.51, 5)
+    assert res2["cached"] == [name90]
+    assert res2["downloaded"] == []
+    assert res2["terrain_fallback"] == ["N40_00_E044_00"]
+    assert len(calls) == 1
+
+    # cache_info lists GLO-90 tiles and counts .missing markers.
+    info = terrain.cache_info()
+    assert info["tile_count"] == 1
+    assert info["tiles"][0]["name"] == name90
+    assert info["missing_markers"] == 1
+
+    # Offline mode reads cached GLO-90 tile with zero network calls.
+    monkeypatch.setenv("RIDGEHOP_OFFLINE", "1")
+    terrain._load.cache_clear()
+    assert float(terrain.elevation(40.18, 44.51)[0]) == pytest.approx(1050.0)
+    assert len(calls) == 1
+
+    # Offline mode with only a pre-existing 30 m .missing marker (no GLO-90 tile or .missing) raises OfflineError.
+    ocean30 = terrain.tile_name(41.5, 44.5)
+    (tmp_path / f"{ocean30}.missing").touch()
+    with pytest.raises(terrain.OfflineError):
+        terrain.elevation(41.5, 44.5)
+
+    # Offline mode with both 30 m and 90 m .missing markers returns 0 m (ocean).
+    (tmp_path / f"{terrain._glo90_name(ocean30)}.missing").touch()
+    terrain._load.cache_clear()
+    assert float(terrain.elevation(41.5, 44.5)[0]) == 0.0
+
+    # clear_cache removes GLO-90 tiles and both .missing markers.
+    cleared = terrain.clear_cache()
+    assert cleared["removed"] == 1 and cleared["remaining"] == 0
+    assert terrain.cache_info()["tile_count"] == 0
+    assert terrain.cache_info()["missing_markers"] == 0
+    terrain._load.cache_clear()

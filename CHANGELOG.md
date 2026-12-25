@@ -14,6 +14,10 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 - The claims bot (`scripts/claims.py`) now checks for prior merged PRs before assigning `first-timers-only` issues and points repeat contributors to open `good first issue` and `help wanted` issues instead.
 
+### Fixed
+
+- Fall back to Copernicus GLO-90 (~90 m) when a Copernicus GLO-30 tile is not public (403/404) instead of treating the land as sea at 0 m, reporting fallback tiles in `terrain_fallback`, a one-line warning, and GLO-90 attribution. If you fetched coastal tiles before this change, run `ridgehop tiles fetch` again before going offline (#314).
+
 ## [0.3.0] - 2026-12-25
 
 - Check a link in your browser at [ridgehop.org/playground/](https://ridgehop.org/playground/), find a spot for a third

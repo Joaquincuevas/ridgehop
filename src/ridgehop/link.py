@@ -231,7 +231,10 @@ def link_check(
     warnings = list(r["warnings"])
     if w := endpoint_obstruction_warning(e, prof["distance_m"] / 1000):
         warnings.append(w)
-    attribution = terrain.ATTRIBUTION
+    fallback = prof.get("terrain_fallback", [])
+    if fw := terrain.fallback_warning(fallback):
+        warnings.append(fw)
+    attribution = terrain.attribution(fallback)
     clutter_info = None
     if clutter:
         ca = clutter_mod.endpoint_clutter(a, r["frequency_mhz"], height_a_m)
@@ -240,7 +243,7 @@ def link_check(
         margin -= total_clutter
         clutter_info = {"a": ca, "b": cb, "total_loss_db": total_clutter}
         warnings.append("Experimental ESA WorldCover clutter model enabled; validate with field measurements.")
-        attribution = f"{terrain.ATTRIBUTION} {clutter_mod.ATTRIBUTION}"
+        attribution = f"{attribution} {clutter_mod.ATTRIBUTION}"
     v = verdict(margin)
     z = prof["elevation_m"]
     m = e["main_obstruction"]
@@ -279,6 +282,8 @@ def link_check(
         "site_planner_url": export.site_planner_url(a, r, height_a_m, height_b_m, prof["distance_m"] / 1000 + 1),
         "attribution": attribution,
     }
+    if fallback:
+        out["terrain_fallback"] = fallback
     if clutter_info is not None:
         out["clutter"] = clutter_info
     if min_height is not None:

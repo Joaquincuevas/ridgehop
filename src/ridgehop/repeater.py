@@ -217,6 +217,7 @@ def default_radius_km(distance_m: float) -> float:
     return min(max(distance_m / 2000, 2.0), 20.0)
 
 
+@terrain.report_fallback
 def suggest_repeater(
     a,
     b,
@@ -302,6 +303,7 @@ def suggest_repeater(
         "candidates": best,
         "candidates_evaluated": len(sites),
         "radio": {k: v for k, v in r.items() if k != "warnings"},
+        "warnings": list(r["warnings"]),
         "assumptions": {
             "search_radius_km": search_radius_km,
             "heights_m": {"a": height_a_m, "b": height_b_m, "repeater": repeater_height_m},

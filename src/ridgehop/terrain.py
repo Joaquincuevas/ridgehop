@@ -1,4 +1,4 @@
-"""Copernicus GLO-30 terrain from AWS Open Data, with a local cache and bilinear sampling."""
+"""Copernicus GLO-30 terrain (with GLO-90 fallback) from AWS Open Data, with a local cache and bilinear sampling."""
 
 import contextlib
 import contextvars
@@ -12,8 +12,9 @@ import time
 import urllib.error
 import urllib.request
 import weakref
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Collection, Iterator
 from pathlib import Path
+from typing import ParamSpec
 
 import numpy as np
 from numpy.typing import ArrayLike
@@ -21,15 +22,21 @@ from numpy.typing import ArrayLike
 log = logging.getLogger(__name__)
 
 BUCKET = "https://copernicus-dem-30m.s3.amazonaws.com"
+BUCKET_90 = "https://copernicus-dem-90m.s3.amazonaws.com"
 EARTH_RADIUS_M = 6371008.8
 ATTRIBUTION = (
     "Copernicus DEM GLO-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, "
+    "provided under COPERNICUS by the European Union and ESA; all rights reserved."
+)
+ATTRIBUTION_WITH_GLO90 = (
+    "Copernicus DEM GLO-30 and GLO-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, "
     "provided under COPERNICUS by the European Union and ESA; all rights reserved."
 )
 _offline = False
 _source: contextvars.ContextVar[Callable[[np.ndarray, np.ndarray], np.ndarray] | None] = contextvars.ContextVar(
     "elevation_source", default=None
 )
+_fallback_tiles: contextvars.ContextVar[set[str] | None] = contextvars.ContextVar("fallback_tiles", default=None)
 
 
 class OfflineError(OSError):
@@ -62,33 +69,125 @@ def tile_name(lat: float, lon: float) -> str:
     return _tile_name_int(math.floor(lat), math.floor(lon))
 
 
-def _fetch(name: str) -> Path | None:
-    """Local path of the tile; downloads it if missing. None if the tile does not exist (ocean)."""
-    path = cache_dir() / f"{name}.tif"
-    missing = cache_dir() / f"{name}.missing"
-    if path.exists():
-        return path
-    if missing.exists():
+def _glo90_name(name: str) -> str:
+    return name.replace("_COG_10_", "_COG_30_", 1)
+
+
+def _is_glo90_name(name: str) -> bool:
+    return "_COG_30_" in name
+
+
+def _tile_id_from_name(name: str) -> str:
+    return name.removeprefix("Copernicus_DSM_COG_10_").removeprefix("Copernicus_DSM_COG_30_").removesuffix("_DEM")
+
+
+def attribution(fallback_tiles: Collection[str] = ()) -> str:
+    """Copernicus DEM attribution covering GLO-90 too when fallback tiles were used."""
+    return ATTRIBUTION_WITH_GLO90 if fallback_tiles else ATTRIBUTION
+
+
+def fallback_warning(fallback_tiles: Collection[str]) -> str | None:
+    """One-line warning naming the tiles served from GLO-90, or None when only GLO-30 was used."""
+    if not fallback_tiles:
         return None
-    if is_offline():
-        raise OfflineError(
-            f"offline mode: tile {name} is not cached in {cache_dir()}. "
-            "Run `ridgehop tiles fetch --around LAT,LON --radius KM` before going offline."
-        )
-    url = f"{BUCKET}/{name}/{name}.tif"
+    tiles = ", ".join(sorted(set(fallback_tiles)))
+    return f"Copernicus GLO-30 is not public for {tiles}; using GLO-90 (~90 m) terrain."
+
+
+@contextlib.contextmanager
+def track_fallback() -> Iterator[set[str]]:
+    """Record tile IDs (e.g. 'N40_00_E044_00') served from GLO-90 inside the ``with`` block."""
+    used: set[str] = set()
+    parent = _fallback_tiles.get()
+    token = _fallback_tiles.set(used)
+    try:
+        yield used
+    finally:
+        _fallback_tiles.reset(token)
+        if parent is not None:
+            parent.update(used)
+
+
+_P = ParamSpec("_P")
+
+
+def record_fallback(tiles: Collection[str]) -> None:
+    """Add already-known GLO-90 tile IDs (e.g. from a cached profile) to the active tracker."""
+    if tiles and (used := _fallback_tiles.get()) is not None:
+        used.update(tiles)
+
+
+def report_fallback(fn: Callable[_P, dict]) -> Callable[_P, dict]:
+    """Run ``fn`` inside ``track_fallback()`` and attach GLO-90 fallback metadata to its result dict."""
+
+    @functools.wraps(fn)
+    def wrapped(*args: _P.args, **kwargs: _P.kwargs) -> dict:
+        with track_fallback() as fb:
+            out = fn(*args, **kwargs)
+        fallback = sorted(fb)
+        if fallback:
+            out["terrain_fallback"] = fallback
+            out["attribution"] = attribution(fallback)
+            if fw := fallback_warning(fallback):
+                out.setdefault("warnings", []).append(fw)
+        return out
+
+    return wrapped
+
+
+def _download_tile(bucket: str, name: str) -> Path | None:
+    """Download one tile from a Copernicus S3 bucket; return None and touch .missing on 403/404."""
+    cdir = cache_dir()
+    path = cdir / f"{name}.tif"
+    missing = cdir / f"{name}.missing"
+    url = f"{bucket}/{name}/{name}.tif"
     log.info("downloading %s", url)
     try:
         with urllib.request.urlopen(url, timeout=60) as resp:
-            with tempfile.NamedTemporaryFile(dir=cache_dir(), delete=False) as tmp:
+            with tempfile.NamedTemporaryFile(dir=cdir, delete=False) as tmp:
+                tmp_name = tmp.name
                 while chunk := resp.read(1 << 20):
                     tmp.write(chunk)
-        os.replace(tmp.name, path)
+        os.replace(tmp_name, path)
     except urllib.error.HTTPError as e:
         if e.code in (403, 404):  # S3 answers 403 for missing keys in public buckets without listing
             missing.touch()
             return None
         raise
     return path
+
+
+def _fetch(name: str) -> Path | None:
+    """Local path of the tile (GLO-30, falling back to GLO-90); None if neither exists (ocean)."""
+    cdir = cache_dir()
+    path30 = cdir / f"{name}.tif"
+    if path30.exists():
+        return path30
+    name90 = _glo90_name(name)
+    path90 = cdir / f"{name90}.tif"
+    missing30 = cdir / f"{name}.missing"
+    missing90 = cdir / f"{name90}.missing"
+    if not missing30.exists():
+        if is_offline():
+            if path90.exists():
+                return path90
+            raise OfflineError(
+                f"offline mode: tile {name} is not cached in {cdir}. "
+                "Run `ridgehop tiles fetch --around LAT,LON --radius KM` before going offline."
+            )
+        res = _download_tile(BUCKET, name)
+        if res is not None:
+            return res
+    if path90.exists():
+        return path90
+    if missing90.exists():
+        return None
+    if is_offline():
+        raise OfflineError(
+            f"offline mode: tile {name90} is not cached in {cdir}. "
+            "Run `ridgehop tiles fetch --around LAT,LON --radius KM` before going offline."
+        )
+    return _download_tile(BUCKET_90, name90)
 
 
 def tiles_in_radius(lat: float, lon: float, radius_km: float) -> list[str]:
@@ -111,29 +210,39 @@ def tiles_in_radius(lat: float, lon: float, radius_km: float) -> list[str]:
 
 
 def fetch_tiles(lat: float, lon: float, radius_km: float) -> dict:
-    """Pre-download all Copernicus GLO-30 tiles within radius_km of (lat, lon)."""
+    """Pre-download Copernicus GLO-30 (or GLO-90 fallback) tiles within radius_km of (lat, lon)."""
     if is_offline():
         raise OfflineError("cannot fetch tiles while offline mode is enabled")
     names = tiles_in_radius(lat, lon, radius_km)
     cdir = cache_dir()
-    downloaded, cached, ocean = [], [], []
+    downloaded, cached, ocean, fallback = [], [], [], []
     total_bytes = 0
     for name in names:
-        tif = cdir / f"{name}.tif"
-        if tif.exists():
+        tif30 = cdir / f"{name}.tif"
+        if tif30.exists():
             cached.append(name)
-            total_bytes += tif.stat().st_size
+            total_bytes += tif30.stat().st_size
             continue
-        if (cdir / f"{name}.missing").exists():
+        name90 = _glo90_name(name)
+        missing30 = cdir / f"{name}.missing"
+        tif90 = cdir / f"{name90}.tif"
+        if missing30.exists() and tif90.exists():
+            cached.append(name90)
+            fallback.append(_tile_id_from_name(name90))
+            total_bytes += tif90.stat().st_size
+            continue
+        if missing30.exists() and (cdir / f"{name90}.missing").exists():
             ocean.append(name)
             continue
         res = _fetch(name)
         if res is None:
             ocean.append(name)
         else:
-            downloaded.append(name)
+            downloaded.append(res.stem)
+            if _is_glo90_name(res.stem):
+                fallback.append(_tile_id_from_name(res.stem))
             total_bytes += res.stat().st_size
-    return {
+    out: dict = {
         "tiles": names,
         "downloaded": downloaded,
         "cached": cached,
@@ -141,9 +250,12 @@ def fetch_tiles(lat: float, lon: float, radius_km: float) -> dict:
         "cache_dir": str(cdir),
         "total_bytes": total_bytes,
     }
+    if fallback:
+        out["terrain_fallback"] = sorted(set(fallback))
+    return out
 
 
-_TILE_GLOB = "Copernicus_DSM_COG_10_[NS][0-9][0-9]_00_[EW][0-9][0-9][0-9]_00_DEM"
+_TILE_GLOB = "Copernicus_DSM_COG_[13]0_[NS][0-9][0-9]_00_[EW][0-9][0-9][0-9]_00_DEM"
 
 
 def cache_info() -> dict:
@@ -219,6 +331,8 @@ class _Tile:
         self.transform = self.ds.transform
         self.width = self.ds.width
         self.height = self.ds.height
+        self.is_glo90 = _is_glo90_name(path.stem)
+        self.tile_id = _tile_id_from_name(path.stem)
         self.lock = threading.Lock()
 
     def sample(self, rows, cols):
@@ -240,6 +354,13 @@ def _load(name: str) -> _Tile | None:
     return None if path is None else _Tile(path)
 
 
+def _get_tile(name: str) -> _Tile | None:
+    tile = _load(name)
+    if tile is not None and tile.is_glo90:
+        record_fallback((tile.tile_id,))
+    return tile
+
+
 def _pixel_axis(coords, origin, step, size):
     """Allow one sample beyond each end of the tile's pixel centers."""
     pixel = np.clip((coords - origin) / step - 0.5, -1, size)
@@ -252,16 +373,27 @@ def _interpolate_rows(tile: _Tile, rows, lons, tile_lat, tile_lon):
     # Sample left and right columns for both rows in a single read.
     rows, cols = np.broadcast_arrays(rows, x0)
     left, right = tile.sample(rows, np.clip(np.stack((cols, cols + 1)), 0, tile.width - 1))
-    # East and west neighbors share the row grid. Use their facing columns.
+    # East and west neighbors use their facing column; resample vertically when row grids differ (e.g. 30 m / 90 m).
     for offset, edge, col, values in (
         (-1, (x0 < 0) & (fx < 1), -1, left),
         (1, (x0 + 1 == tile.width) & (fx > 0), 0, right),
     ):
         if np.any(edge):
             neighbor_lon = (tile_lon + offset + 180) % 360 - 180
-            neighbor = _load(tile_name(tile_lat, neighbor_lon))
+            neighbor = _get_tile(_tile_name_int(tile_lat, neighbor_lon))
             if neighbor is not None:
-                values[..., edge] = neighbor.sample(rows[..., edge], col % neighbor.width)
+                if (
+                    neighbor.height == tile.height
+                    and neighbor.transform.f == tile.transform.f
+                    and neighbor.transform.e == tile.transform.e
+                ):
+                    values[..., edge] = neighbor.sample(rows[..., edge], col % neighbor.width)
+                else:
+                    row_lats = tile.transform.f + (rows[..., edge] + 0.5) * tile.transform.e
+                    ny0, nfy = _pixel_axis(row_lats, neighbor.transform.f, neighbor.transform.e, neighbor.height)
+                    nrows = np.clip(np.stack((ny0, ny0 + 1)), 0, neighbor.height - 1)
+                    ntop, nbot = neighbor.sample(nrows, col % neighbor.width)
+                    values[..., edge] = ntop * (1 - nfy) + nbot * nfy
     return left * (1 - fx) + right * fx
 
 
@@ -303,7 +435,7 @@ def elevation(lats: ArrayLike, lons: ArrayLike) -> np.ndarray:
             (int(uniq[idx, 0]), int(uniq[idx, 1]), order[offsets[idx] : offsets[idx + 1]]) for idx in range(len(uniq))
         ]
     for tile_lat, tile_lon, sel in groups:
-        tile = _load(_tile_name_int(tile_lat, tile_lon))
+        tile = _get_tile(_tile_name_int(tile_lat, tile_lon))
         if tile is None:
             continue
         tile_lats, tile_lons = lats[sel], lons[sel]
@@ -317,7 +449,7 @@ def elevation(lats: ArrayLike, lons: ArrayLike) -> np.ndarray:
         ):
             neighbor_lat = tile_lat + offset
             if -90 <= neighbor_lat < 90 and np.any(edge):
-                neighbor = _load(_tile_name_int(neighbor_lat, tile_lon))
+                neighbor = _get_tile(_tile_name_int(neighbor_lat, tile_lon))
                 if neighbor is not None:
                     values[edge] = _interpolate_rows(
                         neighbor, row % neighbor.height, tile_lons[edge], neighbor_lat, tile_lon
@@ -383,7 +515,12 @@ def sample_points(a: tuple[float, float], b: tuple[float, float], samples: int |
 def profile(a: tuple[float, float], b: tuple[float, float], samples: int | None = None) -> dict:
     """Terrain profile A→B. By default one point every ~30 m (the GLO-30 resolution)."""
     pts = sample_points(a, b, samples)
-    return {**pts, "elevation_m": elevation(pts["lats"], pts["lons"])}
+    with track_fallback() as fb:
+        elev = elevation(pts["lats"], pts["lons"])
+    out: dict = {**pts, "elevation_m": elev}
+    if fb:
+        out["terrain_fallback"] = sorted(fb)
+    return out
 
 
 def profiles_batch(
@@ -404,12 +541,40 @@ def profiles_batch(
         lon_parts.append(lons)
         meta.append((offset, offset + n, dist, dist / (n - 1)))
         offset += n
-    elev = elevation(np.concatenate(lat_parts), np.concatenate(lon_parts))
-    return [
-        {
+    with track_fallback() as fb:
+        elev = elevation(np.concatenate(lat_parts), np.concatenate(lon_parts))
+    fb_bounds: list[tuple[str, int, int]] = []
+    if fb:
+        for tid in sorted(fb):
+            ns_part, _, ew_part, _ = tid.split("_")
+            la = int(ns_part[1:]) * (1 if ns_part[0] == "N" else -1)
+            lo = int(ew_part[1:]) * (1 if ew_part[0] == "E" else -1)
+            fb_bounds.append((tid, la, lo))
+    results: list[dict] = []
+    for idx, (s, e, dist, step) in enumerate(meta):
+        item: dict = {
             "distance_m": dist,
             "step_m": step,
             "elevation_m": elev[s:e].copy(),
         }
-        for s, e, dist, step in meta
-    ]
+        if fb_bounds:
+            p_lats, p_lons = lat_parts[idx], lon_parts[idx]
+            pair_fb = [
+                tid
+                for tid, la, lo in fb_bounds
+                if bool(
+                    np.any(
+                        (p_lats >= la - 1e-3)
+                        & (p_lats <= la + 1 + 1e-3)
+                        & (
+                            ((p_lons >= lo - 1e-3) & (p_lons <= lo + 1 + 1e-3))
+                            | ((lo == -180) & (p_lons >= 180 - 1e-3))
+                            | ((lo == 179) & (p_lons <= -180 + 1e-3))
+                        )
+                    )
+                )
+            ]
+            if pair_fb:
+                item["terrain_fallback"] = pair_fb
+        results.append(item)
+    return results

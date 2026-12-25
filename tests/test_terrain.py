@@ -250,3 +250,221 @@ def test_elevation_accepts_the_exact_bounds(monkeypatch):
     monkeypatch.setattr(terrain, "_load", lambda *a, **k: None)
     out = terrain.elevation([90, -90, 0, 0], [0, 0, 180, -180])
     assert out.shape == (4,)
+
+
+def _geotiff_bytes(data: np.ndarray, transform) -> bytes:
+    with rasterio.MemoryFile() as mem:
+        height, width = data.shape
+        with mem.open(
+            driver="GTiff",
+            width=width,
+            height=height,
+            count=1,
+            crs="EPSG:4326",
+            transform=transform,
+            dtype="float32",
+        ) as ds:
+            ds.write(data.astype(np.float32), 1)
+        return bytes(mem.read())
+
+
+def _fake_urlopen(responses: dict[str, bytes | int]):
+    import io
+    import urllib.error
+
+    calls: list[str] = []
+
+    def urlopen(url, timeout=60):
+        calls.append(url)
+        val = responses.get(url, 404)
+        if isinstance(val, int):
+            raise urllib.error.HTTPError(url, val, f"HTTP {val}", {}, None)
+        return io.BytesIO(val)
+
+    return urlopen, calls
+
+
+def test_glo90_fallback_and_caching(monkeypatch, tmp_path):
+    monkeypatch.setenv("RIDGEHOP_CACHE", str(tmp_path))
+    terrain._load.cache_clear()
+    name30 = terrain.tile_name(40.18, 44.51)
+    name90 = terrain._glo90_name(name30)
+    url30 = f"{terrain.BUCKET}/{name30}/{name30}.tif"
+    url90 = f"{terrain.BUCKET_90}/{name90}/{name90}.tif"
+    tif90 = _geotiff_bytes(np.full((4, 4), 1150.0), from_bounds(44, 40, 45, 41, 4, 4))
+    urlopen, calls = _fake_urlopen({url30: 404, url90: tif90})
+    monkeypatch.setattr(terrain.urllib.request, "urlopen", urlopen)
+
+    with terrain.track_fallback() as fb:
+        z = terrain.elevation([40.18], [44.51])
+    assert z[0] == pytest.approx(1150.0)
+    assert fb == {"N40_00_E044_00"}
+    assert calls == [url30, url90]
+    assert (tmp_path / f"{name30}.missing").exists()
+    assert (tmp_path / f"{name90}.tif").exists()
+    assert not (tmp_path / f"{name90}.missing").exists()
+
+    # Second read uses cache with no extra network requests, even after clearing the LRU handle cache.
+    terrain._load.cache_clear()
+    with terrain.track_fallback() as fb2:
+        z2 = terrain.elevation([40.25], [44.60])
+    assert z2[0] == pytest.approx(1150.0)
+    assert fb2 == {"N40_00_E044_00"}
+    assert len(calls) == 2
+    terrain._load.cache_clear()
+
+
+def test_glo30_present_makes_no_glo90_request(monkeypatch, tmp_path):
+    monkeypatch.setenv("RIDGEHOP_CACHE", str(tmp_path))
+    terrain._load.cache_clear()
+    name30 = terrain.tile_name(10.5, 20.5)
+    url30 = f"{terrain.BUCKET}/{name30}/{name30}.tif"
+    tif30 = _geotiff_bytes(np.full((4, 4), 320.0), from_bounds(20, 10, 21, 11, 4, 4))
+    urlopen, calls = _fake_urlopen({url30: tif30})
+    monkeypatch.setattr(terrain.urllib.request, "urlopen", urlopen)
+
+    with terrain.track_fallback() as fb:
+        z = terrain.elevation([10.5], [20.5])
+    assert z[0] == pytest.approx(320.0)
+    assert fb == set()
+    assert calls == [url30]
+    terrain._load.cache_clear()
+
+
+def test_ocean_writes_separate_missing_markers_and_costs_one_extra_request_once(monkeypatch, tmp_path):
+    monkeypatch.setenv("RIDGEHOP_CACHE", str(tmp_path))
+    terrain._load.cache_clear()
+    name30 = terrain.tile_name(0.5, -140.5)
+    name90 = terrain._glo90_name(name30)
+    url30 = f"{terrain.BUCKET}/{name30}/{name30}.tif"
+    url90 = f"{terrain.BUCKET_90}/{name90}/{name90}.tif"
+    urlopen, calls = _fake_urlopen({url30: 403, url90: 404})
+    monkeypatch.setattr(terrain.urllib.request, "urlopen", urlopen)
+
+    with terrain.track_fallback() as fb:
+        assert terrain.elevation([0.5], [-140.5])[0] == 0.0
+    assert fb == set()
+    assert calls == [url30, url90]
+    assert (tmp_path / f"{name30}.missing").exists()
+    assert (tmp_path / f"{name90}.missing").exists()
+
+    # Subsequent reads make zero network requests.
+    terrain._load.cache_clear()
+    assert terrain.elevation([0.5], [-140.5])[0] == 0.0
+    assert len(calls) == 2
+    terrain._load.cache_clear()
+
+
+def test_preexisting_30m_missing_marker_still_attempts_glo90(monkeypatch, tmp_path):
+    monkeypatch.setenv("RIDGEHOP_CACHE", str(tmp_path))
+    terrain._load.cache_clear()
+    name30 = terrain.tile_name(40.18, 44.51)
+    name90 = terrain._glo90_name(name30)
+    # Marker written by an older ridgehop version before GLO-90 fallback existed.
+    (tmp_path / f"{name30}.missing").touch()
+    url90 = f"{terrain.BUCKET_90}/{name90}/{name90}.tif"
+    tif90 = _geotiff_bytes(np.full((4, 4), 980.0), from_bounds(44, 40, 45, 41, 4, 4))
+    urlopen, calls = _fake_urlopen({url90: tif90})
+    monkeypatch.setattr(terrain.urllib.request, "urlopen", urlopen)
+
+    with terrain.track_fallback() as fb:
+        z = terrain.elevation([40.18], [44.51])
+    assert z[0] == pytest.approx(980.0)
+    assert fb == {"N40_00_E044_00"}
+    assert calls == [url90]
+    terrain._load.cache_clear()
+
+
+@pytest.mark.parametrize("fail_on_90", [False, True])
+def test_non_403_404_http_error_is_raised_not_ocean(monkeypatch, tmp_path, fail_on_90):
+    import urllib.error
+
+    monkeypatch.setenv("RIDGEHOP_CACHE", str(tmp_path))
+    terrain._load.cache_clear()
+    name30 = terrain.tile_name(40.5, 44.5)
+    name90 = terrain._glo90_name(name30)
+    url30 = f"{terrain.BUCKET}/{name30}/{name30}.tif"
+    url90 = f"{terrain.BUCKET_90}/{name90}/{name90}.tif"
+    responses = {url30: 404, url90: 503} if fail_on_90 else {url30: 500}
+    urlopen, _ = _fake_urlopen(responses)
+    monkeypatch.setattr(terrain.urllib.request, "urlopen", urlopen)
+
+    with pytest.raises(urllib.error.HTTPError) as exc:
+        terrain.elevation([40.5], [44.5])
+    assert exc.value.code == (503 if fail_on_90 else 500)
+    assert not (tmp_path / f"{name90}.missing").exists()
+    if not fail_on_90:
+        assert not (tmp_path / f"{name30}.missing").exists()
+    terrain._load.cache_clear()
+
+
+@pytest.mark.parametrize("west_is_90", [False, True])
+def test_bilinear_seam_between_30m_and_90m_east_west(monkeypatch, tmp_path, west_is_90):
+    monkeypatch.setenv("RIDGEHOP_CACHE", str(tmp_path))
+    terrain._load.cache_clear()
+    # 12x12 ("30 m") next to 4x4 ("90 m"): 3:1 pixel ratio, linear north-south ramp.
+    west_shape, east_shape = ((4, 4), (12, 12)) if west_is_90 else ((12, 12), (4, 4))
+    west_name = terrain._glo90_name(terrain.tile_name(0, 0)) if west_is_90 else terrain.tile_name(0, 0)
+    east_name = terrain.tile_name(0, 1) if west_is_90 else terrain._glo90_name(terrain.tile_name(0, 1))
+
+    def ramp(h, w, base):
+        lats = np.linspace(1 - 0.5 / h, 0.5 / h, h)[:, None]
+        return np.broadcast_to(base + 100.0 * lats, (h, w)).astype(np.float32)
+
+    paths = {}
+    for key, fname, shape, lon0, base in (
+        (terrain.tile_name(0, 0), west_name, west_shape, 0, 100.0),
+        (terrain.tile_name(0, 1), east_name, east_shape, 1, 200.0),
+    ):
+        p = tmp_path / f"{fname}.tif"
+        tf = from_bounds(lon0, 0, lon0 + 1, 1, shape[1], shape[0])
+        with rasterio.open(p, "w", "GTiff", shape[1], shape[0], 1, "EPSG:4326", tf, "float32") as ds:
+            ds.write(ramp(shape[0], shape[1], base), 1)
+        paths[key] = p
+
+    monkeypatch.setattr(terrain, "_fetch", paths.get)
+    lons = np.array([0.92, 0.98, 1.0, 1.02, 1.08])
+    lats = np.full_like(lons, 0.5)
+    with terrain.track_fallback() as fb:
+        z = terrain.elevation(lats, lons)
+    assert np.all(np.isfinite(z))
+    # Smoothly transitions from ~150 m (west) to ~250 m (east) with no 0 m gap.
+    assert np.all((z >= 149.0) & (z <= 251.0))
+    assert np.all(np.diff(z) >= -1e-6)
+    expected_tid = "N00_00_E000_00" if west_is_90 else "N00_00_E001_00"
+    assert fb == {expected_tid}
+    terrain._load.cache_clear()
+
+
+def test_bilinear_seam_between_30m_and_90m_north_south_and_corner(monkeypatch, tmp_path):
+    monkeypatch.setenv("RIDGEHOP_CACHE", str(tmp_path))
+    terrain._load.cache_clear()
+    paths = {}
+    for la in (0, 1):
+        for lo in (0, 1):
+            is_90 = (la, lo) == (1, 1)
+            shape = (4, 4) if is_90 else (12, 12)
+            base_name = terrain.tile_name(la, lo)
+            fname = terrain._glo90_name(base_name) if is_90 else base_name
+            p = tmp_path / f"{fname}.tif"
+            tf = from_bounds(lo, la, lo + 1, la + 1, shape[1], shape[0])
+            with rasterio.open(p, "w", "GTiff", shape[1], shape[0], 1, "EPSG:4326", tf, "float32") as ds:
+                ds.write(np.full(shape, 500.0, dtype=np.float32), 1)
+            paths[base_name] = p
+
+    monkeypatch.setattr(terrain, "_fetch", paths.get)
+    # Points right on the N/S seam, E/W seam, and 4-tile corner.
+    with terrain.track_fallback() as fb:
+        z = terrain.elevation([0.99, 1.0, 1.01, 1.0], [1.5, 1.5, 1.5, 1.0])
+    np.testing.assert_allclose(z, [500.0, 500.0, 500.0, 500.0])
+    assert fb == {"N01_00_E001_00"}
+    terrain._load.cache_clear()
+
+
+@pytest.mark.network
+def test_glo90_fallback_yerevan():
+    p = terrain.profile((40.18, 44.51), (40.30, 44.70), samples=20)
+    z = p["elevation_m"]
+    assert p.get("terrain_fallback") == ["N40_00_E044_00"]
+    assert float(z.min()) > 800.0
+    assert float(z.max()) > 1200.0
