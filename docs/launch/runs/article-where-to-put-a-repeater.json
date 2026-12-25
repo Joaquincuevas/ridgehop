@@ -1,0 +1,452 @@
+{
+ "note": "Model results from ridgehop, not measurements. Terrain: GLO-30 is what the CLI uses; web_map is AWS Terrain Tiles zoom 12, what ridgehop.org/playground/ uses.",
+ "radio": {
+  "preset": "meshtastic/US/LONG_FAST",
+  "frequency_mhz": 915.0,
+  "spreading_factor": 11,
+  "bandwidth_khz": 250,
+  "tx_power_dbm": 22,
+  "antenna_gain_a_dbi": 2.0,
+  "antenna_gain_b_dbi": 2.0,
+  "cable_loss_db": 2.0,
+  "sensitivity_dbm": -131.02059991327963
+ },
+ "points": {
+  "hollywood_and_vine": [
+   34.1017,
+   -118.3267
+  ],
+  "burbank": [
+   34.1819,
+   -118.309
+  ],
+  "burbank_city_hall": [
+   34.1819,
+   -118.3075
+  ],
+  "griffith_observatory": [
+   34.1183,
+   -118.3003
+  ],
+  "ridge_crest_near_mount_lee": [
+   34.1347,
+   -118.321
+  ],
+  "flat_land_repeater": [
+   46.95,
+   -97.05
+  ]
+ },
+ "glo30": {
+  "direct_2m": {
+   "margin_db": -27.7,
+   "verdict": "unreachable",
+   "distance_km": 9.07,
+   "obstacle_above_line_m": 353.9,
+   "obstacle_at_km": 3.78
+  },
+  "direct_2m_30dbm": {
+   "margin_db": -19.7,
+   "verdict": "unreachable",
+   "distance_km": 9.07,
+   "obstacle_above_line_m": 353.9,
+   "obstacle_at_km": 3.78
+  },
+  "repeater": {
+   "griffith_observatory": {
+    "at": [
+     34.1183,
+     -118.3003
+    ],
+    "elevation_m": 351,
+    "to_hollywood": {
+     "margin_db": 53.6,
+     "verdict": "reachable",
+     "distance_km": 3.05,
+     "obstacle_above_line_m": -4.4,
+     "obstacle_at_km": 0.12
+    },
+    "to_burbank": {
+     "margin_db": -19.1,
+     "verdict": "unreachable",
+     "distance_km": 7.12,
+     "obstacle_above_line_m": 147.0,
+     "obstacle_at_km": 1.95
+    }
+   },
+   "crest_100m_south": {
+    "at": [
+     34.1338,
+     -118.321
+    ],
+    "elevation_m": 458,
+    "to_hollywood": {
+     "margin_db": 37.9,
+     "verdict": "reachable",
+     "distance_km": 3.61,
+     "obstacle_above_line_m": -2.3,
+     "obstacle_at_km": 1.23
+    },
+    "to_burbank": {
+     "margin_db": -32.9,
+     "verdict": "unreachable",
+     "distance_km": 5.46,
+     "obstacle_above_line_m": 56.9,
+     "obstacle_at_km": 0.12
+    }
+   },
+   "crest_50m_south": {
+    "at": [
+     34.1343,
+     -118.321
+    ],
+    "elevation_m": 497,
+    "to_hollywood": {
+     "margin_db": 45.6,
+     "verdict": "reachable",
+     "distance_km": 3.66,
+     "obstacle_above_line_m": -13.7,
+     "obstacle_at_km": 1.23
+    },
+    "to_burbank": {
+     "margin_db": -23.4,
+     "verdict": "unreachable",
+     "distance_km": 5.41,
+     "obstacle_above_line_m": 15.0,
+     "obstacle_at_km": 0.06
+    }
+   },
+   "crest": {
+    "at": [
+     34.1347,
+     -118.321
+    ],
+    "elevation_m": 514,
+    "to_hollywood": {
+     "margin_db": 50.0,
+     "verdict": "reachable",
+     "distance_km": 3.71,
+     "obstacle_above_line_m": -17.6,
+     "obstacle_at_km": 1.21
+    },
+    "to_burbank": {
+     "margin_db": 48.7,
+     "verdict": "reachable",
+     "distance_km": 5.36,
+     "obstacle_above_line_m": -7.4,
+     "obstacle_at_km": 5.24
+    }
+   },
+   "crest_50m_north": {
+    "at": [
+     34.1351,
+     -118.321
+    ],
+    "elevation_m": 492,
+    "to_hollywood": {
+     "margin_db": -28.3,
+     "verdict": "unreachable",
+     "distance_km": 3.75,
+     "obstacle_above_line_m": 23.2,
+     "obstacle_at_km": 3.69
+    },
+    "to_burbank": {
+     "margin_db": 48.8,
+     "verdict": "reachable",
+     "distance_km": 5.32,
+     "obstacle_above_line_m": -7.0,
+     "obstacle_at_km": 5.2
+    }
+   },
+   "crest_100m_north": {
+    "at": [
+     34.1356,
+     -118.321
+    ],
+    "elevation_m": 453,
+    "to_hollywood": {
+     "margin_db": -35.2,
+     "verdict": "unreachable",
+     "distance_km": 3.81,
+     "obstacle_above_line_m": 65.9,
+     "obstacle_at_km": 3.69
+    },
+    "to_burbank": {
+     "margin_db": 48.9,
+     "verdict": "reachable",
+     "distance_km": 5.27,
+     "obstacle_above_line_m": -6.3,
+     "obstacle_at_km": 5.15
+    }
+   }
+  },
+  "griffith_observatory_30m_mast_to_burbank": {
+   "margin_db": -19.7,
+   "verdict": "unreachable",
+   "distance_km": 7.12,
+   "obstacle_above_line_m": 126.7,
+   "obstacle_at_km": 1.95
+  },
+  "crest_to_burbank_city_hall": {
+   "city_hall_antenna_2m": {
+    "margin_db": 2.5,
+    "verdict": "marginal",
+    "distance_km": 5.39,
+    "obstacle_above_line_m": 3.4,
+    "obstacle_at_km": 5.36
+   },
+   "city_hall_antenna_5m": {
+    "margin_db": 25.0,
+    "verdict": "reachable",
+    "distance_km": 5.39,
+    "obstacle_above_line_m": 0.4,
+    "obstacle_at_km": 5.36
+   },
+   "city_hall_antenna_10m": {
+    "margin_db": 48.7,
+    "verdict": "reachable",
+    "distance_km": 5.39,
+    "obstacle_above_line_m": -4.6,
+    "obstacle_at_km": 5.36
+   }
+  },
+  "crest_meshcore_usa_canada": {
+   "freq_mhz": 910.525,
+   "sensitivity_dbm": -127.0,
+   "to_hollywood": 46.1,
+   "to_burbank": 44.8
+  },
+  "flat_land_median_margin_db_12_directions": {
+   "5km": {
+    "2m": 19.2,
+    "5m": 26.6,
+    "10m": 32.5,
+    "20m": 38.6
+   },
+   "10km": {
+    "2m": 5.4,
+    "5m": 13.0,
+    "10m": 19.5,
+    "20m": 26.1
+   },
+   "15km": {
+    "2m": -4.6,
+    "5m": 1.8,
+    "10m": 8.4,
+    "20m": 16.2
+   },
+   "20km": {
+    "2m": -9.3,
+    "5m": -2.6,
+    "10m": 2.2,
+    "20m": 9.7
+   }
+  }
+ },
+ "web_map": {
+  "direct_2m": {
+   "margin_db": -28.0,
+   "verdict": "unreachable",
+   "distance_km": 9.07,
+   "obstacle_above_line_m": 359.1,
+   "obstacle_at_km": 3.75
+  },
+  "direct_2m_30dbm": {
+   "margin_db": -20.0,
+   "verdict": "unreachable",
+   "distance_km": 9.07,
+   "obstacle_above_line_m": 359.1,
+   "obstacle_at_km": 3.75
+  },
+  "repeater": {
+   "griffith_observatory": {
+    "at": [
+     34.1183,
+     -118.3003
+    ],
+    "elevation_m": 347,
+    "to_hollywood": {
+     "margin_db": 53.6,
+     "verdict": "reachable",
+     "distance_km": 3.05,
+     "obstacle_above_line_m": -4.0,
+     "obstacle_at_km": 0.03
+    },
+    "to_burbank": {
+     "margin_db": -19.5,
+     "verdict": "unreachable",
+     "distance_km": 7.12,
+     "obstacle_above_line_m": 152.4,
+     "obstacle_at_km": 1.2
+    }
+   },
+   "crest_100m_south": {
+    "at": [
+     34.1338,
+     -118.321
+    ],
+    "elevation_m": 456,
+    "to_hollywood": {
+     "margin_db": 40.4,
+     "verdict": "reachable",
+     "distance_km": 3.61,
+     "obstacle_above_line_m": -0.4,
+     "obstacle_at_km": 1.23
+    },
+    "to_burbank": {
+     "margin_db": -35.4,
+     "verdict": "unreachable",
+     "distance_km": 5.46,
+     "obstacle_above_line_m": 63.3,
+     "obstacle_at_km": 0.09
+    }
+   },
+   "crest_50m_south": {
+    "at": [
+     34.1343,
+     -118.321
+    ],
+    "elevation_m": 500,
+    "to_hollywood": {
+     "margin_db": 46.8,
+     "verdict": "reachable",
+     "distance_km": 3.66,
+     "obstacle_above_line_m": -13.4,
+     "obstacle_at_km": 1.2
+    },
+    "to_burbank": {
+     "margin_db": -25.3,
+     "verdict": "unreachable",
+     "distance_km": 5.41,
+     "obstacle_above_line_m": 15.4,
+     "obstacle_at_km": 0.03
+    }
+   },
+   "crest": {
+    "at": [
+     34.1347,
+     -118.321
+    ],
+    "elevation_m": 519,
+    "to_hollywood": {
+     "margin_db": 51.2,
+     "verdict": "reachable",
+     "distance_km": 3.71,
+     "obstacle_above_line_m": -18.0,
+     "obstacle_at_km": 1.21
+    },
+    "to_burbank": {
+     "margin_db": 48.7,
+     "verdict": "reachable",
+     "distance_km": 5.36,
+     "obstacle_above_line_m": -4.9,
+     "obstacle_at_km": 5.33
+    }
+   },
+   "crest_50m_north": {
+    "at": [
+     34.1351,
+     -118.321
+    ],
+    "elevation_m": 490,
+    "to_hollywood": {
+     "margin_db": -31.8,
+     "verdict": "unreachable",
+     "distance_km": 3.75,
+     "obstacle_above_line_m": 28.8,
+     "obstacle_at_km": 3.69
+    },
+    "to_burbank": {
+     "margin_db": 48.8,
+     "verdict": "reachable",
+     "distance_km": 5.32,
+     "obstacle_above_line_m": -4.7,
+     "obstacle_at_km": 5.29
+    }
+   },
+   "crest_100m_north": {
+    "at": [
+     34.1356,
+     -118.321
+    ],
+    "elevation_m": 451,
+    "to_hollywood": {
+     "margin_db": -36.0,
+     "verdict": "unreachable",
+     "distance_km": 3.81,
+     "obstacle_above_line_m": 71.3,
+     "obstacle_at_km": 3.69
+    },
+    "to_burbank": {
+     "margin_db": 48.9,
+     "verdict": "reachable",
+     "distance_km": 5.27,
+     "obstacle_above_line_m": -4.5,
+     "obstacle_at_km": 5.24
+    }
+   }
+  },
+  "griffith_observatory_30m_mast_to_burbank": {
+   "margin_db": -20.2,
+   "verdict": "unreachable",
+   "distance_km": 7.12,
+   "obstacle_above_line_m": 130.7,
+   "obstacle_at_km": 1.95
+  },
+  "crest_to_burbank_city_hall": {
+   "city_hall_antenna_2m": {
+    "margin_db": 48.7,
+    "verdict": "reachable",
+    "distance_km": 5.39,
+    "obstacle_above_line_m": -5.1,
+    "obstacle_at_km": 5.36
+   },
+   "city_hall_antenna_5m": {
+    "margin_db": 48.7,
+    "verdict": "reachable",
+    "distance_km": 5.39,
+    "obstacle_above_line_m": -11.0,
+    "obstacle_at_km": 5.33
+   },
+   "city_hall_antenna_10m": {
+    "margin_db": 48.7,
+    "verdict": "reachable",
+    "distance_km": 5.39,
+    "obstacle_above_line_m": -18.9,
+    "obstacle_at_km": 5.3
+   }
+  },
+  "crest_meshcore_usa_canada": {
+   "freq_mhz": 910.525,
+   "sensitivity_dbm": -127.0,
+   "to_hollywood": 47.2,
+   "to_burbank": 44.8
+  },
+  "flat_land_median_margin_db_12_directions": {
+   "5km": {
+    "2m": 19.1,
+    "5m": 26.6,
+    "10m": 32.6,
+    "20m": 38.7
+   },
+   "10km": {
+    "2m": 7.9,
+    "5m": 14.7,
+    "10m": 20.2,
+    "20m": 26.5
+   },
+   "15km": {
+    "2m": 1.1,
+    "5m": 8.0,
+    "10m": 12.9,
+    "20m": 19.2
+   },
+   "20km": {
+    "2m": -6.6,
+    "5m": 0.2,
+    "10m": 5.0,
+    "20m": 12.6
+   }
+  }
+ }
+}

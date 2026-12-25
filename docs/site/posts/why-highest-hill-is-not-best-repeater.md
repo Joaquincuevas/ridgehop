@@ -7,6 +7,8 @@ description: Measured Longley-Rice (ITM) repeater comparison on Copernicus GLO-3
 
 *A two-hop relay is only as strong as its weaker hop. On real terrain, the highest peak in a valley often fails completely while a lower ridge 1,100 m below it clears both ends by +41 dB.*
 
+*New to this? Start with [where to put a Meshtastic or MeshCore repeater](where-to-put-a-repeater.md).*
+
 *También disponible en [español](../es/posts/por-que-el-cerro-mas-alto-no-es-el-mejor-repetidor.md). Every number below comes from measured Copernicus GLO-30 runs saved in [`docs/launch/runs/article-highest-hill.json`](https://github.com/Joaquincuevas/ridgehop/blob/main/docs/launch/runs/article-highest-hill.json).*
 
 ---
