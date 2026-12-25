@@ -1,5 +1,7 @@
 """Copernicus GLO-30 terrain from AWS Open Data, with a local cache and bilinear sampling."""
 
+import contextlib
+import contextvars
 import functools
 import logging
 import math
@@ -10,6 +12,7 @@ import time
 import urllib.error
 import urllib.request
 import weakref
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import numpy as np
@@ -24,6 +27,9 @@ ATTRIBUTION = (
     "provided under COPERNICUS by the European Union and ESA; all rights reserved."
 )
 _offline = False
+_source: contextvars.ContextVar[Callable[[np.ndarray, np.ndarray], np.ndarray] | None] = contextvars.ContextVar(
+    "elevation_source", default=None
+)
 
 
 class OfflineError(OSError):
@@ -259,12 +265,27 @@ def _interpolate_rows(tile: _Tile, rows, lons, tile_lat, tile_lon):
     return left * (1 - fx) + right * fx
 
 
+@contextlib.contextmanager
+def elevation_source(sample: Callable[[np.ndarray, np.ndarray], np.ndarray]) -> Iterator[None]:
+    """Inside the ``with`` block, elevation() reads from ``sample(lats, lons)`` instead of GLO-30.
+
+    The web map uses it: the browser cannot read the Copernicus bucket (docs/decisions.md D7).
+    """
+    token = _source.set(sample)
+    try:
+        yield
+    finally:
+        _source.reset(token)
+
+
 def elevation(lats: ArrayLike, lons: ArrayLike) -> np.ndarray:
     """Elevation (m above the EGM2008 geoid) with bilinear interpolation; 0 over the ocean."""
     lats = np.atleast_1d(np.asarray(lats, dtype=float))
     lons = np.atleast_1d(np.asarray(lons, dtype=float))
     if np.any(np.abs(lats) > 90) or np.any(np.abs(lons) > 180):
         raise ValueError("coordinates out of range")
+    if (sample := _source.get()) is not None:
+        return np.asarray(sample(lats, lons), dtype=float)
     lons = np.where(lons == 180, -180, lons)
     out = np.zeros_like(lats)
     if lats.size == 0:

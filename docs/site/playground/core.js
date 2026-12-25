@@ -1,7 +1,7 @@
 // Pure helpers for the web map: share-link format and terrain sampling. No DOM, so Node can test them
 // (tests/js/core.test.mjs). The page itself is in app.js.
 
-export const DEFAULTS = { preset: "meshtastic/US/LONG_FAST", ha: 2, hb: 2 };
+export const DEFAULTS = { preset: "meshtastic/US/LONG_FAST", ha: 2, hb: 2, spot: 2 };
 export const MAX_HEIGHT_M = 3000;
 
 // AWS Terrain Tiles (Terrarium PNG). Zoom 12 is about 38 m per pixel at the equator and finer at higher
@@ -9,6 +9,8 @@ export const MAX_HEIGHT_M = 3000;
 export const TERRAIN_URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
 export const TERRAIN_ZOOM = 12;
 export const MAX_LAT = 85; // Web Mercator tiles stop at about ±85.05°
+// "Find a spot" reads an area, not a line: this many tiles (roughly 10 MB) is as much as it asks a phone to download.
+export const MAX_SPOT_TILES = 150;
 
 const PRESET_RE = /^[A-Za-z0-9_./-]{1,80}$/;
 
@@ -34,6 +36,7 @@ function parseHeight(text) {
 
 /**
  * Read a share link fragment: a=LAT,LON&b=LAT,LON&preset=NAME&ha=METRES&hb=METRES (see #234).
+ * `spot=METRES` opens the "Find a spot" result instead, for a third radio with its antenna at that height.
  * Values that are not valid are dropped; `isPreset(name)` decides which preset names are known.
  */
 export function parseHash(hash, isPreset = () => true) {
@@ -45,7 +48,7 @@ export function parseHash(hash, isPreset = () => true) {
   if (b) out.b = b;
   const preset = q.get("preset");
   if (preset && PRESET_RE.test(preset) && isPreset(preset)) out.preset = preset;
-  for (const k of ["ha", "hb"]) {
+  for (const k of ["ha", "hb", "spot"]) {
     const h = parseHeight(q.get(k));
     if (h !== null) out[k] = h;
   }
@@ -60,6 +63,7 @@ export function formatHash(s) {
   if (s.preset) parts.push(`preset=${encodeURIComponent(s.preset).replace(/%2F/gi, "/")}`);
   if (s.ha !== undefined && s.ha !== null) parts.push(`ha=${+s.ha}`);
   if (s.hb !== undefined && s.hb !== null) parts.push(`hb=${+s.hb}`);
+  if (s.spot !== undefined && s.spot !== null) parts.push(`spot=${+s.spot}`);
   return parts.join("&");
 }
 

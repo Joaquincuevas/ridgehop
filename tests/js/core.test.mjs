@@ -23,6 +23,12 @@ test("the example share link from #234 round-trips exactly", () => {
   assert.equal(`#${formatHash(s)}`, EXAMPLE);
 });
 
+test("a Find a spot link keeps the third radio's height, and only then", () => {
+  assert.equal(`#${formatHash(parseHash(`${EXAMPLE}&spot=2.5`))}`, `${EXAMPLE}&spot=2.5`);
+  assert.equal(formatHash({ ...parseHash(EXAMPLE), spot: null }), EXAMPLE.slice(1));
+  assert.equal(parseHash("#spot=-1").spot, undefined);
+});
+
 test("invalid values in the hash are dropped, not fatal", () => {
   const s = parseHash("#a=999,1&b=foo&preset=<script>&ha=-3&hb=abc", () => true);
   assert.deepEqual(s, {});

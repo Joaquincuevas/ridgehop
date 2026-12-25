@@ -105,3 +105,34 @@ Same verdict in all six; four within 0.5 dB. The two larger gaps are short, stee
 GLO-30 (2011–2015) see different surfaces. So the promise is "same model as the CLI", not "same number": the
 accuracy report (`docs/accuracy-report.md`) still describes the CLI. A CORS proxy in front of GLO-30 would close the
 gap; it needs someone to own the account, so it is left for when field data shows the gap matters.
+
+## D8. "Find a spot" in the web map: the CLI's search, steadier spots first — 2026-12-25
+
+**Context.** The web map only said whether A reaches B. The next question is where another radio would connect them,
+which `ridgehop repeater` already answers. #226 left the search in the CLI; it turns out to be light enough for a
+browser: 60 candidate high points take well under a second for a short link, and up to 150 terrain tiles (about 10 MB)
+cover links of up to about 100 km at mid latitudes. Longer ones are sent to the CLI.
+
+**Decision.** `webmap.SpotSearch` runs the functions behind `suggest_repeater()` step by step, reading terrain through
+`terrain.elevation_source()`. On the same terrain and heights it lists the same five spots as the CLI. Two differences:
+
+- **Default height.** The third radio's antenna is at 2 m, like A and B on the page; `ridgehop repeater` assumes a 5 m
+  mast. The page shows the height, lets people change it and prints the CLI command with it.
+- **Order.** The CLI sorts by the margin of the weaker hop. The page first counts how many of the points 40 m to the
+  north, south, east and west also connect, and sorts by that, then by margin.
+
+**Why the order.** The browser's terrain is not the CLI's (D7), and a search picks the places where terrain errors
+happen to help, so it is more exposed to them than a single check. `scripts/benchmark_find_spot.py` takes 300 random
+links of 3 to 15 km in six hilly regions; 205 do not connect on their own and the web map finds a spot for 182 of them.
+Scoring those spots on GLO-30, with 2 m antennas:
+
+| Spots | Also connect on GLO-30 |
+|---|---|
+| Largest margin (the CLI's order) | 79% |
+| First on the page | 83% |
+| Listed, 4 of 4 nearby points connect | 87% |
+| Listed, 2 of 4 | 59% |
+| Listed, 0 of 4 | 36% |
+
+Neither terrain is the truth, so this is not accuracy in the field: it says how much a suggestion depends on the terrain
+source. A field report from a spot the page suggested would say more.

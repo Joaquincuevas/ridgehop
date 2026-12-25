@@ -212,6 +212,11 @@ def _score_candidates(a, b, r, height_a_m: float, height_b_m: float, items: list
     return sites
 
 
+def default_radius_km(distance_m: float) -> float:
+    """How far from the A→B line to search when the caller does not say: half the link, from 2 to 20 km."""
+    return min(max(distance_m / 2000, 2.0), 20.0)
+
+
 def suggest_repeater(
     a,
     b,
@@ -230,7 +235,7 @@ def suggest_repeater(
     r = radio.resolve(preset)
     dist_m = terrain.great_circle(a, b, 2)[2]
     if search_radius_km is None:
-        search_radius_km = min(max(dist_m / 2000, 2.0), 20.0)
+        search_radius_km = default_radius_km(dist_m)
     if not 0.5 <= search_radius_km <= 50:
         raise ValueError("search_radius_km must be between 0.5 and 50")
     if not 1 <= max_results <= 20:

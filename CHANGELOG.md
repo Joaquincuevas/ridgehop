@@ -16,7 +16,12 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
   `docs/decisions.md` D7 (#229, #230, #233, #234, #237).
 - Web map: an example link to try, height suggestions, and your last eight checks kept in the browser so you can come
   back to them. Nothing is sent anywhere.
+- Web map: **Find a spot** searches where a third radio connects A and B, with the same search and model as
+  `ridgehop repeater` running in the browser. It lists up to five spots with the margin of each hop, says how many of
+  the points 40 m around each one also connect, and has its own share link (`&spot=M`, the third radio's antenna height,
+  2 m by default). See `docs/decisions.md` D8.
 - CI runs the web map in a real browser (`scripts/smoke_web_map.py`): type a link, check it, come back to it.
+- `terrain.elevation_source()`: run any part of ridgehop on terrain you provide instead of GLO-30.
 - `terrain.sample_points()`: the points `terrain.profile()` samples, so other elevation sources can use the same spacing.
 
 **Brand**

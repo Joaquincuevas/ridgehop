@@ -7,7 +7,7 @@ import sys
 import numpy as np
 import pytest
 
-from ridgehop import check_profile, terrain, webmap
+from ridgehop import check_profile, cli, link, repeater, terrain, webmap
 
 A, B = (-33.4253, -70.6331), (-33.3934, -70.5853)
 PRESET = "meshtastic/US/LONG_FAST"
@@ -80,3 +80,115 @@ def test_webmap_imports_without_what_pyodide_lacks():
     # The web map installs the ridgehop wheel without its dependencies (docs/site/playground/app.js).
     code = "import sys\nfor m in ('rasterio', 'mcp', 'jsonschema'): sys.modules[m] = None\nimport ridgehop.webmap\n"
     subprocess.run([sys.executable, "-c", code], check=True)
+
+
+# --- Find a spot (SpotSearch) ---
+
+RIDGE_A, RIDGE_B = (0.0, 0.0), (0.0, 0.09)  # 10 km apart
+
+
+def _ridge(lats, lons):
+    """A 300 m ridge across the middle of the link, with its highest point a little to the north."""
+    lats, lons = np.asarray(lats), np.asarray(lons)
+    return 300 * np.exp(-(((lons - 0.045) / 0.008) ** 2)) * np.exp(-(((lats - 0.004) / 0.02) ** 2))
+
+
+def _run(search):
+    p = search.step()
+    while p["done"] < p["total"]:
+        p = search.step()
+    return search.result()
+
+
+def test_find_a_spot_agrees_with_ridgehop_repeater(monkeypatch):
+    r = _run(webmap.SpotSearch(RIDGE_A, RIDGE_B, PRESET, _ridge, spot_height_m=5))
+    monkeypatch.setattr(terrain, "elevation", _ridge)
+    ref = repeater.suggest_repeater(RIDGE_A, RIDGE_B, PRESET, repeater_height_m=5)
+    assert ref["direct_link"]["verdict"] == r["direct"]["verdict"] == "unreachable"
+    assert r["evaluated"] == ref["candidates_evaluated"]
+    assert r["radius_km"] == ref["assumptions"]["search_radius_km"]
+    assert r["spots"][0]["verdict"] == "reachable"
+    # The same five spots; the page may list them in a different order.
+    mine = sorted(r["spots"], key=lambda s: -s["margin_db"])
+    for s, c in zip(mine, ref["candidates"], strict=True):
+        assert s["margin_db"] == pytest.approx(c["min_margin_db"], abs=0.1)
+        assert s["at"] == pytest.approx([c["lat"], c["lon"]], abs=1e-5)
+        assert s["margin_db"] == min(s["a"]["margin_db"], s["b"]["margin_db"])
+    json.dumps(r)
+
+
+def test_checking_a_listed_hop_gives_the_listed_margin():
+    spot = _run(webmap.SpotSearch(RIDGE_A, RIDGE_B, PRESET, _ridge, spot_height_m=3))["spots"][0]
+    p = webmap.plan(RIDGE_A, spot["at"])
+    hop = webmap.check(RIDGE_A, spot["at"], _ridge(p["lats"], p["lons"]).tolist(), p["step_m"], PRESET, 2, 3)
+    assert hop["margin_db"] == pytest.approx(spot["a"]["margin_db"], abs=1e-6)
+
+
+def test_a_spot_that_only_works_on_one_pixel_is_not_first(monkeypatch):
+    def fake_hop(p, q, r, h_p, h_q):
+        spot = q if p == RIDGE_A else p
+        sharp = abs(spot[1] - 0.03) < 0.001  # the best margin, but only exactly there
+        margin = (50.0 if spot == (0.0, 0.03) else -5.0) if sharp else 20.0
+        return {"distance_km": 1.0, "margin_db": margin, "verdict": link.verdict(margin), "line_of_sight": True}
+
+    sites = [(0.0, 0.03, 300.0), (0.0, 0.05, 290.0)] + [(0.01 * i, 0.06, 200.0) for i in range(1, 5)]
+    monkeypatch.setattr(repeater, "_high_points", lambda *a: sites)
+    monkeypatch.setattr(repeater, "_hop", fake_hop)
+    spots = _run(webmap.SpotSearch(RIDGE_A, RIDGE_B, PRESET, _ridge))["spots"]
+    assert (spots[-1]["at"], spots[-1]["margin_db"], spots[-1]["nearby_ok"]) == ([0.0, 0.03], 50.0, 0)
+    assert spots[0]["nearby_ok"] == 4
+
+
+def test_find_a_spot_waits_for_terrain_and_resumes():
+    ready = False
+
+    def sample(lats, lons):
+        if not ready:
+            raise webmap.TerrainMissing
+        return _ridge(lats, lons)
+
+    search = webmap.SpotSearch(RIDGE_A, RIDGE_B, PRESET, sample)
+    assert search.step() == {"needs_terrain": True, "done": 0, "total": 1}
+    with pytest.raises(RuntimeError):
+        search.result()
+    ready = True
+    p = search.step()
+    assert not p["needs_terrain"] and p["done"] == 0 and p["total"] > 0
+    ready = False
+    assert search.step()["done"] == 0  # the same candidate is scored again, not skipped
+    ready = True
+    assert search.step()["done"] == 1
+
+
+def test_find_a_spot_command_repeats_the_search(monkeypatch):
+    search = webmap.SpotSearch(A, B, PRESET, lambda la, lo: np.zeros(len(la)), height_b_m=10, spot_height_m=2.5)
+    search.step()
+    cmd = search.result()["command"]
+    assert cmd == (
+        "uvx ridgehop repeater -33.42530,-70.63310 -33.39340,-70.58530 "
+        "--preset meshtastic/US/LONG_FAST --height-a 2 --height-b 10 --repeater-height 2.5"
+    )
+    seen = {}
+    monkeypatch.setattr(repeater, "suggest_repeater", lambda a, b, preset, **kw: seen.update(kw, a=a, b=b) or {})
+    with pytest.raises(KeyError):  # the fake result has nothing to print
+        cli.main(cmd.split()[2:])
+    assert (seen["a"], seen["b"]) == (A, B)
+    assert (seen["height_a_m"], seen["height_b_m"], seen["repeater_height_m"]) == (2, 10, 2.5)
+
+
+def test_find_a_spot_with_few_or_no_candidates_ends(monkeypatch):
+    flat = webmap.SpotSearch(A, B, PRESET, lambda la, lo: np.zeros(len(la)))
+    monkeypatch.setattr(repeater, "_high_points", lambda *a: [])
+    assert flat.step() == {"needs_terrain": False, "done": 0, "total": 0}
+    assert flat.result()["spots"] == []
+    monkeypatch.setattr(repeater, "_high_points", lambda *a: [(-33.41, -70.61, 0.0)])
+    assert len(_run(webmap.SpotSearch(A, B, PRESET, lambda la, lo: np.zeros(len(la))))["spots"]) == 1
+
+
+def test_elevation_source_is_only_used_inside_the_block(monkeypatch):
+    monkeypatch.setattr(terrain, "_load", lambda name: None)  # every tile is sea
+    with terrain.elevation_source(lambda la, lo: np.full(len(la), 7.0)):
+        assert terrain.elevation(10, 20).tolist() == [7.0]
+        with pytest.raises(ValueError, match="out of range"):
+            terrain.elevation(91, 0)
+    assert terrain.elevation(10, 20).tolist() == [0.0]
