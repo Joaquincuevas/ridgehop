@@ -1,0 +1,245 @@
+{
+ "note": "Model results from ridgehop, not measurements. Terrain: GLO-30 is what the CLI uses; web_map is AWS Terrain Tiles zoom 12, what ridgehop.org/playground/ uses. Margins are at 2 m antenna height unless the key says otherwise. In 'flat', each distance is where the median margin of 12 directions first falls under +10 dB (or 0 dB), interpolated between 0.5 km steps; 0.5 means 0.5 km or less, null means beyond 30 km.",
+ "radio": {
+  "preset": "meshtastic/US/LONG_FAST",
+  "frequency_mhz": 915.0,
+  "spreading_factor": 11,
+  "bandwidth_khz": 250,
+  "tx_power_dbm": 22,
+  "antenna_gain_a_dbi": 2.0,
+  "antenna_gain_b_dbi": 2.0,
+  "cable_loss_db": 2.0,
+  "sensitivity_dbm": -131.02059991327963
+ },
+ "points": {
+  "mission_dolores_park": [37.7583, -122.4275],
+  "sunset_19th_and_noriega": [37.754, -122.477],
+  "berkeley_hills_near_grizzly_peak": [37.8815, -122.2346],
+  "flat_land_centre": [46.95, -97.05]
+ },
+ "offsets_db": {
+  "traditional_building": -12.5,
+  "thermally_efficient_building": -28.3,
+  "source": "ITU-R P.2109-1, median horizontal-path loss at 0.915 GHz: r + s*log10(f) + t*log10(f)^2",
+  "antennas_5db_worse_at_each_end": -10,
+  "meshcore_usa_canada": -4
+ },
+ "glo30": {
+  "city": {
+   "park_to_sunset": {
+    "margin_db": -17.7,
+    "verdict": "unreachable",
+    "distance_km": 4.38,
+    "elevation_a_m": 43,
+    "elevation_b_m": 110,
+    "obstacle_above_line_m": 171.9,
+    "obstacle_at_km": 1.96
+   },
+   "park_to_berkeley_hills": {
+    "margin_db": 36.3,
+    "verdict": "reachable",
+    "distance_km": 21.79,
+    "elevation_a_m": 43,
+    "elevation_b_m": 478,
+    "obstacle_above_line_m": -7.5,
+    "obstacle_at_km": 0.03
+   },
+   "park_to_sunset_30dbm": {
+    "margin_db": -9.7,
+    "verdict": "unreachable",
+    "distance_km": 4.38,
+    "elevation_a_m": 43,
+    "elevation_b_m": 110,
+    "obstacle_above_line_m": 171.9,
+    "obstacle_at_km": 1.96
+   },
+   "park_to_sunset_6dbi_one_end": {
+    "margin_db": -13.7,
+    "verdict": "unreachable",
+    "distance_km": 4.38,
+    "elevation_a_m": 43,
+    "elevation_b_m": 110,
+    "obstacle_above_line_m": 171.9,
+    "obstacle_at_km": 1.96
+   },
+   "margin_range_moving_far_end_about_55m": {
+    "sunset": [-19.3, -16.7],
+    "berkeley_hills": [36.3, 36.3]
+   },
+   "margin_range_moving_park_end_about_55m": {
+    "sunset": [-18.2, -16.5],
+    "berkeley_hills": [36.3, 36.4]
+   }
+  },
+  "flat": {
+   "both_outside_2m": {
+    "to_10db_km": 8.6,
+    "to_0db_km": 11.9
+   },
+   "one_inside_traditional_building": {
+    "to_10db_km": 4.1,
+    "to_0db_km": 7.0
+   },
+   "both_inside_traditional_buildings": {
+    "to_10db_km": 1.9,
+    "to_0db_km": 3.4
+   },
+   "one_inside_thermally_efficient_building": {
+    "to_10db_km": 1.5,
+    "to_0db_km": 2.8
+   },
+   "both_inside_thermally_efficient_buildings": {
+    "to_10db_km": 0.5,
+    "to_0db_km": 0.5
+   },
+   "antennas_5db_worse_at_each_end": {
+    "to_10db_km": 4.7,
+    "to_0db_km": 8.6
+   },
+   "one_6dbi_antenna": {
+    "to_10db_km": 9.8,
+    "to_0db_km": 14.8
+   },
+   "long_slow": {
+    "to_10db_km": 10.8,
+    "to_0db_km": 16.7
+   },
+   "both_30dbm": {
+    "to_10db_km": 11.6,
+    "to_0db_km": 18.9
+   },
+   "one_antenna_at_5m": {
+    "to_10db_km": 11.4,
+    "to_0db_km": 17.3
+   },
+   "one_antenna_at_10m": {
+    "to_10db_km": 13.3,
+    "to_0db_km": 21.2
+   },
+   "both_antennas_at_10m": {
+    "to_10db_km": 23.8,
+    "to_0db_km": null
+   },
+   "meshcore_usa_canada_4db_less": {
+    "to_10db_km": 6.7,
+    "to_0db_km": 10.9
+   }
+  },
+  "flat_median_margin_db": {
+   "distance_km": [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 8.5, 9.0, 9.5, 10.0, 10.5, 11.0, 11.5, 12.0, 12.5, 13.0, 13.5, 14.0, 14.5, 15.0, 15.5, 16.0, 16.5, 17.0, 17.5, 18.0, 18.5, 19.0, 19.5, 20.0, 20.5, 21.0, 21.5, 22.0, 22.5, 23.0, 23.5, 24.0, 24.5, 25.0, 25.5, 26.0, 26.5, 27.0, 27.5, 28.0, 28.5, 29.0, 29.5, 30.0],
+   "2m_and_2m": [56.3, 45.3, 38.6, 34.5, 30.7, 27.2, 24.6, 22.9, 20.6, 19.2, 17.7, 16.3, 14.7, 12.7, 10.1, 10.3, 10.3, 7.8, 7.4, 5.4, 5.6, 3.4, 2.9, -0.6, -0.2, -2.3, -3.4, -2.5, -3.3, -4.6, -4.0, -4.8, -5.3, -5.9, -7.0, -7.8, -6.6, -8.3, -9.2, -9.3, -10.2, -9.8, -13.2, -11.4, -11.6, -13.8, -14.1, -14.2, -14.4, -16.1, -17.1, -16.9, -16.1, -16.4, -17.7, -16.8, -16.4, -19.0, -20.2, -19.8],
+   "5m_and_2m": [64.2, 53.2, 46.6, 42.4, 38.5, 34.8, 32.4, 30.3, 28.1, 26.6, 25.5, 23.4, 21.7, 20.6, 18.2, 18.1, 18.0, 15.7, 15.1, 13.0, 12.9, 10.8, 9.8, 7.3, 7.1, 4.5, 3.0, 3.7, 3.3, 1.8, 1.3, 1.9, 0.7, 1.0, -0.6, -1.8, -0.3, -1.3, -2.4, -2.6, -3.7, -3.2, -7.2, -6.4, -7.3, -6.4, -7.3, -7.3, -7.4, -9.0, -10.4, -10.3, -10.1, -10.5, -11.5, -11.9, -10.5, -13.5, -14.0, -13.8],
+   "10m_and_2m": [69.4, 59.1, 52.4, 48.4, 44.5, 40.8, 38.6, 36.5, 34.3, 32.5, 31.0, 29.3, 27.8, 26.4, 25.2, 24.3, 23.0, 22.4, 21.0, 19.5, 20.0, 16.9, 16.0, 13.9, 13.4, 11.0, 9.4, 9.8, 9.1, 8.4, 7.2, 7.5, 6.3, 5.8, 4.3, 3.7, 5.0, 4.1, 2.7, 2.2, 1.3, 1.6, -2.9, -1.9, -2.6, -2.4, -2.9, -1.9, -2.4, -5.1, -6.0, -6.2, -6.0, -5.0, -5.9, -7.6, -4.5, -9.3, -8.5, -9.8],
+   "10m_and_10m": [69.4, 63.3, 59.8, 57.3, 55.4, 53.7, 51.5, 49.4, 47.7, 46.0, 44.5, 43.2, 41.8, 40.5, 39.1, 38.2, 37.0, 36.1, 35.0, 34.0, 33.4, 32.1, 31.6, 30.8, 29.4, 28.5, 27.8, 26.9, 26.0, 25.3, 24.5, 23.8, 23.2, 21.4, 21.0, 18.4, 18.7, 17.5, 16.8, 16.0, 16.4, 14.2, 13.2, 12.3, 11.6, 11.1, 10.6, 9.7, 9.5, 8.2, 6.9, 7.5, 6.6, 5.4, 4.4, 3.9, 3.6, 2.4, 2.5, 1.9]
+  }
+ },
+ "web_map": {
+  "city": {
+   "park_to_sunset": {
+    "margin_db": -17.2,
+    "verdict": "unreachable",
+    "distance_km": 4.38,
+    "elevation_a_m": 41,
+    "elevation_b_m": 108,
+    "obstacle_above_line_m": 173.7,
+    "obstacle_at_km": 2.08
+   },
+   "park_to_berkeley_hills": {
+    "margin_db": 36.3,
+    "verdict": "reachable",
+    "distance_km": 21.79,
+    "elevation_a_m": 41,
+    "elevation_b_m": 475,
+    "obstacle_above_line_m": -6.8,
+    "obstacle_at_km": 0.03
+   },
+   "park_to_sunset_30dbm": {
+    "margin_db": -9.2,
+    "verdict": "unreachable",
+    "distance_km": 4.38,
+    "elevation_a_m": 41,
+    "elevation_b_m": 108,
+    "obstacle_above_line_m": 173.7,
+    "obstacle_at_km": 2.08
+   },
+   "park_to_sunset_6dbi_one_end": {
+    "margin_db": -13.2,
+    "verdict": "unreachable",
+    "distance_km": 4.38,
+    "elevation_a_m": 41,
+    "elevation_b_m": 108,
+    "obstacle_above_line_m": 173.7,
+    "obstacle_at_km": 2.08
+   },
+   "margin_range_moving_far_end_about_55m": {
+    "sunset": [-18.5, -16.1],
+    "berkeley_hills": [36.3, 36.3]
+   },
+   "margin_range_moving_park_end_about_55m": {
+    "sunset": [-17.5, -16.6],
+    "berkeley_hills": [36.3, 36.4]
+   }
+  },
+  "flat": {
+   "both_outside_2m": {
+    "to_10db_km": 8.8,
+    "to_0db_km": 15.7
+   },
+   "one_inside_traditional_building": {
+    "to_10db_km": 4.1,
+    "to_0db_km": 7.7
+   },
+   "both_inside_traditional_buildings": {
+    "to_10db_km": 2.0,
+    "to_0db_km": 3.6
+   },
+   "one_inside_thermally_efficient_building": {
+    "to_10db_km": 1.6,
+    "to_0db_km": 2.9
+   },
+   "both_inside_thermally_efficient_buildings": {
+    "to_10db_km": 0.5,
+    "to_0db_km": 0.5
+   },
+   "antennas_5db_worse_at_each_end": {
+    "to_10db_km": 4.8,
+    "to_0db_km": 8.8
+   },
+   "one_6dbi_antenna": {
+    "to_10db_km": 11.3,
+    "to_0db_km": 17.9
+   },
+   "long_slow": {
+    "to_10db_km": 11.8,
+    "to_0db_km": 18.8
+   },
+   "both_30dbm": {
+    "to_10db_km": 14.1,
+    "to_0db_km": 22.2
+   },
+   "one_antenna_at_5m": {
+    "to_10db_km": 13.4,
+    "to_0db_km": 21.9
+   },
+   "one_antenna_at_10m": {
+    "to_10db_km": 17.5,
+    "to_0db_km": 24.5
+   },
+   "both_antennas_at_10m": {
+    "to_10db_km": 27.6,
+    "to_0db_km": null
+   },
+   "meshcore_usa_canada_4db_less": {
+    "to_10db_km": 6.8,
+    "to_0db_km": 11.9
+   }
+  },
+  "flat_median_margin_db": {
+   "distance_km": [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 8.5, 9.0, 9.5, 10.0, 10.5, 11.0, 11.5, 12.0, 12.5, 13.0, 13.5, 14.0, 14.5, 15.0, 15.5, 16.0, 16.5, 17.0, 17.5, 18.0, 18.5, 19.0, 19.5, 20.0, 20.5, 21.0, 21.5, 22.0, 22.5, 23.0, 23.5, 24.0, 24.5, 25.0, 25.5, 26.0, 26.5, 27.0, 27.5, 28.0, 28.5, 29.0, 29.5, 30.0],
+   "2m_and_2m": [57.3, 46.0, 39.5, 34.8, 31.3, 27.9, 25.3, 23.1, 20.9, 19.1, 18.2, 17.0, 14.7, 13.4, 12.9, 11.9, 10.7, 9.4, 8.9, 7.9, 8.0, 6.6, 5.7, 3.8, 3.8, 2.1, 2.1, 2.2, 1.4, 1.1, 0.5, -0.8, -1.5, -2.1, -3.3, -4.3, -4.8, -6.0, -5.7, -6.6, -6.0, -5.5, -6.2, -7.5, -8.5, -9.1, -9.7, -10.7, -11.6, -12.3, -13.3, -11.7, -12.3, -13.6, -14.0, -14.1, -14.8, -15.4, -15.7, -15.0],
+   "5m_and_2m": [65.1, 54.0, 47.3, 42.5, 38.9, 35.7, 33.3, 30.4, 28.5, 26.6, 25.7, 24.7, 21.9, 20.7, 19.9, 18.6, 18.1, 16.9, 16.2, 14.7, 15.2, 14.3, 14.1, 12.4, 12.5, 10.5, 9.8, 8.9, 8.3, 8.0, 6.5, 5.6, 5.3, 4.2, 3.4, 2.2, 1.5, 0.4, 0.8, 0.2, 1.0, 1.4, 0.5, -0.2, -1.7, -2.6, -3.0, -3.8, -4.9, -5.6, -6.7, -5.2, -5.7, -6.8, -6.8, -7.3, -7.0, -7.8, -9.3, -8.1],
+   "10m_and_2m": [69.4, 59.7, 53.2, 48.5, 44.9, 41.5, 38.8, 36.4, 34.5, 32.6, 31.8, 30.8, 28.0, 26.6, 25.8, 24.5, 23.7, 22.4, 21.6, 20.2, 20.6, 19.4, 19.7, 17.9, 17.5, 15.5, 15.0, 14.2, 13.1, 12.9, 12.0, 12.2, 11.3, 11.0, 9.9, 8.1, 7.4, 6.0, 6.0, 5.0, 5.0, 5.6, 5.2, 4.0, 3.4, 2.6, 1.4, 1.1, -0.1, -0.1, -1.7, 0.1, 0.3, -1.3, -1.4, -1.9, -2.5, -3.1, -3.9, -4.6],
+   "10m_and_10m": [69.4, 63.3, 59.8, 57.3, 55.4, 53.8, 51.8, 49.7, 48.0, 46.2, 44.9, 43.6, 42.1, 40.7, 39.6, 38.4, 37.3, 36.2, 35.2, 34.2, 33.5, 32.3, 31.8, 30.8, 29.8, 28.9, 28.1, 27.2, 26.3, 25.7, 24.8, 24.1, 23.3, 22.8, 22.0, 21.2, 20.5, 19.7, 19.0, 18.1, 17.7, 17.3, 16.8, 16.3, 15.5, 15.2, 13.4, 13.2, 12.9, 11.7, 11.5, 11.8, 11.2, 10.3, 10.3, 8.6, 8.2, 7.9, 7.0, 5.9]
+  }
+ }
+}

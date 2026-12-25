@@ -5,6 +5,8 @@ description: How to pick a repeater spot in hills, on flat land or on a roof, wi
 
 # Where to put a Meshtastic or MeshCore repeater
 
+*Not sure you need one yet? Read [why is my Meshtastic range so short](why-is-my-meshtastic-range-so-short.md) first.*
+
 Put it where the terrain leaves a clear path to every place you want to connect. In hills that comes down to the exact
 spot on the ridge: 100 m to one side can cut off a whole town. On flat land there is no ridge to use, so you gain range
 by raising the antenna.

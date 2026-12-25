@@ -123,6 +123,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - Bilingual guide *"Why the highest hill is not the best repeater site"* (`docs/site/posts/why-highest-hill-is-not-best-repeater.md` and `docs/site/es/posts/por-que-el-cerro-mas-alto-no-es-el-mejor-repetidor.md`) backed by measured Copernicus GLO-30 runs in `docs/launch/runs/article-highest-hill.json`.
 - Bilingual guide *"LoRa range myths vs terrain"* (`docs/site/posts/lora-range-myths-vs-terrain.md` and `docs/site/es/posts/mitos-alcance-lora-vs-terreno.md`) backed by measured Copernicus GLO-30 runs in `docs/launch/runs/article-lora-range-myths.json`.
 - Guide *"Where to put a Meshtastic or MeshCore repeater"* (`docs/site/posts/where-to-put-a-repeater.md`) for people who install radios: hills, flat land, roofs and how to test a spot, with every margin saved in `docs/launch/runs/article-where-to-put-a-repeater.json`.
+- Guide *"Why is my Meshtastic range so short?"* (`docs/site/posts/why-is-my-meshtastic-range-so-short.md`): what walls, antenna height, power and hills cost in km, and what to fix first, with the runs saved in `docs/launch/runs/article-why-is-my-range-so-short.json`.
 
 **Contributors and repo**
 
