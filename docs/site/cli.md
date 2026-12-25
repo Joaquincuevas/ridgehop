@@ -191,7 +191,8 @@ options:
 list radio presets
 
 ```text
-usage: ridgehop presets [-h] [--json] [--no-color] [--offline] [--region REGION] [--details]
+usage: ridgehop presets [-h] [--json] [--no-color] [--offline] [--region REGION] [--search TEXT]
+                        [--details]
 
 options:
   -h, --help       show this help message and exit
@@ -199,6 +200,7 @@ options:
   --no-color       no colours, even on a terminal
   --offline        use cached terrain tiles only (also RIDGEHOP_OFFLINE=1)
   --region REGION  only this region, e.g. ANZ, EU_868, US, AU915
+  --search TEXT    filter preset names by substring, ignoring case
   --details        also show frequency, SF, bandwidth, TX power and sensitivity
 ```
 

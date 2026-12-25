@@ -175,6 +175,29 @@ def test_presets_region(capsys):
     assert len(json.loads(out)["presets"]) > 500
 
 
+def test_presets_search(capsys):
+    code, out, _ = run(capsys, "presets", "--search", "long_fast")
+    names = out.split()
+    assert code == 0
+    assert "meshtastic/ANZ/LONG_FAST" in names
+    assert all("long_fast" in n.lower() for n in names)
+
+
+def test_presets_search_region(capsys):
+    code, out, _ = run(capsys, "presets", "--region", "anz", "--search", "fast")
+    names = out.split()
+    assert code == 0
+    assert "meshtastic/ANZ/LONG_FAST" in names
+    assert all(n.startswith("meshtastic/ANZ/") for n in names)
+    assert all("fast" in n.lower() for n in names)
+
+
+def test_presets_search_no_match(capsys):
+    code, _, err = run(capsys, "presets", "--search", "ABCxyz123")
+    assert code == cli.EXIT_ERROR
+    assert "no presets match 'ABCxyz123'" in err
+
+
 def test_presets_details(capsys):
     names = [n for n in radio.preset_names() if n.startswith("meshtastic/ANZ/")]
     assert run(capsys, "presets", "--region", "ANZ") == (0, "\n".join(names) + "\n", "")  # names only, as before
