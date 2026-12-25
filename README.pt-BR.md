@@ -137,6 +137,7 @@ quais nós ficam isolados e onde colocar o repetidor que une cada par de grupos.
 ```bash
 uvx ridgehop mesh examples/santiago-mesh.json --preset meshtastic/ANZ/LONG_FAST --html malha.html --kml malha.kml --png malha.png
 uvx ridgehop mesh examples/santiago-mesh.json --plan --max-new 3 --explain
+uvx ridgehop mesh examples/santiago-mesh.json --preset meshtastic/ANZ/LONG_FAST --coverage --html malha-cobertura.html   # o que a malha inteira cobre e qual nó cobre cada área
 uvx --from 'ridgehop[meshtastic]' ridgehop mesh --port /dev/ttyUSB0   # lê as posições do seu próprio rádio
 ```
 

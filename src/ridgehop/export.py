@@ -82,7 +82,13 @@ def geojson_to_kml(fc: dict, name: str) -> str:
         if geom["type"] == "MultiPolygon":
             shapes = "".join(
                 f"<Polygon><outerBoundaryIs><LinearRing><coordinates>{_coords(poly[0])}</coordinates>"
-                "</LinearRing></outerBoundaryIs></Polygon>"
+                "</LinearRing></outerBoundaryIs>"
+                + "".join(
+                    f"<innerBoundaryIs><LinearRing><coordinates>{_coords(hole)}</coordinates>"
+                    "</LinearRing></innerBoundaryIs>"
+                    for hole in poly[1:]
+                )
+                + "</Polygon>"
                 for poly in geom["coordinates"]
             )
             shape = f"<MultiGeometry>{shapes}</MultiGeometry>"

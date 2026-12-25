@@ -134,6 +134,7 @@ quedan aislados y dónde poner el repetidor que une cada par de grupos.
 ```bash
 uvx ridgehop mesh examples/santiago-mesh.json --preset meshtastic/ANZ/LONG_FAST --html malla.html --kml malla.kml --png malla.png
 uvx ridgehop mesh examples/santiago-mesh.json --plan --max-new 3 --explain
+uvx ridgehop mesh examples/santiago-mesh.json --preset meshtastic/ANZ/LONG_FAST --coverage --html malla-cobertura.html   # qué cubre la malla completa y qué nodo cubre cada zona
 uvx --from 'ridgehop[meshtastic]' ridgehop mesh --port /dev/ttyUSB0   # lee las posiciones desde tu propia radio
 ```
 

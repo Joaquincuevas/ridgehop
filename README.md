@@ -147,6 +147,7 @@ isolated, and the repeater site that would join each pair of groups.
 ```bash
 uvx ridgehop mesh examples/santiago-mesh.json --preset meshtastic/ANZ/LONG_FAST --html mesh.html --kml mesh.kml --png mesh.png
 uvx ridgehop mesh examples/santiago-mesh.json --plan --max-new 3 --explain
+uvx ridgehop mesh examples/santiago-mesh.json --preset meshtastic/ANZ/LONG_FAST --coverage --html mesh-coverage.html   # what the whole mesh covers, and which node covers each area
 uvx --from 'ridgehop[meshtastic]' ridgehop mesh --port /dev/ttyUSB0   # read the node positions from your own radio
 ```
 

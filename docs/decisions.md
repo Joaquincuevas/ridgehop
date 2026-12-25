@@ -208,3 +208,28 @@ with 2 m antennas, on the browser's terrain and on GLO-30, and compares the two 
 The web map tends to show a little more reach. At single sites the area that connects differs by up to
 11 points of the circle. Neither terrain is the truth, so this says how much the picture depends on the terrain
 source, not how it does in the field.
+
+## D11. `mesh --coverage`: one sweep per node, merged on one grid — 2026-12-25
+
+**Context.** A community with 5 to 20 nodes asks where its mesh reaches and where the holes are (#65). `coverage`
+answers for one node, and adding up its areas counts the overlaps twice.
+
+**Inputs.** The nodes of `ridgehop mesh`, each with its own height and preset (the gains come from the preset), and
+`--coverage-radius` (0.5 to 100 km, default 10). The receiver is at 2 m, as in `coverage`. Only nodes on the same preset
+can use each other, so the map merges the preset most nodes use (the first one in the file wins a tie) and lists the
+others in `not_merged`.
+
+**Merge.** `coverage.sweep` runs once per node, unchanged. Its margins are read at the centres of a grid of square cells
+as wide as the step of the sweep (50 m for 10 km, never under 30 m). Each cell keeps the best margin and its node. The
+grid is regular in latitude and longitude, so each row uses the true area of its cells. A single node gives the area of
+`coverage` within 3% (tested). Each node only stores its own circle, so nodes far apart cost no extra memory.
+
+**Outputs.** The result gets the figures only: covered, reachable, marginal and overlap areas, and one row per node.
+The polygons go to the files the user asks for.
+
+**How the files stay small.** Cells with the same best node and band become one outline with holes, not one shape per
+cell, and coordinates have five decimals (about 1 m). A larger radius uses larger cells, so the detail per node does not
+grow. The eight nodes of `examples/santiago-mesh.json` give 1.4 MB of GeoJSON, 1.5 MB of HTML and 1.6 MB of KML.
+
+**Speed.** D5 keeps `mesh` in one process because terrain dominates there. Here ITM does: 24,000 runs per node. Sweeps
+are independent, so they run in up to 8 processes, one per CPU. A small job stays in one process.
