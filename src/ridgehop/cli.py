@@ -422,6 +422,11 @@ def cmd_presets(args) -> int:
             if matches:
                 msg += f". Did you mean: {', '.join(matches)}?"
             raise ValueError(msg)
+    if args.search:
+        query = args.search.lower()
+        names = [n for n in names if query in n.lower()]
+        if not names:
+            raise ValueError(f"no presets match '{args.search}'")
     if not args.details:
         _emit(args, {"presets": names}, "\n".join(names))
         return 0
@@ -688,6 +693,7 @@ def parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("presets", parents=[common], help="list radio presets")
     p.add_argument("--region", help="only this region, e.g. ANZ, EU_868, US, AU915")
+    p.add_argument("--search", metavar="TEXT", help="filter preset names by substring, ignoring case")
     p.add_argument(
         "--details", action="store_true", help="also show frequency, SF, bandwidth, TX power and sensitivity"
     )
