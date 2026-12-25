@@ -13,7 +13,7 @@
 [![PyPI](https://img.shields.io/pypi/v/ridgehop)](https://pypi.org/project/ridgehop/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
-[![All Contributors](https://img.shields.io/badge/all_contributors-35-orange.svg?style=flat-square)](#contributors-)
+[![All Contributors](https://img.shields.io/badge/all_contributors-37-orange.svg?style=flat-square)](#contributors-)
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
 [![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue.svg)](pyproject.toml)
 [![Good first issues](https://img.shields.io/github/issues/Joaquincuevas/ridgehop/good%20first%20issue?color=7057ff&label=good%20first%20issues)](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue)
@@ -392,6 +392,10 @@ PR templates for presets, atlas cases, field reports and translations: [CONTRIBU
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/maxlongartist"><img src="https://github.com/maxlongartist.png?size=80" width="80px" height="80px" alt="maxlongartist"/><br /><sub><b>maxlongartist</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=maxlongartist" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=maxlongartist" title="Tests">⚠️</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/zigma51"><img src="https://github.com/zigma51.png?size=80" width="80px" height="80px" alt="zigma51"/><br /><sub><b>zigma51</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=zigma51" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=zigma51" title="Tests">⚠️</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/KangW1201"><img src="https://github.com/KangW1201.png?size=80" width="80px" height="80px" alt="KangW1201"/><br /><sub><b>KangW1201</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=KangW1201" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=KangW1201" title="Documentation">📖</a> <a href="#infra-KangW1201" title="Infrastructure (Hosting, Build-Tools, etc)">🚇</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=KangW1201" title="Tests">⚠️</a></td>
+    </tr>
+    <tr>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/anaydev29"><img src="https://github.com/anaydev29.png?size=80" width="80px" height="80px" alt="anaydev29"/><br /><sub><b>anaydev29</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=anaydev29" title="Documentation">📖</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=anaydev29" title="Tests">⚠️</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/VENKATESH7569"><img src="https://github.com/VENKATESH7569.png?size=80" width="80px" height="80px" alt="VENKATESH7569"/><br /><sub><b>VENKATESH7569</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=VENKATESH7569" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=VENKATESH7569" title="Tests">⚠️</a></td>
     </tr>
   </tbody>
 </table>
