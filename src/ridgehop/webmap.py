@@ -3,20 +3,24 @@
 The page samples terrain itself (the browser cannot read the Copernicus bucket, see
 docs/decisions.md D7), so it asks ``plan()`` where to sample and hands the elevations to
 ``check()``, which runs the same model as ``ridgehop check``. ``SpotSearch`` is ``ridgehop repeater``
-in steps, reading terrain through a function the page provides.
+and ``CoverageSweep`` is ``ridgehop coverage``, both in steps and reading terrain through a function the
+page provides.
 """
 
 from __future__ import annotations
 
+import time
 from collections.abc import Callable
 
 import numpy as np
 
-from ridgehop import _api, link, radio, repeater, terrain, viewer
+from ridgehop import _api, coverage, link, radio, repeater, terrain, viewer
 
 MAX_DISTANCE_KM = 2000.0  # ITM's distance range; longer paths are outside the model
 MAX_SPOTS = 5  # as many as `ridgehop repeater` prints
 NEARBY_M = 40.0  # about one cell of the terrain grid
+MIN_RADIUS_KM, MAX_RADIUS_KM = 1.0, 30.0  # coverage circle; a wider one downloads too much terrain for a phone
+RADIALS = 120  # one direction every 3 degrees, as `ridgehop coverage` does by default
 
 
 def _point(p) -> tuple[float, float]:
@@ -205,3 +209,96 @@ class SpotSearch:
 
 def _hop_summary(hop: dict) -> dict:
     return {k: float(hop[k]) for k in ("margin_db", "distance_km")} | {"verdict": hop["verdict"]}
+
+
+class CoverageSweep:
+    """How far A reaches on its own: `ridgehop coverage`, a slice of time per step.
+
+    The sweep runs ITM some 24,000 times, which takes seconds on a laptop and longer on a phone, so the page calls
+    ``step()`` until ``done == total`` and draws what ``bands()`` holds in between. Directions are taken far apart
+    first, so the whole circle shows early and then sharpens. Same grid and model as the CLI: on the same terrain the
+    result is the same (docs/decisions.md D10). ``elevation`` works as in ``SpotSearch``.
+    """
+
+    def __init__(
+        self,
+        a,
+        radius_km: float,
+        preset: str,
+        elevation: Callable[[np.ndarray, np.ndarray], np.ndarray],
+        *,
+        height_a_m: float = 2.0,
+        height_b_m: float = 2.0,
+    ):
+        if not MIN_RADIUS_KM <= radius_km <= MAX_RADIUS_KM:
+            raise ValueError(f"the radius must be between {MIN_RADIUS_KM:g} and {MAX_RADIUS_KM:g} km")
+        self.a, self.radius_km, self.preset = _point(a), float(radius_km), preset
+        self.heights = (height_a_m, height_b_m)
+        for h, name in zip(self.heights, ("height_a_m", "height_b_m"), strict=True):
+            link._check_height(h, name)
+        self.radio = radio.resolve(preset)
+        self.bearings, self.dists, self.grid_step_m = coverage.polar_grid(self.radius_km * 1000, RADIALS)
+        self.margin = np.full((RADIALS, len(self.dists)), np.nan)
+        self._order = sorted(range(RADIALS), key=lambda i: (next(-s for s in (8, 4, 2, 1) if i % s == 0), i))
+        self._elevation = elevation
+        self._z: np.ndarray | None = None
+        self._next = 0  # points computed so far, along the radials in _order
+
+    def step(self, budget_s: float = 0.04) -> dict:
+        """Read the terrain (first call), then compute points for about ``budget_s`` seconds, at least one."""
+        if self._z is None:
+            try:
+                with terrain.elevation_source(self._elevation):
+                    self._z = coverage.grid_elevation(self.a, self.bearings, self.dists)
+            except TerrainMissing:
+                return self._progress(needs_terrain=True)
+            return self._progress(needs_terrain=False)
+        n = len(self.dists)
+        end = time.perf_counter() + budget_s
+        while self._next < self.margin.size:
+            i, k = self._order[self._next // n], self._next % n
+            self.margin[i, k] = coverage.point_margin(self._z[i], k, self.grid_step_m, self.radio, *self.heights)
+            self._next += 1
+            if time.perf_counter() >= end:
+                break
+        return self._progress(needs_terrain=False)
+
+    def _progress(self, needs_terrain: bool) -> dict:
+        n = len(self.dists)
+        return {
+            "needs_terrain": needs_terrain,
+            "done": self._next,
+            "total": self.margin.size,
+            "directions": self._next // n,
+        }
+
+    def bands(self) -> np.ndarray:
+        """One byte per point, direction by direction: 0 not computed yet, 1 unreachable, 2 marginal, 3 reachable."""
+        out = 1 + (self.margin >= 0).astype(np.uint8) + (self.margin >= link.MARGIN_OK_DB).astype(np.uint8)
+        pending = self._order[self._next // len(self.dists) :]  # a direction shows once it is complete
+        out[pending] = 0
+        return out.ravel()
+
+    def grid(self) -> dict:
+        """What the page needs to place ``bands()`` on the map."""
+        return {"radials": RADIALS, "points": len(self.dists), "step_m": self.grid_step_m}
+
+    def result(self) -> dict:
+        """The figures `ridgehop coverage` prints, once every point is computed."""
+        if self._z is None or self._next < self.margin.size:
+            raise RuntimeError("call step() until done == total first")
+        _, stats = coverage.polygons(self.a, self.margin, self.bearings, self.dists, self.grid_step_m)
+        disk = np.pi * self.radius_km**2
+        ha, hb = self.heights
+        return {
+            **{
+                name: {k: float(v) for k, v in st.items()} | {"share": min(float(st["area_km2"] / disk), 1.0)}
+                for name, st in stats.items()
+            },
+            "radius_km": self.radius_km,
+            "elevation_a_m": float(self._z[0, 0]),
+            "command": (
+                f"uvx ridgehop coverage {self.a[0]:.5f},{self.a[1]:.5f} --radius {self.radius_km:g} "
+                f"--preset {self.preset} --height {ha:g} --rx-height {hb:g} --html coverage.html"
+            ),
+        }

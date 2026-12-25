@@ -166,3 +166,45 @@ area first; the page does not use it, since that would send where the visitor is
 **When it stops fitting.** If the site grows past moderate traffic, or OpenStreetMap asks us to stop, the options are a
 small caching proxy or another geocoder. Until then the map still works by hand and with typed coordinates when the
 search does not answer.
+
+## D10. "See how far A reaches" in the web map: the CLI's sweep, at most 30 km — 2026-12-25
+
+**Context.** The web map needed two points. Somebody with one radio and no idea of who is around first asks how far it
+reaches. #226 and the roadmap left coverage in the CLI and pointed browsers to the Meshtastic Site Planner; a sweep turns
+out to fit in a phone, and here it leads to the link check with the same model.
+
+**Decision.** `webmap.CoverageSweep` runs the functions behind `ridgehop coverage`: 120 directions, up to 200 points in
+each, ITM over the growing profile. On the same terrain and heights the margins are identical
+(`tests/test_webmap.py`). What the page does differently:
+
+- **It draws while it works.** Some 24,000 runs of ITM took 6 to 8 s in Chromium on a 4-core cloud machine and about 30 s
+  with the CPU slowed four times, as a stand-in for a phone. Directions 24° apart come first, so the whole circle shows
+  early and then sharpens. The page gets control back several times a second, and any change to A, a height or the preset
+  stops the sweep.
+- **Circles of 5, 10, 20 and 30 km.** 10 km is the CLI's default. The limit is the terrain to download, not the model.
+- **B's height is the other radio's.** The page already asks for it, and the result says which height it used.
+
+**What it asks of the terrain source.** [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) is an AWS Open Data
+set with no key. Its page, read 2026-12-25, states no request limit and links the attribution its sources require, which
+the page's footer links too.
+The page still keeps to the same ceiling as "Find a spot": nothing is read until the visitor presses the button, six
+requests at a time, no tile twice while the page is open, and never more than 150 tiles. In Santiago that is 11 tiles
+(0.4 MB) for 10 km and 58 (2.4 MB) for 30 km; in Helsinki, where tiles cover less ground, 142 (11 MB) for 30 km. Farther
+north a 30 km circle is refused with a message to pick a smaller one.
+
+**How close it is to the CLI.** `scripts/benchmark_coverage.py` sweeps 10 km around 30 random sites in six hilly regions
+with 2 m antennas, on the browser's terrain and on GLO-30, and compares the two maps by area:
+
+| Region (5 sites each) | Agree on connects or not | Lowest site | Same colour | Connects, web map | Connects, CLI |
+|---|---|---|---|---|---|
+| Santiago | 97% | 96% | 93% | 47% | 47% |
+| Zurich | 91% | 87% | 86% | 41% | 34% |
+| San Francisco | 97% | 96% | 93% | 56% | 56% |
+| Rio de Janeiro | 96% | 94% | 92% | 29% | 28% |
+| Lisbon | 88% | 85% | 79% | 51% | 45% |
+| Medellin | 95% | 92% | 91% | 33% | 32% |
+| **All 30** | **94%** | **85%** | **89%** | **43%** | **40%** |
+
+The web map tends to show a little more reach. At single sites the area that connects differs by up to
+11 points of the circle. Neither terrain is the truth, so this says how much the picture depends on the terrain
+source, not how it does in the field.

@@ -106,6 +106,7 @@ margin and the terrain profile. The same Python model runs in the browser (Pyodi
 - 🟢 The page: reusable viewer script (#231, done), presets file (#232), place A and B on the map (#233), shareable URL (#234)
 - 🟢 Links into it: `ridgehop check --web-url` (#235) and "Open in the web map" on every Link Atlas case (#236)
 - Verdict and terrain profile computed in the page (#237)
+- Done: how far one radio reaches, up to 30 km, with the sweep of `ridgehop coverage`
 
 ### 2. Plan a whole network
 
@@ -149,7 +150,7 @@ Tracked in #243.
 ## Not planned
 
 - A hosted app with accounts or a server to run: the web map is a static page that runs the model in your browser.
-  Area coverage and large meshes stay in the CLI, the library and the MCP server; for coverage in a browser, the
-  Meshtastic Site Planner and LoRascope · Meshsight already do that well.
+  Coverage wider than 30 km, coverage of several nodes and large meshes stay in the CLI, the library and the MCP server;
+  the Meshtastic Site Planner and LoRascope · Meshsight also draw coverage in a browser.
 - Transmit-side control of radios: the official `meshtastic-mcp` does that; ridgehop should integrate with it, not
   duplicate it.

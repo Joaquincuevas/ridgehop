@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Meshtastic and LoRa range calculator over real terrain | ridgehop</title>
-<meta name="description" content="Click two points and check whether a LoRa or Meshtastic link reaches over real terrain, with the ITM model ridgehop uses. Runs in your browser, nothing to install.">
+<meta name="description" content="Click two points and check whether a LoRa or Meshtastic link reaches over real terrain, or see how far one radio reaches, with the ITM model ridgehop uses. Runs in your browser, nothing to install.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="vendor/leaflet.min.css">
 <link rel="stylesheet" href="style.css">
@@ -31,7 +31,7 @@
       <ul id="place-list" class="wm-places"></ul>
     </form>
 
-    <p class="wm-hint" id="hint">Click the map to place <b>A</b>, then <b>B</b>. Drag a marker to move it.</p>
+    <p class="wm-hint" id="hint">Click the map to place <b>A</b>, then <b>B</b>. Drag a marker to move it. <b>A</b> alone is enough to see how far it reaches.</p>
     <p class="wm-hint" id="example"><button id="example-btn" class="btn btn-small" type="button">Try an example</button></p>
 
     <form id="form" class="wm-form" autocomplete="off">
@@ -63,6 +63,7 @@
         <button id="check-btn" class="btn btn-solid" type="submit" disabled>Check link</button>
         <button id="spot-btn" class="btn" type="button" title="Where to put a third radio so that A and B connect">Find a spot</button>
         <button id="copy-btn" class="btn" type="button">Copy link</button>
+        <button id="cover-btn" class="btn" type="button" title="Colour the map where another radio would connect with A">See how far A reaches</button>
       </div>
     </form>
 
@@ -92,6 +93,23 @@
       </form>
       <p class="wm-note">These are model estimates: test the spot before you install anything. The terrain includes buildings and trees, so in a city a spot can be a roof, and ridgehop does not know who owns it. The CLI runs the same search on different terrain, where the first spot also connected in 83% of <a href="https://github.com/Joaquincuevas/ridgehop/blob/main/docs/decisions.md">182 test links</a>. To compare, run:</p>
       <div class="wm-cmd"><code id="spot-cmd"></code><button id="spot-cmd-btn" class="btn btn-small" type="button">Copy</button></div>
+    </div>
+
+    <div id="cover" class="wm-result" hidden>
+      <h2 class="wm-title">How far A reaches</h2>
+      <p id="cover-summary" class="wm-hint"></p>
+      <ul class="wm-legend">
+        <li><span class="dot dot-reachable"></span>Reachable: 10 dB of margin or more</li>
+        <li><span class="dot dot-marginal"></span>Marginal: 0 to 10 dB, it may come and go</li>
+        <li><span class="dot dot-none"></span>No colour: not expected to connect</li>
+      </ul>
+      <form id="cover-form" class="wm-spot-form" autocomplete="off">
+        <label for="cover-in">Circle around A</label>
+        <select id="cover-in" name="cover"></select>
+      </form>
+      <ul id="cover-warnings" class="wm-warnings"></ul>
+      <p class="wm-note">This is a model estimate, not a measurement: test before you install anything. It follows the ground in 120 directions, so it can miss a gap between two of them. The terrain is a 30&nbsp;m grid that holds only part of the trees and buildings, and walls, interference and the direction of the antennas are not counted. The CLI runs the same calculation on different terrain, and both agreed on where A connects over 94% of the area around <a href="https://github.com/Joaquincuevas/ridgehop/blob/main/docs/decisions.md">30 test sites</a>. To compare, run:</p>
+      <div class="wm-cmd"><code id="cover-cmd"></code><button id="cover-cmd-btn" class="btn btn-small" type="button">Copy</button></div>
     </div>
 
     <details id="recent" class="wm-recent" hidden>

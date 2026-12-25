@@ -7,7 +7,7 @@ import sys
 import numpy as np
 import pytest
 
-from ridgehop import check_profile, cli, link, repeater, terrain, webmap
+from ridgehop import check_profile, cli, coverage, link, repeater, terrain, webmap
 
 A, B = (-33.4253, -70.6331), (-33.3934, -70.5853)
 PRESET = "meshtastic/US/LONG_FAST"
@@ -192,3 +192,90 @@ def test_elevation_source_is_only_used_inside_the_block(monkeypatch):
         with pytest.raises(ValueError, match="out of range"):
             terrain.elevation(91, 0)
     assert terrain.elevation(10, 20).tolist() == [0.0]
+
+
+# --- How far A reaches (CoverageSweep) ---
+
+
+def test_coverage_agrees_with_ridgehop_coverage(monkeypatch, tmp_path):
+    sweep = webmap.CoverageSweep(RIDGE_A, 10, PRESET, _ridge, height_a_m=8, height_b_m=3)
+    r = _run(sweep)
+    monkeypatch.setenv("RIDGEHOP_CACHE", str(tmp_path))
+    monkeypatch.setattr(terrain, "elevation", lambda la, lo: _ridge(np.atleast_1d(la), np.atleast_1d(lo)))
+    seen, cli_sweep = [], coverage.sweep
+    monkeypatch.setattr(coverage, "sweep", lambda *a: seen.append(cli_sweep(*a)) or seen[-1])
+    ref = coverage.coverage(RIDGE_A, 10, PRESET, height_m=8, rx_height_m=3)
+    margin = seen[0][0]
+    assert np.array_equal(sweep.margin, margin)
+    for band in ("reachable", "marginal"):
+        assert r[band]["area_km2"] == pytest.approx(ref["stats"][band]["area_km2"])
+        assert r[band]["max_distance_km"] == ref["stats"][band]["max_distance_km"]
+        assert 0 < r[band]["share"] <= 1
+    grid = sweep.bands().reshape(sweep.grid()["radials"], sweep.grid()["points"])
+    assert np.array_equal(grid == 3, margin >= link.MARGIN_OK_DB) and np.array_equal(grid >= 2, margin >= 0)
+    assert set(np.unique(grid)) == {1, 2, 3}  # the ridge leaves part of the circle in shadow
+    json.dumps(r)
+
+
+def test_coverage_shows_whole_directions_far_apart_first():
+    sweep = webmap.CoverageSweep(RIDGE_A, 1, PRESET, _ridge)
+    n = sweep.grid()["points"]
+    with pytest.raises(RuntimeError):
+        sweep.result()
+    assert sweep.step()["done"] == 0  # the first step reads the terrain
+    assert not sweep.bands().any()
+    p = sweep.step(budget_s=0)
+    while p["done"] < 15 * n + 1:  # one point per step
+        assert p["directions"] == p["done"] // n
+        p = sweep.step(budget_s=0)
+    shown = np.flatnonzero(sweep.bands().reshape(-1, n).any(axis=1))
+    assert shown.tolist() == list(range(0, 120, 8))  # the direction in progress does not show yet
+    with pytest.raises(RuntimeError):
+        sweep.result()
+    _run(sweep)
+    assert sweep.bands().all()
+
+
+def test_coverage_waits_for_terrain_and_resumes():
+    ready = False
+
+    def sample(lats, lons):
+        if not ready:
+            raise webmap.TerrainMissing
+        return _ridge(lats, lons)
+
+    sweep = webmap.CoverageSweep(RIDGE_A, 1, PRESET, sample)
+    assert sweep.step()["needs_terrain"] and sweep.step()["needs_terrain"]
+    ready = True
+    assert not sweep.step()["needs_terrain"]
+    assert _run(sweep)["elevation_a_m"] == pytest.approx(_ridge(0.0, 0.0))
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "message"),
+    [
+        ({"radius_km": 0.5}, "radius must be between 1 and 30"),
+        ({"radius_km": 31}, "radius must be between 1 and 30"),
+        ({"radius_km": float("nan")}, "radius must be between"),
+        ({"a": (91, 0)}, "out of range"),
+        ({"height_b_m": -1}, "height_b_m"),
+        ({"preset": "meshtastic/XX/NOPE"}, "preset"),
+    ],
+)
+def test_coverage_rejects_bad_input(kwargs, message):
+    with pytest.raises(ValueError, match=message):
+        webmap.CoverageSweep(**{"a": A, "radius_km": 5, "preset": PRESET, "elevation": _ridge} | kwargs)
+
+
+def test_coverage_command_repeats_the_sweep(monkeypatch):
+    cmd = _run(webmap.CoverageSweep(A, 1, PRESET, _ridge, height_a_m=8, height_b_m=1.5))["command"]
+    assert cmd == (
+        "uvx ridgehop coverage -33.42530,-70.63310 --radius 1 --preset meshtastic/US/LONG_FAST "
+        "--height 8 --rx-height 1.5 --html coverage.html"
+    )
+    seen = {}
+    monkeypatch.setattr(coverage, "coverage", lambda *a, **kw: seen.update(kw, args=a) or {})
+    with pytest.raises(KeyError):  # the fake result has nothing to print
+        cli.main(cmd.split()[2:])
+    assert seen["args"] == (A, 1, PRESET)
+    assert (seen["height_m"], seen["rx_height_m"], seen["radials"]) == (8, 1.5, webmap.RADIALS)

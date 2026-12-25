@@ -9,8 +9,14 @@ export const MAX_HEIGHT_M = 3000;
 export const TERRAIN_URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
 export const TERRAIN_ZOOM = 12;
 export const MAX_LAT = 85; // Web Mercator tiles stop at about ±85.05°
-// "Find a spot" reads an area, not a line: this many tiles (roughly 10 MB) is as much as it asks a phone to download.
-export const MAX_SPOT_TILES = 150;
+// "Find a spot" and coverage read an area, not a line: this many tiles (roughly 10 MB) is as much as they ask a phone
+// to download.
+export const MAX_AREA_TILES = 150;
+
+// Coverage circles the page offers, in km; webmap.CoverageSweep accepts 1 to 30.
+export const COVER_RADII = [5, 10, 20, 30];
+export const DEFAULT_COVER_KM = 10; // the same as `ridgehop coverage`
+const EARTH_RADIUS_M = 6371008.8;
 
 // Place search: OpenStreetMap's public Nominatim, only when the visitor presses Search, never while typing. Its policy
 // allows one request per second for the whole site and wants results cached. See docs/decisions.md D9.
@@ -42,7 +48,8 @@ function parseHeight(text) {
 
 /**
  * Read a share link fragment: a=LAT,LON&b=LAT,LON&preset=NAME&ha=METRES&hb=METRES (see #234).
- * `spot=METRES` opens the "Find a spot" result instead, for a third radio with its antenna at that height.
+ * `spot=METRES` opens the "Find a spot" result instead, for a third radio with its antenna at that height, and
+ * `cover=KM` how far A reaches inside a circle of that radius; B can be missing then.
  * Values that are not valid are dropped; `isPreset(name)` decides which preset names are known.
  */
 export function parseHash(hash, isPreset = () => true) {
@@ -58,6 +65,8 @@ export function parseHash(hash, isPreset = () => true) {
     const h = parseHeight(q.get(k));
     if (h !== null) out[k] = h;
   }
+  const cover = Number(q.get("cover"));
+  if (COVER_RADII.includes(cover)) out.cover = cover;
   return out;
 }
 
@@ -70,6 +79,7 @@ export function formatHash(s) {
   if (s.ha !== undefined && s.ha !== null) parts.push(`ha=${+s.ha}`);
   if (s.hb !== undefined && s.hb !== null) parts.push(`hb=${+s.hb}`);
   if (s.spot !== undefined && s.spot !== null) parts.push(`spot=${+s.spot}`);
+  if (s.cover !== undefined && s.cover !== null) parts.push(`cover=${+s.cover}`);
   return parts.join("&");
 }
 
@@ -212,4 +222,60 @@ export function parsePlaces(json) {
     out.push({ name, detail: [kind, rest.join(", ")].filter(Boolean).join(" · "), at, bounds: ok ? [[s, w], [n, e]] : null });
   }
   return out.slice(0, MAX_PLACES);
+}
+
+const mercatorY = (lat) => Math.asinh(Math.tan((lat * Math.PI) / 180));
+
+/**
+ * Where a coverage circle goes on the map and which point of the sweep each pixel of its image shows.
+ * `grid` is webmap.CoverageSweep.grid(): { radials, points, step_m }. Returns { bounds, index }: Leaflet bounds, and
+ * for each pixel, row by row from the north-west, `direction * points + point`, or -1 outside the circle.
+ */
+export function coverageLayout(center, radiusM, grid, size) {
+  const rad = Math.PI / 180;
+  const lat0 = center[0] * rad;
+  const ang = radiusM / EARTH_RADIUS_M;
+  const dLat = ang / rad;
+  const dLon = Math.asin(Math.min(1, Math.sin(ang) / Math.cos(lat0))) / rad;
+  const south = center[0] - dLat;
+  const north = center[0] + dLat;
+  const top = mercatorY(north);
+  const bottom = mercatorY(south);
+  const index = new Int32Array(size * size).fill(-1);
+  for (let row = 0; row < size; row++) {
+    // Leaflet stretches the image evenly in Mercator, so rows are evenly spaced there and not in latitude.
+    const lat = Math.atan(Math.sinh(top - ((row + 0.5) / size) * (top - bottom)));
+    for (let col = 0; col < size; col++) {
+      const dl = ((((col + 0.5) / size) * 2 - 1) * dLon) * rad;
+      const h = Math.sin((lat - lat0) / 2) ** 2 + Math.cos(lat0) * Math.cos(lat) * Math.sin(dl / 2) ** 2;
+      const dist = 2 * EARTH_RADIUS_M * Math.asin(Math.min(1, Math.sqrt(h)));
+      if (dist > radiusM) continue;
+      const bearing = Math.atan2(Math.sin(dl) * Math.cos(lat), Math.cos(lat0) * Math.sin(lat) - Math.sin(lat0) * Math.cos(lat) * Math.cos(dl));
+      const direction = Math.round((((bearing / rad) + 360) % 360) / (360 / grid.radials)) % grid.radials;
+      const point = Math.min(grid.points - 1, Math.max(0, Math.round(dist / grid.step_m) - 1));
+      index[row * size + col] = direction * grid.points + point;
+    }
+  }
+  return { bounds: [[south, center[1] - dLon], [north, center[1] + dLon]], index };
+}
+
+/**
+ * Paint a coverage image into RGBA bytes. `bands` is webmap.CoverageSweep.bands(); `colors[band]` is [r, g, b, a] or
+ * undefined for nothing. A direction that is not computed yet borrows the nearest one that is.
+ */
+export function paintCoverage(bands, index, grid, colors, rgba) {
+  const { radials, points } = grid;
+  const from = new Int32Array(radials).fill(-1);
+  for (let i = 0; i < radials; i++) {
+    for (let d = 0; d <= radials / 2 && from[i] < 0; d++) {
+      for (const j of [(i + d) % radials, (i - d + radials) % radials]) if (bands[j * points]) { from[i] = j; break; }
+    }
+  }
+  rgba.fill(0);
+  for (let p = 0; p < index.length; p++) {
+    if (index[p] < 0) continue;
+    const j = from[Math.floor(index[p] / points)];
+    const c = j < 0 ? undefined : colors[bands[j * points + (index[p] % points)]];
+    if (c) rgba.set(c, 4 * p);
+  }
 }
