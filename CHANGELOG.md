@@ -5,6 +5,10 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Added
+
+- `ridgehop check --min-height {a,b,both}` (up to `--max-height`, default 30 m) and `link.find_min_height()` to find the lowest antenna height that makes a link reachable or marginal on the already sampled terrain profile (#307).
+
 ## [0.3.0] - 2026-12-25
 
 - Check a link in your browser at [ridgehop.org/playground/](https://ridgehop.org/playground/), find a spot for a third

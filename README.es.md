@@ -99,7 +99,7 @@ Requiere [uv](https://docs.astral.sh/uv/); no hay que clonar nada. ridgehop est�
 Las mismas respuestas en la terminal, sin IA. `ridgehop` solo sigue levantando el servidor MCP.
 
 ```bash
-uvx ridgehop check -33.4261,-70.6106 -33.3497,-70.5178 --preset meshtastic/ANZ/LONG_FAST --html enlace.html [--kml enlace.kml]
+uvx ridgehop check -33.4261,-70.6106 -33.3497,-70.5178 --preset meshtastic/ANZ/LONG_FAST --html enlace.html [--kml enlace.kml] [--min-height {a,b,both}] [--max-height M]
 uvx ridgehop repeater A B [--max-repeaters 3] [--radius KM] [--html repetidor.html]
 uvx ridgehop coverage -33.4253,-70.6331 --radius 10 --html cob.html [--png out.png] [--kml out.kml] [--geojson out.geojson]
 uvx ridgehop profile A B
@@ -112,6 +112,8 @@ uvx ridgehop evaluate data/field-reports --report docs/accuracy-report.md --png 
 Las coordenadas van como `lat,lon`. Todos los comandos aceptan `--json` para scripts. El código de salida es el
 veredicto, así que sirve en scripts y CI: **0** reachable, **1** marginal, **2** unreachable, **3** error. `check` y
 `coverage` aceptan `--site-planner-url` para abrir el mismo sitio en el [Site Planner de Meshtastic](https://site.meshtastic.org).
+`check` también acepta `--min-height {a,b,both}` (hasta `--max-height`, 30 m por defecto) para buscar la altura mínima
+de antena que hace alcanzable el enlace.
 
 ## API de Python
 

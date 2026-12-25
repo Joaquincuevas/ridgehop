@@ -555,3 +555,58 @@ def test_check_help_shows_example(capsys):
     with pytest.raises(SystemExit):
         cli.main(["check", "--help"])
     assert "ridgehop check -33.4261,-70.6106 -33.3497,-70.5178" in capsys.readouterr().out
+
+
+def test_check_min_height_ridge_and_unchanged_default(monkeypatch, capsys):
+    def ridge(a, b, samples):
+        z = np.zeros(201)
+        z[160:180] = 35.0
+        return {"elevation_m": z, "step_m": 25.0, "distance_m": 5_000.0}
+
+    monkeypatch.setattr(terrain, "profile", ridge)
+    base_args = ("check", "-33.40,-70.60", "-33.44,-70.60", "--preset", ANZ)
+
+    code_plain, out_plain, _ = run(capsys, *base_args)
+    code_json, out_json, _ = run(capsys, *base_args, "--json")
+    assert code_plain == code_json == cli.EXIT["unreachable"]
+    assert "needs an antenna" not in out_plain and "No height" not in out_plain
+    assert "min_height" not in json.loads(out_json)
+
+    code_b, out_b, _ = run(capsys, *base_args, "--min-height", "b")
+    assert code_b == cli.EXIT["unreachable"]
+    assert out_b.startswith(out_plain.rstrip("\n"))
+    assert "B needs an antenna at 18 m to be reachable (marginal from 8 m)." in out_b
+
+    code_b_json, out_b_json, _ = run(capsys, *base_args, "--min-height", "b", "--json")
+    assert code_b_json == cli.EXIT["unreachable"]
+    d = json.loads(out_b_json)
+    assert d["min_height"]["end"] == "b"
+    assert d["min_height"]["reachable_height_m"] == 18.0
+    assert d["min_height"]["marginal_height_m"] == 8.0
+    # Removing min_height leaves the JSON payload identical to the default run.
+    d_without = {k: v for k, v in d.items() if k != "min_height"}
+    assert d_without == json.loads(out_json)
+
+    # Raising only A reaches marginal within 30 m but not reachable.
+    _, out_a, _ = run(capsys, *base_args, "--min-height", "a")
+    assert "No height for A up to 30 m is reachable (marginal from 26 m)." in out_a
+
+
+def test_check_min_height_flat_link_needs_none(flat_terrain, capsys):
+    code, out, _ = run(capsys, "check", "-33.40,-70.60", "-33.41,-70.62", "--preset", ANZ, "--min-height", "both")
+    assert code == cli.EXIT["reachable"]
+    assert "A and B are already reachable at 2 m." in out
+
+
+def test_check_min_height_not_found(monkeypatch, capsys):
+    def wall(a, b, samples):
+        z = np.zeros(201)
+        z[160:180] = 300.0
+        return {"elevation_m": z, "step_m": 25.0, "distance_m": 5_000.0}
+
+    monkeypatch.setattr(terrain, "profile", wall)
+    code, out, _ = run(
+        capsys, "check", "-33.40,-70.60", "-33.44,-70.60", "--preset", ANZ, "--min-height", "both", "--max-height", "20"
+    )
+    assert code == cli.EXIT["unreachable"]
+    assert "No height for A and B up to 20 m makes the link reachable or marginal." in out
