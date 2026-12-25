@@ -49,6 +49,7 @@
       </div>
       <div class="wm-actions">
         <button id="check-btn" class="btn btn-solid" type="submit">Check link</button>
+        <button id="spot-btn" class="btn" type="button" title="Where to put a third radio so that A and B connect">Find a spot</button>
         <button id="copy-btn" class="btn" type="button">Copy link</button>
       </div>
     </form>
@@ -57,6 +58,7 @@
 
     <div id="result" class="wm-result" hidden>
       <div class="wm-verdict"><span id="verdict" class="badge"></span><span id="margin" class="wm-margin"></span></div>
+      <p id="spot-offer" class="wm-hint">A third radio in the right place could connect them. <button id="spot-offer-btn" class="btn btn-small" type="button">Find a spot</button></p>
       <dl id="facts" class="wm-facts"></dl>
       <ul id="warnings" class="wm-warnings"></ul>
       <figure class="wm-profile">
@@ -65,6 +67,19 @@
       </figure>
       <p class="wm-note">Terrain here comes from <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a> (mostly SRTM, about 30&nbsp;m), not the Copernicus GLO-30 the CLI reads, so the margin can differ by a few dB. The model is the same. For the CLI answer, run:</p>
       <div class="wm-cmd"><code id="cmd"></code><button id="cmd-btn" class="btn btn-small" type="button">Copy</button></div>
+    </div>
+
+    <div id="spots" class="wm-result" hidden>
+      <h2 class="wm-title">Where to put a third radio</h2>
+      <p id="spots-summary" class="wm-hint"></p>
+      <ol id="spots-list" class="wm-spots"></ol>
+      <form id="spot-form" class="wm-spot-form" autocomplete="off">
+        <label for="hs-in">Its antenna height, m</label>
+        <input id="hs-in" name="spot" list="heights" type="number" min="0" max="3000" step="any" value="2">
+        <button class="btn btn-small" type="submit">Search again</button>
+      </form>
+      <p class="wm-note">These are model estimates: test the spot before you install anything. The terrain includes buildings and trees, so in a city a spot can be a roof, and ridgehop does not know who owns it. The CLI runs the same search on different terrain, where the first spot also connected in 83% of <a href="https://github.com/Joaquincuevas/ridgehop/blob/main/docs/decisions.md">182 test links</a>. To compare, run:</p>
+      <div class="wm-cmd"><code id="spot-cmd"></code><button id="spot-cmd-btn" class="btn btn-small" type="button">Copy</button></div>
     </div>
 
     <details id="recent" class="wm-recent" hidden>

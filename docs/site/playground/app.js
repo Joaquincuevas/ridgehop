@@ -4,6 +4,7 @@ import {
   addRecent,
   DEFAULTS,
   MAX_LAT,
+  MAX_SPOT_TILES,
   TERRAIN_URL,
   TERRAIN_ZOOM,
   cliCommand,
@@ -31,6 +32,8 @@ const FALLBACK_PRESETS = [
 ];
 const GLUE = `
 import json
+import numpy as np
+from pyodide.ffi import to_js
 from ridgehop import webmap
 
 def _plan(s):
@@ -41,6 +44,26 @@ def _check(s):
     q = json.loads(s)
     r = webmap.check(q["a"], q["b"], q["elevation_m"], q["step_m"], q["preset"], q["ha"], q["hb"], q["lats"], q["lons"])
     return json.dumps(r, default=float)
+
+_search = None
+
+def _spot_start(s, sample):
+    def elevation(lats, lons):
+        out = sample(to_js(lats), to_js(lons))
+        if out is None:
+            raise webmap.TerrainMissing
+        return np.asarray(out.to_py())
+    global _search
+    q = json.loads(s)
+    _search = webmap.SpotSearch(
+        q["a"], q["b"], q["preset"], elevation, height_a_m=q["ha"], height_b_m=q["hb"], spot_height_m=q["spot"]
+    )
+
+def _spot_step():
+    return json.dumps(_search.step())
+
+def _spot_result():
+    return json.dumps(_search.result())
 `;
 // The example in the form's placeholders: a hill in Santiago, Chile, and the foothills 10 km away.
 const EXAMPLE = "a=-33.42530,-70.63310&b=-33.39610,-70.53690&preset=meshtastic/US/LONG_FAST&ha=2&hb=2";
@@ -49,7 +72,7 @@ const COLORS = { reachable: "#5ee0a0", marginal: "#f5b84a", unreachable: "#ff6b5
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (id) => document.getElementById(id);
 
-const state = { a: null, b: null, preset: DEFAULTS.preset, ha: DEFAULTS.ha, hb: DEFAULTS.hb };
+const state = { a: null, b: null, preset: DEFAULTS.preset, ha: DEFAULTS.ha, hb: DEFAULTS.hb, spot: null }; // spot: height of the third radio while "Find a spot" is open
 let presetList = FALLBACK_PRESETS;
 let fullPresetList = false;
 let runId = 0;
@@ -64,6 +87,7 @@ const icon = (cls, text) => L.divIcon({ className: "", html: `<div class="rh-mar
 const markers = { a: null, b: null };
 let line = null;
 let obsMarker = null;
+let spotLayer = null; // numbered spots and the hops of the selected one
 let ignoreClicksUntil = 0; // releasing a dragged marker can also fire a click on the map
 
 function placeMarker(which) {
@@ -84,22 +108,23 @@ function placeMarker(which) {
   }
 }
 
-function drawLine(verdict) {
+// `faint`: the direct link while the map shows the hops of a spot.
+function drawLine(verdict, faint = false) {
   if (line) map.removeLayer(line);
   line = null;
   if (!state.a || !state.b) return;
   line = L.polyline([state.a, state.b], {
     color: verdict ? COLORS[verdict] : "#e7e3d7",
-    weight: verdict ? 4 : 2,
-    opacity: 0.9,
-    dashArray: verdict ? null : "6 6",
+    weight: verdict && !faint ? 4 : 2,
+    opacity: faint ? 0.6 : 0.9,
+    dashArray: verdict && !faint ? null : "6 6",
     interactive: false,
   }).addTo(map);
 }
 
 // Fit both points in the part of the map the panel does not cover (the panel floats over the map on wide screens).
-function fitPoints() {
-  const pts = [state.a, state.b].filter(Boolean);
+function fitPoints(extra = []) {
+  const pts = [state.a, state.b, ...extra].filter(Boolean);
   if (!pts.length) return;
   const overlay = window.matchMedia("(min-width: 701px)").matches;
   const left = overlay ? document.querySelector(".wm-panel").offsetWidth + 36 : 24;
@@ -154,15 +179,23 @@ function writeHash() {
 
 function clearResult() {
   runId++;
-  $("result").hidden = true;
-  if (obsMarker) map.removeLayer(obsMarker);
-  obsMarker = null;
-  setBusy(false);
+  hideResults();
+  setBusy(null);
   setStatus("");
 }
 
+function hideResults() {
+  $("result").hidden = true;
+  $("spots").hidden = true;
+  if (obsMarker) map.removeLayer(obsMarker);
+  obsMarker = null;
+  if (spotLayer) map.removeLayer(spotLayer);
+  spotLayer = null;
+}
+
 // Any change to A, B, heights or preset: redraw, keep the link current, drop the old result.
-function changed() {
+function changed(spot = null) {
+  state.spot = spot;
   placeMarker("a");
   placeMarker("b");
   drawLine();
@@ -226,9 +259,12 @@ function setStatus(text, kind) {
   el.classList.toggle("is-error", kind === "error");
   el.classList.toggle("is-busy", kind === "busy");
 }
-function setBusy(busy) {
-  $("check-btn").disabled = busy;
-  $("check-btn").textContent = busy ? "Checking…" : "Check link";
+// "check", "spot" or null: which button is working. Both wait for it.
+function setBusy(what) {
+  $("check-btn").disabled = what !== null;
+  $("spot-btn").disabled = what !== null;
+  $("check-btn").textContent = what === "check" ? "Checking…" : "Check link";
+  $("spot-btn").textContent = what === "spot" ? "Searching…" : "Find a spot";
 }
 
 // ---------- Python (loaded on the first check) ----------
@@ -236,7 +272,7 @@ let pyPromise = null;
 function loadPython() {
   if (!pyPromise) {
     pyPromise = (async () => {
-      setStatus("Loading the ridgehop model, first check only (about 10 MB)…", "busy");
+      setStatus("Loading the ridgehop model, first time only (about 10 MB)…", "busy");
       const { loadPyodide } = await import(PYODIDE_URL);
       const py = await loadPyodide();
       await py.loadPackage(["numpy", "pyyaml", "micropip"]);
@@ -251,7 +287,9 @@ function loadPython() {
       // ridgehop's own dependencies (rasterio, mcp) are not needed: the page brings the terrain.
       await micropip.install.callKwargs(url(own), { deps: false });
       py.runPython(GLUE);
-      return { plan: py.globals.get("_plan"), check: py.globals.get("_check") };
+      const [plan, check, spotStart, spotStep, spotResult] =
+        ["_plan", "_check", "_spot_start", "_spot_step", "_spot_result"].map((f) => py.globals.get(f));
+      return { plan, check, spotStart, spotStep, spotResult };
     })();
     pyPromise.catch(() => { pyPromise = null; });
   }
@@ -287,38 +325,57 @@ function loadTile(key) {
   return tileCache.get(key);
 }
 
-async function terrain(lats, lons, onProgress) {
-  const keys = tilesFor(lats, lons);
-  const tiles = new Map();
+// Load the tiles that `into` does not hold yet, six at a time.
+async function loadTiles(wanted, into, onProgress) {
+  const keys = wanted.filter((k) => !into.has(k));
   let done = 0;
   const queue = [...keys];
   const worker = async () => {
     while (queue.length) {
       const k = queue.shift();
-      tiles.set(k, await loadTile(k));
+      into.set(k, await loadTile(k));
       onProgress(++done, keys.length);
     }
   };
   await Promise.all(Array.from({ length: Math.min(6, keys.length) }, worker));
+}
+
+async function terrain(lats, lons, onProgress) {
+  const tiles = new Map();
+  await loadTiles(tilesFor(lats, lons), tiles, onProgress);
   return sampleElevation(lats, lons, tiles);
 }
 
 // ---------- check ----------
-async function check() {
+function pointsReady() {
   if (!state.a || !state.b) {
     setStatus("Place A and B first: click the map or type their coordinates.", "error");
-    return;
+    return false;
   }
-  for (const p of [state.a, state.b]) {
-    if (Math.abs(p[0]) > MAX_LAT) {
-      setStatus(`The terrain source stops at ±${MAX_LAT}° latitude; use the CLI there.`, "error");
-      return;
-    }
+  if ([state.a, state.b].some((p) => Math.abs(p[0]) > MAX_LAT)) {
+    setStatus(`The terrain source stops at ±${MAX_LAT}° latitude; use the CLI there.`, "error");
+    return false;
   }
+  return true;
+}
+
+function showError(err, what) {
+  console.error(err);
+  const msg = pyMessage(err);
+  setStatus(/fetch|network|Failed to load|import/i.test(msg) && !/ITM|preset/i.test(msg)
+    ? `Could not load what this needs (${msg}). Check your connection and try again.`
+    : `${what}: ${msg}`, "error");
+}
+
+async function check() {
+  if (!pointsReady()) return;
   const run = ++runId;
+  state.spot = null;
+  writeHash();
   const snapshot = { ...state };
-  setBusy(true);
-  $("result").hidden = true;
+  setBusy("check");
+  hideResults();
+  drawLine();
   try {
     const py = await loadPython();
     if (run !== runId) return;
@@ -348,15 +405,14 @@ async function check() {
     remember(snapshot, r);
     setStatus("");
   } catch (err) {
-    if (run !== runId) return;
-    console.error(err);
-    const msg = pyMessage(err);
-    setStatus(/fetch|network|Failed to load|import/i.test(msg) && !/ITM|preset/i.test(msg)
-      ? `Could not load what the check needs (${msg}). Check your connection and try again.`
-      : `Could not check this link: ${msg}`, "error");
+    if (run === runId) showError(err, "Could not check this link");
   } finally {
-    if (run === runId) setBusy(false);
+    if (run === runId) setBusy(null);
   }
+}
+
+function fmtDb(db) {
+  return `${db >= 0 ? "+" : ""}${db.toFixed(1)} dB`;
 }
 
 function fmtKm(km) {
@@ -367,7 +423,8 @@ function showResult(r) {
   const v = $("verdict");
   v.className = `badge ${r.verdict}`;
   v.textContent = r.verdict;
-  $("margin").textContent = `${r.margin_db >= 0 ? "+" : ""}${r.margin_db.toFixed(1)} dB`;
+  $("margin").textContent = fmtDb(r.margin_db);
+  $("spot-offer").hidden = r.verdict === "reachable";
   const m = r.main_obstruction;
   const los = r.line_of_sight
     ? `clear; first Fresnel zone ${Math.round(m.fresnel_clearance_ratio * 100)}% clear at its tightest`
@@ -434,6 +491,127 @@ function drawProfile(P, verdict) {
   svg.onpointerleave = () => { ro.textContent = `${P.distance_km.toFixed(2)} km`; };
 }
 
+// ---------- find a spot: where a third radio connects A and B ----------
+const pause = () => new Promise((resolve) => setTimeout(resolve));
+
+async function findSpot(height) {
+  if (!pointsReady()) return;
+  const run = ++runId;
+  state.spot = height;
+  $("hs-in").value = height;
+  writeHash(); // the link opens this search again
+  const snapshot = { ...state };
+  setBusy("spot");
+  hideResults();
+  drawLine();
+  try {
+    const py = await loadPython();
+    if (run !== runId) return;
+    setStatus("Looking for high points…", "busy");
+    const tiles = new Map();
+    let missing = [];
+    py.spotStart(JSON.stringify(snapshot), (lats, lons) => {
+      const keys = tilesFor(lats, lons);
+      missing = keys.filter((k) => !tiles.has(k));
+      return missing.length ? undefined : Float64Array.from(sampleElevation(lats, lons, tiles).elevation);
+    });
+    let p;
+    let drawn = performance.now();
+    do {
+      p = JSON.parse(py.spotStep());
+      if (p.needs_terrain) {
+        if (tiles.size + missing.length > MAX_SPOT_TILES) {
+          throw new Error("A and B are too far apart to search in the browser. `ridgehop repeater` in the CLI has no such limit.");
+        }
+        await loadTiles(missing, tiles, (n, total) => {
+          if (run === runId) setStatus(`Reading terrain (${n} of ${total} tiles)…`, "busy");
+        });
+      } else if (performance.now() - drawn > 100) { // let the page draw and react
+        setStatus(`Checking spot ${p.done} of ${p.total}…`, "busy");
+        await pause();
+        drawn = performance.now();
+      }
+      if (run !== runId) return;
+    } while (p.needs_terrain || p.done < p.total);
+    const r = JSON.parse(py.spotResult());
+    for (const x of r.spots) x.water = sampleElevation([x.at[0]], [x.at[1]], tiles).raw[0] < -1;
+    showSpots(r, snapshot);
+    setStatus("");
+  } catch (err) {
+    if (run === runId) showError(err, "Could not search for a spot");
+  } finally {
+    if (run === runId) setBusy(null);
+  }
+}
+
+function showSpots(r, s) {
+  const spots = r.spots.filter((x) => x.verdict !== "unreachable");
+  const where = `within ${+r.radius_km.toFixed(1)} km of the line`;
+  const direct = r.direct.verdict === "reachable"
+    ? `A and B already reach each other (${fmtDb(r.direct.margin_db)}), so a third radio is optional. `
+    : `On their own, A and B are ${r.direct.verdict} (${fmtDb(r.direct.margin_db)}). `;
+  let text;
+  if (spots.length) {
+    text = `Best of ${r.evaluated} high points ${where}, with its antenna at ${s.spot} m. Each one shows the margin of its weaker hop; the spots that also work a few steps away come first.`;
+  } else {
+    text = `None of the ${r.evaluated} high points checked ${where} connects both, with the antenna at ${s.spot} m. The closest misses by ${(-r.spots[0].margin_db).toFixed(1)} dB. Try a taller antenna, or plan several radios with the CLI (--max-repeaters 2).`;
+  }
+  $("spots-summary").textContent = direct + text;
+  $("spot-cmd").textContent = r.command;
+  drawLine(r.direct.verdict, true);
+
+  spotLayer = L.layerGroup().addTo(map);
+  const hops = L.layerGroup().addTo(spotLayer);
+  const pins = spots.map((x, i) => L.marker(x.at, { icon: spotIcon(i, false), title: `Spot ${i + 1}: ${x.verdict}, ${fmtDb(x.margin_db)}` })
+    .on("click", () => select(i))
+    .addTo(spotLayer));
+  const rows = spots.map((x, i) => spotRow(x, i, s, () => select(i)));
+  $("spots-list").replaceChildren(...rows);
+
+  function select(i) {
+    hops.clearLayers();
+    for (const [from, to, hop] of [[s.a, spots[i].at, spots[i].a], [spots[i].at, s.b, spots[i].b]]) {
+      L.polyline([from, to], { color: COLORS[hop.verdict], weight: 4, opacity: 0.9, interactive: false }).addTo(hops);
+    }
+    pins.forEach((pin, j) => pin.setIcon(spotIcon(j, j === i)).setZIndexOffset(j === i ? 1000 : 0));
+    rows.forEach((row, j) => {
+      row.classList.toggle("is-on", j === i);
+      row.querySelector("button").setAttribute("aria-pressed", String(j === i));
+    });
+  }
+  if (spots.length) select(0);
+  $("spots").hidden = false;
+  fitPoints(spots.map((x) => x.at));
+  $("spots").scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" });
+}
+
+function spotIcon(i, on) {
+  return L.divIcon({ className: "", html: `<div class="rh-marker spot${on ? " is-on" : ""}">${i + 1}</div>`, iconSize: [24, 24], iconAnchor: [12, 12] });
+}
+
+function spotRow(x, i, s, onSelect) {
+  const el = (tag, props, ...children) => {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children);
+    return node;
+  };
+  const btn = el("button", { type: "button", className: "wm-spot" },
+    el("span", { className: "dot dot-spot", textContent: i + 1 }),
+    el("strong", { textContent: fmtDb(x.margin_db) }),
+    el("span", { className: `badge ${x.verdict}`, textContent: x.verdict }));
+  btn.addEventListener("click", onSelect);
+  // Each hop is a normal link of this page: it opens that check, with its terrain profile, and Back returns here.
+  const hop = (from, to, ha, hb, label, h) => el("a", {
+    href: `#${formatHash({ a: from, b: to, preset: s.preset, ha, hb })}`,
+    title: "Check this hop",
+    textContent: `${label} ${fmtDb(h.margin_db)}, ${fmtKm(h.distance_km)}`,
+  });
+  return el("li", {}, btn,
+    el("p", {}, hop(s.a, x.at, s.ha, s.spot, `A to ${i + 1}:`, x.a), " · ", hop(x.at, s.b, s.spot, s.hb, `${i + 1} to B:`, x.b)),
+    el("p", { textContent: `Also connects 40 m away: ${x.nearby_ok} of 4 directions` }),
+    el("p", { className: "mono", textContent: `${formatLatLon(x.at)} · ${x.water ? "looks like water" : `ground ${Math.round(x.elevation_m)} m`}` }));
+}
+
 // ---------- recent links (kept in this browser) ----------
 const knownPreset = (p) => !fullPresetList || presetList.includes(p);
 
@@ -468,8 +646,7 @@ function drawRecent(list) {
       href: `#${r.hash}`,
       textContent: `${formatLatLon(h.a)} → ${formatLatLon(h.b)}`,
     });
-    const margin = `${r.margin_db >= 0 ? "+" : ""}${r.margin_db.toFixed(1)} dB`;
-    const note = Object.assign(document.createElement("span"), { textContent: ` ${r.verdict}, ${margin}, ${h.preset}` });
+    const note = Object.assign(document.createElement("span"), { textContent: ` ${r.verdict}, ${fmtDb(r.margin_db)}, ${h.preset}` });
     const li = document.createElement("li");
     li.append(a, note);
     return li;
@@ -483,6 +660,13 @@ $("form").addEventListener("submit", (e) => {
   e.preventDefault();
   for (const k of Object.keys(fields)) if (fields[k] === document.activeElement) onField(k);
   check();
+});
+
+$("spot-btn").addEventListener("click", () => findSpot(Number($("hs-in").value || DEFAULTS.spot)));
+$("spot-offer-btn").addEventListener("click", () => $("spot-btn").click());
+$("spot-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  findSpot(Number($("hs-in").value || DEFAULTS.spot));
 });
 
 async function copy(text, btn, label) {
@@ -502,6 +686,7 @@ $("copy-btn").addEventListener("click", () => {
   copy(location.href, $("copy-btn"), "Copy link");
 });
 $("cmd-btn").addEventListener("click", () => copy($("cmd").textContent, $("cmd-btn"), "Copy"));
+$("spot-cmd-btn").addEventListener("click", () => copy($("spot-cmd").textContent, $("spot-cmd-btn"), "Copy"));
 
 // ---------- start ----------
 await loadPresets();
@@ -512,9 +697,11 @@ function fromHash() {
   // Without a preset in the link, start with the one of the last link checked here.
   const last = parseHash(readRecent()[0]?.hash).preset;
   Object.assign(state, { a: h.a ?? null, b: h.b ?? null, preset: h.preset ?? last ?? DEFAULTS.preset, ha: h.ha ?? DEFAULTS.ha, hb: h.hb ?? DEFAULTS.hb });
-  changed();
+  changed(h.spot);
   fitPoints();
-  if (state.a && state.b) check();
+  if (!state.a || !state.b) return;
+  if (h.spot === undefined) check();
+  else findSpot(h.spot);
 }
 window.addEventListener("hashchange", fromHash);
 fromHash();

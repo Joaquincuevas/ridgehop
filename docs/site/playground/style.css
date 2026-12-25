@@ -60,7 +60,7 @@ input[aria-invalid="true"] { border-color: var(--red); }
 .dot-a { background: var(--a); }
 .dot-b { background: var(--b); }
 
-.wm-actions { display: flex; gap: 8px; }
+.wm-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .btn {
   appearance: none; cursor: pointer; padding: 9px 14px; font: 600 13px var(--sans); color: var(--fg); background: transparent;
   border: 1px solid var(--line); border-radius: 999px;
@@ -101,6 +101,21 @@ input[aria-invalid="true"] { border-color: var(--red); }
   flex: 1; min-width: 0; padding: 7px 9px; font: 12px/1.45 var(--mono); background: var(--bg); border: 1px solid var(--line);
   border-radius: 3px; overflow-wrap: anywhere;
 }
+.wm-title { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+.wm-spots { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.wm-spots:empty { display: none; }
+.wm-spots li { padding: 8px 10px; border: 1px solid var(--line); border-radius: 3px; font-size: 13px; }
+.wm-spots li.is-on { border-color: var(--green); }
+.wm-spot {
+  appearance: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 0;
+  font: 13px var(--sans); color: var(--fg); text-align: left; background: none; border: 0;
+}
+.wm-spot strong { font-size: 16px; }
+.wm-spots p { margin: 4px 0 0; color: var(--mut); }
+.wm-spots p a { display: inline-block; padding: 3px 0; color: var(--fg); }
+.dot-spot { background: var(--green); }
+.wm-spot-form { display: flex; align-items: center; gap: 8px; }
+.wm-spot-form input { flex: 0 0 76px; }
 .wm-recent { font-size: 13px; border-top: 1px solid var(--line); padding-top: 10px; }
 .wm-recent[hidden] { display: none; }
 .wm-recent summary { cursor: pointer; color: var(--mut); }
@@ -116,6 +131,8 @@ input[aria-invalid="true"] { border-color: var(--red); }
 }
 .rh-marker.a { background: var(--a); }
 .rh-marker.b { background: var(--b); }
+.rh-marker.spot { width: 24px; height: 24px; background: var(--mut); }
+.rh-marker.spot.is-on { background: var(--green); }
 .rh-marker.obs { width: 18px; height: 18px; background: var(--red); font-size: 10px; }
 
 /* Phones: map on top, panel underneath. */

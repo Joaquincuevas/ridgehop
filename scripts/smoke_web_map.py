@@ -16,6 +16,7 @@ from playwright.sync_api import Page, expect, sync_playwright
 
 SITE = Path(__file__).resolve().parent.parent / "docs" / "site"
 A, B = "-33.42530,-70.63310", "-33.39610,-70.53690"
+PARK, FRIEND = "-33.43500,-70.64500", "-33.41850,-70.61300"  # two sides of a hill in Santiago
 FIRST_CHECK_MS = 180_000  # the first check downloads Pyodide and the model
 
 
@@ -64,6 +65,41 @@ def example(page: Page, url: str) -> None:
     expect_result(page)
 
 
+def find_a_spot(page: Page, url: str, shot: str) -> None:
+    """A hill blocks A to B: the page offers a third radio, lists spots, and Back returns from checking a hop."""
+    page.goto("about:blank")
+    page.goto(f"{url}#a={PARK}&b={FRIEND}&preset=meshtastic/ANZ/LONG_FAST&ha=2&hb=2")
+    expect_result(page)
+    expect(page.locator("#verdict")).to_have_text("unreachable")
+    page.screenshot(path=f"web-map-{shot}-offer.png")
+    page.locator("#spot-offer-btn").click()
+    spots = page.locator("#spots-list li")
+    expect(spots.first).to_be_visible(timeout=FIRST_CHECK_MS)
+    expect(spots.first).to_contain_text("reachable")
+    expect(page.locator(".rh-marker.spot")).to_have_count(spots.count())
+    page.wait_for_timeout(1500)  # map tiles, only for the screenshot
+    page.screenshot(path=f"web-map-{shot}-spots.png")
+    spots.nth(1).locator("button").click()
+    expect(page.locator(".rh-marker.spot.is-on")).to_have_text("2")
+    listed = spots.first.locator("a").first.inner_text()
+    spots.first.locator("a").first.click()
+    expect_result(page)
+    expect(page.locator("#spots")).to_be_hidden()
+    margin = page.locator("#margin").inner_text()
+    if margin not in listed:
+        raise SystemExit(f"the list says {listed!r} and checking that hop says {margin!r}")
+    page.go_back()
+    expect(spots.first).to_be_visible(timeout=FIRST_CHECK_MS)
+    page.locator("#hs-in").fill("5")
+    page.locator("#hs-in").press("Enter")
+    expect(page.locator("#spots-summary")).to_contain_text("at 5 m", timeout=FIRST_CHECK_MS)
+    if not page.url.endswith("&spot=5"):
+        raise SystemExit(f"the link does not keep the search: {page.url}")
+    overflow = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+    if overflow > 0:
+        raise SystemExit(f"the page is {overflow}px wider than the screen")
+
+
 def main() -> None:
     handler = functools.partial(Quiet, directory=str(SITE))
     server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
@@ -77,14 +113,17 @@ def main() -> None:
         typed_link(page, url)
         comes_back(page, url)
         example(page, url)
-        phone = browser.new_page(viewport={"width": 390, "height": 844})
+        find_a_spot(page, url, "5-desktop")
+        phone = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+        phone.on("pageerror", lambda e: errors.append(str(e)))
         phone.goto(url)
         phone.screenshot(path="web-map-4-phone.png", full_page=True)
+        find_a_spot(phone, url, "6-phone")
         browser.close()
     server.shutdown()
     if errors:
         raise SystemExit("JavaScript errors:\n" + "\n".join(errors))
-    print("web map: typed link, recent links and example all work")
+    print("web map: typed link, recent links, example and Find a spot all work")
 
 
 if __name__ == "__main__":
