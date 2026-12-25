@@ -327,6 +327,8 @@ def cmd_repeater(args) -> int:
         viewer.write_html(viewer.render_repeater(args.a, args.b, s), args.html)
         s["html_path"] = args.html
         files.append(("HTML", args.html))
+    for w in s.get("warnings", []):
+        out += "\n" + _paint(f"warning: {w}", "marginal")
     if files:
         out += f"\n\n{_kv(files)}"
     _emit(args, s, out)
@@ -373,6 +375,8 @@ def cmd_coverage(args) -> int:
         c["html_path"] = args.html
         files.append(("HTML", args.html))
     out += "\n\n" + _kv(files)
+    for w in c.get("warnings", []):
+        out += "\n" + _paint(f"warning: {w}", "marginal")
     if args.site_planner_url:
         out += f"\n\nSite Planner: {c['site_planner_url']}"
     _emit(args, c, out)
@@ -386,14 +390,19 @@ def cmd_coverage(args) -> int:
 def cmd_profile(args) -> int:
     p = terrain.profile(args.a, args.b, args.samples)
     z = p["elevation_m"]
-    data = {
+    fallback = p.get("terrain_fallback", [])
+    data: dict = {
         "distance_km": p["distance_m"] / 1000,
         "step_m": p["step_m"],
         "elevations_m": [round(float(v), 1) for v in z],
         "min_m": float(z.min()),
         "max_m": float(z.max()),
-        "attribution": terrain.ATTRIBUTION,
+        "attribution": terrain.attribution(fallback),
     }
+    if fallback:
+        data["terrain_fallback"] = fallback
+    if fw := terrain.fallback_warning(fallback):
+        data["warnings"] = [fw]
     cols = min(len(z), shutil.get_terminal_size((80, 20)).columns - 10)
     idx = [round(k * (len(z) - 1) / (cols - 1)) for k in range(cols)]
     lo, hi = float(z.min()), float(z.max())
@@ -412,7 +421,10 @@ def cmd_profile(args) -> int:
             for i, (lat, lon, elevation) in enumerate(zip(p["lats"], p["lons"], z, strict=True)):
                 writer.writerow([i, round(i * p["step_m"], 1), lat, lon, elevation])
         out += "\n" + _kv([("CSV", args.csv)])
-    _emit(args, data, out + "\n\n" + spark)
+    text = out + "\n\n" + spark
+    for w in data.get("warnings", []):
+        text += "\n" + _paint(f"warning: {w}", "marginal")
+    _emit(args, data, text)
     return 0
 
 
@@ -505,6 +517,7 @@ def cmd_mesh(args) -> int:
         plan_new=args.max_new if args.plan else 0,
         explain=args.explain,
     )
+    warnings = [*warnings, *res.get("warnings", [])]
     res["warnings"] = warnings
     if args.geojson:
         Path(args.geojson).write_text(json.dumps(mesh.to_geojson(res)))

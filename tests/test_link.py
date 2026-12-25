@@ -375,3 +375,58 @@ def test_find_min_height_exact_bounds_with_high_precision_float():
     h = 2.0000006
     res = link.find_min_height(prof, r, "a", height_a_m=h, height_b_m=2.0, max_height_m=h)
     assert res["reachable_height_m"] == h
+
+
+def test_glo90_fallback_reported_across_commands(monkeypatch, tmp_path, capsys):
+    import json
+
+    import rasterio
+    from rasterio.transform import from_bounds
+
+    from ridgehop import cli, coverage, mesh, repeater, server
+
+    monkeypatch.setenv("RIDGEHOP_CACHE", str(tmp_path))
+    terrain._load.cache_clear()
+    mesh._profile.cache_clear()
+
+    name30 = terrain.tile_name(40.18, 44.51)
+    name90 = terrain._glo90_name(name30)
+    (tmp_path / f"{name30}.missing").touch()
+    p90 = tmp_path / f"{name90}.tif"
+    tf = from_bounds(44.0, 40.0, 45.0, 41.0, 8, 8)
+    with rasterio.open(p90, "w", "GTiff", 8, 8, 1, "EPSG:4326", tf, "float32") as ds:
+        ds.write(np.full((8, 8), 1000.0, dtype=np.float32), 1)
+
+    a, b = (40.18, 44.51), (40.22, 44.55)
+
+    def assert_fallback(res):
+        assert res["terrain_fallback"] == ["N40_00_E044_00"]
+        assert "GLO-90" in res["attribution"]
+        assert any("N40_00_E044_00" in w and "GLO-90" in w for w in res["warnings"])
+
+    assert_fallback(link.link_check(a, b, ANZ))
+    assert_fallback(coverage.coverage(a, 1.0, ANZ, radials=8))
+    assert_fallback(repeater.suggest_repeater(a, b, ANZ, search_radius_km=1.0, max_results=2))
+    nodes = [{"name": "A", "lat": a[0], "lon": a[1]}, {"name": "B", "lat": b[0], "lon": b[1]}]
+    assert_fallback(mesh.mesh_check(nodes, ANZ, bridges=False))
+    # Cached mesh profile must still report the GLO-90 fallback.
+    assert_fallback(mesh.mesh_check(nodes, ANZ, bridges=False))
+    assert_fallback(server.elevation_profile(server.Point(lat=a[0], lon=a[1]), server.Point(lat=b[0], lon=b[1]), 10))
+
+    # CLI text output shows the one-line warning for check, profile, and mesh.
+    assert cli.main(["check", "40.18,44.51", "40.22,44.55", "--preset", ANZ]) in (0, 1, 2)
+    out = capsys.readouterr().out
+    assert "warning:" in out and "N40_00_E044_00" in out and "GLO-90" in out
+
+    assert cli.main(["profile", "40.18,44.51", "40.22,44.55", "--samples", "10"]) == 0
+    out = capsys.readouterr().out
+    assert "warning:" in out and "N40_00_E044_00" in out and "GLO-90" in out
+
+    nodes_file = tmp_path / "nodes.json"
+    nodes_file.write_text(json.dumps(nodes), encoding="utf-8")
+    assert cli.main(["mesh", str(nodes_file), "--preset", ANZ, "--no-repeaters"]) in (0, 1, 2)
+    out = capsys.readouterr().out
+    assert "warning:" in out and "N40_00_E044_00" in out and "GLO-90" in out
+
+    terrain._load.cache_clear()
+    mesh._profile.cache_clear()

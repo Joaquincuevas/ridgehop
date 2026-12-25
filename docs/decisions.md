@@ -29,7 +29,7 @@ itmlogic no escribe a stdout (verificado con grep), lo que importa porque el MCP
 
 - El bucket público `copernicus-dem-30m` sirve COG Float32 de 1°×1° (≈40 MB por tile; 3600×3600 bajo 50° de latitud). Comprimen con DEFLATE + predictor de punto flotante, que `tifffile` solo lee si se instala `imagecodecs`; rasterio lo lee directamente.
 - Se descarga el tile completo una vez a `~/.cache/ridgehop` (o `$RIDGEHOP_CACHE`) y se reutiliza. Las lecturas por rango (`/vsicurl/`) ahorrarían descarga, pero complican la caché offline; se puede revisar cuando existan los mapas de cobertura.
-- Los tiles que no existen (océano) devuelven 404 y se tratan como 0 m.
+- Los tiles que no existen en `copernicus-dem-30m` (403/404) se intentan en `copernicus-dem-90m` (`Copernicus_DSM_COG_30_...`, ~90 m, misma licencia) antes de tratarlos como océano a 0 m (#314). Los marcadores `.missing` de 30 m y 90 m se guardan separados; cuando se usa GLO-90, el resultado lista los tiles en `terrain_fallback`, agrega una advertencia y extiende la atribución.
 - GLO-30 es un DSM: incluye techos y árboles, así que no hace falta sumar "clutter" aparte.
 
 ## D3. Veredicto

@@ -184,6 +184,8 @@ def _cache_put(key: tuple[tuple[float, float], tuple[float, float]], prof: dict)
     global _PROFILE_CACHE_BYTES
     elev = np.asarray(prof["elevation_m"], dtype=np.float32)
     compact = {"distance_m": prof["distance_m"], "step_m": prof["step_m"], "elevation_m": elev}
+    if fb := prof.get("terrain_fallback"):
+        compact["terrain_fallback"] = fb
     old = _PROFILE_CACHE.pop(key, None)
     if old is not None:
         _PROFILE_CACHE_BYTES -= old["elevation_m"].nbytes
@@ -206,6 +208,7 @@ def _profile(a: tuple[float, float], b: tuple[float, float]) -> dict:
         prof = _cache_put(key, terrain.profile(key[0], key[1]))
     else:
         _PROFILE_CACHE.move_to_end(key)
+        terrain.record_fallback(prof.get("terrain_fallback", ()))
     if rev:
         return {**prof, "elevation_m": prof["elevation_m"][::-1]}
     return prof
@@ -468,6 +471,7 @@ def _plan_next_nodes(
     return planned
 
 
+@terrain.report_fallback
 def mesh_check(
     nodes: list[dict],
     preset: str | None = None,
@@ -637,6 +641,7 @@ def mesh_check(
         "isolated": isolated,
         "bridges": bridge_list,
         "radio": {k: {kk: vv for kk, vv in v.items() if kk != "warnings"} for k, v in radios.items()},
+        "warnings": [],
         "assumptions": {
             "connected_if_margin_db_at_least": 0.0,
             "verdict_thresholds_db": {"reachable": link.MARGIN_OK_DB, "marginal": 0.0},

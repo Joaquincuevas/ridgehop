@@ -257,7 +257,12 @@ def coverage(
     bands = make_bands(bands_db)
     r = radio.resolve(preset)
     t0 = time.perf_counter()
-    margin, bearings, dists, step = sweep(point, radius_km * 1000, r, height_m, rx_height_m, radials)
+    with terrain.track_fallback() as fb:
+        margin, bearings, dists, step = sweep(point, radius_km * 1000, r, height_m, rx_height_m, radials)
+    fallback = sorted(fb)
+    warnings = list(r["warnings"])
+    if fw := terrain.fallback_warning(fallback):
+        warnings.append(fw)
     geojson, stats = polygons(point, margin, bearings, dists, step, bands)
     disk = math.pi * radius_km**2
     if bands is BANDS:
@@ -280,7 +285,7 @@ def coverage(
         "summary": summary,
         "stats": stats,
         "radio": {k: v for k, v in r.items() if k != "warnings"},
-        "warnings": r["warnings"],
+        "warnings": warnings,
         "assumptions": {
             "radials": radials,
             "step_m": step,
@@ -288,8 +293,10 @@ def coverage(
             "itm": itm.DEFAULTS,
             "bands_db": {name: [lo, None if math.isinf(hi) else hi] for name, lo, hi, _ in bands},
         },
-        "attribution": terrain.ATTRIBUTION,
+        "attribution": terrain.attribution(fallback),
     }
+    if fallback:
+        out["terrain_fallback"] = fallback
     folder = terrain.cache_dir() / "coverage"
     folder.mkdir(exist_ok=True)
     stem = folder / f"coverage_{point[0]:.5f}_{point[1]:.5f}_{radius_km:g}km_{height_m:g}m"

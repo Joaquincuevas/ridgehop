@@ -430,7 +430,7 @@ Aligned MCP registry manifests live in [`server.json`](server.json) (Official MC
 ## Attribution and licenses
 
 - **ridgehop:** MIT ([LICENSE](LICENSE)).
-- **Terrain:** Copernicus DEM GLO-30. *© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided
+- **Terrain:** Copernicus DEM GLO-30 (with GLO-90 fallback where a GLO-30 tile is not public). *© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided
   under COPERNICUS by the European Union and ESA; all rights reserved.* Read at runtime from
   [AWS Open Data](https://registry.opendata.aws/copernicus-dem/); ridgehop does not redistribute terrain data.
 - **Land cover (experimental, opt-in):** ESA WorldCover 10 m 2021 v200. *© ESA WorldCover project 2021 / Contains

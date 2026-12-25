@@ -350,7 +350,7 @@ Los manifiestos alineados están en [`server.json`](server.json) (Official MCP R
 ## Atribución y licencias
 
 - **Código de ridgehop:** MIT.
-- **Terreno:** Copernicus DEM GLO-30, *© DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, provisto bajo COPERNICUS por la Unión Europea y la ESA*.
+- **Terreno:** Copernicus DEM GLO-30 (con respaldo de GLO-90 donde un tile GLO-30 no es público), *© DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, provisto bajo COPERNICUS por la Unión Europea y la ESA*.
 - **Modelo:** ITM de NTIA/ITS, vía [itmlogic](https://github.com/edwardoughton/itmlogic) (MIT).
 
 Detalle en [NOTICE](NOTICE).

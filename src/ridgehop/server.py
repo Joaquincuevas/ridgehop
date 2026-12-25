@@ -57,7 +57,8 @@ def elevation_profile(
     p = _tool_errors(terrain.profile, (a.lat, a.lon), (b.lat, b.lon), samples)
     z = p["elevation_m"]
     i = int(np.argmax(z))
-    return {
+    fallback = p.get("terrain_fallback", [])
+    out: dict[str, Any] = {
         "distance_km": p["distance_m"] / 1000,
         "step_m": p["step_m"],
         "elevations_m": [round(float(v), 1) for v in z],
@@ -67,8 +68,13 @@ def elevation_profile(
             "lat": float(p["lats"][i]),
             "lon": float(p["lons"][i]),
         },
-        "attribution": terrain.ATTRIBUTION,
+        "attribution": terrain.attribution(fallback),
     }
+    if fallback:
+        out["terrain_fallback"] = fallback
+    if fw := terrain.fallback_warning(fallback):
+        out["warnings"] = [fw]
+    return out
 
 
 @mcp.tool()
