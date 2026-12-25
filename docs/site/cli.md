@@ -145,7 +145,8 @@ options:
 terrain profile between A and B
 
 ```text
-usage: ridgehop profile [-h] [--json] [--no-color] [--offline] [--samples SAMPLES] a b
+usage: ridgehop profile [-h] [--json] [--no-color] [--offline] [--samples SAMPLES] [--csv FILE]
+                        a b
 
 positional arguments:
   a                  point A as lat,lon in decimal degrees or a 4-, 6- or 8-character Maidenhead
@@ -159,6 +160,7 @@ options:
   --no-color         no colours, even on a terminal
   --offline          use cached terrain tiles only (also RIDGEHOP_OFFLINE=1)
   --samples SAMPLES  number of points (default one every ~30 m)
+  --csv FILE         write distance, coordinates and elevation for each sample
 ```
 
 ## ridgehop evaluate

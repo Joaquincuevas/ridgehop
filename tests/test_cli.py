@@ -207,6 +207,25 @@ def test_profile(flat_terrain, capsys):
     assert code == 0 and len(d["elevations_m"]) == 50 and d["max_m"] == 500
 
 
+def test_profile_csv(flat_terrain, capsys, tmp_path):
+    path = tmp_path / "terrain profile.csv"
+    args = ("profile", "-33.40,-70.60", "-33.41,-70.62", "--samples", "5")
+    code, out, _ = run(capsys, *args, "--csv", str(path))
+    assert code == 0 and str(path) in out
+    with path.open(encoding="utf-8", newline="") as stream:
+        reader = csv.DictReader(stream)
+        assert reader.fieldnames == ["index", "distance_m", "lat", "lon", "elevation_m"]
+        rows = list(reader)
+    assert len(rows) == 5
+    points = terrain.sample_points((-33.40, -70.60), (-33.41, -70.62), 5)
+    for i, row in enumerate(rows):
+        assert int(row["index"]) == i
+        assert float(row["distance_m"]) == round(i * points["step_m"], 1)
+        assert float(row["lat"]) == pytest.approx(points["lats"][i])
+        assert float(row["lon"]) == pytest.approx(points["lons"][i])
+        assert float(row["elevation_m"]) == 500
+
+
 def test_coverage_writes_files(flat_terrain, capsys, tmp_path):
     files = {k: tmp_path / f"c.{k}" for k in ("png", "geojson", "kml")}
     code, out, _ = run(

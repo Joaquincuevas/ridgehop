@@ -4,6 +4,7 @@ Exit codes follow the verdict so scripts and CI can use them: 0 reachable, 1 mar
 """
 
 import argparse
+import csv
 import difflib
 import json
 import logging
@@ -331,6 +332,13 @@ def cmd_profile(args) -> int:
             ("elevation", f"A {z[0]:.0f} m, B {z[-1]:.0f} m, min {lo:.0f} m, max {hi:.0f} m"),
         ]
     )
+    if args.csv:
+        with Path(args.csv).open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.writer(stream)
+            writer.writerow(["index", "distance_m", "lat", "lon", "elevation_m"])
+            for i, (lat, lon, elevation) in enumerate(zip(p["lats"], p["lons"], z, strict=True)):
+                writer.writerow([i, round(i * p["step_m"], 1), lat, lon, elevation])
+        out += "\n" + _kv([("CSV", args.csv)])
     _emit(args, data, out + "\n\n" + spark)
     return 0
 
@@ -619,6 +627,7 @@ def parser() -> argparse.ArgumentParser:
     p = sub.add_parser("profile", parents=[common], help="terrain profile between A and B")
     _endpoint_args(p)
     p.add_argument("--samples", type=int, help="number of points (default one every ~30 m)")
+    p.add_argument("--csv", metavar="FILE", help="write distance, coordinates and elevation for each sample")
     p.set_defaults(func=cmd_profile)
 
     p = sub.add_parser("evaluate", parents=[common], help="compare predictions with observed field reports")
