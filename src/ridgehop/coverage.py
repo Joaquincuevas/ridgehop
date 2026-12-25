@@ -94,21 +94,36 @@ def destination(lat: float, lon: float, bearing_deg, dist_m):
     return np.degrees(p2), (np.degrees(l2) + 540) % 360 - 180
 
 
-def sweep(center, radius_m: float, r: dict, height_m: float, rx_height_m: float, radials: int):
-    """Margin (dB) on a polar grid: shape (radials, points), plus bearings and distances."""
+def polar_grid(radius_m: float, radials: int):
+    """Bearings (degrees), distances (m) and the step (m) between points of the sweep."""
     step = max(MIN_STEP_M, radius_m / MAX_POINTS_PER_RADIAL)
-    dists = np.arange(1, int(radius_m // step) + 1) * step
-    bearings = np.arange(radials) * 360.0 / radials
+    return np.arange(radials) * 360.0 / radials, np.arange(1, int(radius_m // step) + 1) * step, step
+
+
+def grid_elevation(center, bearings, dists) -> np.ndarray:
+    """Terrain along every radial: shape (radials, points + 1), with the site itself in the first column."""
     lats, lons = destination(center[0], center[1], bearings[:, None], dists[None, :])
     z = terrain.elevation(lats.ravel(), lons.ravel()).reshape(lats.shape)
-    z0 = terrain.elevation(*center)[0]
-    margin = np.full(z.shape, np.nan)
+    return np.column_stack((np.full(len(z), terrain.elevation(*center)[0]), z))
+
+
+def point_margin(prof, k: int, step: float, r: dict, height_m: float, rx_height_m: float) -> float:
+    """Margin (dB) at point ``k`` of a radial. Like SPLAT!: ITM over the growing profile from the site to the point.
+
+    ITM needs at least 3 points, so point 0 takes the margin of point 1.
+    """
+    loss = itm.path_loss(prof[: max(k, 1) + 2], step, height_m, rx_height_m, r["frequency_mhz"])["loss_db"]
+    return link.margin_db(loss, r)
+
+
+def sweep(center, radius_m: float, r: dict, height_m: float, rx_height_m: float, radials: int):
+    """Margin (dB) on a polar grid: shape (radials, points), plus bearings and distances."""
+    bearings, dists, step = polar_grid(radius_m, radials)
+    z = grid_elevation(center, bearings, dists)
+    margin = np.full((radials, len(dists)), np.nan)
     for i in range(radials):
-        prof = np.concatenate(([z0], z[i]))
-        # Like SPLAT!: ITM over the growing profile from the site to each point (needs >= 3 points).
         for k in range(1, len(dists)):
-            loss = itm.path_loss(prof[: k + 2], step, height_m, rx_height_m, r["frequency_mhz"])["loss_db"]
-            margin[i, k] = link.margin_db(loss, r)
+            margin[i, k] = point_margin(z[i], k, step, r, height_m, rx_height_m)
         margin[i, 0] = margin[i, 1]
     return margin, bearings, dists, step
 

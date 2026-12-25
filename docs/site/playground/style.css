@@ -87,7 +87,7 @@ input[aria-invalid="true"] { border-color: var(--red); }
 .btn[disabled] { opacity: 0.55; cursor: progress; }
 .btn-small { padding: 4px 10px; font-size: 12px; }
 
-.wm-status { margin: 0; min-height: 1.2em; font-size: 13px; color: var(--mut); }
+.wm-status { margin: 0; flex: none; min-height: 1.2em; font-size: 13px; color: var(--mut); }
 .wm-status.is-error { color: var(--red); }
 .wm-status.is-busy::before {
   content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%;
@@ -132,6 +132,13 @@ input[aria-invalid="true"] { border-color: var(--red); }
 .dot-spot { background: var(--green); }
 .wm-spot-form { display: flex; align-items: center; gap: 8px; }
 .wm-spot-form input { flex: 0 0 76px; }
+.wm-legend { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.wm-legend li { display: flex; align-items: center; gap: 8px; }
+.wm-legend .dot { width: 14px; height: 14px; flex: none; }
+.dot-reachable { background: var(--green); }
+.dot-marginal { background: var(--amber); }
+.dot-none { border: 1px dashed var(--mut); }
+select { padding: 8px 9px; font: 14px var(--mono); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 3px; }
 .wm-recent { font-size: 13px; border-top: 1px solid var(--line); padding-top: 10px; }
 .wm-recent[hidden] { display: none; }
 .wm-recent summary { cursor: pointer; color: var(--mut); }

@@ -160,6 +160,84 @@ def find_a_spot(page: Page, url: str, shot: str) -> None:
         raise SystemExit(f"the page is {overflow}px wider than the screen")
 
 
+def coloured(page: Page, x: float, y: float) -> str:
+    """What the coverage image shows at a fraction of its width and height: "reachable", "marginal" or "nothing"."""
+    r, g, _, a = page.locator("#map .leaflet-image-layer").evaluate(
+        """async (img, [x, y]) => {
+          await img.decode();
+          const c = document.createElement("canvas");
+          [c.width, c.height] = [img.naturalWidth, img.naturalHeight];
+          const ctx = c.getContext("2d");
+          ctx.drawImage(img, 0, 0);
+          return [...ctx.getImageData(Math.floor(x * c.width), Math.floor(y * c.height), 1, 1).data];
+        }""",
+        [x, y],
+    )
+    return "nothing" if a == 0 else "reachable" if g > r else "marginal"
+
+
+def how_far_a_reaches(page: Page, url: str, shot: str) -> None:
+    """A alone is enough: the map is coloured while it works, B can be put on it, and the link opens it again."""
+    page.goto("about:blank")
+    page.goto(url)
+    page.locator("#cover-btn").click()
+    expect(page.locator("#status")).to_have_text("Place A first: click the map or type its coordinates.")
+    page.locator("#a-in").fill(A)
+    page.locator("#cover-btn").click()
+    expect(page.locator("#status")).to_contain_text("%", timeout=FIRST_CHECK_MS)
+    expect(page.locator("#map .leaflet-image-layer")).to_have_count(1)
+    for button in ("#check-btn", "#spot-btn", "#cover-btn"):
+        expect(page.locator(button)).to_be_disabled()
+    page.wait_for_timeout(700)
+    page.screenshot(path=f"web-map-{shot}-coverage-working.png")
+    expect(page.locator("#cover")).to_be_visible(timeout=FIRST_CHECK_MS)
+    expect(page.locator("#status")).to_be_empty()
+    summary = page.locator("#cover-summary").inner_text()
+    if not re.match(r"Within 10 km, A at 2 m reaches another radio .* in \d\d% of the circle", summary):
+        raise SystemExit(f"unexpected summary: {summary}")
+    page.wait_for_timeout(1500)  # smooth scrolling and map tiles
+    in_view(page, "#cover .wm-title", "#cover-in", "#map .rh-marker.a")
+    # San Cristóbal sees the city to the west; its own ridge hides the south-east. The corners are outside the circle.
+    seen = [coloured(page, *at) for at in ((0.2, 0.55), (0.7, 0.85), (0.02, 0.02))]
+    if seen != ["reachable", "nothing", "nothing"]:
+        raise SystemExit(f"west, south-east and outside show {seen}")
+    page.screenshot(path=f"web-map-{shot}-coverage.png")
+
+    # A click on the colours puts B there, keeps them, and "Check link" agrees with them.
+    box = page.locator("#map .leaflet-image-layer").bounding_box()
+    page.mouse.click(box["x"] + 0.3 * box["width"], box["y"] + 0.55 * box["height"])  # type: ignore[index]
+    expect(page.locator("#b-in")).not_to_have_value("")
+    expect(page.locator("#cover")).to_be_visible()
+    expect(page.locator("#map .leaflet-image-layer")).to_have_count(1)
+    shared = page.url
+    page.locator("#check-btn").click()
+    expect_result(page)
+    expect(page.locator("#verdict")).to_have_text("reachable")
+    expect(page.locator("#cover")).to_be_hidden()
+    expect(page.locator("#map .leaflet-image-layer")).to_have_count(0)
+    if "cover=" in page.url:
+        raise SystemExit(f"the link still opens the coverage: {page.url}")
+
+    page.locator("#cover-btn").click()  # the same circle again is not computed twice
+    expect(page.locator("#cover")).to_be_visible(timeout=2000)
+    page.locator("#cover-in").select_option("5")
+    expect(page.locator("#cover-summary")).to_contain_text("Within 5 km", timeout=FIRST_CHECK_MS)
+
+    page.goto("about:blank")
+    page.goto(shared)
+    expect(page.locator("#status")).to_contain_text("%", timeout=FIRST_CHECK_MS)
+    page.locator("#ha-in").fill("10")  # a change while it works stops it
+    page.locator("#ha-in").press("Tab")
+    expect(page.locator("#status")).to_be_empty()
+    expect(page.locator("#map .leaflet-image-layer")).to_have_count(0)
+    expect(page.locator("#cover-btn")).to_be_enabled()
+    page.wait_for_timeout(500)
+    expect(page.locator("#cover")).to_be_hidden()
+    overflow = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+    if overflow > 0:
+        raise SystemExit(f"the page is {overflow}px wider than the screen")
+
+
 def go_to_a_place(page: Page, url: str, osm: FakeNominatim, shot: str) -> None:
     """Search a hill, pick another result, then no result, no service, and coordinates, which are never sent."""
     osm.asked.clear()
@@ -270,12 +348,14 @@ def main() -> None:
         comes_back(page, url)
         example(page, url)
         find_a_spot(page, url, "5-desktop")
+        how_far_a_reaches(page, url, "9-desktop")
         phone = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
         phone.on("pageerror", lambda e: errors.append(str(e)))
         phone.route(PLACE_API, osm)
         phone.goto(url)
         phone.screenshot(path="web-map-4-phone.png", full_page=True)
         find_a_spot(phone, url, "6-phone")
+        how_far_a_reaches(phone, url, "10-phone")
         if osm.asked:
             raise SystemExit(f"checking a link searched for a place: {osm.asked}")
         go_to_a_place(phone, url, osm, "8-phone")
@@ -283,7 +363,7 @@ def main() -> None:
     server.shutdown()
     if errors:
         raise SystemExit("JavaScript errors:\n" + "\n".join(errors))
-    print("web map: place search, typed link, recent links, example and Find a spot all work")
+    print("web map: place search, typed link, recent links, example, Find a spot and coverage all work")
 
 
 if __name__ == "__main__":

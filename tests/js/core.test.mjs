@@ -6,8 +6,10 @@ import {
   MAX_RECENT,
   addRecent,
   cliCommand,
+  coverageLayout,
   decodeTerrarium,
   formatHash,
+  paintCoverage,
   parseHash,
   parseLatLon,
   parsePlace,
@@ -31,6 +33,14 @@ test("a Find a spot link keeps the third radio's height, and only then", () => {
   assert.equal(`#${formatHash(parseHash(`${EXAMPLE}&spot=2.5`))}`, `${EXAMPLE}&spot=2.5`);
   assert.equal(formatHash({ ...parseHash(EXAMPLE), spot: null }), EXAMPLE.slice(1));
   assert.equal(parseHash("#spot=-1").spot, undefined);
+});
+
+test("a coverage link needs only A, and only the circles the page offers", () => {
+  const link = "a=-33.42530,-70.63310&preset=meshtastic/US/LONG_FAST&ha=8&hb=2&cover=20";
+  assert.equal(formatHash(parseHash(link)), link);
+  assert.equal(formatHash({ ...parseHash(link), cover: null }), link.replace("&cover=20", ""));
+  for (const bad of ["", "0", "-10", "7", "1000", "x"]) assert.equal(parseHash(`#cover=${bad}`).cover, undefined);
+  assert.equal(parseHash(EXAMPLE).cover, undefined);
 });
 
 test("invalid values in the hash are dropped, not fatal", () => {
@@ -147,4 +157,42 @@ test("search answers: names, bounds as [south-west, north-east], and nothing inv
   assert.deepEqual(parsePlaces([null, {}, { ...peak, lat: "x" }, { ...peak, lat: "99" }, { ...peak, display_name: 3 }]), []);
   assert.equal(parsePlaces(Array(20).fill(peak)).length, MAX_PLACES);
   assert.throws(() => parsePlaces({ error: "Bandwidth limit exceeded" }));
+});
+
+test("every pixel of a coverage image shows the point of the sweep that is there", () => {
+  const rad = Math.PI / 180;
+  const R = 6371008.8;
+  const size = 256;
+  const grid = { radials: 120, points: 200, step_m: 150 };
+  const yOf = (lat) => Math.log(Math.tan(Math.PI / 4 + (lat * rad) / 2));
+  for (const [lat0, lon0] of [[-33.4, -70.6], [0, 179.95], [64, 25]]) {
+    const { bounds: [[south, west], [north, east]], index } = coverageLayout([lat0, lon0], 30_000, grid, size);
+    assert.equal(index[0], -1); // corners are outside the circle
+    for (const [direction, point] of [[0, 190], [30, 190], [60, 100], [90, 190], [13, 150], [101, 60]]) {
+      // The same great-circle formula as coverage.destination() in Python.
+      const [th, d, p1] = [direction * 3 * rad, ((point + 1) * grid.step_m) / R, lat0 * rad];
+      const lat = Math.asin(Math.sin(p1) * Math.cos(d) + Math.cos(p1) * Math.sin(d) * Math.cos(th));
+      const lon = lon0 + Math.atan2(Math.sin(th) * Math.sin(d) * Math.cos(p1), Math.cos(d) - Math.sin(p1) * Math.sin(lat)) / rad;
+      const col = Math.floor(((lon - west) / (east - west)) * size);
+      const row = Math.floor(((yOf(north) - yOf(lat / rad)) / (yOf(north) - yOf(south))) * size);
+      const got = index[row * size + col];
+      const off = Math.abs(Math.floor(got / grid.points) - direction);
+      assert.ok(got >= 0 && Math.min(off, 120 - off) <= 1, `direction ${direction} at ${lat0}`);
+      assert.ok(Math.abs((got % grid.points) - point) <= 2, `point ${point} at ${lat0}`); // a pixel is 1.6 points wide
+    }
+  }
+});
+
+test("a coverage image starts coarse: directions still to come borrow the nearest one", () => {
+  const grid = { radials: 8, points: 2, step_m: 500 };
+  const index = Int32Array.from([0, 1, 2 * 1, 2 * 4, -1]); // direction 0 twice, 1, 4, and outside
+  const colors = [undefined, undefined, [2, 2, 2, 255], [3, 3, 3, 255]];
+  const rgba = new Uint8ClampedArray(20).fill(9);
+  const bands = new Uint8Array(16);
+  paintCoverage(bands, index, grid, colors, rgba);
+  assert.ok(rgba.every((v) => v === 0)); // nothing computed, nothing drawn
+  bands.set([3, 1], 0);
+  bands.set([2, 2], 2 * 4);
+  paintCoverage(bands, index, grid, colors, rgba);
+  assert.deepEqual([...rgba], [3, 3, 3, 255, 0, 0, 0, 0, 3, 3, 3, 255, 2, 2, 2, 255, 0, 0, 0, 0]);
 });

@@ -2,16 +2,20 @@
 // Pure helpers live in core.js; the Python side is src/ridgehop/webmap.py. Tracking issue: #226.
 import {
   addRecent,
+  COVER_RADII,
+  DEFAULT_COVER_KM,
   DEFAULTS,
+  MAX_AREA_TILES,
   MAX_LAT,
-  MAX_SPOT_TILES,
   PLACE_INTERVAL_MS,
   TERRAIN_URL,
   TERRAIN_ZOOM,
   cliCommand,
+  coverageLayout,
   decodeTerrarium,
   formatHash,
   formatLatLon,
+  paintCoverage,
   parseHash,
   parseLatLon,
   parsePlace,
@@ -49,25 +53,38 @@ def _check(s):
     r = webmap.check(q["a"], q["b"], q["elevation_m"], q["step_m"], q["preset"], q["ha"], q["hb"], q["lats"], q["lons"])
     return json.dumps(r, default=float)
 
-_search = None
+# The search or sweep that is running; the page calls _step until it is done, then _result.
+_work = None
 
-def _spot_start(s, sample):
+def _from_page(sample):
     def elevation(lats, lons):
         out = sample(to_js(lats), to_js(lons))
         if out is None:
             raise webmap.TerrainMissing
         return np.asarray(out.to_py())
-    global _search
+    return elevation
+
+def _spot_start(s, sample):
+    global _work
     q = json.loads(s)
-    _search = webmap.SpotSearch(
-        q["a"], q["b"], q["preset"], elevation, height_a_m=q["ha"], height_b_m=q["hb"], spot_height_m=q["spot"]
+    _work = webmap.SpotSearch(
+        q["a"], q["b"], q["preset"], _from_page(sample), height_a_m=q["ha"], height_b_m=q["hb"], spot_height_m=q["spot"]
     )
 
-def _spot_step():
-    return json.dumps(_search.step())
+def _cover_start(s, sample):
+    global _work
+    q = json.loads(s)
+    _work = webmap.CoverageSweep(q["a"], q["cover"], q["preset"], _from_page(sample), height_a_m=q["ha"], height_b_m=q["hb"])
+    return json.dumps(_work.grid())
 
-def _spot_result():
-    return json.dumps(_search.result())
+def _cover_bands():
+    return to_js(_work.bands())
+
+def _step():
+    return json.dumps(_work.step())
+
+def _result():
+    return json.dumps(_work.result())
 `;
 // The example in the form's placeholders: a hill in Santiago, Chile, and the foothills 10 km away.
 const EXAMPLE = "a=-33.42530,-70.63310&b=-33.39610,-70.53690&preset=meshtastic/US/LONG_FAST&ha=2&hb=2";
@@ -76,7 +93,8 @@ const COLORS = { reachable: "#5ee0a0", marginal: "#f5b84a", unreachable: "#ff6b5
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (id) => document.getElementById(id);
 
-const state = { a: null, b: null, preset: DEFAULTS.preset, ha: DEFAULTS.ha, hb: DEFAULTS.hb, spot: null }; // spot: height of the third radio while "Find a spot" is open
+const state = { a: null, b: null, preset: DEFAULTS.preset, ha: DEFAULTS.ha, hb: DEFAULTS.hb, spot: null, cover: null };
+// spot: height of the third radio while "Find a spot" is open. cover: radius in km while the map shows how far A reaches.
 let presetList = FALLBACK_PRESETS;
 let fullPresetList = false;
 let runId = 0;
@@ -92,6 +110,7 @@ const markers = { a: null, b: null };
 let line = null;
 let obsMarker = null;
 let spotLayer = null; // numbered spots and the hops of the selected one
+let coverLayer = null; // how far A reaches: the coloured image and its circle
 let ignoreClicksUntil = 0; // releasing a dragged marker can also fire a click on the map
 
 function placeMarker(which) {
@@ -103,9 +122,9 @@ function placeMarker(which) {
   }
   if (!markers[which]) {
     markers[which] = L.marker(p, { icon: icon(which, which.toUpperCase()), draggable: true, keyboard: true, title: `Point ${which.toUpperCase()}` })
-      .on("dragstart", () => clearResult())
+      .on("dragstart", () => { if (which === "a" || state.cover === null) clearResult(); })
       .on("drag", (e) => { state[which] = [e.latlng.lat, e.latlng.lng]; drawLine(); syncFields(); })
-      .on("dragend", () => { ignoreClicksUntil = performance.now() + 400; changed(); })
+      .on("dragend", () => { ignoreClicksUntil = performance.now() + 400; if (which === "b") changedB(); else changed(); })
       .addTo(map);
   } else {
     markers[which].setLatLng(p);
@@ -153,9 +172,11 @@ function nearest(latlng) {
 map.on("click", (e) => {
   if (performance.now() < ignoreClicksUntil) return;
   const p = [e.latlng.lat, e.latlng.lng];
-  const which = !state.a ? "a" : !state.b ? "b" : nearest(e.latlng);
+  // Over a coverage map a click asks about that place, so it moves B and keeps the colours.
+  const which = !state.a ? "a" : !state.b || state.cover !== null ? "b" : nearest(e.latlng);
   state[which] = p;
-  changed();
+  if (which === "b") changedB();
+  else changed();
 });
 
 // ---------- form, hash ----------
@@ -195,15 +216,19 @@ function clearResult() {
 function hideResults() {
   $("result").hidden = true;
   $("spots").hidden = true;
+  $("cover").hidden = true;
   if (obsMarker) map.removeLayer(obsMarker);
   obsMarker = null;
   if (spotLayer) map.removeLayer(spotLayer);
   spotLayer = null;
+  if (coverLayer) map.removeLayer(coverLayer);
+  coverLayer = null;
 }
 
 // Any change to A, B, heights or preset: redraw, keep the link current, drop the old result.
-function changed(spot = null) {
+function changed({ spot = null, cover = null } = {}) {
   state.spot = spot;
+  state.cover = cover;
   placeMarker("a");
   placeMarker("b");
   drawLine();
@@ -213,14 +238,25 @@ function changed(spot = null) {
   clearPlaces();
 }
 
+// How far A reaches does not depend on where B is: moving B keeps that result.
+function changedB() {
+  if (state.cover === null) { changed(); return; }
+  placeMarker("b");
+  drawLine();
+  syncFields();
+  writeHash();
+  clearPlaces();
+}
+
 function onField(k) {
   const el = fields[k];
   if (k === "a" || k === "b") {
-    if (el.value.trim() === "") { state[k] = null; changed(); return; }
+    const done = k === "b" ? changedB : changed;
+    if (el.value.trim() === "") { state[k] = null; done(); return; }
     const p = parseLatLon(el.value);
     if (!p) { el.setAttribute("aria-invalid", "true"); return; }
     state[k] = p;
-    changed();
+    done();
     fitPoints();
   } else if (k === "ha" || k === "hb") {
     const h = Number(el.value);
@@ -268,12 +304,14 @@ function setStatus(text, kind) {
   el.classList.toggle("is-error", kind === "error");
   el.classList.toggle("is-busy", kind === "busy");
 }
-// "check", "spot" or null: which button is working. Both wait for it.
+// "check", "spot", "cover" or null: which button is working. The others wait for it.
 function setBusy(what) {
   $("check-btn").disabled = what !== null;
   $("spot-btn").disabled = what !== null;
+  $("cover-btn").disabled = what !== null;
   $("check-btn").textContent = what === "check" ? "Checking…" : "Check link";
   $("spot-btn").textContent = what === "spot" ? "Searching…" : "Find a spot";
+  $("cover-btn").textContent = what === "cover" ? "Working out how far A reaches…" : "See how far A reaches";
 }
 
 // ---------- Python (loaded on the first check) ----------
@@ -296,9 +334,9 @@ function loadPython() {
       // ridgehop's own dependencies (rasterio, mcp) are not needed: the page brings the terrain.
       await micropip.install.callKwargs(url(own), { deps: false });
       py.runPython(GLUE);
-      const [plan, check, spotStart, spotStep, spotResult] =
-        ["_plan", "_check", "_spot_start", "_spot_step", "_spot_result"].map((f) => py.globals.get(f));
-      return { plan, check, spotStart, spotStep, spotResult };
+      const [plan, check, spotStart, coverStart, coverBands, step, result] =
+        ["_plan", "_check", "_spot_start", "_cover_start", "_cover_bands", "_step", "_result"].map((f) => py.globals.get(f));
+      return { plan, check, spotStart, coverStart, coverBands, step, result };
     })();
     pyPromise.catch(() => { pyPromise = null; });
   }
@@ -355,13 +393,44 @@ async function terrain(lats, lons, onProgress) {
   return sampleElevation(lats, lons, tiles);
 }
 
+/**
+ * Run what `start(sample)` started in Python (a search or a sweep) step by step, loading the terrain it asks for.
+ * `progress(p)` runs about ten times a second. Resolves to the terrain read, or null when `current()` turns false.
+ */
+async function runSteps(py, start, { tooFar, progress, current }) {
+  const tiles = new Map();
+  let missing = [];
+  start((lats, lons) => {
+    const keys = tilesFor(lats, lons);
+    missing = keys.filter((k) => !tiles.has(k));
+    return missing.length ? undefined : Float64Array.from(sampleElevation(lats, lons, tiles).elevation);
+  });
+  let p;
+  let drawn = performance.now();
+  do {
+    p = JSON.parse(py.step());
+    if (p.needs_terrain) {
+      if (tiles.size + missing.length > MAX_AREA_TILES) throw new Error(tooFar);
+      await loadTiles(missing, tiles, (n, total) => {
+        if (current()) setStatus(`Reading terrain (${n} of ${total} tiles)…`, "busy");
+      });
+    } else if (performance.now() - drawn > 100) { // let the page draw and react
+      progress(p);
+      await pause();
+      drawn = performance.now();
+    }
+    if (!current()) return null;
+  } while (p.needs_terrain || p.done < p.total);
+  return tiles;
+}
+
 // ---------- check ----------
-function pointsReady() {
-  if (!state.a || !state.b) {
-    setStatus("Place A and B first: click the map or type their coordinates.", "error");
+function pointsReady(needsB = true) {
+  if (!state.a || (needsB && !state.b)) {
+    setStatus(`Place ${needsB ? "A and B" : "A"} first: click the map or type ${needsB ? "their" : "its"} coordinates.`, "error");
     return false;
   }
-  if ([state.a, state.b].some((p) => Math.abs(p[0]) > MAX_LAT)) {
+  if ([state.a, needsB ? state.b : state.a].some((p) => Math.abs(p[0]) > MAX_LAT)) {
     setStatus(`The terrain source stops at ±${MAX_LAT}° latitude; use the CLI there.`, "error");
     return false;
   }
@@ -380,6 +449,7 @@ async function check() {
   if (!pointsReady()) return;
   const run = ++runId;
   state.spot = null;
+  state.cover = null;
   writeHash();
   const snapshot = { ...state };
   setBusy("check");
@@ -507,6 +577,7 @@ async function findSpot(height) {
   if (!pointsReady()) return;
   const run = ++runId;
   state.spot = height;
+  state.cover = null;
   $("hs-in").value = height;
   writeHash(); // the link opens this search again
   const snapshot = { ...state };
@@ -517,32 +588,13 @@ async function findSpot(height) {
     const py = await loadPython();
     if (run !== runId) return;
     setStatus("Looking for high points…", "busy");
-    const tiles = new Map();
-    let missing = [];
-    py.spotStart(JSON.stringify(snapshot), (lats, lons) => {
-      const keys = tilesFor(lats, lons);
-      missing = keys.filter((k) => !tiles.has(k));
-      return missing.length ? undefined : Float64Array.from(sampleElevation(lats, lons, tiles).elevation);
+    const tiles = await runSteps(py, (sample) => py.spotStart(JSON.stringify(snapshot), sample), {
+      tooFar: "A and B are too far apart to search in the browser. `ridgehop repeater` in the CLI has no such limit.",
+      progress: (p) => setStatus(`Checking spot ${p.done} of ${p.total}…`, "busy"),
+      current: () => run === runId,
     });
-    let p;
-    let drawn = performance.now();
-    do {
-      p = JSON.parse(py.spotStep());
-      if (p.needs_terrain) {
-        if (tiles.size + missing.length > MAX_SPOT_TILES) {
-          throw new Error("A and B are too far apart to search in the browser. `ridgehop repeater` in the CLI has no such limit.");
-        }
-        await loadTiles(missing, tiles, (n, total) => {
-          if (run === runId) setStatus(`Reading terrain (${n} of ${total} tiles)…`, "busy");
-        });
-      } else if (performance.now() - drawn > 100) { // let the page draw and react
-        setStatus(`Checking spot ${p.done} of ${p.total}…`, "busy");
-        await pause();
-        drawn = performance.now();
-      }
-      if (run !== runId) return;
-    } while (p.needs_terrain || p.done < p.total);
-    const r = JSON.parse(py.spotResult());
+    if (!tiles) return;
+    const r = JSON.parse(py.result());
     for (const x of r.spots) x.water = sampleElevation([x.at[0]], [x.at[1]], tiles).raw[0] < -1;
     showSpots(r, snapshot);
     setStatus("");
@@ -619,6 +671,96 @@ function spotRow(x, i, s, onSelect) {
     el("p", {}, hop(s.a, x.at, s.ha, s.spot, `A to ${i + 1}:`, x.a), " · ", hop(x.at, s.b, s.spot, s.hb, `${i + 1} to B:`, x.b)),
     el("p", { textContent: `Also connects 40 m away: ${x.nearby_ok} of 4 directions` }),
     el("p", { className: "mono", textContent: `${formatLatLon(x.at)} · ${x.water ? "looks like water" : `ground ${Math.round(x.elevation_m)} m`}` }));
+}
+
+// ---------- how far A reaches ----------
+const COVER_PX = 512; // side of the coverage image
+const FIRST_DIRECTIONS = 15; // one every 24 degrees: with fewer, the first colours say little about the place
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const COVER_COLORS = [undefined, undefined, [...rgb(COLORS.marginal), 150], [...rgb(COLORS.reachable), 130]]; // by band
+let lastCover = null; // the last finished one, to show it again without computing it: { key, bands, grid, result }
+
+function drawCoverage(s, grid) {
+  const { bounds, index } = coverageLayout(s.a, s.cover * 1000, grid, COVER_PX);
+  const canvas = Object.assign(document.createElement("canvas"), { width: COVER_PX, height: COVER_PX });
+  const ctx = canvas.getContext("2d");
+  const img = ctx.createImageData(COVER_PX, COVER_PX);
+  if (coverLayer) map.removeLayer(coverLayer);
+  coverLayer = L.layerGroup([
+    L.circle(s.a, { radius: s.cover * 1000, color: "#e7e3d7", weight: 1.5, opacity: 0.8, dashArray: "4 6", fill: false, interactive: false }),
+  ]).addTo(map);
+  const layer = L.imageOverlay(canvas.toDataURL(), bounds, { interactive: false, alt: "Where another radio would connect with A" }).addTo(coverLayer);
+  map.fitBounds(bounds, { paddingTopLeft: [leftPadding(), 16], paddingBottomRight: [16, 16], animate: !reduceMotion });
+  return (bands) => {
+    paintCoverage(bands, index, grid, COVER_COLORS, img.data);
+    ctx.putImageData(img, 0, 0);
+    layer.setUrl(canvas.toDataURL());
+  };
+}
+
+async function showCoverage(radius) {
+  if (!pointsReady(false)) return;
+  const run = ++runId;
+  state.cover = radius;
+  state.spot = null;
+  $("cover-in").value = radius;
+  writeHash(); // the link opens this map again
+  const snapshot = { ...state };
+  const key = JSON.stringify([snapshot.a, radius, snapshot.preset, snapshot.ha, snapshot.hb]);
+  setBusy("cover");
+  hideResults();
+  drawLine();
+  try {
+    if (lastCover?.key !== key) {
+      const py = await loadPython();
+      if (run !== runId) return;
+      setStatus("Reading terrain…", "busy");
+      let grid;
+      let paint = null;
+      let painted = 0; // directions on the map, and when they were drawn
+      let paintedAt = 0;
+      const tiles = await runSteps(py, (sample) => { grid = JSON.parse(py.coverStart(JSON.stringify(snapshot), sample)); }, {
+        tooFar: `A circle of ${radius} km needs too much terrain for a browser this far from the equator. Choose a smaller one, or use \`ridgehop coverage\` in the CLI.`,
+        progress: (p) => {
+          setStatus(`${Math.floor((100 * p.done) / p.total)}% done. The colours are rough until it finishes.`, "busy");
+          paint ??= drawCoverage(snapshot, grid);
+          if (p.directions < FIRST_DIRECTIONS || p.directions === painted || performance.now() - paintedAt < 400) return; // encoding the image takes time too
+          painted = p.directions;
+          paintedAt = performance.now();
+          paint(py.coverBands());
+        },
+        current: () => run === runId,
+      });
+      if (!tiles) return;
+      const result = JSON.parse(py.result());
+      result.water = sampleElevation([snapshot.a[0]], [snapshot.a[1]], tiles).raw[0] < -1;
+      lastCover = { key, grid, result, bands: py.coverBands().slice() };
+    }
+    drawCoverage(snapshot, lastCover.grid)(lastCover.bands);
+    showCoverageResult(lastCover.result, snapshot);
+    setStatus("");
+  } catch (err) {
+    if (run === runId) showError(err, "Could not work out how far A reaches");
+  } finally {
+    if (run === runId) setBusy(null);
+  }
+}
+
+function showCoverageResult(r, s) {
+  const pct = (x) => (x > 0 && x < 0.01 ? "under 1%" : `${Math.round(100 * x)}%`);
+  const { reachable: ok, marginal: maybe } = r;
+  const far = Math.max(ok.max_distance_km, maybe.max_distance_km);
+  const who = `another radio with its antenna at ${+s.hb} m (B's height)`;
+  const share = ok.share + maybe.share
+    ? `Within ${r.radius_km} km, A at ${+s.ha} m reaches ${who} in ${pct(ok.share)} of the circle, and ${pct(maybe.share)} more is marginal. The farthest point is ${fmtKm(far)} away${far > 0.98 * r.radius_km ? `, at the edge: ${r.radius_km < COVER_RADII.at(-1) ? "a wider circle" : "the command below, with a larger --radius,"} may show more` : ""}.`
+    : `Within ${r.radius_km} km, A at ${+s.ha} m reaches no point where ${who} would connect. Try a taller antenna or a higher place.`;
+  $("cover-summary").textContent = `${share} Click the map to put B there, then press Check link for the margin of that link.`;
+  $("cover-warnings").replaceChildren(...(r.water
+    ? [Object.assign(document.createElement("li"), { textContent: "point A looks like it is over water; the terrain there is taken as 0 m" })]
+    : []));
+  $("cover-cmd").textContent = r.command;
+  $("cover").hidden = false;
+  $("cover").scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" });
 }
 
 // ---------- go to a place ----------
@@ -783,6 +925,11 @@ $("spot-form").addEventListener("submit", (e) => {
   findSpot(Number($("hs-in").value || DEFAULTS.spot));
 });
 
+$("cover-in").append(...COVER_RADII.map((km) => new Option(`${km} km`, km, false, km === DEFAULT_COVER_KM)));
+$("cover-btn").addEventListener("click", () => showCoverage(Number($("cover-in").value)));
+$("cover-in").addEventListener("change", () => showCoverage(Number($("cover-in").value)));
+$("cover-form").addEventListener("submit", (e) => e.preventDefault());
+
 async function copy(text, btn, label) {
   try {
     await navigator.clipboard.writeText(text);
@@ -793,7 +940,7 @@ async function copy(text, btn, label) {
   setTimeout(() => { btn.textContent = label; }, 1600);
 }
 $("copy-btn").addEventListener("click", () => {
-  if (!state.a || !state.b) {
+  if (!state.a || (!state.b && state.cover === null)) {
     setStatus("Place A and B first, then copy the link.", "error");
     return;
   }
@@ -801,6 +948,7 @@ $("copy-btn").addEventListener("click", () => {
 });
 $("cmd-btn").addEventListener("click", () => copy($("cmd").textContent, $("cmd-btn"), "Copy"));
 $("spot-cmd-btn").addEventListener("click", () => copy($("spot-cmd").textContent, $("spot-cmd-btn"), "Copy"));
+$("cover-cmd-btn").addEventListener("click", () => copy($("cover-cmd").textContent, $("cover-cmd-btn"), "Copy"));
 
 // ---------- start ----------
 await loadPresets();
@@ -811,8 +959,9 @@ function fromHash() {
   // Without a preset in the link, start with the one of the last link checked here.
   const last = parseHash(readRecent()[0]?.hash).preset;
   Object.assign(state, { a: h.a ?? null, b: h.b ?? null, preset: h.preset ?? last ?? DEFAULTS.preset, ha: h.ha ?? DEFAULTS.ha, hb: h.hb ?? DEFAULTS.hb });
-  changed(h.spot);
+  changed(h);
   fitPoints();
+  if (state.a && h.cover !== undefined) { showCoverage(h.cover); return; }
   if (!state.a || !state.b) return;
   if (h.spot === undefined) check();
   else findSpot(h.spot);
