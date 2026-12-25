@@ -5,26 +5,14 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
-### Added
-
-- Web map: optional **Relief** hillshade overlay drawn in the browser from the Terrarium terrain tiles, off by default, with terrain source attribution shown while on (#317).
-- `ridgehop check --min-height {a,b,both}` (up to `--max-height`, default 30 m) and `link.find_min_height()` to find the lowest antenna height that makes a link reachable or marginal on the already sampled terrain profile (#307).
-- `ridgehop mesh --coverage` (`--coverage-radius KM`, default 10): one map with the combined coverage of the nodes and the best node for each area, in the text and JSON output and in `--html`, `--geojson` and `--kml` (#65).
-
-### Changed
-
-- The claims bot (`scripts/claims.py`) now checks for prior merged PRs before assigning `first-timers-only` issues and points repeat contributors to open `good first issue` and `help wanted` issues instead.
-
-### Fixed
-
-- Fall back to Copernicus GLO-90 (~90 m) when a Copernicus GLO-30 tile is not public (403/404) instead of treating the land as sea at 0 m, reporting fallback tiles in `terrain_fallback`, a one-line warning, and GLO-90 attribution. If you fetched coastal tiles before this change, run `ridgehop tiles fetch` again before going offline (#314).
-
 ## [0.3.0] - 2026-12-25
 
 - Check a link in your browser at [ridgehop.org/playground/](https://ridgehop.org/playground/), find a spot for a third
   radio, or see how far one radio reaches, with nothing to install.
 - Plan your mesh: `ridgehop mesh --plan` suggests where to add the next nodes and names the nodes and links it cannot
   lose.
+- See where your whole mesh reaches on one map with `ridgehop mesh --coverage`, and how tall a mast needs to be with
+  `ridgehop check --min-height`.
 - Open every result as an HTML map, KML/KMZ, GeoJSON, SVG or SPLAT! file, and work in the field without a connection
   (`ridgehop tiles fetch`, `--offline`).
 - See how close the predictions come to real links with `ridgehop evaluate` and the accuracy report.
@@ -55,6 +43,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - CI runs the web map in a real browser (`scripts/smoke_web_map.py`): type a link, check it, come back to it.
 - `terrain.elevation_source()`: run any part of ridgehop on terrain you provide instead of GLO-30.
 - `terrain.sample_points()`: the points `terrain.profile()` samples, so other elevation sources can use the same spacing.
+- Web map: optional **Relief** hillshade overlay drawn in the browser from the Terrarium terrain tiles, off by default,
+  with terrain source attribution shown while on (#317).
 
 **Brand**
 
@@ -91,6 +81,10 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
   neighbour), and `ridgehop mesh --site-planner-url` prints one link per node (#82, @ktwu1997).
 - `ridgehop mesh --port/--host` without `--preset` uses the device's own LoRa region and modem preset (`Config.LoRaConfig` in Meshtastic's `config.proto`), falling back to the default preset with a warning when `use_preset` is off, the region is unset or ridgehop has no preset for the combination (#84, @ktwu1997).
 - A country code works as a Meshtastic region (`meshtastic/CL/LONG_FAST` resolves to `meshtastic/ANZ/LONG_FAST`), from Meshtastic's region-by-country table (#34, @ktwu1997).
+- `ridgehop check --min-height {a,b,both}` (up to `--max-height`, default 30 m) and `link.find_min_height()` to find the
+  lowest antenna height that makes a link reachable or marginal on the already sampled terrain profile (#307).
+- `ridgehop mesh --coverage` (`--coverage-radius KM`, default 10): one map with the combined coverage of the nodes and
+  the best node for each area, in the text and JSON output and in `--html`, `--geojson` and `--kml` (#65).
 
 **Maps, server and install**
 
@@ -205,6 +199,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - `typecheck` CI job: pyright (pinned, basic mode, settings in `pyproject.toml`) over `src/`, with the errors it found fixed (#45, @ktwu1997).
 
 ### Changed
+- The claims bot (`scripts/claims.py`) now checks for prior merged PRs before assigning `first-timers-only` issues and
+  points repeat contributors to open `good first issue` and `help wanted` issues instead.
 - ROADMAP marks v0.1 and v0.2 as done and lists what is in `main` but not released yet; the READMEs no longer
   say multi-hop chains are planned (they shipped in v0.1).
 - The library API is `check_link`, `suggest_repeater`, `coverage_map` and `check_mesh`, so `ridgehop.coverage` and
@@ -224,6 +220,9 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
   `estimated`) but leaves them out of the totals; `not_located` in the JSON counts them.
 
 ### Fixed
+- Fall back to Copernicus GLO-90 (~90 m) when a Copernicus GLO-30 tile is not public (403/404) instead of treating the
+  land as sea at 0 m, reporting fallback tiles in `terrain_fallback`, a one-line warning, and GLO-90 attribution. If you
+  fetched coastal tiles before this change, run `ridgehop tiles fetch` again before going offline (#314).
 - The preview image of every site page prints `ridgehop.org`. It still showed the old GitHub Pages address.
 - Web map: "Check link" works with one click right after typing B. The hint above the form disappeared under the pointer
   and moved the button, so the first click was lost.
