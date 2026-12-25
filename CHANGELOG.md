@@ -154,6 +154,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - First-timers onboarding: a `first-timers-only` label for people with no merged PR yet, "Your first contribution in
   10 minutes" in CONTRIBUTING (browser only, nothing to install), issue forms for presets and translations, and
   first-timers-only and GitHub contributors badges in the three READMEs. The welcome message links the walkthrough.
+- Tests for the KML export and the Meshtastic Site Planner links: geometries, escaped names, watts and range limits
+  (#166, @jeremyjpj0916).
 - A test checks that each README's language switcher links the other translations (#177, @amirplop).
 - A test checks that `ridgehop mesh` with no nodes file, `--port` or `--host` exits with code 3, prints nothing
   on stdout and says what to give on stderr (#200, @atom2558).
