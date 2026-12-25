@@ -47,6 +47,7 @@ usage: ridgehop check [-h] [--json] [--no-color] [--offline] [--preset PRESET] [
                       [--units {metric,imperial}] [--height-a HEIGHT_A] [--height-b HEIGHT_B]
                       [--min-height {a,b,both}] [--max-height MAX_HEIGHT] [--clutter]
                       [--site-planner-url] [--kml FILE] [--gpx FILE] [--qth DIR] [--html FILE]
+                      [--oneline]
                       a b
 
 positional arguments:
@@ -80,6 +81,8 @@ options:
   --gpx FILE            write the two endpoints as a GPX 1.1 file
   --qth DIR             write A.qth and B.qth site files for SPLAT! into DIR
   --html FILE           write a self-contained interactive HTML map
+  --oneline             print one line: verdict, margin, distance and both points (for scripts and
+                        logs)
 
 example:
   ridgehop check -33.4261,-70.6106 -33.3497,-70.5178 --preset meshtastic/ANZ/LONG_FAST

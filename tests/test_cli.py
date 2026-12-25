@@ -641,3 +641,30 @@ def test_check_min_height_not_found(monkeypatch, capsys):
     )
     assert code == cli.EXIT["unreachable"]
     assert "No height for A and B up to 20 m makes the link reachable or marginal." in out
+
+
+def test_check_oneline_prints_one_line_with_same_exit_code(flat_terrain, capsys):
+    a, b = "-33.40,-70.60", "-33.41,-70.62"
+    code, out, _ = run(capsys, "check", a, b, "--preset", ANZ, "--oneline")
+    json_code, data, _ = run(capsys, "check", a, b, "--preset", ANZ, "--json")
+    d = json.loads(data)
+    lines = out.splitlines()
+    assert code == json_code == cli.EXIT[d["verdict"]]
+    assert len(lines) == 1
+    assert lines[0] == (
+        f"{d['verdict']} {d['margin_db']:+.1f} dB {d['distance_km']:.1f} km -33.40000,-70.60000 -> -33.41000,-70.62000"
+    )
+    assert lines[0].startswith(d["verdict"])
+
+
+def test_check_oneline_json_wins(flat_terrain, capsys):
+    code, out, _ = run(capsys, "check", "-33.40,-70.60", "-33.41,-70.62", "--preset", ANZ, "--oneline", "--json")
+    d = json.loads(out)
+    assert code == cli.EXIT[d["verdict"]]
+
+
+def test_check_oneline_keeps_unreachable_exit_code(flat_terrain, capsys):
+    code, out, _ = run(capsys, "check", "-33.40,-70.60", "-33.95,-70.60", "--preset", ANZ, "--oneline")
+    assert code == cli.EXIT["unreachable"]
+    lines = out.splitlines()
+    assert len(lines) == 1 and lines[0].startswith("unreachable ")
