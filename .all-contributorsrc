@@ -390,6 +390,16 @@
       "contributions": [
         "test"
       ]
+    },
+    {
+      "login": "deepankarokade",
+      "name": "deepankarokade",
+      "avatar_url": "https://github.com/deepankarokade.png",
+      "profile": "https://github.com/deepankarokade",
+      "contributions": [
+        "code",
+        "test"
+      ]
     }
   ]
 }

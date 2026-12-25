@@ -48,6 +48,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - `mesh_check` reports the single points of failure: `critical_nodes` and `critical_links` whose loss splits the mesh, named
   in the summary, flagged `critical` in the GeoJSON and listed by `ridgehop mesh` (#247, @lumen482).
 - `ridgehop presets --details`: frequency, SF, bandwidth, TX power and sensitivity per preset (#91, @maoji-y).
+- `ridgehop presets --search TEXT`: only the presets whose name contains the text, ignoring case; works with `--region`
+  and `--details` (#345, @deepankarokade).
 - `list_presets` MCP tool to discover preset names (#90, @ktwu1997).
 - `link_check` accepts `cable_loss_db` and `sensitivity_dbm` overrides (#89, @ktwu1997).
 - CLI points accept 4-, 6- and 8-character Maidenhead locators and use the centre of the square (#293, @KangW1201).
