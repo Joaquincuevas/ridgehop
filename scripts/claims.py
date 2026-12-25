@@ -1,6 +1,7 @@
 """Issue claims, run by .github/workflows/claims.yml with the workflow's GITHUB_TOKEN (standard library only).
 
   claim    on a new comment: "I'd like to take this" (or /claim) assigns the issue to the commenter if it is free.
+           Issues labelled `first-timers-only` are only assigned to people with no merged PR in this repository yet.
   release  daily: unassigns anyone with no activity on their issue for 14 days (no comment, no linked PR or commit).
            Maintainers (write access) and assignees with an open PR that references the issue are never released.
 
@@ -11,10 +12,12 @@ import json
 import os
 import re
 import sys
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
 STALE = timedelta(days=14)
+FIRST_TIMERS_LABEL = "first-timers-only"
 CLAIM = re.compile(
     r"(i'?d like to (take|work on) (this|it)|i'?ll take (this|it)|can i (take|work on) (this|it)|^/claim\b)",
     re.I | re.M,
@@ -27,6 +30,14 @@ TAKEN = (
     "Thanks, @{who}! This one is assigned to {assignees}. It is released automatically after 14 days without "
     "activity; meanwhile the other `good first issue`s are free."
 )
+FIRST_TIMERS_ONLY = (
+    "Thanks for jumping in, @{who}! `first-timers-only` issues are kept for people making their first contribution "
+    "here; you're welcome to take any open [`good first issue`]"
+    "(https://github.com/{repo}/issues?q=is%3Aissue+is%3Aopen+no%3Aassignee"
+    "+label%3A%22good+first+issue%22+-label%3Afirst-timers-only) or [`help wanted`]"
+    "(https://github.com/{repo}/issues?q=is%3Aissue+is%3Aopen+no%3Aassignee"
+    "+label%3A%22help+wanted%22+-label%3Afirst-timers-only) issue instead."
+)
 RELEASED = (
     "Hi @{who}, I've unassigned this after 14 days without activity so someone else can pick it up. No problem at "
     'all: comment "I\'d like to take this" to claim it again.'
@@ -38,11 +49,21 @@ def is_claim(body: str | None) -> bool:
     return bool(CLAIM.search(body or ""))
 
 
-def decide_claim(commenter: str, assignees: list[str], body: str | None) -> str | None:
-    """'assign', 'taken' (someone else has it) or None (not a claim, or already theirs)."""
+def decide_claim(
+    commenter: str,
+    assignees: list[str],
+    body: str | None,
+    first_timers_only: bool = False,
+    has_merged_pr: bool = False,
+) -> str | None:
+    """'assign', 'taken' (someone else has it), 'first_timers_only' (repeat contributor) or None."""
     if not is_claim(body) or commenter in assignees:
         return None
-    return "taken" if assignees else "assign"
+    if assignees:
+        return "taken"
+    if first_timers_only and has_merged_pr:
+        return "first_timers_only"
+    return "assign"
 
 
 def _login(event: dict) -> str | None:
@@ -93,7 +114,7 @@ def to_release(
 
 class GitHub:
     def __init__(self, repo: str, token: str):
-        self.base, self.token = f"https://api.github.com/repos/{repo}", token
+        self.repo, self.base, self.token = repo, f"https://api.github.com/repos/{repo}", token
 
     def call(self, method: str, path: str, data: dict | None = None):
         url = path if path.startswith("https://") else self.base + path
@@ -111,6 +132,11 @@ class GitHub:
             page, url = self.call("GET", url)
             items += page
         return items
+
+    def has_merged_pr(self, login: str) -> bool:
+        query = urllib.parse.urlencode({"q": f"repo:{self.repo} is:pr is:merged author:{login}", "per_page": 1})
+        data, _ = self.call("GET", f"https://api.github.com/search/issues?{query}")
+        return bool(data and data.get("total_count", 0) > 0)
 
     def linked_pr_authors(self, number: int) -> set[str]:
         owner, name = self.base.rsplit("/", 2)[-2:]
@@ -133,14 +159,27 @@ class GitHub:
 def claim(gh: GitHub, event: dict):
     comment, number = event["comment"], event["issue"]["number"]
     who = comment["user"]["login"]
+    if not is_claim(comment.get("body")):
+        return
     issue, _ = gh.call("GET", f"/issues/{number}")  # fresh: the event's copy may predate another claim
     assignees = [a["login"] for a in issue.get("assignees") or []]
+    labels = {lbl["name"] for lbl in issue.get("labels") or []}
+    first_timers_only = FIRST_TIMERS_LABEL in labels
     decision = decide_claim(who, assignees, comment.get("body"))
+    if decision == "assign" and first_timers_only:
+        try:
+            merged = gh.has_merged_pr(who)
+        except Exception as err:
+            print(f"#{number}: merged PR check failed for @{who}: {err}", file=sys.stderr)
+            merged = False
+        decision = decide_claim(who, assignees, comment.get("body"), first_timers_only=True, has_merged_pr=merged)
     if decision == "assign":
         gh.call("POST", f"/issues/{number}/assignees", {"assignees": [who]})
         gh.comment(number, ASSIGNED.format(who=who))
     elif decision == "taken":
         gh.comment(number, TAKEN.format(who=who, assignees=", ".join("@" + a for a in assignees)))
+    elif decision == "first_timers_only":
+        gh.comment(number, FIRST_TIMERS_ONLY.format(who=who, repo=gh.repo))
 
 
 def release(gh: GitHub, dry_run: bool):

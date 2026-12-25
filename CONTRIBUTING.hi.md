@@ -171,7 +171,8 @@ compare page से PR खोलें और उसके URL में `&templ
   `scripts/claims.py`।
 - **first-timers-only issues सिर्फ़ पहली बार योगदान देने वालों के लिए हैं।** अगर आप ridgehop में पहले योगदान दे चुके
   हैं (कोई merged PR, या contributors table में आपकी row), तो उन्हें नए लोगों के लिए छोड़ दें और कोई good first issue
-  या दूसरा issue लें।
+  या दूसरा issue लें। Claims bot पहले से merged PRs की जाँच करता है और अगर आपका कोई merged PR है, तो वह आपको
+  `first-timers-only` issue assign नहीं करेगा।
 
 ## श्रेय
 
