@@ -16,7 +16,7 @@ from playwright.sync_api import Page, expect, sync_playwright
 
 SITE = Path(__file__).resolve().parent.parent / "docs" / "site"
 A, B = "-33.42530,-70.63310", "-33.39610,-70.53690"
-PARK, FRIEND = "-33.43500,-70.64500", "-33.41850,-70.61300"  # two sides of a hill in Santiago
+PROVIDENCIA, LO_BARNECHEA = "-33.42610,-70.61060", "-33.34970,-70.51780"  # a ridge in Santiago blocks this one
 FIRST_CHECK_MS = 180_000  # the first check downloads Pyodide and the model
 
 
@@ -65,19 +65,38 @@ def example(page: Page, url: str) -> None:
     expect_result(page)
 
 
+def in_view(page: Page, *selectors: str) -> None:
+    """Each element is inside the screen and nothing covers its centre."""
+    for sel in selectors:
+        ok = page.locator(sel).evaluate(
+            """(el) => {
+              const b = el.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2;
+              const top = document.elementFromPoint(x, y);
+              return b.left >= 0 && b.right <= innerWidth && top !== null && el.contains(top);
+            }"""
+        )
+        if not ok:
+            raise SystemExit(f"{sel} is off the screen or covered")
+
+
 def find_a_spot(page: Page, url: str, shot: str) -> None:
-    """A hill blocks A to B: the page offers a third radio, lists spots, and Back returns from checking a hop."""
+    """A ridge blocks A to B: the page offers a third radio, lists spots, and Back returns from checking a hop."""
     page.goto("about:blank")
-    page.goto(f"{url}#a={PARK}&b={FRIEND}&preset=meshtastic/ANZ/LONG_FAST&ha=2&hb=2")
+    page.goto(f"{url}#a={PROVIDENCIA}&b={LO_BARNECHEA}&preset=meshtastic/ANZ/LONG_FAST&ha=2&hb=2")
     expect_result(page)
     expect(page.locator("#verdict")).to_have_text("unreachable")
     page.screenshot(path=f"web-map-{shot}-offer.png")
     page.locator("#spot-offer-btn").click()
     spots = page.locator("#spots-list li")
     expect(spots.first).to_be_visible(timeout=FIRST_CHECK_MS)
-    expect(spots.first).to_contain_text("reachable")
+    expect(spots.first.locator(".badge")).to_have_text("reachable")
+    expect(spots.first).to_contain_text("4 of 4 directions")
     expect(page.locator(".rh-marker.spot")).to_have_count(spots.count())
-    page.wait_for_timeout(1500)  # map tiles, only for the screenshot
+    page.wait_for_timeout(1500)  # smooth scrolling and map tiles
+    in_view(page, "#spots .wm-title", "#spots-list li:first-child", "#map .rh-marker.a", "#map .rh-marker.spot.is-on")
+    tops = {page.locator(b).bounding_box()["y"] for b in ("#check-btn", "#spot-btn", "#copy-btn")}  # type: ignore[index]
+    if len(tops) != 1:
+        raise SystemExit(f"the buttons do not fit on one line: {tops}")
     page.screenshot(path=f"web-map-{shot}-spots.png")
     spots.nth(1).locator("button").click()
     expect(page.locator(".rh-marker.spot.is-on")).to_have_text("2")
