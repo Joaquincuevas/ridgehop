@@ -20,6 +20,10 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
   `ridgehop repeater` running in the browser. It lists up to five spots with the margin of each hop, says how many of
   the points 40 m around each one also connect, and has its own share link (`&spot=M`, the third radio's antenna height,
   2 m by default). See `docs/decisions.md` D8.
+- Web map: **Go to a place** moves the map to a town, a hill or a `lat, lon`, so you no longer have to pan the world to
+  find your ridge. Names are looked up in OpenStreetMap (Nominatim) only when you press Search; the request carries the
+  name and nothing about the map, A or B, and anything that looks like coordinates is never sent. See
+  `docs/decisions.md` D9.
 - CI runs the web map in a real browser (`scripts/smoke_web_map.py`): type a link, check it, come back to it.
 - `terrain.elevation_source()`: run any part of ridgehop on terrain you provide instead of GLO-30.
 - `terrain.sample_points()`: the points `terrain.profile()` samples, so other elevation sources can use the same spacing.

@@ -19,6 +19,17 @@
       <span class="wm-tag mono">web map · beta</span>
     </header>
 
+    <form id="place-form" class="wm-place" role="search" autocomplete="off">
+      <label for="place-in">Go to a place</label>
+      <div class="wm-place-row">
+        <input id="place-in" name="place" type="search" enterkeyhint="search" maxlength="200" placeholder="Town, hill or lat, lon" spellcheck="false" aria-describedby="place-note">
+        <button id="place-btn" class="btn btn-small" type="submit">Search</button>
+      </div>
+      <p id="place-note" class="wm-note">Names are sent to <a href="https://nominatim.org/">OpenStreetMap's search service</a> when you press Search. Coordinates are not.</p>
+      <p id="place-status" class="wm-status" role="status" aria-live="polite"></p>
+      <ul id="place-list" class="wm-places"></ul>
+    </form>
+
     <p class="wm-hint" id="hint">Click the map to place <b>A</b>, then <b>B</b>. Drag a marker to move it.</p>
     <p class="wm-hint" id="example"><button id="example-btn" class="btn btn-small" type="button">Try an example</button></p>
 
@@ -90,7 +101,7 @@
 
     <footer class="wm-foot">
       <span>Model: <a href="https://github.com/Joaquincuevas/ridgehop">ridgehop</a> (ITM via <a href="https://github.com/edwardoughton/itmlogic">itmlogic</a>) running in your browser with <a href="https://pyodide.org">Pyodide</a>.</span>
-      <span>Terrain: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles</a> (Mapzen and others). Map: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, Leaflet.</span>
+      <span>Terrain: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles</a> (Mapzen and others). Map and place search: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, Leaflet.</span>
       <span>Planning aid only: check the result in the field. <a href="https://github.com/Joaquincuevas/ridgehop/issues/226">Help build this page</a>.</span>
     </footer>
   </section>

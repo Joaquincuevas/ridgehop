@@ -5,6 +5,7 @@ import {
   DEFAULTS,
   MAX_LAT,
   MAX_SPOT_TILES,
+  PLACE_INTERVAL_MS,
   TERRAIN_URL,
   TERRAIN_ZOOM,
   cliCommand,
@@ -13,7 +14,10 @@ import {
   formatLatLon,
   parseHash,
   parseLatLon,
+  parsePlace,
+  parsePlaces,
   parseRecent,
+  placeUrl,
   sampleElevation,
   tilesFor,
 } from "./core.js";
@@ -122,12 +126,16 @@ function drawLine(verdict, faint = false) {
   }).addTo(map);
 }
 
-// Fit both points in the part of the map the panel does not cover (the panel floats over the map on wide screens).
+// The panel floats over the map on wide screens: how much of the map's left side it covers.
+const panelOverlaps = () => window.matchMedia("(min-width: 701px)").matches;
+const leftPadding = () => (panelOverlaps() ? document.querySelector(".wm-panel").offsetWidth + 36 : 24);
+
+// Fit both points in the part of the map the panel does not cover.
 function fitPoints(extra = []) {
   const pts = [state.a, state.b, ...extra].filter(Boolean);
   if (!pts.length) return;
-  const overlay = window.matchMedia("(min-width: 701px)").matches;
-  const left = overlay ? document.querySelector(".wm-panel").offsetWidth + 36 : 24;
+  const overlay = panelOverlaps();
+  const left = leftPadding();
   if (pts.length === 1) {
     map.setView(pts[0], Math.max(map.getZoom(), 11), { animate: !reduceMotion });
     if (overlay) map.panBy([-(left / 2), 0], { animate: false });
@@ -202,6 +210,7 @@ function changed(spot = null) {
   syncFields();
   writeHash();
   clearResult();
+  clearPlaces();
 }
 
 function onField(k) {
@@ -611,6 +620,111 @@ function spotRow(x, i, s, onSelect) {
     el("p", { textContent: `Also connects 40 m away: ${x.nearby_ok} of 4 directions` }),
     el("p", { className: "mono", textContent: `${formatLatLon(x.at)} · ${x.water ? "looks like water" : `ground ${Math.round(x.elevation_m)} m`}` }));
 }
+
+// ---------- go to a place ----------
+const PLACE_ZOOM = 14; // close enough to click a hilltop
+const PLACE_TIMEOUT_MS = 12_000;
+const placeCache = new Map(); // answers by query, for as long as the page is open
+let placePin = null;
+let placeRun = 0;
+let lastPlaceRequest = -Infinity;
+
+function setPlaceStatus(text, kind) {
+  const el = $("place-status");
+  el.textContent = text;
+  el.classList.toggle("is-error", kind === "error");
+  el.classList.toggle("is-busy", kind === "busy");
+}
+
+// Drop the results. A search still on its way is dropped too, so it cannot move the map later.
+function clearPlaces() {
+  placeRun++;
+  $("place-btn").disabled = false;
+  $("place-list").replaceChildren();
+  setPlaceStatus("");
+  if (placePin) map.removeLayer(placePin);
+  placePin = null;
+}
+
+// Move the map; A and B stay where they are.
+function goToPlace(at, bounds, name) {
+  map.fitBounds(bounds ?? [at, at], {
+    maxZoom: PLACE_ZOOM,
+    paddingTopLeft: [leftPadding(), 36],
+    paddingBottomRight: [36, 36],
+    animate: false, // places are far apart, and Leaflet drops a move that starts while another is still animating
+  });
+  if (placePin) map.removeLayer(placePin);
+  placePin = L.marker(at, { icon: L.divIcon({ className: "", html: '<div class="rh-place"></div>', iconSize: [14, 14], iconAnchor: [7, 7] }), interactive: false, keyboard: false, zIndexOffset: -1000 }).addTo(map);
+  setPlaceStatus(`Map moved to ${name}.`);
+}
+
+function showPlaces(places) {
+  const buttons = places.map((p, i) => {
+    const btn = Object.assign(document.createElement("button"), { type: "button", textContent: p.name });
+    btn.append(Object.assign(document.createElement("span"), { textContent: p.detail }));
+    btn.addEventListener("click", () => select(i));
+    return btn;
+  });
+  function select(i) {
+    buttons.forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+    goToPlace(places[i].at, places[i].bounds, places[i].name);
+  }
+  $("place-list").replaceChildren(...buttons.map((b) => {
+    const li = document.createElement("li");
+    li.append(b);
+    return li;
+  }));
+  select(0);
+}
+
+// `current()` is false once the visitor has moved on: a search still waiting for its turn is then never sent.
+async function fetchPlaces(query, current) {
+  const key = query.toLowerCase();
+  if (placeCache.has(key)) return placeCache.get(key);
+  const wait = lastPlaceRequest + PLACE_INTERVAL_MS - performance.now();
+  if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+  if (!current()) return [];
+  lastPlaceRequest = performance.now();
+  const res = await fetch(placeUrl(query), { signal: AbortSignal.timeout(PLACE_TIMEOUT_MS) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const places = parsePlaces(await res.json());
+  placeCache.set(key, places);
+  return places;
+}
+
+async function searchPlace() {
+  clearPlaces();
+  const asked = parsePlace($("place-in").value);
+  if (!asked) return;
+  if (asked.point) {
+    goToPlace(asked.point, null, formatLatLon(asked.point));
+    return;
+  }
+  if (asked.coordinates) {
+    setPlaceStatus("That looks like coordinates, so it was not sent. Type them as lat, lon in decimal degrees: -33.42530, -70.63310", "error");
+    return;
+  }
+  const run = placeRun;
+  $("place-btn").disabled = true;
+  setPlaceStatus("Searching OpenStreetMap…", "busy");
+  try {
+    const places = await fetchPlaces(asked.query, () => run === placeRun);
+    if (run !== placeRun) return;
+    if (places.length) showPlaces(places);
+    else setPlaceStatus(`OpenStreetMap found no place called “${asked.query}”. Check the spelling, or add the region or country.`, "error");
+  } catch (err) {
+    console.error(err);
+    if (run === placeRun) setPlaceStatus("OpenStreetMap's search did not answer. Try again in a minute, move the map by hand, or type lat, lon.", "error");
+  } finally {
+    if (run === placeRun) $("place-btn").disabled = false;
+  }
+}
+$("place-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  searchPlace();
+});
+$("place-in").addEventListener("input", () => { if ($("place-in").value.trim() === "") clearPlaces(); });
 
 // ---------- recent links (kept in this browser) ----------
 const knownPreset = (p) => !fullPresetList || presetList.includes(p);

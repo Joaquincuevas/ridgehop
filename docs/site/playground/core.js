@@ -12,6 +12,12 @@ export const MAX_LAT = 85; // Web Mercator tiles stop at about ±85.05°
 // "Find a spot" reads an area, not a line: this many tiles (roughly 10 MB) is as much as it asks a phone to download.
 export const MAX_SPOT_TILES = 150;
 
+// Place search: OpenStreetMap's public Nominatim, only when the visitor presses Search, never while typing. Its policy
+// allows one request per second for the whole site and wants results cached. See docs/decisions.md D9.
+export const PLACE_URL = "https://nominatim.openstreetmap.org/search";
+export const PLACE_INTERVAL_MS = 1100;
+export const MAX_PLACES = 5;
+
 const PRESET_RE = /^[A-Za-z0-9_./-]{1,80}$/;
 
 /** "lat,lon" (comma or spaces) to [lat, lon], or null when it is not a valid coordinate. */
@@ -166,4 +172,44 @@ export function cliCommand(s) {
     `uvx ridgehop check ${formatLatLon(s.a)} ${formatLatLon(s.b)} --preset ${s.preset}` +
     ` --height-a ${+s.ha} --height-b ${+s.hb}`
   );
+}
+
+/**
+ * Read the "Go to a place" box: { point } for "lat, lon", { query } for a name to look up, { coordinates: true } for
+ * anything else that looks like a position (degrees, N/S/E/W, decimal commas, a map link), or null when it is empty.
+ * Only { query } may leave the browser: a position can be somebody's home.
+ */
+export function parsePlace(text) {
+  const t = String(text ?? "").trim().replace(/\s+/g, " ");
+  if (!t) return null;
+  const point = parseLatLon(t);
+  if (point) return { point };
+  if ((t.match(/\d{1,3}[.,]\d{3,}/g) ?? []).length >= 2) return { coordinates: true };
+  const bare = t.replace(/lat(itude)?|lon(gitude|g)?|lng|north|south|east|west|deg(rees)?/gi, " ").trim();
+  const onlyPosition = /\d/.test(bare) && !/[^\d\s.,;:+\-−°º'"′″’”()/NSEWO]/i.test(bare) && !/[a-z]{2}/i.test(bare);
+  // A plain number, or two, can still be a postcode; a sign, decimals, degrees or a compass letter make it a position.
+  const marked = /(^|[\s,;(:])[+\-−]\d|\d[.,]\d|[°º'"′″’”]/.test(bare) || (/[NSEWO]/i.test(bare) && /\d\D+\d/.test(bare));
+  return onlyPosition && marked ? { coordinates: true } : { query: t };
+}
+
+/** The search request. It carries the typed name and nothing about the map, A or B. */
+export function placeUrl(query) {
+  return `${PLACE_URL}?${new URLSearchParams({ q: query, format: "jsonv2", limit: String(MAX_PLACES) })}`;
+}
+
+/** Nominatim's answer to [{ name, detail, at, bounds }]; entries without a valid position are dropped. */
+export function parsePlaces(json) {
+  if (!Array.isArray(json)) throw new Error("unexpected answer");
+  const out = [];
+  for (const r of json) {
+    const at = parseLatLon(`${r?.lat},${r?.lon}`);
+    if (!at || typeof r.display_name !== "string" || !r.display_name) continue;
+    const [name, ...rest] = r.display_name.split(", ");
+    const kind = typeof r.type === "string" && !["yes", "administrative"].includes(r.type) ? r.type.replaceAll("_", " ") : "";
+    // boundingbox is [south, north, west, east]. One that spans the date line covers the whole world: use the point.
+    const [s, n, w, e] = Array.isArray(r.boundingbox) ? r.boundingbox.map(Number) : [];
+    const ok = [s, n, w, e].every(Number.isFinite) && s <= n && w <= e && e - w <= 180;
+    out.push({ name, detail: [kind, rest.join(", ")].filter(Boolean).join(" · "), at, bounds: ok ? [[s, w], [n, e]] : null });
+  }
+  return out.slice(0, MAX_PLACES);
 }
