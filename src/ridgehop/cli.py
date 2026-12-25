@@ -147,6 +147,14 @@ def _check_kml(a, b, r: dict) -> str:
     return export.geojson_to_kml(fc, f"ridgehop check {a[0]:.5f},{a[1]:.5f} → {b[0]:.5f},{b[1]:.5f}")
 
 
+def _check_oneline(a: tuple[float, float], b: tuple[float, float], r: dict) -> str:
+    """One line per link for scripts and logs: verdict, margin, distance and both points."""
+    return (
+        f"{r['verdict']} {r['margin_db']:+.1f} dB {r['distance_km']:.1f} km "
+        f"{a[0]:.5f},{a[1]:.5f} -> {b[0]:.5f},{b[1]:.5f}"
+    )
+
+
 def cmd_check(args) -> int:
     r = link.link_check(
         args.a,
@@ -214,6 +222,8 @@ def cmd_check(args) -> int:
         files.append(("HTML", args.html))
     if files:
         out += f"\n\n{_kv(files)}"
+    if args.oneline and not args.json:
+        out = _check_oneline(args.a, args.b, r)
     _emit(args, r, out)
     return EXIT[r["verdict"]]
 
@@ -648,6 +658,11 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--kml", metavar="FILE", help="write the link and its main obstruction as KML (Google Earth)")
     p.add_argument("--qth", metavar="DIR", help="write A.qth and B.qth site files for SPLAT! into DIR")
     p.add_argument("--html", metavar="FILE", help="write a self-contained interactive HTML map")
+    p.add_argument(
+        "--oneline",
+        action="store_true",
+        help="print one line: verdict, margin, distance and both points (for scripts and logs)",
+    )
     p.set_defaults(func=cmd_check)
 
     p = sub.add_parser("repeater", parents=[common], help="where to put a repeater (or a chain) between A and B")

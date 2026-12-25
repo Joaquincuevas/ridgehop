@@ -46,6 +46,7 @@ usage: ridgehop check [-h] [--json] [--no-color] [--offline] [--preset PRESET] [
                       [--power POWER] [--gain-a GAIN_A] [--gain-b GAIN_B]
                       [--units {metric,imperial}] [--height-a HEIGHT_A] [--height-b HEIGHT_B]
                       [--clutter] [--site-planner-url] [--kml FILE] [--qth DIR] [--html FILE]
+                      [--oneline]
                       a b
 
 positional arguments:
@@ -73,6 +74,8 @@ options:
   --kml FILE            write the link and its main obstruction as KML (Google Earth)
   --qth DIR             write A.qth and B.qth site files for SPLAT! into DIR
   --html FILE           write a self-contained interactive HTML map
+  --oneline             print one line: verdict, margin, distance and both points (for scripts and
+                        logs)
 
 example:
   ridgehop check -33.4261,-70.6106 -33.3497,-70.5178 --preset meshtastic/ANZ/LONG_FAST
