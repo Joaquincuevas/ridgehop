@@ -227,6 +227,17 @@ def go_to_a_place(page: Page, url: str, osm: FakeNominatim, shot: str) -> None:
     expect(found).to_have_count(0)
 
 
+def nothing_before_loading(page: Page, url: str) -> None:
+    """Until the script runs, Enter must not send the typed text as part of the page's address."""
+    page.goto(url)
+    for box in ("#place-in", "#a-in"):
+        page.locator(box).fill(A)
+        page.locator(box).press("Enter")
+        page.wait_for_timeout(300)
+        if page.url != url:
+            raise SystemExit(f"{box} was sent before the page loaded: {page.url}")
+
+
 def pin_in_view(page: Page) -> None:
     """The place's pin is on the part of the map the panel does not cover."""
     page.wait_for_timeout(600)  # the map may still be moving
@@ -248,6 +259,7 @@ def main() -> None:
     osm = FakeNominatim()
     with sync_playwright() as p:
         browser = p.chromium.launch()
+        nothing_before_loading(browser.new_page(java_script_enabled=False), url)
         page = browser.new_page(viewport={"width": 1280, "height": 900})
         page.route(PLACE_API, osm)
         errors: list[str] = []
