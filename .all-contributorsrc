@@ -361,6 +361,26 @@
         "infra",
         "test"
       ]
+    },
+    {
+      "login": "anaydev29",
+      "name": "anaydev29",
+      "avatar_url": "https://github.com/anaydev29.png",
+      "profile": "https://github.com/anaydev29",
+      "contributions": [
+        "doc",
+        "test"
+      ]
+    },
+    {
+      "login": "VENKATESH7569",
+      "name": "VENKATESH7569",
+      "avatar_url": "https://github.com/VENKATESH7569.png",
+      "profile": "https://github.com/VENKATESH7569",
+      "contributions": [
+        "code",
+        "test"
+      ]
     }
   ]
 }
