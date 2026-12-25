@@ -93,4 +93,5 @@ In the field, 9 dBi omnidirectional antennas also narrow the vertical beamwidth,
 
 Before spending money on 1 W amps, 9 dBi fiberglass sticks, or slower presets, check the terrain profile first. On a blocked path, **+8 dB of hardware cannot erase 60 dB of rock** — whereas moving one endpoint or adding a well-placed relay changes the path loss by 60+ dB using stock 2 dBi antennas.
 
-To choose that relay's spot, see [where to put a Meshtastic or MeshCore repeater](where-to-put-a-repeater.md).
+If you're not sure terrain is your problem, start with
+[why is my Meshtastic range so short](why-is-my-meshtastic-range-so-short.md). To choose that relay's spot, see [where to put a Meshtastic or MeshCore repeater](where-to-put-a-repeater.md).

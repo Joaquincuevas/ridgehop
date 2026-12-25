@@ -55,7 +55,7 @@ the terrain 157 m above the line of sight. Swap `check` for `repeater` to see wh
 hops more than +44 dB. The first run downloads about 40 MB of terrain, cached after that. To ask your agent instead:
 `claude mcp add ridgehop -- uvx ridgehop` (other clients in [Setup](#setup)).
 
-📡 **Putting up a repeater?** [Where to put a Meshtastic or MeshCore repeater](https://ridgehop.org/posts/where-to-put-a-repeater/)
+📡 **Only getting a few blocks?** [Why is my Meshtastic range so short?](https://ridgehop.org/posts/why-is-my-meshtastic-range-so-short/) · **Putting up a repeater?** [Where to put a Meshtastic or MeshCore repeater](https://ridgehop.org/posts/where-to-put-a-repeater/)
 
 📝 **Read the story:** [Predicting LoRa range over real terrain with ITM, and letting your AI agent do it](https://ridgehop.org/posts/itm-lora-range/) · [Link Atlas](https://ridgehop.org/atlas/) · [Site](https://ridgehop.org/) · [ITM in 10 minutes](https://ridgehop.org/posts/itm-in-10-minutes/) · [Why the highest hill is not the best repeater site](https://ridgehop.org/posts/why-highest-hill-is-not-best-repeater/) · [LoRa range myths vs terrain](https://ridgehop.org/posts/lora-range-myths-vs-terrain/)
 

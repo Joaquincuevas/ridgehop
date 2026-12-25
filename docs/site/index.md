@@ -21,6 +21,7 @@ claude mcp add ridgehop -- uvx ridgehop
 ![ridgehop check and repeater in a terminal](https://raw.githubusercontent.com/Joaquincuevas/ridgehop/main/docs/demo/cli.gif)
 
 - **Try it in your browser:** [web map](playground/index.html): click two points, nothing to install
+- **Guide:** [Why is my Meshtastic range so short?](posts/why-is-my-meshtastic-range-so-short.md)
 - **Guide:** [Where to put a Meshtastic or MeshCore repeater](posts/where-to-put-a-repeater.md)
 - **Post:** [Predicting LoRa range over real terrain with ITM, and letting your AI agent do it](posts/itm-lora-range.md)
 - **Guide:** [ITM in 10 minutes](posts/itm-in-10-minutes.md)

@@ -39,6 +39,7 @@ nav:
   - CLI Reference: cli.md
   - Install: install.md
   - Link Atlas: atlas/index.md
+  - "Why is my Meshtastic range so short?": posts/why-is-my-meshtastic-range-so-short.md
   - "Where to put a Meshtastic or MeshCore repeater": posts/where-to-put-a-repeater.md
   - "Predicting LoRa range over real terrain with ITM": posts/itm-lora-range.md
   - "ITM in 10 minutes": posts/itm-in-10-minutes.md
