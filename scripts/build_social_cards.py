@@ -18,6 +18,9 @@ from ridgehop import coverage
 ROOT = Path(__file__).resolve().parents[1]
 LOGO_PATH = BRAND_DIR / "og-logo.png"
 WIDTH, HEIGHT = 1200, 630
+# Printed on every card; read from mkdocs.yml so it follows the site if the address changes again.
+SITE_URL = yaml.safe_load((ROOT / "mkdocs.yml").read_text(encoding="utf-8"))["site_url"]
+SITE_ADDRESS = SITE_URL.split("://", 1)[1].rstrip("/")
 
 # Minimal 5x7 uppercase/digit/symbol bitmap font (each row is a 5-bit mask, MSB left).
 FONT: dict[str, tuple[int, ...]] = {
@@ -131,7 +134,7 @@ def render_card(title: str, subtitle: str, out_path: Path, *, width: int = WIDTH
         _draw_text(img, line, 72, 150 + i * 74, 7, list(BONE))
     for i, line in enumerate(textwrap.wrap(subtitle, width=56)[:2]):
         _draw_text(img, line, 72, 405 + i * 38, 3, list(MUTED))
-    _draw_text(img, "JOAQUINCUEVAS.GITHUB.IO/RIDGEHOP", 72, 545, 3, list(MINT))
+    _draw_text(img, SITE_ADDRESS, 72, 545, 3, list(MINT))
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     coverage._write_png(out_path, img)
