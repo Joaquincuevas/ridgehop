@@ -8,6 +8,7 @@ export const MAX_HEIGHT_M = 3000;
 // latitudes, close to the 30 m spacing ridgehop samples at. See docs/decisions.md D7.
 export const TERRAIN_URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png";
 export const TERRAIN_ZOOM = 12;
+export const TERRAIN_MAX_ZOOM = 15;
 export const MAX_LAT = 85; // Web Mercator tiles stop at about ±85.05°
 // "Find a spot" and coverage read an area, not a line: this many tiles (roughly 10 MB) is as much as they ask a phone
 // to download.
@@ -112,6 +113,59 @@ export function decodeTerrarium(rgba) {
   const out = new Float32Array(rgba.length / 4);
   for (let i = 0; i < out.length; i++) {
     out[i] = rgba[4 * i] * 256 + rgba[4 * i + 1] + rgba[4 * i + 2] / 256 - 32768;
+  }
+  return out;
+}
+
+/** Ground resolution in metres per pixel at the centre of Web Mercator tile (z, y). */
+export function tileMetersPerPixel(z, y) {
+  const n = 2 ** z;
+  const mercY = Math.PI * (1 - (2 * (y + 0.5)) / n);
+  return (2 * Math.PI * EARTH_RADIUS_M) / (256 * n * Math.cosh(mercY));
+}
+
+/**
+ * Shaded relief (RGBA) from an elevation grid in metres, row-major from the north-west.
+ * Uses Horn's 3×3 gradient with exact one-sided spans at the tile border so uniform slopes
+ * keep the same tone to the edge without seams. Light defaults to north-west (315°, 45°).
+ */
+export function hillshade(elevation, width, height, cellSizeM, { azimuthDeg = 315, altitudeDeg = 45, zFactor = 1 } = {}) {
+  const rad = Math.PI / 180;
+  const az = azimuthDeg * rad;
+  const alt = altitudeDeg * rad;
+  const cosAlt = Math.cos(alt);
+  const lx = cosAlt * Math.sin(az);
+  const ly = cosAlt * Math.cos(az);
+  const lz = Math.sin(alt);
+  const scale = cellSizeM / zFactor;
+  const out = new Uint8ClampedArray(width * height * 4);
+  for (let row = 0; row < height; row++) {
+    const y0 = row > 0 ? row - 1 : 0;
+    const y1 = row < height - 1 ? row + 1 : height - 1;
+    const dySpan = y1 - y0;
+    const r0 = y0 * width;
+    const r1 = row * width;
+    const r2 = y1 * width;
+    for (let col = 0; col < width; col++) {
+      const x0 = col > 0 ? col - 1 : 0;
+      const x1 = col < width - 1 ? col + 1 : width - 1;
+      const dxSpan = x1 - x0;
+      const dzdx = dxSpan
+        ? (elevation[r0 + x1] + 2 * elevation[r1 + x1] + elevation[r2 + x1] -
+            (elevation[r0 + x0] + 2 * elevation[r1 + x0] + elevation[r2 + x0])) / (4 * dxSpan * scale)
+        : 0;
+      const dzdy = dySpan
+        ? (elevation[r2 + x0] + 2 * elevation[r2 + col] + elevation[r2 + x1] -
+            (elevation[r0 + x0] + 2 * elevation[r0 + col] + elevation[r0 + x1])) / (4 * dySpan * scale)
+        : 0;
+      const dot = (-dzdx * lx + dzdy * ly + lz) / Math.hypot(dzdx, dzdy, 1);
+      const v = Math.round(Math.max(0, Math.min(1, dot)) * 255);
+      const p = 4 * (r1 + col);
+      out[p] = v;
+      out[p + 1] = v;
+      out[p + 2] = v;
+      out[p + 3] = 255;
+    }
   }
   return out;
 }

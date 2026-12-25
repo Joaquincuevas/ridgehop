@@ -8,6 +8,7 @@ import {
   MAX_AREA_TILES,
   MAX_LAT,
   PLACE_INTERVAL_MS,
+  TERRAIN_MAX_ZOOM,
   TERRAIN_URL,
   TERRAIN_ZOOM,
   cliCommand,
@@ -15,6 +16,7 @@ import {
   decodeTerrarium,
   formatHash,
   formatLatLon,
+  hillshade,
   paintCoverage,
   parseHash,
   parseLatLon,
@@ -23,6 +25,7 @@ import {
   parseRecent,
   placeUrl,
   sampleElevation,
+  tileMetersPerPixel,
   tilesFor,
 } from "./core.js";
 
@@ -105,6 +108,80 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 19,
   attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
 }).addTo(map);
+// Hillshade sits in its own pane above the darkened basemap (so the tile-pane filter does not invert
+// the lighting) and below overlays (coverage, lines) and markers.
+const hillshadePane = map.createPane("hillshade");
+hillshadePane.style.zIndex = "250";
+hillshadePane.style.pointerEvents = "none";
+
+const TERRAIN_ATTRIBUTION = 'Terrain: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain Tiles</a> (Mapzen and others)';
+const HILLSHADE_CACHE_MAX = 256;
+const hillshadeCache = new Map(); // "z/x/y" -> Promise<ImageData>, so each tile is shaded once
+
+function loadHillshade(z, x, y) {
+  const key = `${z}/${x}/${y}`;
+  if (!hillshadeCache.has(key)) {
+    const elev = (z === TERRAIN_ZOOM && tileCache.get(`${x}/${y}`)) || fetchTile(z, x, y);
+    const p = elev.then((e) => new ImageData(hillshade(e, 256, 256, tileMetersPerPixel(z, y)), 256, 256));
+    p.catch(() => hillshadeCache.delete(key));
+    if (hillshadeCache.size >= HILLSHADE_CACHE_MAX) hillshadeCache.delete(hillshadeCache.keys().next().value);
+    hillshadeCache.set(key, p);
+  }
+  return hillshadeCache.get(key);
+}
+
+const HillshadeLayer = L.GridLayer.extend({
+  createTile(coords, done) {
+    const tile = document.createElement("canvas");
+    const size = this.getTileSize();
+    tile.width = size.x;
+    tile.height = size.y;
+    const n = 2 ** coords.z;
+    if (coords.y < 0 || coords.y >= n) {
+      setTimeout(() => done(null, tile), 0);
+      return tile;
+    }
+    const x = ((coords.x % n) + n) % n;
+    loadHillshade(coords.z, x, coords.y).then(
+      (img) => {
+        tile.getContext("2d").putImageData(img, 0, 0);
+        done(null, tile);
+      },
+      () => done(null, tile), // a failed tile stays transparent and shows no error
+    );
+    return tile;
+  },
+});
+
+const hillshadeLayer = new HillshadeLayer({
+  pane: "hillshade",
+  maxNativeZoom: TERRAIN_MAX_ZOOM,
+  maxZoom: 19,
+  opacity: 0.32,
+  attribution: TERRAIN_ATTRIBUTION,
+});
+
+const ReliefControl = L.Control.extend({
+  options: { position: "topright" },
+  onAdd() {
+    const div = L.DomUtil.create("div", "leaflet-bar wm-relief-ctl");
+    const btn = L.DomUtil.create("button", "wm-relief", div);
+    btn.id = "relief-btn";
+    btn.type = "button";
+    btn.textContent = "Relief";
+    btn.setAttribute("aria-pressed", "false");
+    L.DomEvent.disableClickPropagation(div);
+    L.DomEvent.disableScrollPropagation(div);
+    btn.addEventListener("click", () => {
+      const on = !map.hasLayer(hillshadeLayer);
+      if (on) hillshadeLayer.addTo(map);
+      else map.removeLayer(hillshadeLayer);
+      btn.setAttribute("aria-pressed", String(on));
+    });
+    return div;
+  },
+});
+new ReliefControl().addTo(map);
 const icon = (cls, text) => L.divIcon({ className: "", html: `<div class="rh-marker ${cls}">${text}</div>`, iconSize: [28, 28], iconAnchor: [14, 14] });
 const markers = { a: null, b: null };
 let line = null;
@@ -351,21 +428,24 @@ function pyMessage(err) {
 }
 
 // ---------- terrain (AWS Terrain Tiles, in the browser) ----------
+async function fetchTile(z, x, y) {
+  const res = await fetch(TERRAIN_URL.replace("{z}", z).replace("{x}", x).replace("{y}", y));
+  if (!res.ok) throw new Error(`terrain tile ${z}/${x}/${y}: HTTP ${res.status}`);
+  const bmp = await createImageBitmap(await res.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(bmp, 0, 0);
+  bmp.close?.();
+  return decodeTerrarium(ctx.getImageData(0, 0, 256, 256).data);
+}
+
 const tileCache = new Map();
 function loadTile(key) {
   if (!tileCache.has(key)) {
     const [x, y] = key.split("/");
-    const p = (async () => {
-      const res = await fetch(TERRAIN_URL.replace("{z}", TERRAIN_ZOOM).replace("{x}", x).replace("{y}", y));
-      if (!res.ok) throw new Error(`terrain tile ${TERRAIN_ZOOM}/${key}: HTTP ${res.status}`);
-      const bmp = await createImageBitmap(await res.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
-      const canvas = document.createElement("canvas");
-      canvas.width = 256;
-      canvas.height = 256;
-      const ctx = canvas.getContext("2d", { willReadFrequently: true });
-      ctx.drawImage(bmp, 0, 0);
-      return decodeTerrarium(ctx.getImageData(0, 0, 256, 256).data);
-    })();
+    const p = fetchTile(TERRAIN_ZOOM, x, y);
     p.catch(() => tileCache.delete(key));
     tileCache.set(key, p);
   }

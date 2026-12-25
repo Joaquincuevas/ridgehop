@@ -305,6 +305,34 @@ def go_to_a_place(page: Page, url: str, osm: FakeNominatim, shot: str) -> None:
     expect(found).to_have_count(0)
 
 
+def relief_toggle(page: Page, url: str, shot: str) -> None:
+    """The Relief toggle starts off, turns the hillshade layer and its attribution on and off, and works by keyboard."""
+    page.goto("about:blank")
+    page.goto(f"{url}#a=-33.4261,-70.6106&b=-33.3497,-70.5178&preset=meshtastic/ANZ/LONG_FAST&ha=2&hb=2")
+    expect_result(page)
+    btn = page.locator("#relief-btn")
+    tiles = page.locator("#map .leaflet-hillshade-pane canvas.leaflet-tile")
+    attr = page.locator("#map .leaflet-control-attribution")
+    expect(btn).to_be_visible()
+    expect(btn).to_have_attribute("aria-pressed", "false")
+    expect(tiles).to_have_count(0)
+    expect(attr).not_to_contain_text("Terrain Tiles")
+    in_view(page, "#relief-btn", "#map .rh-marker.a", "#map .rh-marker.b")
+    before_a = page.locator("#a-in").input_value()
+    btn.click()
+    expect(btn).to_have_attribute("aria-pressed", "true")
+    expect(tiles.first).to_be_visible(timeout=15_000)
+    expect(attr).to_contain_text("Terrain Tiles")
+    expect(page.locator("#a-in")).to_have_value(before_a)  # clicking the toggle does not move A
+    page.wait_for_timeout(1500)  # shaded tiles and basemap
+    page.screenshot(path=f"web-map-{shot}.png")
+    btn.focus()
+    btn.press("Enter")
+    expect(btn).to_have_attribute("aria-pressed", "false")
+    expect(tiles).to_have_count(0)
+    expect(attr).not_to_contain_text("Terrain Tiles")
+
+
 def nothing_before_loading(page: Page, url: str) -> None:
     """Until the script runs, Enter must not send the typed text as part of the page's address."""
     page.goto(url)
@@ -349,6 +377,7 @@ def main() -> None:
         example(page, url)
         find_a_spot(page, url, "5-desktop")
         how_far_a_reaches(page, url, "9-desktop")
+        relief_toggle(page, url, "11-relief-desktop")
         phone = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
         phone.on("pageerror", lambda e: errors.append(str(e)))
         phone.route(PLACE_API, osm)
@@ -356,6 +385,7 @@ def main() -> None:
         phone.screenshot(path="web-map-4-phone.png", full_page=True)
         find_a_spot(phone, url, "6-phone")
         how_far_a_reaches(phone, url, "10-phone")
+        relief_toggle(phone, url, "12-relief-phone")
         if osm.asked:
             raise SystemExit(f"checking a link searched for a place: {osm.asked}")
         go_to_a_place(phone, url, osm, "8-phone")

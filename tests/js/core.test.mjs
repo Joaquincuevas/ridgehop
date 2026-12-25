@@ -9,6 +9,7 @@ import {
   coverageLayout,
   decodeTerrarium,
   formatHash,
+  hillshade,
   paintCoverage,
   parseHash,
   parseLatLon,
@@ -17,6 +18,7 @@ import {
   parseRecent,
   placeUrl,
   sampleElevation,
+  tileMetersPerPixel,
   tilesFor,
   worldPixels,
 } from "../../docs/site/playground/core.js";
@@ -195,4 +197,46 @@ test("a coverage image starts coarse: directions still to come borrow the neares
   bands.set([2, 2], 2 * 4);
   paintCoverage(bands, index, grid, colors, rgba);
   assert.deepEqual([...rgba], [3, 3, 3, 255, 0, 0, 0, 0, 3, 3, 3, 255, 2, 2, 2, 255, 0, 0, 0, 0]);
+});
+
+test("hillshade: flat ground is one even tone, sun-facing slopes are brighter than away-facing, and edges match", () => {
+  const w = 5;
+  const h = 5;
+  const flat = new Float32Array(w * h).fill(500);
+  const flatRgba = hillshade(flat, w, h, 30);
+  assert.equal(flatRgba.length, w * h * 4);
+  const flatTone = flatRgba[0];
+  for (let i = 0; i < w * h; i++) {
+    assert.deepEqual([...flatRgba.slice(4 * i, 4 * i + 4)], [flatTone, flatTone, flatTone, 255]);
+  }
+
+  // Rising toward SE (+col, +row) faces the default NW light; rising toward NW faces away.
+  const facingLight = new Float32Array(w * h);
+  const facingAway = new Float32Array(w * h);
+  for (let r = 0; r < h; r++) {
+    for (let c = 0; c < w; c++) {
+      facingLight[r * w + c] = (r + c) * 30;
+      facingAway[r * w + c] = -(r + c) * 30;
+    }
+  }
+  const bright = hillshade(facingLight, w, h, 30);
+  const dark = hillshade(facingAway, w, h, 30);
+  const centre = 4 * (2 * w + 2);
+  assert.ok(bright[centre] > flatTone, `expected bright (${bright[centre]}) > flat (${flatTone})`);
+  assert.ok(dark[centre] < flatTone, `expected dark (${dark[centre]}) < flat (${flatTone})`);
+  // Border and corner pixels on a uniform slope match the interior (no half-slope seam at tile edges).
+  for (let i = 0; i < w * h; i++) {
+    assert.equal(bright[4 * i], bright[centre]);
+    assert.equal(dark[4 * i], dark[centre]);
+  }
+});
+
+test("tileMetersPerPixel halves per zoom level and shrinks with latitude", () => {
+  const eq12 = tileMetersPerPixel(12, 2048);
+  const eq13 = tileMetersPerPixel(13, 4096);
+  assert.ok(eq12 > 37 && eq12 < 39);
+  assert.ok(Math.abs(eq12 / eq13 - 2) < 1e-2);
+  // Tile at ~60°N (y ≈ 0.29 * 2^12 = 1188) has about half the metres per pixel of the equator.
+  const north = tileMetersPerPixel(12, 1188);
+  assert.ok(north < eq12 * 0.55 && north > eq12 * 0.45);
 });

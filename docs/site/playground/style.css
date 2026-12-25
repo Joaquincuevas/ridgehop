@@ -30,6 +30,14 @@ a:hover { text-decoration-color: var(--fg); }
 .leaflet-control-attribution { background: rgba(8, 8, 8, 0.75) !important; color: var(--mut) !important; }
 .leaflet-control-attribution a { color: var(--fg) !important; }
 .leaflet-bar a { background: var(--panel) !important; color: var(--fg) !important; border-color: var(--line) !important; }
+.wm-relief-ctl { border: 0 !important; box-shadow: none !important; }
+.wm-relief {
+  appearance: none; cursor: pointer; min-height: 36px; min-width: 64px; padding: 0 12px;
+  font: 600 13px var(--sans); color: var(--fg); background: var(--panel); border: 1px solid var(--line);
+  border-radius: 4px; touch-action: manipulation;
+}
+.wm-relief:hover { border-color: var(--fg); }
+.wm-relief[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 
 .wm-panel {
   position: absolute; z-index: 1000; top: 12px; left: 12px; bottom: 12px; width: min(400px, calc(100% - 24px));
