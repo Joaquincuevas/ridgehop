@@ -475,3 +475,9 @@ def test_html_flag_on_check_repeater_coverage_mesh(flat_terrain, capsys, tmp_pat
     h_mesh = tmp_path / "mesh.html"
     run(capsys, "mesh", str(nodes), "--no-repeaters", "--html", str(h_mesh))
     assert "ridgehop-data" in h_mesh.read_text()
+
+
+def test_check_help_shows_example(capsys):
+    with pytest.raises(SystemExit):
+        cli.main(["check", "--help"])
+    assert "ridgehop check -33.4261,-70.6106 -33.3497,-70.5178" in capsys.readouterr().out

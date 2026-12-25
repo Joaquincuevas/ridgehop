@@ -570,7 +570,13 @@ def parser() -> argparse.ArgumentParser:
         help="use cached terrain tiles only (also RIDGEHOP_OFFLINE=1)",
     )
 
-    p = sub.add_parser("check", parents=[common], help="will A reach B?")
+    p = sub.add_parser(
+        "check",
+        parents=[common],
+        help="will A reach B?",
+        epilog="example:\n  ridgehop check -33.4261,-70.6106 -33.3497,-70.5178 --preset meshtastic/ANZ/LONG_FAST",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     _endpoint_args(p)
     _radio_args(p)
     p.add_argument(
