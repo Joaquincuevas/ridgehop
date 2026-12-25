@@ -132,7 +132,7 @@ server.py ── 6 tools: elevation_profile · link_check · suggest_repeater ·
 - **库代码永远不要写 stdout：** MCP 服务器用 stdio 说 JSON-RPC。日志写 stderr。
 - **包里不放 GPL 代码。** SPLAT! 只由参考脚本在本地编译。
 - **动手前先认领 issue。** 在空闲 issue 下评论 "I'd like to take this"（或 `/claim`），立刻分配给你。不要做没分配给你的 issue：已被人认领就换一个，或在 issue 里问。认领后 14 天无活动（无评论、无关联 PR）会被释放，别人可以接手；你可以随时重新认领。引用该 issue 的开放 PR 会保留认领。见 `scripts/claims.py`。
-- **first-timers-only issue 只给首次贡献者。** 如果你已经为 ridgehop 做过贡献（合并的 PR，或[贡献者表](README.md#contributors)里的一行），请把它们留给新人，选 [good first issue](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue) 或其他 issue。
+- **first-timers-only issue 只给首次贡献者。** 如果你已经为 ridgehop 做过贡献（合并的 PR，或[贡献者表](README.md#contributors)里的一行），请把它们留给新人，选 [good first issue](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue) 或其他 issue。认领机器人会检查已合并的 PR，如果你已有合并的 PR，就不会分配 `first-timers-only` issue。
 
 ## 认可
 

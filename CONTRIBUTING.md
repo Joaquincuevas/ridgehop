@@ -164,7 +164,8 @@ The default template fits code changes. For the four kinds below, open the PR fr
   See `scripts/claims.py`.
 - **first-timers-only issues are only for first-time contributors.** If you have already contributed to ridgehop (a
   merged PR, or a row in the contributors table), please leave them for newcomers and take a good first issue or any
-  other issue instead.
+  other issue instead. The claims bot checks for merged PRs and will not assign a `first-timers-only` issue if you
+  already have one.
 
 ## Recognition
 

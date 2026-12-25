@@ -173,7 +173,8 @@ PR pela página de comparação do GitHub e acrescente `&template=<file>` à URL
   atribuição. Veja `scripts/claims.py`.
 - **Issues first-timers-only são só para quem contribui pela primeira vez.** Se você já contribuiu com o ridgehop (um
   PR aceito ou uma linha na tabela de contribuidores), deixe-as para quem está chegando e escolha uma good first issue
-  ou qualquer outra issue.
+  ou qualquer outra issue. O bot de atribuição verifica PRs aceitos e não atribui uma issue `first-timers-only` se você
+  já tiver um.
 
 ## Reconhecimento
 
