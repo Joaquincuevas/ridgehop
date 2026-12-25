@@ -73,6 +73,9 @@ options:
   --kml FILE            write the link and its main obstruction as KML (Google Earth)
   --qth DIR             write A.qth and B.qth site files for SPLAT! into DIR
   --html FILE           write a self-contained interactive HTML map
+
+example:
+  ridgehop check -33.4261,-70.6106 -33.3497,-70.5178 --preset meshtastic/ANZ/LONG_FAST
 ```
 
 ## ridgehop repeater
