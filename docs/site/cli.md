@@ -85,7 +85,8 @@ where to put a repeater (or a chain) between A and B
 ```text
 usage: ridgehop repeater [-h] [--json] [--no-color] [--offline] [--preset PRESET]
                          [--max-repeaters MAX_REPEATERS] [--radius RADIUS] [--height-a HEIGHT_A]
-                         [--height-b HEIGHT_B] [--repeater-height REPEATER_HEIGHT] [--html FILE]
+                         [--height-b HEIGHT_B] [--repeater-height REPEATER_HEIGHT]
+                         [--geojson FILE] [--html FILE]
                          a b
 
 positional arguments:
@@ -107,6 +108,7 @@ options:
   --height-b HEIGHT_B   antenna height at B above ground (m, default 2)
   --repeater-height REPEATER_HEIGHT
                         antenna height for suggested sites (m, default 5)
+  --geojson FILE        write the suggested sites and their hops as GeoJSON
   --html FILE           write a self-contained interactive HTML map
 ```
 

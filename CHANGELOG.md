@@ -73,6 +73,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
   failing links, groups, isolated nodes and suggested new nodes (#257, @aetsr).
 - `link_check(..., svg=True)` writes an SVG terrain profile chart (terrain with Earth bulge, line of sight, 60 % of the first Fresnel zone, main obstruction, axes in km and m) next to the coverage outputs and returns `svg_path`; standard library only (#63, @ktwu1997).
 - `ridgehop check --kml FILE`: the A→B link styled by verdict, plus a point on the path at the main obstruction (distance from A, metres above the line) (#81, @ktwu1997).
+- `ridgehop repeater --geojson FILE`: the endpoints, the candidate sites and the hops of the best one, plus the relay
+  chain if there is one, to open in QGIS or geojson.io (#335, @KangW1201).
 - `ridgehop check --units imperial` shows distances in miles and heights in feet in the text output; `--json` stays
   metric (#294, @maxlongartist).
 - `ridgehop check --qth DIR` writes `A.qth` and `B.qth` site files for SPLAT! (#295, @zigma51).
