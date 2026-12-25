@@ -19,11 +19,12 @@
       <span class="wm-tag mono">web map · beta</span>
     </header>
 
+    <!-- Both submit buttons start disabled and app.js enables them: a form sent before it loads would put the text in the address. -->
     <form id="place-form" class="wm-place" role="search" autocomplete="off">
       <label for="place-in">Go to a place</label>
       <div class="wm-place-row">
         <input id="place-in" name="place" type="search" enterkeyhint="search" maxlength="200" placeholder="Town, hill or lat, lon" spellcheck="false" aria-describedby="place-note">
-        <button id="place-btn" class="btn btn-small" type="submit">Search</button>
+        <button id="place-btn" class="btn btn-small" type="submit" disabled>Search</button>
       </div>
       <p id="place-note" class="wm-note">Names are sent to <a href="https://nominatim.org/">OpenStreetMap's search service</a> when you press Search. Coordinates are not.</p>
       <p id="place-status" class="wm-status" role="status" aria-live="polite"></p>
@@ -59,7 +60,7 @@
         </datalist>
       </div>
       <div class="wm-actions">
-        <button id="check-btn" class="btn btn-solid" type="submit">Check link</button>
+        <button id="check-btn" class="btn btn-solid" type="submit" disabled>Check link</button>
         <button id="spot-btn" class="btn" type="button" title="Where to put a third radio so that A and B connect">Find a spot</button>
         <button id="copy-btn" class="btn" type="button">Copy link</button>
       </div>
