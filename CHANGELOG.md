@@ -5,15 +5,26 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-25
+
+- Check a link in your browser at [ridgehop.org/playground/](https://ridgehop.org/playground/), find a spot for a third
+  radio, or see how far one radio reaches, with nothing to install.
+- Plan your mesh: `ridgehop mesh --plan` suggests where to add the next nodes and names the nodes and links it cannot
+  lose.
+- Open every result as an HTML map, KML/KMZ, GeoJSON, SVG or SPLAT! file, and work in the field without a connection
+  (`ridgehop tiles fetch`, `--offline`).
+- See how close the predictions come to real links with `ridgehop evaluate` and the accuracy report.
+- More presets (LoRaWAN EU868, US915, KR920, IN865, AS923), Maidenhead locators, and an HTTP transport for the MCP
+  server.
+
 ### Added
 
 **Web map**
 
-- Web map at [joaquincuevas.github.io/ridgehop/playground/](https://joaquincuevas.github.io/ridgehop/playground/): click
-  two points (or type them), pick a preset and heights, and get the verdict, margin, main obstruction and terrain
-  profile with ridgehop's own model running in the browser (Pyodide). Every check is a share link
-  (`#a=LAT,LON&b=LAT,LON&preset=NAME&ha=M&hb=M`). Terrain comes from AWS Terrain Tiles, not GLO-30; see
-  `docs/decisions.md` D7 (#229, #230, #233, #234, #237).
+- Web map at [ridgehop.org/playground/](https://ridgehop.org/playground/): click two points (or type them), pick a
+  preset and heights, and get the verdict, margin, main obstruction and terrain profile with ridgehop's own model
+  running in the browser (Pyodide). Every check is a share link (`#a=LAT,LON&b=LAT,LON&preset=NAME&ha=M&hb=M`).
+  Terrain comes from AWS Terrain Tiles, not GLO-30; see `docs/decisions.md` D7 (#229, #230, #233, #234, #237).
 - Web map: an example link to try, height suggestions, and your last eight checks kept in the browser so you can come
   back to them. Nothing is sent anywhere.
 - Web map: **Find a spot** searches where a third radio connects A and B, with the same search and model as
@@ -221,7 +232,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
   suggested next nodes.
 
 ### Contributors
-@ktwu1997, @TheNinoDev, @mir-ashiq, @maoji-y, @flaviomartil, @sharvilshimpi27-gif, @suirindo, @upasanaraut07, @pkray2012, @priyanshiranawat15, @aarithooda, @amirplop, @YJuDeAd, @aetsr, @qiaobochi040726-source, @exitliqllm, @atom2558, @Kadafimuamar, @mahdi-taghi, @kristianalbertyn-svg, @gardemia-desing, @RamiNoodle733, @NginxL, @FuzzyLogic112, @k48561276-a11y, @mrorobot, @maxlongartist, @zigma51, @KangW1201
+@Joaquincuevas, @ktwu1997, @TheNinoDev, @mir-ashiq, @maoji-y, @flaviomartil, @sharvilshimpi27-gif, @suirindo, @upasanaraut07, @pkray2012, @priyanshiranawat15, @aarithooda, @amirplop, @YJuDeAd, @aetsr, @qiaobochi040726-source, @exitliqllm, @atom2558, @Kadafimuamar, @mahdi-taghi, @kristianalbertyn-svg, @gardemia-desing, @RamiNoodle733, @NginxL, @FuzzyLogic112, @k48561276-a11y, @mrorobot, @maxlongartist, @zigma51, @KangW1201, @lumen482, @SHANNWD, @jeremyjpj0916, @VENKATESH7569, @anaydev29, @deepankarokade
 
 ## [0.2.0] - 2026-12-07
 
@@ -266,6 +277,7 @@ First public release. Thanks to the first contributors: @SHANNWD, @Aishk12, @Dok
 ### Contributors
 @Joaquincuevas, @SHANNWD, @Aishk12, @Dokaxz, @anjana-cell
 
-[Unreleased]: https://github.com/Joaquincuevas/ridgehop/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/Joaquincuevas/ridgehop/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/Joaquincuevas/ridgehop/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Joaquincuevas/ridgehop/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Joaquincuevas/ridgehop/releases/tag/v0.1.0

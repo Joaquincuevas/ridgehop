@@ -96,7 +96,7 @@ and every contributor goes in the [table below](#contributors).
 [![All MCP clients](https://img.shields.io/badge/Install_guide-8_clients-009688)](https://ridgehop.org/install/)
 
 ```bash
-uvx ridgehop --version                         # ridgehop 0.2.0, straight from PyPI
+uvx ridgehop --version                         # ridgehop 0.3.0, straight from PyPI
 claude mcp add ridgehop -- uvx ridgehop
 claude "Does a Meshtastic node at -33.4261,-70.6106 reach -33.3497,-70.5178? If not, where do I put a repeater?"
 ```
