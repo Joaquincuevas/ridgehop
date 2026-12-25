@@ -88,7 +88,7 @@ contam** (use o modelo [Add your region](https://github.com/Joaquincuevas/ridgeh
 ## Início rápido
 
 ```bash
-uvx ridgehop --version                         # ridgehop 0.2.0, direto do PyPI
+uvx ridgehop --version                         # ridgehop 0.3.0, direto do PyPI
 claude mcp add ridgehop -- uvx ridgehop
 claude "Does a Meshtastic node at -33.4261,-70.6106 reach -33.3497,-70.5178? If not, where do I put a repeater?"
 ```

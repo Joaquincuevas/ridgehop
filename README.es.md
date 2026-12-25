@@ -86,7 +86,7 @@ reportes de enlaces reales** (usa la plantilla [Add your region](https://github.
 ## Inicio rápido
 
 ```bash
-uvx ridgehop --version                         # ridgehop 0.2.0, directo desde PyPI
+uvx ridgehop --version                         # ridgehop 0.3.0, directo desde PyPI
 claude mcp add ridgehop -- uvx ridgehop
 claude "¿Un nodo Meshtastic en -33.4261,-70.6106 llega a -33.3497,-70.5178? Si no, ¿dónde pongo un repetidor?"
 ```

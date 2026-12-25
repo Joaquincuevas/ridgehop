@@ -39,7 +39,7 @@ contributors.
 - [x] Outputs people can open: KML (#19), Meshtastic Site Planner links (#20)
 - [x] Terrain interpolated across tile boundaries (#23)
 
-## In `main`, to be released as v0.3
+## Done: v0.3, plan, map and measure (2026-12-25)
 
 **Planning**
 - [x] Repeater search ranks visible sites, not just high ones; per-site antenna heights with `candidates` (#15)

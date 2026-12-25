@@ -2,7 +2,7 @@
 
 > **Preliminary.** 16 reports from 2 independent sites; at least 30 are needed before these numbers say anything firm. The default thresholds (reachable ≥ +10 dB, marginal ≥ +0 dB) stay unchanged until then.
 
-ridgehop 0.2.0 against 16 [field reports](../data/field-reports) (13 worked, 3 failed) from 2 sources. Regenerate with:
+ridgehop 0.3.0 against 16 [field reports](../data/field-reports) (13 worked, 3 failed) from 2 sources. Regenerate with:
 
 ```bash
 ridgehop evaluate data/field-reports --report docs/accuracy-report.md --png docs/accuracy-report.png

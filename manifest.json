@@ -3,7 +3,7 @@
   "name": "ridgehop",
   "display_name": "ridgehop",
   "icon": "icon.png",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Will your LoRa link reach? If not, where to hop. Real terrain (Copernicus GLO-30) + ITM for Meshtastic and LoRa.",
   "author": {
     "name": "Joaquín Cuevas",
