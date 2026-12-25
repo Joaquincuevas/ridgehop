@@ -101,6 +101,32 @@ def _height(m: float, units: str, signed: bool = False) -> str:
     return f"{value:+.0f} {suffix}" if signed else f"{value:.0f} {suffix}"
 
 
+def _mast(m: float, units: str) -> str:
+    """Antenna height for --min-height output, preserving 0.5 m steps."""
+    if units == "imperial":
+        return f"{m / 0.3048:.1f} ft"
+    return f"{m:g} m"
+
+
+def _min_height_line(mh: dict, current_verdict: str, units: str) -> str:
+    """One plain sentence summarising a --min-height search."""
+    end = mh["end"]
+    who = {"a": "A", "b": "B", "both": "A and B"}[end]
+    rh = mh["reachable_height_m"]
+    marg = mh["marginal_height_m"]
+    max_h = _mast(mh["max_height_m"], units)
+    if rh is not None:
+        if current_verdict == "reachable" and rh == mh["start_height_m"]:
+            verb = "are" if end == "both" else "is"
+            return f"{who} {verb} already reachable at {_mast(rh, units)}."
+        need = "need antennas" if end == "both" else "needs an antenna"
+        extra = f" (marginal from {_mast(marg, units)})" if marg is not None and marg < rh else ""
+        return f"{who} {need} at {_mast(rh, units)} to be reachable{extra}."
+    if marg is not None:
+        return f"No height for {who} up to {max_h} is reachable (marginal from {_mast(marg, units)})."
+    return f"No height for {who} up to {max_h} makes the link reachable or marginal."
+
+
 def _emit(args, data: dict, human: str) -> None:
     if args.json:
         print(json.dumps(data, indent=2, default=float))
@@ -155,6 +181,8 @@ def cmd_check(args) -> int:
         height_a_m=args.height_a,
         height_b_m=args.height_b,
         clutter=args.clutter,
+        min_height=args.min_height,
+        max_height_m=args.max_height,
         **_radio_overrides(args),
     )
     m = r["main_obstruction"]
@@ -190,6 +218,8 @@ def cmd_check(args) -> int:
             for o in r["obstructions"]
         ]
         out += "\n\n" + _table(obs, ["from A", "terrain", "above line", "Fresnel clear"])
+    if mh := r.get("min_height"):
+        out += "\n\n" + _min_height_line(mh, r["verdict"], args.units)
     for w in r["warnings"]:
         out += "\n" + _paint(f"warning: {w}", "marginal")
     if args.site_planner_url:
@@ -643,6 +673,17 @@ def parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--height-a", type=float, default=2.0, help="antenna height at A above ground (m, default 2)")
     p.add_argument("--height-b", type=float, default=2.0, help="antenna height at B above ground (m, default 2)")
+    p.add_argument(
+        "--min-height",
+        choices=link.MIN_HEIGHT_ENDS,
+        help="find the lowest antenna height at A, B or both that makes the link reachable (0.5 m steps)",
+    )
+    p.add_argument(
+        "--max-height",
+        type=float,
+        default=link.MIN_HEIGHT_MAX_M,
+        help=f"maximum antenna height to test with --min-height (m, default {link.MIN_HEIGHT_MAX_M:g})",
+    )
     p.add_argument("--clutter", action="store_true", help="experimental: apply ESA WorldCover 10 m clutter loss")
     p.add_argument("--site-planner-url", action="store_true", help="print a Meshtastic Site Planner link for A")
     p.add_argument("--kml", metavar="FILE", help="write the link and its main obstruction as KML (Google Earth)")

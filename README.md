@@ -112,7 +112,7 @@ configs for Claude Desktop, Claude Code, Cursor, VS Code, Cline, Zed, Gemini CLI
 The same answers in a terminal, no AI needed. `ridgehop` alone still starts the MCP server.
 
 ```bash
-uvx ridgehop check -33.4261,-70.6106 -33.3497,-70.5178 --preset meshtastic/ANZ/LONG_FAST --html link.html [--kml link.kml]
+uvx ridgehop check -33.4261,-70.6106 -33.3497,-70.5178 --preset meshtastic/ANZ/LONG_FAST --html link.html [--kml link.kml] [--min-height {a,b,both}] [--max-height M]
 uvx ridgehop repeater A B [--max-repeaters 3] [--radius KM] [--html repeater.html] [--geojson sites.geojson]
 uvx ridgehop coverage -33.4253,-70.6331 --radius 10 --html cov.html [--png out.png] [--kml out.kml] [--geojson out.geojson]
 uvx ridgehop profile A B
@@ -124,7 +124,9 @@ uvx ridgehop evaluate data/field-reports --report docs/accuracy-report.md --png 
 
 Coordinates are `lat,lon`. Every command takes `--json` for scripts. The exit code is the verdict, so it works in shell
 scripts and CI: **0** reachable, **1** marginal, **2** unreachable, **3** error. `check` and `coverage` take
-`--site-planner-url` to open the same site in the [Meshtastic Site Planner](https://site.meshtastic.org).
+`--site-planner-url` to open the same site in the [Meshtastic Site Planner](https://site.meshtastic.org). `check` also
+takes `--min-height {a,b,both}` (up to `--max-height`, default 30 m) to find the lowest antenna height that makes a
+link reachable.
 
 ## Python API
 

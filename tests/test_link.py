@@ -241,3 +241,137 @@ def test_link_check_no_endpoint_warning_when_nearby_terrain_is_clear(monkeypatch
     r = link.link_check((60, 0), (60, 0.036), ANZ, height_a_m=30, height_b_m=30)
     assert r["fresnel_clear"]
     assert _endpoint_warnings(r) == []
+
+
+def ridge_profile(height_m: float = 35.0):
+    """5 km flat ground with a ridge near B (4.0-4.5 km from A)."""
+
+    def profile(a, b, samples):
+        z = np.zeros(201)
+        z[160:180] = height_m
+        return {"elevation_m": z, "step_m": 25.0, "distance_m": 5_000.0}
+
+    return profile
+
+
+def test_find_min_height_ridge_needs_taller_mast():
+    prof = ridge_profile(35.0)(None, None, None)
+    r = radio.resolve(ANZ)
+    assert link.evaluate(prof, r, 2.0, 2.0)["verdict"] == "unreachable"
+
+    res_b = link.find_min_height(prof, r, "b", height_a_m=2.0, height_b_m=2.0, max_height_m=30.0)
+    assert res_b["end"] == "b"
+    assert res_b["start_height_m"] == 2.0
+    assert res_b["marginal_height_m"] is not None and 2.0 < res_b["marginal_height_m"] <= 30.0
+    assert res_b["reachable_height_m"] is not None and res_b["marginal_height_m"] <= res_b["reachable_height_m"] <= 30.0
+    assert link.evaluate(prof, r, 2.0, res_b["reachable_height_m"])["verdict"] == "reachable"
+    assert link.evaluate(prof, r, 2.0, res_b["reachable_height_m"] - 0.5)["verdict"] != "reachable"
+
+    res_both = link.find_min_height(prof, r, "both", height_a_m=2.0, height_b_m=2.0, max_height_m=30.0)
+    h_both = res_both["reachable_height_m"]
+    assert h_both is not None
+    assert link.evaluate(prof, r, h_both, h_both)["verdict"] == "reachable"
+
+    # Raising only A (far from the ridge) reaches marginal within 30 m but not reachable.
+    res_a = link.find_min_height(prof, r, "a", height_a_m=2.0, height_b_m=2.0, max_height_m=30.0)
+    assert res_a["reachable_height_m"] is None and res_a["reachable_margin_db"] is None
+    assert res_a["marginal_height_m"] is not None
+    assert link.evaluate(prof, r, res_a["marginal_height_m"], 2.0)["verdict"] == "marginal"
+
+
+def test_find_min_height_flat_link_needs_no_taller_mast():
+    prof = {"elevation_m": np.zeros(101), "step_m": 20.0, "distance_m": 2_000.0}
+    r = radio.resolve(ANZ)
+    res = link.find_min_height(prof, r, "b", height_a_m=2.0, height_b_m=2.0, max_height_m=30.0)
+    assert res["reachable_height_m"] == 2.0
+    assert res["marginal_height_m"] == 2.0
+    assert res["reachable_margin_db"] is not None and res["reachable_margin_db"] >= link.MARGIN_OK_DB
+
+
+def test_find_min_height_not_found_above_max():
+    prof = ridge_profile(300.0)(None, None, None)
+    r = radio.resolve(ANZ)
+    res = link.find_min_height(prof, r, "both", height_a_m=2.0, height_b_m=2.0, max_height_m=30.0)
+    assert res["reachable_height_m"] is None
+    assert res["reachable_margin_db"] is None
+    assert res["marginal_height_m"] is None
+    assert res["marginal_margin_db"] is None
+
+
+def test_find_min_height_never_below_user_height():
+    prof = flat_profile(None, None, None)
+    r = radio.resolve(ANZ)
+    res_a = link.find_min_height(prof, r, "a", height_a_m=8.0, height_b_m=2.0, max_height_m=30.0)
+    assert res_a["start_height_m"] == 8.0 and res_a["reachable_height_m"] == 8.0
+    res_both = link.find_min_height(prof, r, "both", height_a_m=8.0, height_b_m=2.0, max_height_m=30.0)
+    assert res_both["start_height_m"] == 8.0 and res_both["reachable_height_m"] == 8.0
+
+
+def test_find_min_height_validation():
+    prof = flat_profile(None, None, None)
+    r = radio.resolve(ANZ)
+    with pytest.raises(ValueError, match="min_height"):
+        link.find_min_height(prof, r, "c")
+    with pytest.raises(ValueError, match="max_height_m"):
+        link.find_min_height(prof, r, "a", height_a_m=15.0, max_height_m=10.0)
+    with pytest.raises(ValueError, match="step_m"):
+        link.find_min_height(prof, r, "a", step_m=0)
+
+
+def test_link_check_min_height_reuses_sampled_profile(monkeypatch):
+    calls = 0
+
+    def counting_profile(a, b, samples):
+        nonlocal calls
+        calls += 1
+        return ridge_profile(35.0)(a, b, samples)
+
+    monkeypatch.setattr(terrain, "profile", counting_profile)
+    plain = link.link_check((60, 0), (60, 0.09), ANZ)
+    assert "min_height" not in plain
+    assert calls == 1
+
+    with_mh = link.link_check((60, 0), (60, 0.09), ANZ, min_height="b", max_height_m=30.0)
+    assert calls == 2  # one profile call per link_check, none extra for the height sweep
+    assert with_mh["min_height"]["end"] == "b"
+    assert with_mh["min_height"]["reachable_height_m"] is not None
+
+
+def test_link_check_min_height_clutter_raises_answer(monkeypatch):
+    from ridgehop import clutter
+
+    monkeypatch.setattr(terrain, "profile", ridge_profile(35.0))
+    # Built-up clutter (12 m typical height) at both ends; raising both clears the ridge and the clutter.
+    monkeypatch.setattr(clutter, "land_cover", lambda lat, lon: 50)
+    plain = link.link_check((60, 0), (60, 0.09), ANZ, min_height="both", max_height_m=30.0)
+    with_clutter = link.link_check((60, 0), (60, 0.09), ANZ, clutter=True, min_height="both", max_height_m=30.0)
+    assert plain["min_height"]["marginal_height_m"] is not None
+    assert with_clutter["min_height"]["marginal_height_m"] is not None
+    assert with_clutter["min_height"]["marginal_height_m"] > plain["min_height"]["marginal_height_m"]
+    h = with_clutter["min_height"]["reachable_height_m"]
+    assert h is not None
+    rerun = link.link_check((60, 0), (60, 0.09), ANZ, clutter=True, height_a_m=h, height_b_m=h)
+    assert rerun["verdict"] == "reachable"
+    assert rerun["margin_db"] == pytest.approx(with_clutter["min_height"]["reachable_margin_db"])
+
+
+def test_link_check_min_height_clutter_start_margin_matches_link_check(monkeypatch):
+    from ridgehop import clutter
+
+    def short_flat(a, b, samples):
+        return {"elevation_m": np.zeros(101), "step_m": 20.0, "distance_m": 2_000.0}
+
+    monkeypatch.setattr(terrain, "profile", short_flat)
+    monkeypatch.setattr(clutter, "land_cover", lambda lat, lon: 50)  # built-up
+    res = link.link_check((60, 0), (60, 0.036), ANZ, clutter=True, min_height="b", max_height_m=30.0)
+    assert res["verdict"] == "reachable"
+    assert res["min_height"]["reachable_height_m"] == 2.0
+    assert res["min_height"]["reachable_margin_db"] == pytest.approx(res["margin_db"])
+
+
+def test_find_min_height_exact_bounds_with_high_precision_float():
+    prof = {"elevation_m": np.zeros(101), "step_m": 20.0, "distance_m": 2_000.0}
+    r = radio.resolve(ANZ)
+    h = 2.0000006
+    res = link.find_min_height(prof, r, "a", height_a_m=h, height_b_m=2.0, max_height_m=h)
+    assert res["reachable_height_m"] == h

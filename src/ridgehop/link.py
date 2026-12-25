@@ -1,5 +1,7 @@
 """Point-to-point link check: ITM over real terrain, first Fresnel zone clearance and a verdict."""
 
+import math
+
 import numpy as np
 
 from ridgehop import clutter as clutter_mod
@@ -11,6 +13,9 @@ FRESNEL_OK = 0.6  # usual minimum clearance of the first Fresnel zone
 MARGIN_OK_DB = 10.0  # see docs/decisions.md D3
 MAX_OBSTRUCTIONS = 5
 NEAR_ENDPOINT_M = 100  # an obstruction this close to an antenna is usually a placement problem, not a ridge
+MIN_HEIGHT_STEP_M = 0.5
+MIN_HEIGHT_MAX_M = 30.0
+MIN_HEIGHT_ENDS = ("a", "b", "both")
 
 
 def geometry(elev_m, step_m: float, h_a_m: float, h_b_m: float, f_mhz: float) -> dict:
@@ -107,6 +112,86 @@ def _check_rx_overrides(cable_loss_db: float | None, sensitivity_dbm: float | No
         raise ValueError("sensitivity_dbm must be between -150 and -100 dBm")
 
 
+def _min_height_start(end: str, height_a_m: float, height_b_m: float, max_height_m: float, step_m: float) -> float:
+    if end not in MIN_HEIGHT_ENDS:
+        raise ValueError(f"min_height must be one of {', '.join(MIN_HEIGHT_ENDS)}, got {end!r}")
+    _check_height(height_a_m, "height_a_m")
+    _check_height(height_b_m, "height_b_m")
+    _check_height(max_height_m, "max_height_m")
+    if not (math.isfinite(step_m) and step_m > 0):
+        raise ValueError("step_m must be a positive finite number")
+    start = float(height_a_m if end == "a" else height_b_m if end == "b" else max(height_a_m, height_b_m))
+    if max_height_m < start:
+        raise ValueError(f"max_height_m ({max_height_m:g} m) must be at least the starting height ({start:g} m)")
+    return start
+
+
+def find_min_height(
+    prof: dict,
+    r: dict,
+    end: str,
+    *,
+    height_a_m: float = 2.0,
+    height_b_m: float = 2.0,
+    max_height_m: float = MIN_HEIGHT_MAX_M,
+    step_m: float = MIN_HEIGHT_STEP_M,
+    clutter_classes: tuple[int, int] | None = None,
+) -> dict:
+    """Find the lowest antenna height on an already sampled profile that reaches marginal and reachable thresholds.
+
+    Margin is not guaranteed to grow monotonically with height because ITM exhibits lobing, so this scans every
+    ``step_m`` increment from the starting height up to ``max_height_m`` instead of bisecting. Each result is the
+    lowest tested height that meets the corresponding verdict threshold (``reachable`` or ``marginal``), never below
+    the starting height for ``end`` (``"a"``, ``"b"``, or ``"both"`` raised together to the same height).
+    """
+    start = _min_height_start(end, height_a_m, height_b_m, max_height_m, step_m)
+    heights: list[float] = [start]
+    k = 1
+    while True:
+        h = round(start + k * step_m, 6)
+        if h > max_height_m + 1e-9:
+            break
+        heights.append(h)
+        k += 1
+    if heights[-1] < max_height_m - 1e-9:
+        heights.append(float(max_height_m))
+
+    z, prof_step, f = prof["elevation_m"], prof["step_m"], r["frequency_mhz"]
+    reachable_h: float | None = None
+    reachable_margin: float | None = None
+    marginal_h: float | None = None
+    marginal_margin: float | None = None
+
+    for h in heights:
+        ha = h if end in ("a", "both") else height_a_m
+        hb = h if end in ("b", "both") else height_b_m
+        loss = itm.path_loss(z, prof_step, ha, hb, f)
+        m = margin_db(loss["loss_db"], r)
+        if clutter_classes is not None:
+            ca_loss = round(clutter_mod.terminal_loss_db(clutter_classes[0], f, ha), 2)
+            cb_loss = round(clutter_mod.terminal_loss_db(clutter_classes[1], f, hb), 2)
+            m -= round(ca_loss + cb_loss, 2)
+        v = verdict(m)
+        if marginal_h is None and v in ("marginal", "reachable"):
+            marginal_h = h
+            marginal_margin = m
+        if reachable_h is None and v == "reachable":
+            reachable_h = h
+            reachable_margin = m
+            break
+
+    return {
+        "end": end,
+        "start_height_m": start,
+        "max_height_m": float(max_height_m),
+        "step_m": float(step_m),
+        "reachable_height_m": reachable_h,
+        "reachable_margin_db": reachable_margin,
+        "marginal_height_m": marginal_h,
+        "marginal_margin_db": marginal_margin,
+    }
+
+
 def link_check(
     a,
     b,
@@ -123,10 +208,14 @@ def link_check(
     samples: int | None = None,
     clutter: bool = False,
     svg: bool = False,
+    min_height: str | None = None,
+    max_height_m: float = MIN_HEIGHT_MAX_M,
 ) -> dict:
     _check_height(height_a_m, "height_a_m")
     _check_height(height_b_m, "height_b_m")
     _check_rx_overrides(cable_loss_db, sensitivity_dbm)
+    if min_height is not None:
+        _min_height_start(min_height, height_a_m, height_b_m, max_height_m, MIN_HEIGHT_STEP_M)
     r = radio.resolve(
         preset,
         freq_mhz=freq_mhz,
@@ -192,6 +281,19 @@ def link_check(
     }
     if clutter_info is not None:
         out["clutter"] = clutter_info
+    if min_height is not None:
+        clutter_classes = (
+            (clutter_info["a"]["class_code"], clutter_info["b"]["class_code"]) if clutter_info is not None else None
+        )
+        out["min_height"] = find_min_height(
+            prof,
+            r,
+            min_height,
+            height_a_m=height_a_m,
+            height_b_m=height_b_m,
+            max_height_m=max_height_m,
+            clutter_classes=clutter_classes,
+        )
     if svg:
         from ridgehop import chart  # chart -> viewer -> link: imported here to avoid the cycle
 

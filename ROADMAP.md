@@ -114,6 +114,7 @@ Tracked in #241.
 
 - Already in ridgehop: `ridgehop mesh` from a file or a Meshtastic device, one repeater per gap, next-node planning
   (`--plan --max-new N`), repeater chains (#18) and single-site coverage.
+- Done: lowest antenna height that makes a link reachable (`ridgehop check --min-height {a,b,both}`, #307)
 - 🟢 What breaks if a node goes down: nodes (#244) and links (#245) whose loss splits the mesh, then one report for a
   node or link that goes down (#247)
 - 🟢 Mesh files from GeoJSON (#246)

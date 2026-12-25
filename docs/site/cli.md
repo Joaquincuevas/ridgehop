@@ -45,7 +45,8 @@ will A reach B?
 usage: ridgehop check [-h] [--json] [--no-color] [--offline] [--preset PRESET] [--freq FREQ]
                       [--power POWER] [--gain-a GAIN_A] [--gain-b GAIN_B]
                       [--units {metric,imperial}] [--height-a HEIGHT_A] [--height-b HEIGHT_B]
-                      [--clutter] [--site-planner-url] [--kml FILE] [--qth DIR] [--html FILE]
+                      [--min-height {a,b,both}] [--max-height MAX_HEIGHT] [--clutter]
+                      [--site-planner-url] [--kml FILE] [--qth DIR] [--html FILE]
                       a b
 
 positional arguments:
@@ -68,6 +69,11 @@ options:
                         distance and height units in the text output (default metric)
   --height-a HEIGHT_A   antenna height at A above ground (m, default 2)
   --height-b HEIGHT_B   antenna height at B above ground (m, default 2)
+  --min-height {a,b,both}
+                        find the lowest antenna height at A, B or both that makes the link
+                        reachable (0.5 m steps)
+  --max-height MAX_HEIGHT
+                        maximum antenna height to test with --min-height (m, default 30)
   --clutter             experimental: apply ESA WorldCover 10 m clutter loss
   --site-planner-url    print a Meshtastic Site Planner link for A
   --kml FILE            write the link and its main obstruction as KML (Google Earth)

@@ -102,7 +102,7 @@ A pergunta pode ser feita em português; o agente responde no idioma da conversa
 As mesmas respostas no terminal, sem IA. `ridgehop` sozinho continua iniciando o servidor MCP.
 
 ```bash
-uvx ridgehop check -33.4261,-70.6106 -33.3497,-70.5178 --preset meshtastic/ANZ/LONG_FAST --html enlace.html [--kml enlace.kml]
+uvx ridgehop check -33.4261,-70.6106 -33.3497,-70.5178 --preset meshtastic/ANZ/LONG_FAST --html enlace.html [--kml enlace.kml] [--min-height {a,b,both}] [--max-height M]
 uvx ridgehop repeater A B [--max-repeaters 3] [--radius KM] [--html repetidor.html]
 uvx ridgehop coverage -33.4253,-70.6331 --radius 10 --html cob.html [--png out.png] [--kml out.kml] [--geojson out.geojson]
 uvx ridgehop profile A B
@@ -115,6 +115,8 @@ uvx ridgehop evaluate data/field-reports --report docs/accuracy-report.md --png 
 Coordenadas no formato `lat,lon`. Todos os comandos aceitam `--json` para scripts. O código de saída é o veredito,
 então funciona em scripts e CI: **0** reachable, **1** marginal, **2** unreachable, **3** erro. `check` e `coverage`
 aceitam `--site-planner-url` para abrir o mesmo local no [Site Planner do Meshtastic](https://site.meshtastic.org).
+`check` também aceita `--min-height {a,b,both}` (até `--max-height`, 30 m por padrão) para encontrar a menor altura de
+antena que torna o enlace alcançável.
 
 ## API Python
 
