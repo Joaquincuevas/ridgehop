@@ -325,6 +325,38 @@ def test_repeater(flat_terrain, capsys):
     assert d["candidates"] and code == cli.EXIT[d["candidates"][0]["verdict"]]
 
 
+@pytest.mark.parametrize("max_repeaters", [1, 2])
+def test_repeater_geojson(flat_terrain, capsys, tmp_path, max_repeaters):
+    path = tmp_path / "sites.geojson"
+    argv = ("repeater", "-33.40,-70.60", "-33.50,-70.60", "--radius", "2", "--max-repeaters", str(max_repeaters))
+    _, plain, _ = run(capsys, *argv)
+    _, out, _ = run(capsys, *argv, "--geojson", str(path))
+    assert out.startswith(plain.rstrip("\n")) and "GeoJSON" not in plain and str(path) in out
+    _, out, _ = run(capsys, *argv, "--geojson", str(path), "--json")
+    s = json.loads(out)
+    fc = json.loads(path.read_text(encoding="utf-8"))
+    assert fc["type"] == "FeatureCollection"
+    by_role = {}
+    for f in fc["features"]:
+        by_role.setdefault(f["properties"]["role"], []).append(f)
+
+    a, b = [-70.60, -33.40], [-70.60, -33.50]  # GeoJSON order: lon, lat
+    assert [f["geometry"]["coordinates"] for f in by_role["endpoint"]] == [a, b]
+    sites = by_role["candidate"]
+    assert [f["geometry"]["coordinates"] for f in sites] == [[c["lon"], c["lat"]] for c in s["candidates"]]
+    best = sites[0]["geometry"]["coordinates"]
+    assert set(sites[0]["properties"]) == {"role", "elevation_m", "min_margin_db", "verdict"}
+    assert [f["geometry"]["coordinates"] for f in by_role["hop"]] == [[a, best], [best, b]]
+    assert min(f["properties"]["margin_db"] for f in by_role["hop"]) == s["candidates"][0]["min_margin_db"]
+
+    assert ("chain" in s) == ("chain_hop" in by_role) == (max_repeaters > 1)
+    if max_repeaters > 1:
+        stops = [a, *(f["geometry"]["coordinates"] for f in by_role["chain_repeater"]), b]
+        assert [f["geometry"]["coordinates"] for f in by_role["chain_hop"]] == [
+            list(hop) for hop in zip(stops[:-1], stops[1:], strict=True)
+        ]
+
+
 def _write_nodes(tmp_path, nodes, kind):
     if kind == "json":
         p = tmp_path / "nodes.json"

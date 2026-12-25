@@ -218,6 +218,41 @@ def cmd_check(args) -> int:
     return EXIT[r["verdict"]]
 
 
+def _repeater_geojson(a, b, s: dict) -> dict:
+    """A, B and the candidate sites as Points, the best candidate's hops as LineStrings, plus the relay chain if any."""
+
+    def feature(kind: str, coordinates: list, **props) -> dict:
+        return {"type": "Feature", "properties": props, "geometry": {"type": kind, "coordinates": coordinates}}
+
+    def hops(role: str, sites: list[dict], results: list[dict]) -> list[dict]:
+        path = [[a[1], a[0]], *([p["lon"], p["lat"]] for p in sites), [b[1], b[0]]]
+        return [
+            feature("LineString", [start, end], role=role, **{k: h[k] for k in ("margin_db", "verdict", "distance_km")})
+            for start, end, h in zip(path[:-1], path[1:], results, strict=True)
+        ]
+
+    feats = [feature("Point", [p[1], p[0]], role="endpoint", name=name) for name, p in (("A", a), ("B", b))]
+    feats += [
+        feature(
+            "Point",
+            [c["lon"], c["lat"]],
+            role="candidate",
+            **{k: c[k] for k in ("elevation_m", "min_margin_db", "verdict")},
+        )
+        for c in s["candidates"]
+    ]
+    if s["candidates"]:
+        best = s["candidates"][0]
+        feats += hops("hop", [best], [best["hop_a_to_repeater"], best["hop_repeater_to_b"]])
+    if chain := s.get("chain"):
+        feats += [
+            feature("Point", [p["lon"], p["lat"]], role="chain_repeater", elevation_m=p["elevation_m"])
+            for p in chain["repeaters"]
+        ]
+        feats += hops("chain_hop", chain["repeaters"], chain["hops"])
+    return {"type": "FeatureCollection", "features": feats}
+
+
 def cmd_repeater(args) -> int:
     s = repeater.suggest_repeater(
         args.a,
@@ -252,10 +287,18 @@ def cmd_repeater(args) -> int:
         out += f"\n\nRelay chain via {sites}\n" + _table(
             hops, ["", "distance", "margin dB", "verdict"], [h["verdict"] for h in chain["hops"]]
         )
+    files = []
+    if args.geojson:
+        fc = _repeater_geojson(args.a, args.b, s)
+        Path(args.geojson).write_text(json.dumps(fc, default=float), encoding="utf-8")
+        s["geojson_path"] = args.geojson
+        files.append(("GeoJSON", args.geojson))
     if args.html:
         viewer.write_html(viewer.render_repeater(args.a, args.b, s), args.html)
         s["html_path"] = args.html
-        out += f"\n\n{_kv([('HTML', args.html)])}"
+        files.append(("HTML", args.html))
+    if files:
+        out += f"\n\n{_kv(files)}"
     _emit(args, s, out)
     best = [c["min_margin_db"] for c in s["candidates"]] + ([chain["min_margin_db"]] if chain else [])
     return EXIT[link.verdict(max(best))] if best else EXIT["unreachable"]
@@ -612,6 +655,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--repeater-height", type=float, default=5.0, help="antenna height for suggested sites (m, default 5)"
     )
+    p.add_argument("--geojson", metavar="FILE", help="write the suggested sites and their hops as GeoJSON")
     p.add_argument("--html", metavar="FILE", help="write a self-contained interactive HTML map")
     p.set_defaults(func=cmd_repeater)
 
