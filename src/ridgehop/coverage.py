@@ -301,13 +301,14 @@ def coverage(
     folder.mkdir(exist_ok=True)
     stem = folder / f"coverage_{point[0]:.5f}_{point[1]:.5f}_{radius_km:g}km_{height_m:g}m"
     geojson_path = stem.with_suffix(".geojson")
-    geojson_path.write_text(json.dumps(geojson))
+    geojson_path.write_text(json.dumps(geojson), encoding="utf-8")
     out["geojson_path"] = str(geojson_path)
     if include_geojson:
         out["geojson"] = geojson
     if kml:
         kml_path = stem.with_suffix(".kml")
-        kml_path.write_text(export.geojson_to_kml(geojson, f"ridgehop coverage {point[0]:.5f}, {point[1]:.5f}"))
+        name = f"ridgehop coverage {point[0]:.5f}, {point[1]:.5f}"
+        kml_path.write_text(export.geojson_to_kml(geojson, name), encoding="utf-8")
         out["kml_path"] = str(kml_path)
     out["site_planner_url"] = export.site_planner_url(point, r, height_m, rx_height_m, radius_km)
     if png:
