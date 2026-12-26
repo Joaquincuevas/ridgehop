@@ -10,6 +10,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
   phone or a handheld GPS (#346, @Onkar-stac).
 - `ridgehop check --oneline`: one line per link with the verdict, margin, distance and both points, for scripts and
   logs (#354, @saftman).
+- The web map can show OpenTopoMap instead of OpenStreetMap, to see ridges and valleys while you place A and B
+  (#316, @Kartikey22196).
 
 ### Fixed
 - The KML and GeoJSON files of `ridgehop mesh`, `coverage` and `mesh_check` are always written as UTF-8. On Windows they

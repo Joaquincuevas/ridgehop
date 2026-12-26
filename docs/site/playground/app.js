@@ -104,11 +104,20 @@ let runId = 0;
 
 // ---------- map ----------
 const map = L.map("map", { worldCopyJump: true, zoomControl: true }).setView([20, 0], 2);
-L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+const OSM_ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+const osmLayer = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 19,
-  attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  className: "wm-osm",
+  attribution: OSM_ATTRIBUTION,
 }).addTo(map);
-// Hillshade sits in its own pane above the darkened basemap (so the tile-pane filter does not invert
+// OpenTopoMap has no tiles above zoom 17; Leaflet enlarges those, so the view stays the same when switching.
+const topoLayer = L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
+  maxNativeZoom: 17,
+  maxZoom: 19,
+  className: "wm-topo",
+  attribution: `Map data: ${OSM_ATTRIBUTION}, SRTM. Map style: © <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>)`,
+});
+// Hillshade sits in its own pane above the darkened basemap (so the basemap's filter does not invert
 // the lighting) and below overlays (coverage, lines) and markers.
 const hillshadePane = map.createPane("hillshade");
 hillshadePane.style.zIndex = "250";
@@ -182,6 +191,13 @@ const ReliefControl = L.Control.extend({
   },
 });
 new ReliefControl().addTo(map);
+const layersControl = L.control.layers({ OpenStreetMap: osmLayer, OpenTopoMap: topoLayer }).addTo(map);
+// Close the list after a choice. On a phone only a tap on the map would close it, and that tap also places a point.
+layersControl.getContainer().addEventListener("click", (e) => {
+  if (e.defaultPrevented || !e.target.matches("input")) return;
+  layersControl.collapse();
+  layersControl.getContainer().querySelector("a").focus();
+});
 const icon = (cls, text) => L.divIcon({ className: "", html: `<div class="rh-marker ${cls}">${text}</div>`, iconSize: [28, 28], iconAnchor: [14, 14] });
 const markers = { a: null, b: null };
 let line = null;

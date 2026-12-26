@@ -25,11 +25,22 @@ a:hover { text-decoration-color: var(--fg); }
 .wm { position: relative; height: 100vh; height: 100dvh; }
 .wm-map { position: absolute; inset: 0; background: #1a1a18; }
 /* OpenStreetMap tiles darkened to match the page, as the CLI's HTML viewer does in dark mode. */
-.wm-map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.6); }
+.wm-map .wm-osm { filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9) saturate(0.6); }
+/* OpenTopoMap has its own relief shading: inverted, ridges would look like valleys. */
+.wm-map .wm-topo { filter: brightness(0.8) saturate(0.8); }
 .leaflet-container { font: 12px/1.4 var(--sans); }
 .leaflet-control-attribution { background: rgba(8, 8, 8, 0.75) !important; color: var(--mut) !important; }
 .leaflet-control-attribution a { color: var(--fg) !important; }
 .leaflet-bar a { background: var(--panel) !important; color: var(--fg) !important; border-color: var(--line) !important; }
+.leaflet-control-layers { color: var(--fg) !important; background: var(--panel) !important; border: 1px solid var(--line) !important; border-radius: 4px; }
+.leaflet-control-layers label { display: block; cursor: pointer; padding: 6px 0; color: var(--fg); }
+.leaflet-control-layers label > span { display: flex; align-items: center; gap: 6px; }
+.leaflet-control-layers input { width: auto; margin: 0; }
+/* The icon is drawn here because Leaflet's own image is not part of the vendored files. */
+.wm-map .leaflet-control-layers-toggle {
+  width: 36px; height: 36px; background: center / 20px no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e7e3d7' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3 2 8l10 5 10-5zM2 12.5l10 5 10-5M2 17l10 5 10-5'/%3E%3C/svg%3E");
+}
 .wm-relief-ctl { border: 0 !important; box-shadow: none !important; }
 .wm-relief {
   appearance: none; cursor: pointer; min-height: 36px; min-width: 64px; padding: 0 12px;

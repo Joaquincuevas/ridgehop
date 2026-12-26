@@ -19,6 +19,7 @@ from playwright.sync_api import Page, Route, expect, sync_playwright
 SITE = Path(__file__).resolve().parent.parent / "docs" / "site"
 A, B = "-33.42530,-70.63310", "-33.39610,-70.53690"
 PROVIDENCIA, LO_BARNECHEA = "-33.42610,-70.61060", "-33.34970,-70.51780"  # a ridge in Santiago blocks this one
+TOPO_TILES = "https://*.tile.opentopomap.org/**"
 PLACE_API = "https://nominatim.openstreetmap.org/**"
 FIRST_CHECK_MS = 180_000  # the first check downloads Pyodide and the model
 
@@ -333,6 +334,52 @@ def relief_toggle(page: Page, url: str, shot: str) -> None:
     expect(attr).not_to_contain_text("Terrain Tiles")
 
 
+def switch_basemap(page: Page, url: str, shot: str) -> None:
+    """The map starts with OpenStreetMap; OpenTopoMap is asked for tiles only once it is chosen."""
+    asked: list[str] = []
+
+    def tile(route: Route) -> None:  # CI does not load tiles from OpenTopoMap's small server
+        asked.append(route.request.url)
+        route.fulfill(
+            body='<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"/>',
+            content_type="image/svg+xml",
+        )
+
+    page.route(TOPO_TILES, tile)
+    page.goto("about:blank")
+    page.goto(f"{url}#a={A}")
+    osm, topo = page.get_by_role("radio", name="OpenStreetMap"), page.get_by_role("radio", name="OpenTopoMap")
+    attr = page.locator("#map .leaflet-control-attribution")
+    toggle = page.locator("#map .leaflet-control-layers-toggle")
+    expect(topo).to_be_hidden()  # the list is closed, so it does not cover the map
+    expect(attr).not_to_contain_text("OpenTopoMap")
+    if asked:
+        raise SystemExit(f"OpenTopoMap was asked before it was chosen: {asked}")
+    in_view(page, "#map .leaflet-control-layers-toggle", "#relief-btn", "#map .rh-marker.a")
+    before = page.locator("#a-in").input_value()
+    toggle.press("Enter")
+    expect(osm).to_be_checked()
+    topo.hover()
+    page.wait_for_timeout(100)  # Leaflet ignores a click in the moment the list opens
+    topo.click()
+    expect(topo).to_be_hidden()  # a choice closes the list
+    expect(page.locator("#map .wm-topo .leaflet-tile-loaded").first).to_be_visible()
+    expect(page.locator("#map .wm-osm")).to_have_count(0)
+    for credit in ("OpenStreetMap", "SRTM", "OpenTopoMap", "CC-BY-SA"):
+        expect(attr).to_contain_text(credit)
+    expect(page.locator("#a-in")).to_have_value(before)  # clicking the switcher does not move A
+    page.wait_for_timeout(500)
+    page.screenshot(path=f"web-map-{shot}.png")
+    toggle.press("Enter")
+    expect(topo).to_be_checked()
+    osm.hover()
+    page.wait_for_timeout(100)
+    osm.click()
+    expect(page.locator("#map .wm-topo")).to_have_count(0)
+    expect(attr).not_to_contain_text("OpenTopoMap")
+    page.unroute(TOPO_TILES)
+
+
 def nothing_before_loading(page: Page, url: str) -> None:
     """Until the script runs, Enter must not send the typed text as part of the page's address."""
     page.goto(url)
@@ -378,6 +425,7 @@ def main() -> None:
         find_a_spot(page, url, "5-desktop")
         how_far_a_reaches(page, url, "9-desktop")
         relief_toggle(page, url, "11-relief-desktop")
+        switch_basemap(page, url, "13-topo-desktop")
         phone = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
         phone.on("pageerror", lambda e: errors.append(str(e)))
         phone.route(PLACE_API, osm)
@@ -386,6 +434,7 @@ def main() -> None:
         find_a_spot(phone, url, "6-phone")
         how_far_a_reaches(phone, url, "10-phone")
         relief_toggle(phone, url, "12-relief-phone")
+        switch_basemap(phone, url, "14-topo-phone")
         if osm.asked:
             raise SystemExit(f"checking a link searched for a place: {osm.asked}")
         go_to_a_place(phone, url, osm, "8-phone")
