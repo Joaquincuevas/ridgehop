@@ -11,7 +11,7 @@
 [![PyPI](https://img.shields.io/pypi/v/ridgehop)](https://pypi.org/project/ridgehop/)
 [![Licencia: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
-[![All Contributors](https://img.shields.io/badge/all_contributors-41-orange.svg?style=flat-square)](#contributors-)
+[![All Contributors](https://img.shields.io/badge/all_contributors-42-orange.svg?style=flat-square)](#contributors-)
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
 [![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue.svg)](pyproject.toml)
 [![Good first issues](https://img.shields.io/github/issues/Joaquincuevas/ridgehop/good%20first%20issue?color=7057ff&label=good%20first%20issues)](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue)
@@ -325,6 +325,7 @@ Hay plantillas de PR para presets, casos del atlas, reportes de campo y traducci
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/deepankarokade"><img src="https://github.com/deepankarokade.png?size=80" width="80px" height="80px" alt="deepankarokade"/><br /><sub><b>deepankarokade</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=deepankarokade" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=deepankarokade" title="Tests">⚠️</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/Onkar-stac"><img src="https://github.com/Onkar-stac.png?size=80" width="80px" height="80px" alt="Onkar-stac"/><br /><sub><b>Onkar-stac</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=Onkar-stac" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=Onkar-stac" title="Tests">⚠️</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/Amaann190"><img src="https://github.com/Amaann190.png?size=80" width="80px" height="80px" alt="Amaann190"/><br /><sub><b>Amaann190</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=Amaann190" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=Amaann190" title="Tests">⚠️</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/saftman"><img src="https://github.com/saftman.png?size=80" width="80px" height="80px" alt="saftman"/><br /><sub><b>saftman</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=saftman" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=saftman" title="Tests">⚠️</a></td>
     </tr>
   </tbody>
 </table>

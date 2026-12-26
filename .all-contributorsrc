@@ -420,6 +420,16 @@
         "code",
         "test"
       ]
+    },
+    {
+      "login": "saftman",
+      "name": "saftman",
+      "avatar_url": "https://github.com/saftman.png",
+      "profile": "https://github.com/saftman",
+      "contributions": [
+        "code",
+        "test"
+      ]
     }
   ]
 }
