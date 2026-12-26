@@ -264,8 +264,8 @@ def test_coverage_writes_files(flat_terrain, capsys, tmp_path):
     )
     assert code == 0 and "Site Planner: https://site.meshtastic.org/?" in out
     assert files["png"].read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
-    assert json.loads(files["geojson"].read_text())["type"] == "FeatureCollection"
-    kml = files["kml"].read_text()
+    assert json.loads(files["geojson"].read_text(encoding="utf-8"))["type"] == "FeatureCollection"
+    kml = files["kml"].read_text(encoding="utf-8")
     assert kml.startswith("<?xml") and "<Polygon>" in kml and "#reachable" in kml
 
 
@@ -443,9 +443,9 @@ def test_mesh_groups_and_isolated(flat_terrain, capsys, tmp_path, kind):
     assert code == cli.EXIT["unreachable"] and len(d["links"]) == 6
     assert d["matrix"]["margin_db"][0][0] is None and d["matrix"]["margin_db"][0][1] == d["matrix"]["margin_db"][1][0]
     assert d["nodes"][1]["height_m"] == 2.0
-    fc = json.loads(out_files["geojson"].read_text())
+    fc = json.loads(out_files["geojson"].read_text(encoding="utf-8"))
     assert sum(f["geometry"]["type"] == "LineString" for f in fc["features"]) == 6
-    assert "<LineString>" in out_files["kml"].read_text()
+    assert "<LineString>" in out_files["kml"].read_text(encoding="utf-8")
     assert out_files["png"].read_bytes()[:4] == b"\x89PNG"
 
 

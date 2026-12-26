@@ -89,7 +89,7 @@ def test_coverage_tool_bands_db(monkeypatch, tmp_path):
     assert list(c["stats"]) == ["ge_20_db", "10_to_20_db", "0_to_10_db", "-10_to_0_db"]
     assert Path(c["html_path"]).exists() and Path(c["png"]["path"]).exists()
     assert '"color":"#1a9850"' in Path(c["html_path"]).read_text(encoding="utf-8")
-    assert Path(c["kml_path"]).read_text().count("<PolyStyle>") >= 4
+    assert Path(c["kml_path"]).read_text(encoding="utf-8").count("<PolyStyle>") >= 4
     default = server.coverage(a, radius_km=20.0, radials=16)
     assert list(default["stats"]) == ["reachable", "marginal"] and default["html_path"] != c["html_path"]
     with pytest.raises(ToolError, match="strictly decreasing"):

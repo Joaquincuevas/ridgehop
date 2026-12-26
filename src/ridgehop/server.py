@@ -352,8 +352,8 @@ def mesh_check(
     if export:
         stem = terrain.cache_dir() / "mesh" / f"mesh_{abs(hash(tuple((n.lat, n.lon) for n in nodes))):x}"
         stem.parent.mkdir(exist_ok=True)
-        stem.with_suffix(".geojson").write_text(json.dumps(mesh.to_geojson(res)))
-        stem.with_suffix(".kml").write_text(mesh.to_kml(res))
+        stem.with_suffix(".geojson").write_text(json.dumps(mesh.to_geojson(res)), encoding="utf-8")
+        stem.with_suffix(".kml").write_text(mesh.to_kml(res), encoding="utf-8")
         png = stem.with_suffix(".png")
         res["files"] = {
             "geojson_path": str(stem.with_suffix(".geojson")),

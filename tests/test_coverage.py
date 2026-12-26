@@ -38,7 +38,7 @@ def test_flat_ground_margin_falls_with_distance(flat_terrain):
 def test_geojson_shape_and_areas(flat_terrain):
     out = coverage.coverage((-33.4, -70.6), 5, ANZ, radials=36, include_geojson=True)
     fc = out["geojson"]
-    assert json.loads(open(out["geojson_path"]).read()) == fc
+    assert json.loads(open(out["geojson_path"], encoding="utf-8").read()) == fc
     assert fc["type"] == "FeatureCollection"
     assert [f["properties"]["band"] for f in fc["features"]] == ["reachable", "marginal"]
     for f in fc["features"]:

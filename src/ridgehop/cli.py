@@ -556,9 +556,9 @@ def cmd_mesh(args) -> int:
     res["warnings"] = warnings
     cov_fc = mesh_coverage.add_to(res, args.preset, args.coverage_radius) if args.coverage else None
     if args.geojson:
-        Path(args.geojson).write_text(json.dumps(mesh.to_geojson(res, cov_fc)))
+        Path(args.geojson).write_text(json.dumps(mesh.to_geojson(res, cov_fc)), encoding="utf-8")
     if args.kml:
-        Path(args.kml).write_text(mesh.to_kml(res, cov_fc))
+        Path(args.kml).write_text(mesh.to_kml(res, cov_fc), encoding="utf-8")
     if args.png:
         res["png"] = {"path": args.png, "bounds": mesh.render_png(res, Path(args.png))}
     if args.html:

@@ -5,6 +5,11 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Fixed
+- The KML and GeoJSON files of `ridgehop mesh`, `coverage` and `mesh_check` are always written as UTF-8. On Windows they
+  used the system encoding, so a node name like `San Cristóbal` made a KML that does not open, and a name in Cyrillic or
+  Chinese stopped the command with an error (#304).
+
 ## [0.3.0] - 2026-12-25
 
 - Check a link in your browser at [ridgehop.org/playground/](https://ridgehop.org/playground/), find a spot for a third
