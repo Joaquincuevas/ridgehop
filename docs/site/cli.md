@@ -46,7 +46,7 @@ usage: ridgehop check [-h] [--json] [--no-color] [--offline] [--preset PRESET] [
                       [--power POWER] [--gain-a GAIN_A] [--gain-b GAIN_B]
                       [--units {metric,imperial}] [--height-a HEIGHT_A] [--height-b HEIGHT_B]
                       [--min-height {a,b,both}] [--max-height MAX_HEIGHT] [--clutter]
-                      [--site-planner-url] [--kml FILE] [--qth DIR] [--html FILE]
+                      [--site-planner-url] [--kml FILE] [--gpx FILE] [--qth DIR] [--html FILE]
                       a b
 
 positional arguments:
@@ -77,6 +77,7 @@ options:
   --clutter             experimental: apply ESA WorldCover 10 m clutter loss
   --site-planner-url    print a Meshtastic Site Planner link for A
   --kml FILE            write the link and its main obstruction as KML (Google Earth)
+  --gpx FILE            write the two endpoints as a GPX 1.1 file
   --qth DIR             write A.qth and B.qth site files for SPLAT! into DIR
   --html FILE           write a self-contained interactive HTML map
 

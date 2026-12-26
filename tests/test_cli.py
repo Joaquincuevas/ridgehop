@@ -311,6 +311,33 @@ def test_check_kml_clear_link_has_no_obstruction_point(flat_terrain, capsys, tmp
     assert doc.find(".//k:Placemark/k:styleUrl", KML_NS).text == "#reachable"
 
 
+GPX_NS = {"g": "http://www.topografix.com/GPX/1/1"}
+
+
+def test_check_gpx_waypoints_and_elevation(flat_terrain, capsys, tmp_path):
+    base_code, base_out, _ = run(capsys, "check", "-33.40,-70.60", "-33.41,-70.62")
+    assert base_code == cli.EXIT["reachable"]
+    assert "GPX" not in base_out
+
+    gpx = tmp_path / "link.gpx"
+    a, b = (-33.40, -70.60), (-33.41, -70.62)
+    code, out, _ = run(capsys, "check", "-33.40,-70.60", "-33.41,-70.62", "--gpx", str(gpx))
+    assert code == cli.EXIT["reachable"]
+    assert f"GPX  {gpx}" in out
+
+    root = ET.parse(gpx).getroot()
+    assert root.tag == "{http://www.topografix.com/GPX/1/1}gpx"
+    assert root.attrib["version"] == "1.1"
+
+    wpts = root.findall("g:wpt", GPX_NS)
+    assert [w.findtext("g:name", namespaces=GPX_NS) for w in wpts] == ["A", "B"]
+    assert [(float(w.attrib["lat"]), float(w.attrib["lon"])) for w in wpts] == [pytest.approx(a), pytest.approx(b)]
+    for w in wpts:
+        ele = w.findtext("g:ele", namespaces=GPX_NS)
+        assert ele is not None
+        assert float(ele) == 500.0
+
+
 def test_check_qth_writes_site_files(flat_terrain, capsys, tmp_path):
     qth_dir = tmp_path / "nested" / "qth"
     code, out, _ = run(

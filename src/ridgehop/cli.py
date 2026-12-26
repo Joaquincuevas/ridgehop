@@ -13,6 +13,7 @@ import re
 import shlex
 import shutil
 import sys
+import xml.etree.ElementTree as ET
 from importlib.metadata import version
 from pathlib import Path
 
@@ -20,6 +21,8 @@ from ridgehop import coverage as cov
 from ridgehop import evaluate as ev
 from ridgehop import export, link, mesh, mesh_coverage, radio, repeater, terrain, viewer
 
+GPX_NS = "http://www.topografix.com/GPX/1/1"
+ET.register_namespace("", GPX_NS)
 EXIT = {"reachable": 0, "marginal": 1, "unreachable": 2}
 EXIT_ERROR = 3
 COORD = re.compile(r"^\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?\s*$")
@@ -173,6 +176,34 @@ def _check_kml(a, b, r: dict) -> str:
     return export.geojson_to_kml(fc, f"ridgehop check {a[0]:.5f},{a[1]:.5f} → {b[0]:.5f},{b[1]:.5f}")
 
 
+def _check_gpx(a, b, r: dict) -> str:
+    """Export the two check endpoints as a GPX 1.1 document."""
+    root = ET.Element(
+        f"{{{GPX_NS}}}gpx",
+        {
+            "version": "1.1",
+            "creator": "ridgehop",
+        },
+    )
+
+    for name, point, elevation in (
+        ("A", a, r.get("elevation_a_m")),
+        ("B", b, r.get("elevation_b_m")),
+    ):
+        waypoint = ET.SubElement(
+            root,
+            f"{{{GPX_NS}}}wpt",
+            {"lat": str(point[0]), "lon": str(point[1])},
+        )
+
+        if elevation is not None:
+            ET.SubElement(waypoint, f"{{{GPX_NS}}}ele").text = str(elevation)
+
+        ET.SubElement(waypoint, f"{{{GPX_NS}}}name").text = name
+
+    return ET.tostring(root, encoding="unicode", xml_declaration=True)
+
+
 def cmd_check(args) -> int:
     r = link.link_check(
         args.a,
@@ -229,6 +260,10 @@ def cmd_check(args) -> int:
         Path(args.kml).write_text(_check_kml(args.a, args.b, r), encoding="utf-8")
         r["kml_path"] = args.kml
         files.append(("KML", args.kml))
+    if args.gpx:
+        Path(args.gpx).write_text(_check_gpx(args.a, args.b, r), encoding="utf-8")
+        r["gpx_path"] = args.gpx
+        files.append(("GPX", args.gpx))
     if args.qth:
         qth_dir = Path(args.qth)
         qth_dir.mkdir(parents=True, exist_ok=True)
@@ -711,6 +746,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--clutter", action="store_true", help="experimental: apply ESA WorldCover 10 m clutter loss")
     p.add_argument("--site-planner-url", action="store_true", help="print a Meshtastic Site Planner link for A")
     p.add_argument("--kml", metavar="FILE", help="write the link and its main obstruction as KML (Google Earth)")
+    p.add_argument("--gpx", metavar="FILE", help="write the two endpoints as a GPX 1.1 file")
     p.add_argument("--qth", metavar="DIR", help="write A.qth and B.qth site files for SPLAT! into DIR")
     p.add_argument("--html", metavar="FILE", help="write a self-contained interactive HTML map")
     p.set_defaults(func=cmd_check)
