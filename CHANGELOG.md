@@ -5,10 +5,14 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Added
+- `ridgehop check --gpx FILE`: both ends of the link as GPX 1.1 waypoints, with their ground elevation, to carry on a
+  phone or a handheld GPS (#346, @Onkar-stac).
+
 ### Fixed
 - The KML and GeoJSON files of `ridgehop mesh`, `coverage` and `mesh_check` are always written as UTF-8. On Windows they
   used the system encoding, so a node name like `San Cristóbal` made a KML that does not open, and a name in Cyrillic or
-  Chinese stopped the command with an error (#304).
+  Chinese stopped the command with an error (#304, @Amaann190).
 
 ## [0.3.0] - 2026-12-25
 
