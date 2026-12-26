@@ -400,6 +400,26 @@
         "code",
         "test"
       ]
+    },
+    {
+      "login": "Onkar-stac",
+      "name": "Onkar-stac",
+      "avatar_url": "https://github.com/Onkar-stac.png",
+      "profile": "https://github.com/Onkar-stac",
+      "contributions": [
+        "code",
+        "test"
+      ]
+    },
+    {
+      "login": "Amaann190",
+      "name": "Amaann190",
+      "avatar_url": "https://github.com/Amaann190.png",
+      "profile": "https://github.com/Amaann190",
+      "contributions": [
+        "code",
+        "test"
+      ]
     }
   ]
 }
