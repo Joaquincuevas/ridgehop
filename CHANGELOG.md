@@ -13,7 +13,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - The web map can show OpenTopoMap instead of OpenStreetMap, to see ridges and valleys while you place A and B
   (#316, @Kartikey22196).
 - The PyPI page now lists classifiers (Python 3.10–3.13, MIT, Ham Radio, GIS, console), keywords and project links
-  (Homepage, Documentation, Repository, Issues, Changelog) from `pyproject.toml` (#305).
+  (Homepage, Documentation, Repository, Issues, Changelog) from `pyproject.toml` (#305, @Prabhhx07).
 
 ### Fixed
 - `ridgehop repeater` no longer suggests a site in the sea (#371, @Kartikey22196).
