@@ -5,24 +5,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
-### Added
-- `ridgehop check --gpx FILE`: both ends of the link as GPX 1.1 waypoints, with their ground elevation, to carry on a
-  phone or a handheld GPS (#346, @Onkar-stac).
-- `ridgehop check --oneline`: one line per link with the verdict, margin, distance and both points, for scripts and
-  logs (#354, @saftman).
-- The web map can show OpenTopoMap instead of OpenStreetMap, to see ridges and valleys while you place A and B
-  (#316, @Kartikey22196).
-- The PyPI page now lists classifiers (Python 3.10–3.13, MIT, Ham Radio, GIS, console), keywords and project links
-  (Homepage, Documentation, Repository, Issues, Changelog) from `pyproject.toml` (#305, @Prabhhx07).
-
-### Fixed
-- `ridgehop repeater` no longer suggests a site in the sea (#371, @Kartikey22196).
-- The KML and GeoJSON files of `ridgehop mesh`, `coverage` and `mesh_check` are always written as UTF-8. On Windows they
-  used the system encoding, so a node name like `San Cristóbal` made a KML that does not open, and a name in Cyrillic or
-  Chinese stopped the command with an error (#304, @Amaann190).
-- The test of the HTML maps reads them as UTF-8, so it no longer fails on Windows (#348, @deepankarokade).
-
-## [0.3.0] - 2026-12-25
+## [0.3.0] - 2026-12-27
 
 - Check a link in your browser at [ridgehop.org/playground/](https://ridgehop.org/playground/), find a spot for a third
   radio, or see how far one radio reaches, with nothing to install.
@@ -62,6 +45,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - `terrain.sample_points()`: the points `terrain.profile()` samples, so other elevation sources can use the same spacing.
 - Web map: optional **Relief** hillshade overlay drawn in the browser from the Terrarium terrain tiles, off by default,
   with terrain source attribution shown while on (#317).
+- The web map can show OpenTopoMap instead of OpenStreetMap, to see ridges and valleys while you place A and B
+  (#316, @Kartikey22196).
 
 **Brand**
 
@@ -102,6 +87,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
   lowest antenna height that makes a link reachable or marginal on the already sampled terrain profile (#307).
 - `ridgehop mesh --coverage` (`--coverage-radius KM`, default 10): one map with the combined coverage of the nodes and
   the best node for each area, in the text and JSON output and in `--html`, `--geojson` and `--kml` (#65).
+- `ridgehop check --oneline`: one line per link with the verdict, margin, distance and both points, for scripts and
+  logs (#354, @saftman).
 
 **Maps, server and install**
 
@@ -116,6 +103,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - `ridgehop check --units imperial` shows distances in miles and heights in feet in the text output; `--json` stays
   metric (#294, @maxlongartist).
 - `ridgehop check --qth DIR` writes `A.qth` and `B.qth` site files for SPLAT! (#295, @zigma51).
+- `ridgehop check --gpx FILE`: both ends of the link as GPX 1.1 waypoints, with their ground elevation, to carry on a
+  phone or a handheld GPS (#346, @Onkar-stac).
 - Custom coverage margin bands via `coverage(..., bands_db=[20, 10, 0, -10])`, and a legend in the coverage PNG; the default bands stay reachable (≥10 dB) and marginal (0–10 dB) (#44, @ktwu1997).
 - Aligned MCP registry metadata across `server.json` (PyPI `uvx`, `RIDGEHOP_CACHE`, `RIDGEHOP_OFFLINE`),
   `smithery.yaml`, and `glama.json`, plus directory and awesome-MCP entries in `docs/registries.md`.
@@ -124,6 +113,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - Streamable HTTP MCP transport via `ridgehop --transport http --port N` (and `--http` shorthand), bound to `127.0.0.1` by default (#46).
 - Multi-arch Docker image workflow publishing to GHCR on `v*` tags, with Docker stdio and HTTP run instructions (#61).
 - MCPB bundle manifest (`manifest.json`) and builder (`scripts/build_mcpb.py`) for one-click Claude Desktop install.
+- The PyPI page now lists classifiers (Python 3.10–3.13, MIT, Ham Radio, GIS, console), keywords and project links
+  (Homepage, Documentation, Repository, Issues, Changelog) from `pyproject.toml` (#305, @Prabhhx07).
 - Verified multi-client Install guide (`docs/site/install.md`) for Claude Desktop, Claude Code, Cursor, VS Code, Cline, Zed, Gemini CLI, and Codex CLI, plus one-click install buttons in READMEs (#55).
 - Self-contained interactive HTML map viewer (`--html FILE` on `check`, `repeater`, `coverage` and `mesh`; `html_path` returned by MCP tools) with vendored Leaflet (BSD-2), elevation/Fresnel profile, dark mode, configurable `RIDGEHOP_TILES`, and Meshtastic Site Planner link (#48).
 - HTML maps show a note when the basemap does not load (after 3 failed tile requests) and point to `RIDGEHOP_TILES`
@@ -260,9 +251,14 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - The HTTP server's `--host`/`--port` no longer clash with `ridgehop mesh --host/--port` (Meshtastic device).
 - HTML map cache keys include every input (frequency, clutter, candidates, planning), and the mesh map shows the
   suggested next nodes.
+- `ridgehop repeater` no longer suggests a site in the sea (#371, @Kartikey22196).
+- The KML and GeoJSON files of `ridgehop mesh`, `coverage` and `mesh_check` are always written as UTF-8. On Windows they
+  used the system encoding, so a node name like `San Cristóbal` made a KML that does not open, and a name in Cyrillic or
+  Chinese stopped the command with an error (#304, @Amaann190).
+- The test of the HTML maps reads them as UTF-8, so it no longer fails on Windows (#348, @deepankarokade).
 
 ### Contributors
-@Joaquincuevas, @ktwu1997, @TheNinoDev, @mir-ashiq, @maoji-y, @flaviomartil, @sharvilshimpi27-gif, @suirindo, @upasanaraut07, @pkray2012, @priyanshiranawat15, @aarithooda, @amirplop, @YJuDeAd, @aetsr, @qiaobochi040726-source, @exitliqllm, @atom2558, @Kadafimuamar, @mahdi-taghi, @kristianalbertyn-svg, @gardemia-desing, @RamiNoodle733, @NginxL, @FuzzyLogic112, @k48561276-a11y, @mrorobot, @maxlongartist, @zigma51, @KangW1201, @lumen482, @SHANNWD, @jeremyjpj0916, @VENKATESH7569, @anaydev29, @deepankarokade
+@Joaquincuevas, @ktwu1997, @TheNinoDev, @mir-ashiq, @maoji-y, @flaviomartil, @sharvilshimpi27-gif, @suirindo, @upasanaraut07, @pkray2012, @priyanshiranawat15, @aarithooda, @amirplop, @YJuDeAd, @aetsr, @qiaobochi040726-source, @exitliqllm, @atom2558, @Kadafimuamar, @mahdi-taghi, @kristianalbertyn-svg, @gardemia-desing, @RamiNoodle733, @NginxL, @FuzzyLogic112, @k48561276-a11y, @mrorobot, @maxlongartist, @zigma51, @KangW1201, @lumen482, @SHANNWD, @jeremyjpj0916, @VENKATESH7569, @anaydev29, @deepankarokade, @Onkar-stac, @saftman, @Kartikey22196, @Amaann190, @Prabhhx07
 
 ## [0.2.0] - 2026-12-07
 
