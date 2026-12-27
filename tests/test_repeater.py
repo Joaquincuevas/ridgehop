@@ -152,6 +152,49 @@ def test_high_points_only_queries_corridor_cells(monkeypatch):
     assert queried[0] < repeater.GRID_POINTS * repeater.GRID_POINTS
 
 
+@pytest.mark.parametrize(
+    ("name", "land"),
+    [
+        ("coast", lambda lons: np.where(lons < 0.05, 3.0 + 20 * lons, 0.0)),
+        # Low land without a hill, down to the level of the sea.
+        ("low land", lambda lons: np.where(lons < 0.05, np.where(np.sin(lons * 5000) > 0, 1.0, 0.0), 0.0)),
+    ],
+)
+def test_high_points_are_not_in_the_sea(monkeypatch, name, land):
+    monkeypatch.setattr(terrain, "elevation", lambda lats, lons: land(np.asarray(lons)))
+    # More than fit, so that every point on land is in.
+    points = repeater._high_points((0.0, 0.0), (0.0, 0.1), radius_m=5000.0, max_candidates=1000, skip_sea=True)
+    assert len(points) > 50
+    assert all(lon < 0.05 and elev > 0 for _, lon, elev in points)
+
+
+def test_a_small_island_is_a_high_point(monkeypatch):
+    found = []
+
+    def island(lats, lons):
+        z = np.where(np.hypot(lats - 0.0104, lons - 0.0514) < 0.0006, 9.0, 0.0)
+        found.append(bool(z.any()))
+        return z
+
+    monkeypatch.setattr(terrain, "elevation", island)
+    points = repeater._high_points((0.0, 0.0), (0.0, 0.1), radius_m=5000.0, skip_sea=True)
+    assert not found[0]  # it lies between the points of the search grid
+    assert points and all(elev == 9.0 for *_, elev in points)
+
+
+@pytest.mark.parametrize("max_repeaters", [1, 2])
+def test_no_repeater_when_there_is_only_sea(monkeypatch, max_repeaters):
+    monkeypatch.setattr(terrain, "elevation", lambda lats, lons: np.zeros(np.shape(lats)))
+    r = repeater.suggest_repeater((0.0, 0.0), (0.0, 0.2), "meshtastic/EU_868/LONG_FAST", max_repeaters=max_repeaters)
+    assert "No single repeater" in r["summary"]
+    assert r["candidates"] == []
+
+
+def test_land_below_sea_level_is_not_sea(monkeypatch):
+    monkeypatch.setattr(terrain, "elevation", lambda lats, lons: np.full(np.shape(lats), -28.0))
+    assert repeater._high_points((0.0, 0.0), (0.0, 0.1), radius_m=5000.0, skip_sea=True)
+
+
 def test_widest_path_matches_brute_force_on_small_graphs():
     import itertools
 

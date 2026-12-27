@@ -14,6 +14,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
   (#316, @Kartikey22196).
 
 ### Fixed
+- `ridgehop repeater` no longer suggests a site in the sea (#371, @Kartikey22196).
 - The KML and GeoJSON files of `ridgehop mesh`, `coverage` and `mesh_check` are always written as UTF-8. On Windows they
   used the system encoding, so a node name like `San Cristóbal` made a KML that does not open, and a name in Cyrillic or
   Chinese stopped the command with an error (#304, @Amaann190).

@@ -57,8 +57,14 @@ def _grid_visibility(z_grid: np.ndarray, reach: int = 8) -> np.ndarray:
     return clear / 8.0
 
 
-def _high_points(a, b, radius_m: float, max_candidates: int = MAX_CANDIDATES) -> list[tuple[float, float, float]]:
-    """Well-separated high, visible points within radius_m of the A→B segment, nudged to their local summit."""
+def _high_points(
+    a, b, radius_m: float, max_candidates: int = MAX_CANDIDATES, skip_sea: bool = False
+) -> list[tuple[float, float, float]]:
+    """Well-separated high, visible points within radius_m of the A→B segment, nudged to their local summit.
+
+    skip_sea leaves out points with nothing but 0 m around them. The web map can't use it: its terrain also has
+    land below sea level at 0 m.
+    """
     lat0, lon0 = a
     bx, by = _to_xy(b[0], b[1], lat0, lon0)
     xs = np.linspace(min(0, bx) - radius_m, max(0, bx) + radius_m, GRID_POINTS)
@@ -75,9 +81,21 @@ def _high_points(a, b, radius_m: float, max_candidates: int = MAX_CANDIDATES) ->
     score = ((z - z.min()) / z_span if z_span > 0 else np.zeros_like(z)) + 0.5 * vis
 
     spacing = max(xs[1] - xs[0], ys[1] - ys[0])
+    off = np.linspace(-spacing, spacing, 9)
+    ox, oy = (v.ravel() for v in np.meshgrid(off, off))
+    if skip_sea:
+        # The flat sea counts as fully visible. Drop it here, before it takes the places of points on land.
+        zero = np.flatnonzero(z == 0)
+        around = terrain.elevation(
+            *_to_latlon((gx[zero, None] + ox).ravel(), (gy[zero, None] + oy).ravel(), lat0, lon0)
+        ).reshape(len(zero), len(ox))
+        score[zero[(around == 0).all(axis=1)]] = -np.inf
+
     min_sep = max(3 * spacing, 300.0)
     picked: list[int] = []
     for i in np.argsort(-score):  # ponytail: O(n·k) non-max suppression; fine for ~5k grid points
+        if np.isneginf(score[i]):
+            break
         if np.hypot(gx[i], gy[i]) < MIN_HOP_M or np.hypot(gx[i] - bx, gy[i] - by) < MIN_HOP_M:
             continue
         if all(np.hypot(gx[i] - gx[j], gy[i] - gy[j]) >= min_sep for j in picked):
@@ -86,8 +104,6 @@ def _high_points(a, b, radius_m: float, max_candidates: int = MAX_CANDIDATES) ->
                 break
 
     # Refine each pick to the highest DEM point within one grid cell.
-    off = np.linspace(-spacing, spacing, 9)
-    ox, oy = (v.ravel() for v in np.meshgrid(off, off))
     out = []
     for i in picked:
         la, lo = _to_latlon(gx[i] + ox, gy[i] + oy, lat0, lon0)
@@ -145,7 +161,7 @@ def _pick_chain(options: list[tuple[float, list[int]] | None]) -> tuple[float, l
 
 def _chain(a, b, r, radius_m, h_a, h_b, h_rep, max_repeaters, items: list[dict] | None = None) -> dict | None:
     if items is None:
-        raw = _high_points(a, b, radius_m, MAX_CHAIN_CANDIDATES)
+        raw = _high_points(a, b, radius_m, MAX_CHAIN_CANDIDATES, skip_sea=True)
         sites = [{"lat": lat, "lon": lon, "elevation_m": elev, "height_m": h_rep} for lat, lon, elev in raw]
     else:
         sites = items
@@ -258,7 +274,7 @@ def suggest_repeater(
     else:
         items = [
             {"lat": lat, "lon": lon, "elevation_m": elev, "height_m": repeater_height_m}
-            for lat, lon, elev in _high_points(a, b, search_radius_km * 1000)
+            for lat, lon, elev in _high_points(a, b, search_radius_km * 1000, skip_sea=True)
         ]
     sites = _score_candidates(a, b, r, height_a_m, height_b_m, items)
     best = sites[:max_results]
