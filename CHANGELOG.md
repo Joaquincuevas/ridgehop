@@ -12,6 +12,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
   logs (#354, @saftman).
 - The web map can show OpenTopoMap instead of OpenStreetMap, to see ridges and valleys while you place A and B
   (#316, @Kartikey22196).
+- The PyPI page now lists classifiers (Python 3.10–3.13, MIT, Ham Radio, GIS, console), keywords and project links
+  (Homepage, Documentation, Repository, Issues, Changelog) from `pyproject.toml` (#305).
 
 ### Fixed
 - The KML and GeoJSON files of `ridgehop mesh`, `coverage` and `mesh_check` are always written as UTF-8. On Windows they
