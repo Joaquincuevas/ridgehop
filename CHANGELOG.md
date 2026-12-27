@@ -202,6 +202,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
   directory in sorted order (#199, @k48561276-a11y).
 - Tests check that `mesh.normalize` rejects coordinates past ±90/±180, names the bad node by its number, and rejects
   duplicate node names (#193, @mrorobot).
+- Tests for the land-cover tiles of the clutter model: a downloaded tile is reused, a tile that does not exist is
+  remembered, other HTTP errors are raised, and points outside a tile read as unknown (#306, @omerdeb).
 - A test checks that every numeric value in `presets.yaml` cites a source tag (or `TODO`), on its line or on a parent
   block, and that every source tag is defined and used (#57, @NginxL).
 - `typecheck` CI job: pyright (pinned, basic mode, settings in `pyproject.toml`) over `src/`, with the errors it found fixed (#45, @ktwu1997).
@@ -258,7 +260,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - The test of the HTML maps reads them as UTF-8, so it no longer fails on Windows (#348, @deepankarokade).
 
 ### Contributors
-@Joaquincuevas, @ktwu1997, @TheNinoDev, @mir-ashiq, @maoji-y, @flaviomartil, @sharvilshimpi27-gif, @suirindo, @upasanaraut07, @pkray2012, @priyanshiranawat15, @aarithooda, @amirplop, @YJuDeAd, @aetsr, @qiaobochi040726-source, @exitliqllm, @atom2558, @Kadafimuamar, @mahdi-taghi, @kristianalbertyn-svg, @gardemia-desing, @RamiNoodle733, @NginxL, @FuzzyLogic112, @k48561276-a11y, @mrorobot, @maxlongartist, @zigma51, @KangW1201, @lumen482, @SHANNWD, @jeremyjpj0916, @VENKATESH7569, @anaydev29, @deepankarokade, @Onkar-stac, @saftman, @Kartikey22196, @Amaann190, @Prabhhx07
+@Joaquincuevas, @ktwu1997, @TheNinoDev, @mir-ashiq, @maoji-y, @flaviomartil, @sharvilshimpi27-gif, @suirindo, @upasanaraut07, @pkray2012, @priyanshiranawat15, @aarithooda, @amirplop, @YJuDeAd, @aetsr, @qiaobochi040726-source, @exitliqllm, @atom2558, @Kadafimuamar, @mahdi-taghi, @kristianalbertyn-svg, @gardemia-desing, @RamiNoodle733, @NginxL, @FuzzyLogic112, @k48561276-a11y, @mrorobot, @maxlongartist, @zigma51, @KangW1201, @lumen482, @SHANNWD, @jeremyjpj0916, @VENKATESH7569, @anaydev29, @deepankarokade, @Onkar-stac, @saftman, @Kartikey22196, @Amaann190, @Prabhhx07, @omerdeb
 
 ## [0.2.0] - 2026-12-07
 
