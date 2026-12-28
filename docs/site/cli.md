@@ -160,22 +160,25 @@ options:
 terrain profile between A and B
 
 ```text
-usage: ridgehop profile [-h] [--json] [--no-color] [--offline] [--samples SAMPLES] [--csv FILE]
+usage: ridgehop profile [-h] [--json] [--no-color] [--offline] [--units {metric,imperial}]
+                        [--samples SAMPLES] [--csv FILE]
                         a b
 
 positional arguments:
-  a                  point A as lat,lon in decimal degrees or a 4-, 6- or 8-character Maidenhead
-                     locator (e.g. -33.4253,-70.6331 or FF46ql)
-  b                  point B as lat,lon in decimal degrees or a 4-, 6- or 8-character Maidenhead
-                     locator (e.g. -33.3497,-70.5178 or FF46rm)
+  a                     point A as lat,lon in decimal degrees or a 4-, 6- or 8-character
+                        Maidenhead locator (e.g. -33.4253,-70.6331 or FF46ql)
+  b                     point B as lat,lon in decimal degrees or a 4-, 6- or 8-character
+                        Maidenhead locator (e.g. -33.3497,-70.5178 or FF46rm)
 
 options:
-  -h, --help         show this help message and exit
-  --json             print the full result as JSON
-  --no-color         no colours, even on a terminal
-  --offline          use cached terrain tiles only (also RIDGEHOP_OFFLINE=1)
-  --samples SAMPLES  number of points (default one every ~30 m)
-  --csv FILE         write distance, coordinates and elevation for each sample
+  -h, --help            show this help message and exit
+  --json                print the full result as JSON
+  --no-color            no colours, even on a terminal
+  --offline             use cached terrain tiles only (also RIDGEHOP_OFFLINE=1)
+  --units {metric,imperial}
+                        distance and height units in the text output (default metric)
+  --samples SAMPLES     number of points (default one every ~30 m)
+  --csv FILE            write distance, coordinates and elevation for each sample
 ```
 
 ## ridgehop evaluate

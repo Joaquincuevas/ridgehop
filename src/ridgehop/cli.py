@@ -455,8 +455,12 @@ def cmd_profile(args) -> int:
     spark = "".join(levels[round((float(z[i]) - lo) / ((hi - lo) or 1) * 8)] for i in idx)
     out = _kv(
         [
-            ("distance", f"{data['distance_km']:.2f} km, {len(z)} points every {p['step_m']:.0f} m"),
-            ("elevation", f"A {z[0]:.0f} m, B {z[-1]:.0f} m, min {lo:.0f} m, max {hi:.0f} m"),
+            ("distance", f"{_dist(data['distance_km'], args.units)}, {len(z)} points every {p['step_m']:.0f} m"),
+            (
+                "elevation",
+                f"A {_height(z[0], args.units)}, B {_height(z[-1], args.units)}, "
+                f"min {_height(lo, args.units)}, max {_height(hi, args.units)}",
+            ),
         ]
     )
     if args.csv:
@@ -687,6 +691,15 @@ def _radio_args(p: argparse.ArgumentParser, gains: bool = True) -> None:
         p.add_argument("--gain-b", type=float, help="antenna gain at B (dBi, default 2)")
 
 
+def _units_arg(p: argparse.ArgumentParser) -> None:
+    p.add_argument(
+        "--units",
+        choices=("metric", "imperial"),
+        default="metric",
+        help="distance and height units in the text output (default metric)",
+    )
+
+
 def parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         prog="ridgehop",
@@ -734,12 +747,7 @@ def parser() -> argparse.ArgumentParser:
     )
     _endpoint_args(p)
     _radio_args(p)
-    p.add_argument(
-        "--units",
-        choices=("metric", "imperial"),
-        default="metric",
-        help="distance and height units in the text output (default metric)",
-    )
+    _units_arg(p)
     p.add_argument("--height-a", type=float, default=2.0, help="antenna height at A above ground (m, default 2)")
     p.add_argument("--height-b", type=float, default=2.0, help="antenna height at B above ground (m, default 2)")
     p.add_argument(
@@ -797,6 +805,7 @@ def parser() -> argparse.ArgumentParser:
 
     p = sub.add_parser("profile", parents=[common], help="terrain profile between A and B")
     _endpoint_args(p)
+    _units_arg(p)
     p.add_argument("--samples", type=int, help="number of points (default one every ~30 m)")
     p.add_argument("--csv", metavar="FILE", help="write distance, coordinates and elevation for each sample")
     p.set_defaults(func=cmd_profile)

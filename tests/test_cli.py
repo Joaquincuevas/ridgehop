@@ -249,6 +249,38 @@ def test_profile_csv(flat_terrain, capsys, tmp_path):
         assert float(row["elevation_m"]) == 500
 
 
+def test_profile_imperial_units_only_change_text_output(monkeypatch, capsys, tmp_path):
+    def varied_profile(a, b, samples):
+        return {
+            "distance_m": 4_828.032,
+            "step_m": 1_207.008,
+            "lats": np.linspace(-33.40, -33.41, 5),
+            "lons": np.linspace(-70.60, -70.62, 5),
+            "elevation_m": np.array([100.0, 40.0, 620.0, 250.0, 310.0]),
+        }
+
+    monkeypatch.setattr(terrain, "profile", varied_profile)
+    base_args = ("profile", "-33.40,-70.60", "-33.41,-70.62", "--samples", "5")
+
+    code_json, metric_json, _ = run(capsys, *base_args, "--json")
+    code_json_imp, imperial_json, _ = run(capsys, *base_args, "--json", "--units", "imperial")
+    assert code_json == code_json_imp == 0
+    assert imperial_json == metric_json
+
+    metric_csv = tmp_path / "metric.csv"
+    imperial_csv = tmp_path / "imperial.csv"
+    code_default, default_out, _ = run(capsys, *base_args, "--csv", str(metric_csv))
+    code_metric, metric_out, _ = run(capsys, *base_args, "--units", "metric", "--csv", str(metric_csv))
+    code_imperial, imperial_out, _ = run(capsys, *base_args, "--units", "imperial", "--csv", str(imperial_csv))
+    assert code_default == code_metric == code_imperial == 0
+    assert default_out == metric_out
+    assert imperial_csv.read_text(encoding="utf-8") == metric_csv.read_text(encoding="utf-8")
+    assert "4.83 km, 5 points every 1207 m" in metric_out
+    assert "A 100 m, B 310 m, min 40 m, max 620 m" in metric_out
+    assert "3.00 mi, 5 points every 1207 m" in imperial_out
+    assert "A 328 ft, B 1017 ft, min 131 ft, max 2034 ft" in imperial_out
+
+
 def test_coverage_writes_files(flat_terrain, capsys, tmp_path):
     files = {k: tmp_path / f"c.{k}" for k in ("png", "geojson", "kml")}
     code, out, _ = run(
