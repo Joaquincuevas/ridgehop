@@ -81,6 +81,21 @@ Downloads are about 350 MB the first time (Python and the dependencies), so a sl
 Stuck? Ask in the issue or in [Discussions → Q&A](https://github.com/Joaquincuevas/ridgehop/discussions/categories/q-a).
 Questions are contributions too.
 
+## Contribute in Rust
+
+Python-only contributors do not need Rust, and Rust-only contributors do not need Python. The Rust workspace lives in
+`rust/` (`ridgehop-core`, pure Rust, no runtime dependencies, `#![forbid(unsafe_code)]`) and is tested against shared
+JSON vectors in `tests/vectors/`.
+
+1. **Install Rust** via [rustup](https://rustup.rs/) (stable toolchain with `rustfmt` and `clippy`).
+2. **Run the checks:**
+   ```bash
+   cd rust && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
+   ```
+3. **Finish a stub:** open the module listed in the issue (`rust/core/src/{geo,link,radio,repeater}.rs`), replace the
+   `todo!()` body with your implementation (matching the Python function named in the doc comment), remove the
+   `#[ignore = "not implemented yet"]` attribute from its vector test in the same file, and run `cargo test`.
+
 ## Architecture in one page
 
 ```

@@ -7,6 +7,9 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ### Added
 
+- Rust workspace in `rust/` (`ridgehop-core`, pure Rust, `#![forbid(unsafe_code)]`) with `geo::distance_m`,
+  documented contributor stubs and shared Python/Rust test vectors in `tests/vectors/` (`scripts/make_vectors.py`,
+  `tests/test_vectors.py`), plus a `rust` CI job and a "Contribute in Rust" section in `CONTRIBUTING.md`.
 - Guide *"Meshtastic range calculator: how it works and what it ignores"*
   (`docs/site/posts/meshtastic-range-calculator.md`): the link budget line by line on one example, why the terrain
   decides, and what the model cannot see, with the runs saved in
