@@ -71,6 +71,8 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - `link_check` accepts `cable_loss_db` and `sensitivity_dbm` overrides (#89, @ktwu1997).
 - CLI points accept 4-, 6- and 8-character Maidenhead locators and use the centre of the square (#293, @KangW1201).
 - `ridgehop profile --csv FILE`: one row per terrain sample with distance, coordinates and elevation (#333, @VENKATESH7569).
+- `ridgehop profile --units imperial`: distance in miles and elevations in feet in the text output; `--json` and `--csv`
+  stay metric (#375, @RohaibRazzaq).
 - `ridgehop check --help` ends with a full example command (#291, @anaydev29).
 - `--no-color` flag on every CLI subcommand (#88, @ktwu1997).
 - `mesh` accepts `latitude`, `longitude` and `lng` as coordinate aliases in CSV and JSON (#87, @TheNinoDev).
@@ -260,7 +262,7 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 - The test of the HTML maps reads them as UTF-8, so it no longer fails on Windows (#348, @deepankarokade).
 
 ### Contributors
-@Joaquincuevas, @ktwu1997, @TheNinoDev, @mir-ashiq, @maoji-y, @flaviomartil, @sharvilshimpi27-gif, @suirindo, @upasanaraut07, @pkray2012, @priyanshiranawat15, @aarithooda, @amirplop, @YJuDeAd, @aetsr, @qiaobochi040726-source, @exitliqllm, @atom2558, @Kadafimuamar, @mahdi-taghi, @kristianalbertyn-svg, @gardemia-desing, @RamiNoodle733, @NginxL, @FuzzyLogic112, @k48561276-a11y, @mrorobot, @maxlongartist, @zigma51, @KangW1201, @lumen482, @SHANNWD, @jeremyjpj0916, @VENKATESH7569, @anaydev29, @deepankarokade, @Onkar-stac, @saftman, @Kartikey22196, @Amaann190, @Prabhhx07, @omerdeb
+@Joaquincuevas, @ktwu1997, @TheNinoDev, @mir-ashiq, @maoji-y, @flaviomartil, @sharvilshimpi27-gif, @suirindo, @upasanaraut07, @pkray2012, @priyanshiranawat15, @aarithooda, @amirplop, @YJuDeAd, @aetsr, @qiaobochi040726-source, @exitliqllm, @atom2558, @Kadafimuamar, @mahdi-taghi, @kristianalbertyn-svg, @gardemia-desing, @RamiNoodle733, @NginxL, @FuzzyLogic112, @k48561276-a11y, @mrorobot, @maxlongartist, @zigma51, @KangW1201, @lumen482, @SHANNWD, @jeremyjpj0916, @VENKATESH7569, @anaydev29, @deepankarokade, @Onkar-stac, @saftman, @Kartikey22196, @Amaann190, @Prabhhx07, @omerdeb, @RohaibRazzaq
 
 ## [0.2.0] - 2026-12-07
 
