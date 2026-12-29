@@ -23,6 +23,7 @@ claude mcp add ridgehop -- uvx ridgehop
 - **Try it in your browser:** [web map](playground/index.html): click two points, nothing to install
 - **Guide:** [Why is my Meshtastic range so short?](posts/why-is-my-meshtastic-range-so-short.md)
 - **Guide:** [Where to put a Meshtastic or MeshCore repeater](posts/where-to-put-a-repeater.md)
+- **Guide:** [Meshtastic range calculator: how it works and what it ignores](posts/meshtastic-range-calculator.md)
 - **Post:** [Predicting LoRa range over real terrain with ITM, and letting your AI agent do it](posts/itm-lora-range.md)
 - **Guide:** [ITM in 10 minutes](posts/itm-in-10-minutes.md)
 - **Guide:** [Why the highest hill is not the best repeater site](posts/why-highest-hill-is-not-best-repeater.md)

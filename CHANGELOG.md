@@ -5,6 +5,13 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Added
+
+- Guide *"Meshtastic range calculator: how it works and what it ignores"*
+  (`docs/site/posts/meshtastic-range-calculator.md`): the link budget line by line on one example, why the terrain
+  decides, and what the model cannot see, with the runs saved in
+  `docs/launch/runs/article-meshtastic-range-calculator.json`.
+
 ## [0.3.0] - 2026-12-27
 
 - Check a link in your browser at [ridgehop.org/playground/](https://ridgehop.org/playground/), find a spot for a third

@@ -1,0 +1,99 @@
+{
+ "note": "Model results from ridgehop, not measurements. Terrain: Copernicus GLO-30. Antennas 2 m above the ground, repeater 5 m. Mount Tabor to downtown Portland and to Beaverton, Oregon. Run on 2026-12-29 at commit 2eaa9f0.",
+ "radio": {
+  "preset": "meshtastic/US/LONG_FAST",
+  "frequency_mhz": 915.0,
+  "spreading_factor": 11,
+  "bandwidth_khz": 250,
+  "tx_power_dbm": 22,
+  "antenna_gain_a_dbi": 2.0,
+  "antenna_gain_b_dbi": 2.0,
+  "cable_loss_db": 2.0,
+  "sensitivity_dbm": -131.02059991327963
+ },
+ "points": {
+  "mount_tabor": [
+   45.5118,
+   -122.5936
+  ],
+  "downtown_portland": [
+   45.5231,
+   -122.6765
+  ],
+  "beaverton": [
+   45.4871,
+   -122.8037
+  ]
+ },
+ "links": {
+  "downtown": {
+   "command": "ridgehop check 45.5118,-122.5936 45.5231,-122.6765",
+   "margin_db": 46.9,
+   "verdict": "reachable",
+   "distance_km": 6.58,
+   "itm_loss_db": 108.1,
+   "received_power_dbm": -84.1,
+   "obstacle_above_line_m": -2.5,
+   "obstacle_at_km": 6.49
+  },
+  "downtown_clutter": {
+   "command": "ridgehop check 45.5118,-122.5936 45.5231,-122.6765 --clutter",
+   "margin_db": 29.5,
+   "verdict": "reachable",
+   "distance_km": 6.58,
+   "itm_loss_db": 108.1,
+   "received_power_dbm": -101.6,
+   "obstacle_above_line_m": -2.5,
+   "obstacle_at_km": 6.49
+  },
+  "beaverton": {
+   "command": "ridgehop check 45.5118,-122.5936 45.4871,-122.8037",
+   "margin_db": -15.0,
+   "verdict": "unreachable",
+   "distance_km": 16.6,
+   "itm_loss_db": 170.0,
+   "received_power_dbm": -146.0,
+   "obstacle_above_line_m": 214.2,
+   "obstacle_at_km": 9.01
+  },
+  "beaverton_1w": {
+   "command": "ridgehop check 45.5118,-122.5936 45.4871,-122.8037 --power 30",
+   "margin_db": -7.0,
+   "verdict": "unreachable",
+   "distance_km": 16.6,
+   "itm_loss_db": 170.0,
+   "received_power_dbm": -138.0,
+   "obstacle_above_line_m": 214.2,
+   "obstacle_at_km": 9.01
+  },
+  "beaverton_long_slow": {
+   "command": "ridgehop check 45.5118,-122.5936 45.4871,-122.8037 --preset meshtastic/US/LONG_SLOW",
+   "margin_db": -9.5,
+   "verdict": "unreachable",
+   "distance_km": 16.6,
+   "itm_loss_db": 170.0,
+   "received_power_dbm": -146.0,
+   "obstacle_above_line_m": 214.2,
+   "obstacle_at_km": 9.01
+  },
+  "beaverton_long_slow_1w": {
+   "command": "ridgehop check 45.5118,-122.5936 45.4871,-122.8037 --preset meshtastic/US/LONG_SLOW --power 30",
+   "margin_db": -1.5,
+   "verdict": "unreachable",
+   "distance_km": 16.6,
+   "itm_loss_db": 170.0,
+   "received_power_dbm": -138.0,
+   "obstacle_above_line_m": 214.2,
+   "obstacle_at_km": 9.01
+  }
+ },
+ "repeater": {
+  "command": "ridgehop repeater 45.5118,-122.5936 45.4871,-122.8037",
+  "lat": 45.49926,
+  "lon": -122.70938,
+  "elevation_m": 333,
+  "height_m": 5.0,
+  "margin_from_mount_tabor_db": 44.1,
+  "margin_from_beaverton_db": 45.8
+ }
+}

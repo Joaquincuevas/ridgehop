@@ -41,6 +41,7 @@ nav:
   - Link Atlas: atlas/index.md
   - "Why is my Meshtastic range so short?": posts/why-is-my-meshtastic-range-so-short.md
   - "Where to put a Meshtastic or MeshCore repeater": posts/where-to-put-a-repeater.md
+  - "Meshtastic range calculator: how it works and what it ignores": posts/meshtastic-range-calculator.md
   - "Predicting LoRa range over real terrain with ITM": posts/itm-lora-range.md
   - "ITM in 10 minutes": posts/itm-in-10-minutes.md
   - "Why the highest hill is not the best repeater site": posts/why-highest-hill-is-not-best-repeater.md
