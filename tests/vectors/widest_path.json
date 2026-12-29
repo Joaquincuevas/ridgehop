@@ -1,0 +1,519 @@
+{
+  "function": "repeater::widest_path",
+  "python": "repeater._widest_path(weights, src, dst, max_edges)",
+  "tolerance": 1e-12,
+  "cases": [
+    {
+      "name": "direct_and_two_hop",
+      "n": 3,
+      "src": 0,
+      "dst": 1,
+      "max_edges": 3,
+      "weights": [
+        null,
+        5.0,
+        20.0,
+        5.0,
+        null,
+        18.0,
+        20.0,
+        18.0,
+        null
+      ],
+      "expected": [
+        {
+          "margin_db": 5.0,
+          "path": [
+            0,
+            1
+          ]
+        },
+        {
+          "margin_db": 18.0,
+          "path": [
+            0,
+            2,
+            1
+          ]
+        },
+        null
+      ]
+    },
+    {
+      "name": "disconnected_all_nan",
+      "n": 4,
+      "src": 0,
+      "dst": 1,
+      "max_edges": 3,
+      "weights": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "expected": [
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "name": "negative_margins_valid",
+      "n": 4,
+      "src": 0,
+      "dst": 1,
+      "max_edges": 4,
+      "weights": [
+        null,
+        -25.0,
+        -5.0,
+        null,
+        -25.0,
+        null,
+        null,
+        -8.0,
+        -5.0,
+        null,
+        null,
+        -3.0,
+        null,
+        -8.0,
+        -3.0,
+        null
+      ],
+      "expected": [
+        {
+          "margin_db": -25.0,
+          "path": [
+            0,
+            1
+          ]
+        },
+        null,
+        {
+          "margin_db": -8.0,
+          "path": [
+            0,
+            2,
+            3,
+            1
+          ]
+        },
+        null
+      ]
+    },
+    {
+      "name": "no_revisit_dst",
+      "n": 3,
+      "src": 0,
+      "dst": 1,
+      "max_edges": 3,
+      "weights": [
+        null,
+        10.0,
+        30.0,
+        10.0,
+        null,
+        25.0,
+        30.0,
+        25.0,
+        null
+      ],
+      "expected": [
+        {
+          "margin_db": 10.0,
+          "path": [
+            0,
+            1
+          ]
+        },
+        {
+          "margin_db": 25.0,
+          "path": [
+            0,
+            2,
+            1
+          ]
+        },
+        null
+      ]
+    },
+    {
+      "name": "chain_only_3_edges",
+      "n": 4,
+      "src": 0,
+      "dst": 1,
+      "max_edges": 4,
+      "weights": [
+        null,
+        null,
+        15.0,
+        null,
+        null,
+        null,
+        null,
+        12.0,
+        15.0,
+        null,
+        null,
+        18.0,
+        null,
+        12.0,
+        18.0,
+        null
+      ],
+      "expected": [
+        null,
+        null,
+        {
+          "margin_db": 12.0,
+          "path": [
+            0,
+            2,
+            3,
+            1
+          ]
+        },
+        null
+      ]
+    },
+    {
+      "name": "random_0",
+      "n": 5,
+      "src": 0,
+      "dst": 1,
+      "max_edges": 4,
+      "weights": [
+        null,
+        -6.973,
+        null,
+        21.4,
+        null,
+        -6.973,
+        null,
+        null,
+        18.062,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        21.4,
+        18.062,
+        null,
+        null,
+        -15.174,
+        null,
+        null,
+        null,
+        -15.174,
+        null
+      ],
+      "expected": [
+        {
+          "margin_db": -6.973,
+          "path": [
+            0,
+            1
+          ]
+        },
+        {
+          "margin_db": 18.062,
+          "path": [
+            0,
+            3,
+            1
+          ]
+        },
+        null,
+        null
+      ]
+    },
+    {
+      "name": "random_1",
+      "n": 8,
+      "src": 0,
+      "dst": 1,
+      "max_edges": 3,
+      "weights": [
+        null,
+        -27.427,
+        -27.747,
+        null,
+        null,
+        null,
+        -19.17,
+        35.843,
+        -27.427,
+        null,
+        -4.6,
+        null,
+        19.772,
+        -7.468,
+        -27.144,
+        12.687,
+        -27.747,
+        -4.6,
+        null,
+        -9.576,
+        24.059,
+        -2.037,
+        13.088,
+        null,
+        null,
+        null,
+        -9.576,
+        null,
+        null,
+        26.805,
+        null,
+        null,
+        null,
+        19.772,
+        24.059,
+        null,
+        null,
+        28.574,
+        18.798,
+        null,
+        null,
+        -7.468,
+        -2.037,
+        26.805,
+        28.574,
+        null,
+        30.361,
+        30.492,
+        -19.17,
+        -27.144,
+        13.088,
+        null,
+        18.798,
+        30.361,
+        null,
+        24.15,
+        35.843,
+        12.687,
+        null,
+        null,
+        null,
+        30.492,
+        24.15,
+        null
+      ],
+      "expected": [
+        {
+          "margin_db": -27.427,
+          "path": [
+            0,
+            1
+          ]
+        },
+        {
+          "margin_db": 12.687,
+          "path": [
+            0,
+            7,
+            1
+          ]
+        },
+        {
+          "margin_db": -7.468,
+          "path": [
+            0,
+            7,
+            5,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "random_2",
+      "n": 5,
+      "src": 0,
+      "dst": 1,
+      "max_edges": 3,
+      "weights": [
+        null,
+        null,
+        null,
+        -16.538,
+        18.965,
+        null,
+        null,
+        null,
+        -9.018,
+        null,
+        null,
+        null,
+        null,
+        10.928,
+        -16.797,
+        -16.538,
+        -9.018,
+        10.928,
+        null,
+        -1.649,
+        18.965,
+        null,
+        -16.797,
+        -1.649,
+        null
+      ],
+      "expected": [
+        null,
+        {
+          "margin_db": -16.538,
+          "path": [
+            0,
+            3,
+            1
+          ]
+        },
+        {
+          "margin_db": -9.018,
+          "path": [
+            0,
+            4,
+            3,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "random_3",
+      "n": 8,
+      "src": 0,
+      "dst": 1,
+      "max_edges": 5,
+      "weights": [
+        null,
+        -5.521,
+        21.579,
+        29.843,
+        null,
+        null,
+        13.038,
+        5.151,
+        -5.521,
+        null,
+        null,
+        27.655,
+        null,
+        -20.52,
+        -29.18,
+        1.051,
+        21.579,
+        null,
+        null,
+        null,
+        null,
+        -27.099,
+        -5.401,
+        null,
+        29.843,
+        27.655,
+        null,
+        null,
+        null,
+        24.016,
+        -1.904,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        -0.66,
+        null,
+        null,
+        -20.52,
+        -27.099,
+        24.016,
+        null,
+        null,
+        7.39,
+        null,
+        13.038,
+        -29.18,
+        -5.401,
+        -1.904,
+        -0.66,
+        7.39,
+        null,
+        null,
+        5.151,
+        1.051,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "expected": [
+        {
+          "margin_db": -5.521,
+          "path": [
+            0,
+            1
+          ]
+        },
+        {
+          "margin_db": 27.655,
+          "path": [
+            0,
+            3,
+            1
+          ]
+        },
+        {
+          "margin_db": -1.904,
+          "path": [
+            0,
+            6,
+            3,
+            1
+          ]
+        },
+        {
+          "margin_db": -20.52,
+          "path": [
+            0,
+            3,
+            6,
+            5,
+            1
+          ]
+        },
+        {
+          "margin_db": -27.099,
+          "path": [
+            0,
+            3,
+            6,
+            2,
+            5,
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

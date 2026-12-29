@@ -1,0 +1,47 @@
+{
+  "function": "link::verdict",
+  "python": "link.verdict(margin_db)",
+  "tolerance": 0.0,
+  "cases": [
+    {
+      "name": "well_reachable",
+      "margin_db": 25.5,
+      "expected": "reachable"
+    },
+    {
+      "name": "exact_reachable_boundary",
+      "margin_db": 10.0,
+      "expected": "reachable"
+    },
+    {
+      "name": "just_below_reachable",
+      "margin_db": 9.9999,
+      "expected": "marginal"
+    },
+    {
+      "name": "mid_marginal",
+      "margin_db": 4.2,
+      "expected": "marginal"
+    },
+    {
+      "name": "exact_zero",
+      "margin_db": 0.0,
+      "expected": "marginal"
+    },
+    {
+      "name": "negative_zero",
+      "margin_db": -0.0,
+      "expected": "marginal"
+    },
+    {
+      "name": "just_below_zero",
+      "margin_db": -0.0001,
+      "expected": "unreachable"
+    },
+    {
+      "name": "deep_unreachable",
+      "margin_db": -45.0,
+      "expected": "unreachable"
+    }
+  ]
+}

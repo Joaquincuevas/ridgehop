@@ -1,0 +1,55 @@
+{
+  "function": "link::margin_db",
+  "python": "link.margin_db(loss_db, r)",
+  "tolerance": 1e-12,
+  "cases": [
+    {
+      "name": "us_long_fast_nominal",
+      "loss_db": 120.5,
+      "radio": {
+        "tx_power_dbm": 22.0,
+        "antenna_gain_a_dbi": 2.0,
+        "antenna_gain_b_dbi": 2.0,
+        "cable_loss_db": 2.0,
+        "sensitivity_dbm": -131.0
+      },
+      "expected": 34.5
+    },
+    {
+      "name": "eu868_asymmetric_gain",
+      "loss_db": 135.25,
+      "radio": {
+        "tx_power_dbm": 14.0,
+        "antenna_gain_a_dbi": 5.8,
+        "antenna_gain_b_dbi": 2.0,
+        "cable_loss_db": 1.5,
+        "sensitivity_dbm": -128.5
+      },
+      "expected": 13.549999999999997
+    },
+    {
+      "name": "zero_cable_loss_high_loss",
+      "loss_db": 180.0,
+      "radio": {
+        "tx_power_dbm": 20.0,
+        "antenna_gain_a_dbi": 0.0,
+        "antenna_gain_b_dbi": 0.0,
+        "cable_loss_db": 0.0,
+        "sensitivity_dbm": -137.0
+      },
+      "expected": -23.0
+    },
+    {
+      "name": "negative_antenna_gain",
+      "loss_db": 95.0,
+      "radio": {
+        "tx_power_dbm": 10.0,
+        "antenna_gain_a_dbi": -1.5,
+        "antenna_gain_b_dbi": 2.0,
+        "cable_loss_db": 3.0,
+        "sensitivity_dbm": -123.5
+      },
+      "expected": 36.0
+    }
+  ]
+}

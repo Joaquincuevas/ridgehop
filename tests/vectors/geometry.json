@@ -1,0 +1,595 @@
+{
+  "function": "link::geometry",
+  "python": "link.geometry(elev_m, step_m, h_a_m, h_b_m, freq_mhz)",
+  "tolerance": 1e-09,
+  "cases": [
+    {
+      "name": "three_point_clear",
+      "elev_m": [
+        100.0,
+        80.0,
+        100.0
+      ],
+      "step_m": 500.0,
+      "h_a_m": 10.0,
+      "h_b_m": 10.0,
+      "freq_mhz": 915.0,
+      "expected": {
+        "line_of_sight": true,
+        "fresnel_min_clearance_ratio": 3.3131291904906948,
+        "fresnel_clear": true,
+        "main_obstruction": {
+          "distance_km": 0.5,
+          "terrain_m": 80.0,
+          "above_line_m": -29.985284904958846,
+          "fresnel_clearance_ratio": 3.3131291904906948,
+          "fresnel_radius_m": 9.05044240080413
+        },
+        "obstructions": []
+      }
+    },
+    {
+      "name": "three_point_fresnel_intrusion",
+      "elev_m": [
+        100.0,
+        98.0,
+        100.0
+      ],
+      "step_m": 500.0,
+      "h_a_m": 5.0,
+      "h_b_m": 5.0,
+      "freq_mhz": 915.0,
+      "expected": {
+        "line_of_sight": true,
+        "fresnel_min_clearance_ratio": 0.7718169560792083,
+        "fresnel_clear": true,
+        "main_obstruction": {
+          "distance_km": 0.5,
+          "terrain_m": 98.0,
+          "above_line_m": -6.985284904958846,
+          "fresnel_clearance_ratio": 0.7718169560792083,
+          "fresnel_radius_m": 9.05044240080413
+        },
+        "obstructions": []
+      }
+    },
+    {
+      "name": "three_point_blocked",
+      "elev_m": [
+        100.0,
+        120.0,
+        100.0
+      ],
+      "step_m": 500.0,
+      "h_a_m": 2.0,
+      "h_b_m": 2.0,
+      "freq_mhz": 915.0,
+      "expected": {
+        "line_of_sight": false,
+        "fresnel_min_clearance_ratio": -1.9904789508897986,
+        "fresnel_clear": false,
+        "main_obstruction": {
+          "distance_km": 0.5,
+          "terrain_m": 120.0,
+          "above_line_m": 18.014715095041154,
+          "fresnel_clearance_ratio": -1.9904789508897986,
+          "fresnel_radius_m": 9.05044240080413
+        },
+        "obstructions": [
+          {
+            "distance_km": 0.5,
+            "terrain_m": 120.0,
+            "above_line_m": 18.014715095041154,
+            "fresnel_clearance_ratio": -1.9904789508897986,
+            "fresnel_radius_m": 9.05044240080413
+          }
+        ]
+      }
+    },
+    {
+      "name": "flat_10km_bulge",
+      "elev_m": [
+        500.0,
+        500.0,
+        500.0,
+        500.0,
+        500.0,
+        500.0,
+        500.0,
+        500.0,
+        500.0,
+        500.0,
+        500.0,
+        500.0,
+        500.0,
+        500.0,
+        500.0,
+        500.0,
+        500.0,
+        500.0,
+        500.0,
+        500.0,
+        500.0
+      ],
+      "step_m": 500.0,
+      "h_a_m": 2.0,
+      "h_b_m": 2.0,
+      "freq_mhz": 915.0,
+      "expected": {
+        "line_of_sight": true,
+        "fresnel_min_clearance_ratio": 0.01846576791207499,
+        "fresnel_clear": false,
+        "main_obstruction": {
+          "distance_km": 5.0,
+          "terrain_m": 500.0,
+          "above_line_m": -0.5284904958850234,
+          "fresnel_clearance_ratio": 0.01846576791207499,
+          "fresnel_radius_m": 28.620011818703574
+        },
+        "obstructions": [
+          {
+            "distance_km": 5.0,
+            "terrain_m": 500.0,
+            "above_line_m": -0.5284904958850234,
+            "fresnel_clearance_ratio": 0.01846576791207499,
+            "fresnel_radius_m": 28.620011818703574
+          }
+        ]
+      }
+    },
+    {
+      "name": "clear_valley_868mhz",
+      "elev_m": [
+        500.0,
+        420.0,
+        350.0,
+        300.0,
+        340.0,
+        410.0,
+        520.0
+      ],
+      "step_m": 1000.0,
+      "h_a_m": 5.0,
+      "h_b_m": 5.0,
+      "freq_mhz": 868.0,
+      "expected": {
+        "line_of_sight": true,
+        "fresnel_min_clearance_ratio": 5.1893790013269605,
+        "fresnel_clear": true,
+        "main_obstruction": {
+          "distance_km": 1.0,
+          "terrain_m": 420.0,
+          "above_line_m": -88.03903143251034,
+          "fresnel_clearance_ratio": 5.1893790013269605,
+          "fresnel_radius_m": 16.965234454835183
+        },
+        "obstructions": []
+      }
+    },
+    {
+      "name": "single_ridge_blocked",
+      "elev_m": [
+        100.0,
+        110.0,
+        130.0,
+        180.0,
+        140.0,
+        115.0,
+        100.0
+      ],
+      "step_m": 400.0,
+      "h_a_m": 3.0,
+      "h_b_m": 3.0,
+      "freq_mhz": 915.0,
+      "expected": {
+        "line_of_sight": false,
+        "fresnel_min_clearance_ratio": -5.497852562126519,
+        "fresnel_clear": false,
+        "main_obstruction": {
+          "distance_km": 1.2,
+          "terrain_m": 180.0,
+          "above_line_m": 77.08475894743702,
+          "fresnel_clearance_ratio": -5.497852562126519,
+          "fresnel_radius_m": 14.020885077649545
+        },
+        "obstructions": [
+          {
+            "distance_km": 1.2,
+            "terrain_m": 180.0,
+            "above_line_m": 77.08475894743702,
+            "fresnel_clearance_ratio": -5.497852562126519,
+            "fresnel_radius_m": 14.020885077649545
+          }
+        ]
+      }
+    },
+    {
+      "name": "seven_obstructions_top5",
+      "elev_m": [
+        100.0,
+        100.0,
+        100.0,
+        145.0,
+        100.0,
+        100.0,
+        100.0,
+        130.0,
+        100.0,
+        100.0,
+        100.0,
+        160.0,
+        100.0,
+        100.0,
+        100.0,
+        125.0,
+        100.0,
+        100.0,
+        100.0,
+        150.0,
+        100.0,
+        100.0,
+        100.0,
+        135.0,
+        100.0,
+        100.0,
+        100.0,
+        140.0,
+        100.0,
+        100.0,
+        100.0
+      ],
+      "step_m": 200.0,
+      "h_a_m": 2.0,
+      "h_b_m": 2.0,
+      "freq_mhz": 915.0,
+      "expected": {
+        "line_of_sight": false,
+        "fresnel_min_clearance_ratio": -3.2470848336675404,
+        "fresnel_clear": false,
+        "main_obstruction": {
+          "distance_km": 2.2,
+          "terrain_m": 160.0,
+          "above_line_m": 58.49207277817604,
+          "fresnel_clearance_ratio": -2.7375981186030582,
+          "fresnel_radius_m": 21.3662014087091
+        },
+        "obstructions": [
+          {
+            "distance_km": 0.6,
+            "terrain_m": 145.0,
+            "above_line_m": 43.19070763173329,
+            "fresnel_clearance_ratio": -3.2470848336675404,
+            "fresnel_radius_m": 13.301379497051805
+          }
+        ]
+      }
+    },
+    {
+      "name": "asymmetric_heights_2400mhz",
+      "elev_m": [
+        10.0,
+        12.0,
+        18.0,
+        25.0,
+        15.0,
+        10.0
+      ],
+      "step_m": 300.0,
+      "h_a_m": 30.0,
+      "h_b_m": 2.0,
+      "freq_mhz": 2400.0,
+      "expected": {
+        "line_of_sight": false,
+        "fresnel_min_clearance_ratio": -0.2731608300932842,
+        "fresnel_clear": false,
+        "main_obstruction": {
+          "distance_km": 0.9,
+          "terrain_m": 25.0,
+          "above_line_m": 1.8317846052888846,
+          "fresnel_clearance_ratio": -0.2731608300932842,
+          "fresnel_radius_m": 6.705883140944226
+        },
+        "obstructions": [
+          {
+            "distance_km": 0.9,
+            "terrain_m": 25.0,
+            "above_line_m": 1.8317846052888846,
+            "fresnel_clearance_ratio": -0.2731608300932842,
+            "fresnel_radius_m": 6.705883140944226
+          }
+        ]
+      }
+    },
+    {
+      "name": "random_0",
+      "elev_m": [
+        511.01,
+        351.34,
+        370.08,
+        761.54,
+        531.23,
+        689.51,
+        641.93,
+        180.93,
+        528.76,
+        644.85,
+        317.77,
+        780.74
+      ],
+      "step_m": 50.0,
+      "h_a_m": 20.8,
+      "h_b_m": 22.0,
+      "freq_mhz": 433.0,
+      "expected": {
+        "line_of_sight": false,
+        "fresnel_min_clearance_ratio": -17.931973880570517,
+        "fresnel_clear": false,
+        "main_obstruction": {
+          "distance_km": 0.15,
+          "terrain_m": 761.54,
+          "above_line_m": 155.8435316228099,
+          "fresnel_clearance_ratio": -17.931973880570517,
+          "fresnel_radius_m": 8.690818571382597
+        },
+        "obstructions": [
+          {
+            "distance_km": 0.15,
+            "terrain_m": 761.54,
+            "above_line_m": 155.8435316228099,
+            "fresnel_clearance_ratio": -17.931973880570517,
+            "fresnel_radius_m": 8.690818571382597
+          },
+          {
+            "distance_km": 0.25,
+            "terrain_m": 689.51,
+            "above_line_m": 34.55441452851244,
+            "fresnel_clearance_ratio": -3.5562136833869324,
+            "fresnel_radius_m": 9.716630552864547
+          }
+        ]
+      }
+    },
+    {
+      "name": "random_1",
+      "elev_m": [
+        126.97,
+        685.43,
+        790.49,
+        562.54,
+        48.09,
+        114.2,
+        268.27,
+        390.47,
+        364.49,
+        719.87,
+        91.6,
+        129.75,
+        314.53,
+        440.08,
+        315.7,
+        650.01,
+        247.51,
+        171.63,
+        226.49,
+        39.29,
+        702.23,
+        7.38,
+        636.05,
+        262.65,
+        747.43
+      ],
+      "step_m": 485.8,
+      "h_a_m": 3.3,
+      "h_b_m": 1.4,
+      "freq_mhz": 433.0,
+      "expected": {
+        "line_of_sight": false,
+        "fresnel_min_clearance_ratio": -29.504045574565065,
+        "fresnel_clear": false,
+        "main_obstruction": {
+          "distance_km": 0.9716,
+          "terrain_m": 790.49,
+          "above_line_m": 609.2845437683275,
+          "fresnel_clearance_ratio": -24.53602950622011,
+          "fresnel_radius_m": 24.832238794539606
+        },
+        "obstructions": [
+          {
+            "distance_km": 0.4858,
+            "terrain_m": 685.43,
+            "above_line_m": 529.7061630304136,
+            "fresnel_clearance_ratio": -29.504045574565065,
+            "fresnel_radius_m": 17.953678985876575
+          },
+          {
+            "distance_km": 4.372199999999999,
+            "terrain_m": 719.87,
+            "above_line_m": 359.5153047437323,
+            "fresnel_clearance_ratio": -8.265344530967601,
+            "fresnel_radius_m": 43.49671128611076
+          },
+          {
+            "distance_km": 7.287,
+            "terrain_m": 650.01,
+            "above_line_m": 135.01530474373226,
+            "fresnel_clearance_ratio": -3.1040347822076595,
+            "fresnel_radius_m": 43.49671128611076
+          },
+          {
+            "distance_km": 9.716,
+            "terrain_m": 702.23,
+            "above_line_m": 57.60462503332292,
+            "fresnel_clearance_ratio": -1.7203738114655274,
+            "fresnel_radius_m": 33.483783959865974
+          },
+          {
+            "distance_km": 6.3154,
+            "terrain_m": 440.08,
+            "above_line_m": -23.256899419602178,
+            "fresnel_clearance_ratio": 0.5195104146018633,
+            "fresnel_radius_m": 44.76695512913932
+          }
+        ]
+      }
+    },
+    {
+      "name": "random_2",
+      "elev_m": [
+        66.22,
+        514.12,
+        372.06,
+        773.41,
+        10.35,
+        545.28,
+        450.9,
+        2.36,
+        32.29,
+        608.84,
+        324.84,
+        92.37,
+        322.76,
+        665.03,
+        457.34,
+        697.52,
+        545.86,
+        514.09,
+        124.37,
+        279.62,
+        139.89,
+        549.34,
+        135.72,
+        366.05,
+        175.09
+      ],
+      "step_m": 86.4,
+      "h_a_m": 1.9,
+      "h_b_m": 3.6,
+      "freq_mhz": 433.0,
+      "expected": {
+        "line_of_sight": false,
+        "fresnel_min_clearance_ratio": -58.298010098607506,
+        "fresnel_clear": false,
+        "main_obstruction": {
+          "distance_km": 0.25920000000000004,
+          "terrain_m": 773.41,
+          "above_line_m": 691.4964315941613,
+          "fresnel_clearance_ratio": -55.182581695425064,
+          "fresnel_radius_m": 12.531063432494136
+        },
+        "obstructions": [
+          {
+            "distance_km": 0.0864,
+            "terrain_m": 514.12,
+            "above_line_m": 441.40302264548745,
+            "fresnel_clearance_ratio": -58.298010098607506,
+            "fresnel_radius_m": 7.571493810833017
+          },
+          {
+            "distance_km": 1.8144,
+            "terrain_m": 549.34,
+            "above_line_m": 384.4989315941614,
+            "fresnel_clearance_ratio": -30.683663335158137,
+            "fresnel_radius_m": 12.531063432494141
+          },
+          {
+            "distance_km": 1.296,
+            "terrain_m": 697.52,
+            "above_line_m": 560.3530677017743,
+            "fresnel_clearance_ratio": -30.54760849429179,
+            "fresnel_radius_m": 18.343598576840588
+          },
+          {
+            "distance_km": 0.432,
+            "terrain_m": 545.28,
+            "above_line_m": 454.16632541976713,
+            "fresnel_clearance_ratio": -29.514502941673133,
+            "fresnel_radius_m": 15.38790357802384
+          },
+          {
+            "distance_km": 0.7776000000000001,
+            "terrain_m": 608.84,
+            "above_line_m": 499.3155677017744,
+            "fresnel_clearance_ratio": -27.220153429010224,
+            "fresnel_radius_m": 18.343598576840588
+          }
+        ]
+      }
+    },
+    {
+      "name": "random_3",
+      "elev_m": [
+        268.17,
+        224.58,
+        106.44,
+        329.38,
+        448.52,
+        523.99,
+        268.76,
+        197.53,
+        34.83,
+        538.96,
+        431.7,
+        273.96,
+        296.17,
+        368.03,
+        74.5,
+        615.69,
+        145.59,
+        388.49,
+        397.82,
+        232.63,
+        788.51,
+        493.5,
+        514.31,
+        137.88,
+        713.23
+      ],
+      "step_m": 363.4,
+      "h_a_m": 6.0,
+      "h_b_m": 10.3,
+      "freq_mhz": 2400.0,
+      "expected": {
+        "line_of_sight": false,
+        "fresnel_min_clearance_ratio": -11.70806669597783,
+        "fresnel_clear": false,
+        "main_obstruction": {
+          "distance_km": 1.817,
+          "terrain_m": 523.99,
+          "above_line_m": 156.9417755444004,
+          "fresnel_clearance_ratio": -11.70806669597783,
+          "fresnel_radius_m": 13.404585028398916
+        },
+        "obstructions": [
+          {
+            "distance_km": 1.817,
+            "terrain_m": 523.99,
+            "above_line_m": 156.9417755444004,
+            "fresnel_clearance_ratio": -11.70806669597783,
+            "fresnel_radius_m": 13.404585028398916
+          },
+          {
+            "distance_km": 7.268,
+            "terrain_m": 788.51,
+            "above_line_m": 140.49517940581075,
+            "fresnel_clearance_ratio": -11.421545086757778,
+            "fresnel_radius_m": 12.300890846081925
+          },
+          {
+            "distance_km": 3.2706,
+            "terrain_m": 538.96,
+            "above_line_m": 97.32936524730587,
+            "fresnel_clearance_ratio": -6.090955625758444,
+            "fresnel_radius_m": 15.979325942829611
+          },
+          {
+            "distance_km": 5.451,
+            "terrain_m": 615.69,
+            "above_line_m": 61.71936524730597,
+            "fresnel_clearance_ratio": -3.8624511114000555,
+            "fresnel_radius_m": 15.979325942829611
+          }
+        ]
+      }
+    }
+  ]
+}

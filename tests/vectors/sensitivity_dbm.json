@@ -1,0 +1,109 @@
+{
+  "function": "radio::sensitivity_dbm",
+  "python": "radio.sensitivity_dbm(sf, bw_khz)",
+  "tolerance": 1e-09,
+  "cases": [
+    {
+      "name": "sf6_125khz",
+      "sf": 6,
+      "bw_khz": 125.0,
+      "error": false,
+      "expected": -121.53089986991944
+    },
+    {
+      "name": "sf7_125khz",
+      "sf": 7,
+      "bw_khz": 125.0,
+      "error": false,
+      "expected": -124.03089986991944
+    },
+    {
+      "name": "sf7_250khz",
+      "sf": 7,
+      "bw_khz": 250.0,
+      "error": false,
+      "expected": -121.02059991327963
+    },
+    {
+      "name": "sf8_250khz",
+      "sf": 8,
+      "bw_khz": 250.0,
+      "error": false,
+      "expected": -123.52059991327963
+    },
+    {
+      "name": "sf8_500khz",
+      "sf": 8,
+      "bw_khz": 500.0,
+      "error": false,
+      "expected": -120.51029995663981
+    },
+    {
+      "name": "sf9_125khz",
+      "sf": 9,
+      "bw_khz": 125.0,
+      "error": false,
+      "expected": -129.03089986991944
+    },
+    {
+      "name": "sf10_250khz",
+      "sf": 10,
+      "bw_khz": 250.0,
+      "error": false,
+      "expected": -128.52059991327963
+    },
+    {
+      "name": "sf11_250khz",
+      "sf": 11,
+      "bw_khz": 250.0,
+      "error": false,
+      "expected": -131.02059991327963
+    },
+    {
+      "name": "sf12_62_5khz",
+      "sf": 12,
+      "bw_khz": 62.5,
+      "error": false,
+      "expected": -139.54119982655925
+    },
+    {
+      "name": "sf12_31_25khz",
+      "sf": 12,
+      "bw_khz": 31.25,
+      "error": false,
+      "expected": -142.55149978319906
+    },
+    {
+      "name": "sf11_812_5khz_wide",
+      "sf": 11,
+      "bw_khz": 812.5,
+      "error": false,
+      "expected": -125.90176630349089
+    },
+    {
+      "name": "sf7_1625khz_wide",
+      "sf": 7,
+      "bw_khz": 1625.0,
+      "error": false,
+      "expected": -112.89146634685108
+    },
+    {
+      "name": "invalid_sf5",
+      "sf": 5,
+      "bw_khz": 125.0,
+      "error": true
+    },
+    {
+      "name": "invalid_sf13",
+      "sf": 13,
+      "bw_khz": 125.0,
+      "error": true
+    },
+    {
+      "name": "invalid_sf0",
+      "sf": 0,
+      "bw_khz": 125.0,
+      "error": true
+    }
+  ]
+}

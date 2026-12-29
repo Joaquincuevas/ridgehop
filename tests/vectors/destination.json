@@ -1,0 +1,183 @@
+{
+  "function": "geo::destination",
+  "python": "coverage.destination(lat, lon, bearing_deg, dist_m)",
+  "tolerance": 1e-09,
+  "cases": [
+    {
+      "name": "zero_distance",
+      "lat": -33.45,
+      "lon": -70.66,
+      "bearing_deg": 45.0,
+      "dist_m": 0.0,
+      "expected": [
+        -33.45000000000001,
+        -70.65999999999997
+      ]
+    },
+    {
+      "name": "due_north_10km",
+      "lat": 0.0,
+      "lon": 0.0,
+      "bearing_deg": 0.0,
+      "dist_m": 10000.0,
+      "expected": [
+        0.0899320363724538,
+        0.0
+      ]
+    },
+    {
+      "name": "due_east_10km",
+      "lat": 0.0,
+      "lon": 0.0,
+      "bearing_deg": 90.0,
+      "dist_m": 10000.0,
+      "expected": [
+        5.506746763075836e-18,
+        0.08993203637248826
+      ]
+    },
+    {
+      "name": "due_south_10km",
+      "lat": 0.0,
+      "lon": 0.0,
+      "bearing_deg": 180.0,
+      "dist_m": 10000.0,
+      "expected": [
+        -0.0899320363724538,
+        0.0
+      ]
+    },
+    {
+      "name": "due_west_10km",
+      "lat": 0.0,
+      "lon": 0.0,
+      "bearing_deg": 270.0,
+      "dist_m": 10000.0,
+      "expected": [
+        -1.6520240289227505e-17,
+        -0.08993203637248826
+      ]
+    },
+    {
+      "name": "antimeridian_east",
+      "lat": 0.0,
+      "lon": 179.9,
+      "bearing_deg": 90.0,
+      "dist_m": 50000.0,
+      "expected": [
+        2.7533462479341745e-17,
+        -179.6503398181377
+      ]
+    },
+    {
+      "name": "antimeridian_west",
+      "lat": 0.0,
+      "lon": -179.9,
+      "bearing_deg": 270.0,
+      "dist_m": 50000.0,
+      "expected": [
+        -8.260038743802524e-17,
+        179.6503398181377
+      ]
+    },
+    {
+      "name": "across_north_pole",
+      "lat": 89.5,
+      "lon": 0.0,
+      "bearing_deg": 0.0,
+      "dist_m": 100000.0,
+      "expected": [
+        89.6006796362752,
+        -180.0
+      ]
+    },
+    {
+      "name": "across_south_pole",
+      "lat": -89.5,
+      "lon": 10.0,
+      "bearing_deg": 180.0,
+      "dist_m": 100000.0,
+      "expected": [
+        -89.6006796362752,
+        -170.0
+      ]
+    },
+    {
+      "name": "santiago_30km_ne",
+      "lat": -33.4254,
+      "lon": -70.6331,
+      "bearing_deg": 37.5,
+      "dist_m": 30000.0,
+      "expected": [
+        -33.21120165991257,
+        -70.43679359118534
+      ]
+    },
+    {
+      "name": "random_0",
+      "lat": 29.636613,
+      "lon": -102.343532,
+      "bearing_deg": 268.0192,
+      "dist_m": 613.72,
+      "expected": [
+        29.636422076257837,
+        -102.34987821841901
+      ]
+    },
+    {
+      "name": "random_1",
+      "lat": 0.711125,
+      "lon": 93.913205,
+      "bearing_deg": 163.3679,
+      "dist_m": 106407.76,
+      "expected": [
+        -0.205789904474292,
+        94.18709734560468
+      ]
+    },
+    {
+      "name": "random_2",
+      "lat": 25.579311,
+      "lon": 96.34983,
+      "bearing_deg": 47.5638,
+      "dist_m": 11418.7,
+      "expected": [
+        25.64857945036934,
+        96.43390275094066
+      ]
+    },
+    {
+      "name": "random_3",
+      "lat": -32.196344,
+      "lon": -89.887139,
+      "bearing_deg": 215.522,
+      "dist_m": 69763.21,
+      "expected": [
+        -32.706238146632835,
+        -90.32034527935116
+      ]
+    },
+    {
+      "name": "random_4",
+      "lat": 14.465654,
+      "lon": 59.100856,
+      "bearing_deg": 195.4765,
+      "dist_m": 173168.99,
+      "expected": [
+        12.964406144188956,
+        58.67446801533106
+      ]
+    },
+    {
+      "name": "random_5",
+      "lat": 51.521781,
+      "lon": 96.456724,
+      "bearing_deg": 40.942,
+      "dist_m": 104420.73,
+      "expected": [
+        52.2268972704733,
+        97.46136053554119
+      ]
+    }
+  ]
+}
