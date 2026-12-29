@@ -1,0 +1,13 @@
+[package]
+name = "ridgehop-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+description = "Pure-Rust propagation and geometry kernels for ridgehop."
+
+[dependencies]
+
+[dev-dependencies]
+serde_json = "1"
