@@ -77,3 +77,15 @@ jobs:
       - name: Smoke test over stdio
         if: matrix.python == '3.12'
         run: uv run python scripts/smoke_stdio.py
+
+  rust:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup component add rustfmt clippy
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
