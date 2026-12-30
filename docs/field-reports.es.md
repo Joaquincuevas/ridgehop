@@ -1,6 +1,6 @@
 # Informes de campo
 
-[English](field-reports.md) · **Español**
+[English](field-reports.md) · **Español** · [Português](field-reports.pt-BR.md)
 
 Un informe de campo es un enlace observado entre dos puntos: dónde estaban ambas antenas, a qué altura, con qué
 ajustes de radio y si los paquetes llegaron. ridgehop compara su predicción para cada informe con lo que pasó, así

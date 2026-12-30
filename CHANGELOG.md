@@ -28,9 +28,10 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
   @Smaran1202).
 - Rust core: `geo::bearing_deg`, the initial great-circle bearing from A to B, matching the Python version on the shared
   test vectors (#392, @CODEwthJit).
+- Brazilian Portuguese translation of the field-reports guide (`docs/field-reports.pt-BR.md`, #172, @MarcoBraanco).
 
 ### Contributors
-@CODEwthJit, @Smaran1202
+@CODEwthJit, @MarcoBraanco, @Smaran1202
 
 ## [0.3.0] - 2026-12-27
 
