@@ -489,6 +489,15 @@
         "test",
         "doc"
       ]
+    },
+    {
+      "login": "MarcoBraanco",
+      "name": "MarcoBraanco",
+      "avatar_url": "https://github.com/MarcoBraanco.png",
+      "profile": "https://github.com/MarcoBraanco",
+      "contributions": [
+        "translation"
+      ]
     }
   ]
 }
