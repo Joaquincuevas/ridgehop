@@ -24,8 +24,18 @@ pub fn distance_m(a: (f64, f64), b: (f64, f64)) -> f64 {
 /// Mirrors `terrain.bearing_deg(a, b)` in `src/ridgehop/terrain.py`.
 /// Coordinates are `(lat_deg, lon_deg)`. Returns `0.0` for coincident points.
 pub fn bearing_deg(a: (f64, f64), b: (f64, f64)) -> f64 {
-    let _ = (a, b);
-    todo!("implement geo::bearing_deg matching terrain.bearing_deg")
+    let lat_a = a.0.to_radians();
+    let lat_b = b.0.to_radians();
+    let delta_lon = b.1.to_radians() - a.1.to_radians();
+    let east = delta_lon.sin() * lat_b.cos();
+    let north = lat_a.cos() * lat_b.sin() - lat_a.sin() * lat_b.cos() * delta_lon.cos();
+    let bearing = east.atan2(north).to_degrees().rem_euclid(360.0);
+    // Wrapping a tiny negative angle can round up to 360. Keep it just below the upper bound.
+    if bearing == 360.0 {
+        bearing.next_down()
+    } else {
+        bearing
+    }
 }
 
 /// Great-circle destination `(lat_deg, lon_deg)` starting from `(lat, lon)` along `bearing_deg`
@@ -83,7 +93,6 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "not implemented yet"]
     fn bearing_deg_matches_vectors() {
         let data = load_vectors("bearing_deg");
         let tol = data["tolerance"].as_f64().unwrap();
