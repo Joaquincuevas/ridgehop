@@ -9,6 +9,7 @@ Usage: python3 scripts/merged_thanks.py   (reads the pull_request event from GIT
 
 import json
 import os
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -43,9 +44,10 @@ def message(who: str, repo: str, merged: int, starred: bool) -> str:
     return "\n".join(lines)
 
 
-def call(method: str, url: str, token: str, data: dict | None = None):
+def call(method: str, url: str, token: str | None, data: dict | None = None):
     req = urllib.request.Request(url, method=method, data=json.dumps(data).encode() if data else None)
-    req.add_header("Authorization", f"Bearer {token}")
+    if token:
+        req.add_header("Authorization", f"Bearer {token}")
     req.add_header("Accept", "application/vnd.github+json")
     with urllib.request.urlopen(req) as r:
         body = r.read()
@@ -57,10 +59,22 @@ def merged_count(repo: str, who: str, token: str) -> int:
     return call("GET", f"https://api.github.com/search/issues?{q}", token).get("total_count", 1)
 
 
-def has_starred(repo: str, who: str, token: str) -> bool:
+def has_starred(repo: str, who: str) -> bool | None:
+    """True or False from the public stargazer list, or None if GitHub won't say (the ask is then skipped).
+
+    Asked without the workflow token: the GITHUB_TOKEN of a pull_request_target run gets 403 on this endpoint.
+    """
+    try:
+        return _in_stargazers(repo, who)
+    except (urllib.error.URLError, ValueError) as e:
+        print(f"could not read stargazers ({e}); skipping the star ask")
+        return None
+
+
+def _in_stargazers(repo: str, who: str) -> bool:
     page = 1
     while True:
-        users = call("GET", f"https://api.github.com/repos/{repo}/stargazers?per_page=100&page={page}", token)
+        users = call("GET", f"https://api.github.com/repos/{repo}/stargazers?per_page=100&page={page}", None)
         if any(u.get("login", "").lower() == who.lower() for u in users):
             return True
         if len(users) < 100:
@@ -76,7 +90,8 @@ def main():
         print("nothing to do")
         return
     who = pr["user"]["login"]
-    body = message(who, repo, merged_count(repo, who, token), has_starred(repo, who, token))
+    starred = has_starred(repo, who)
+    body = message(who, repo, merged_count(repo, who, token), starred is not False)
     call("POST", f"https://api.github.com/repos/{repo}/issues/{pr['number']}/comments", token, {"body": body})
     print(f"#{pr['number']}: thanked @{who}")
 
