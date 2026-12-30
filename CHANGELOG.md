@@ -7,6 +7,11 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ### Added
 
+- Pure-Rust point-to-point ITM port (`rust/core/src/itm/`, `path_loss` and `path_loss_radial`, derived from
+  `itmlogic`) and optional PyO3 `cp310-abi3` accelerator (`rust/python/`, module `ridgehop_native`). `itm.py`,
+  `coverage.py` and `webmap.CoverageSweep` use it automatically when importable (`RIDGEHOP_NATIVE=0` disables it)
+  while keeping the pure-Python wheel and `itmlogic` fallback unchanged; see `docs/decisions.md` D12,
+  `scripts/compare_itm_native.py` and the `rust-native` CI job.
 - Rust workspace in `rust/` (`ridgehop-core`, pure Rust, `#![forbid(unsafe_code)]`) with `geo::distance_m`,
   documented contributor stubs and shared Python/Rust test vectors in `tests/vectors/` (`scripts/make_vectors.py`,
   `tests/test_vectors.py`), plus a `rust` CI job and a "Contribute in Rust" section in `CONTRIBUTING.md`.

@@ -233,3 +233,42 @@ grow. The eight nodes of `examples/santiago-mesh.json` give 1.4 MB of GeoJSON, 1
 
 **Speed.** D5 keeps `mesh` in one process because terrain dominates there. Here ITM does: 24,000 runs per node. Sweeps
 are independent, so they run in up to 8 processes, one per CPU. A small job stays in one process.
+
+## D12. Optional Rust accelerator for ITM (`ridgehop_native`) — 2026-12-29
+
+**Context.** Profiling `main` on an Intel Xeon 8-vCPU Linux machine (Python 3.12.16, warm Copernicus GLO-30 tile cache;
+cold download of the four Santiago tiles / 139.9 MB took 11.75 s separately) showed that radial coverage is almost
+entirely Longley-Rice ITM in pure-Python `itmlogic`:
+
+| Workload (warm-cache median) | Total | ITM | Terrain | ITM runs |
+|---|---:|---:|---:|---:|
+| `coverage` 10 km (120 radials) | 2.636 s | 2.560 s (97.1%) | 0.005 s | 23,880 |
+| `coverage` 30 km (120 radials) | 2.810 s | 2.702 s (96.2%) | 0.011 s | 23,880 |
+| `mesh --coverage-radius 10` (1 proc) | 20.936 s | 20.143 s (96.2%) | 0.181 s | 191,189 |
+| `mesh --coverage-radius 10` (8 procs wall) | 5.741 s | — | — | 191,189 |
+| `repeater` (3 repeaters) | 2.804 s | 0.863 s (30.8%) | 1.305 s | 3,444 |
+
+Terrain reading (`rasterio`/GDAL + NumPy) is under 0.5% of coverage runtime and is not worth porting. (In `repeater`
+and `mesh --plan`, per-pair `terrain.profile()` calls take 47–51%, which is a Python batching fix.) Inside
+`itm.path_loss()`, converting arrays to Python lists is 6.3% of a 10 km sweep, and pure-Python micro-optimizations
+(list reuse, caching `qerfi`, `cmath.sqrt`, prefix-summing `zsys`) top out at 1.25× because ~80% of the time stays in
+`itmlogic`'s Python loops.
+
+**Decision.** Keep `ridgehop` as a pure-Python wheel (so `pip install ridgehop`, `uvx ridgehop`, Python-only
+contributors and the Pyodide web map work with no compiler and no behavior change) and put the Rust ITM port in a
+separate, optional `cp310-abi3` extension module (`ridgehop_native`, built from `rust/python/` over
+`ridgehop-core::itm`). `itm.py` imports it dynamically when present and falls back to `itmlogic` when absent or when
+`RIDGEHOP_NATIVE=0`. `itmlogic` remains both the fallback and the numerical oracle. `ridgehop-core` stays pure Rust
+with `#![forbid(unsafe_code)]`, zero runtime dependencies and `default-members = ["core"]`, so Rust-only contributors
+still need only `cd rust && cargo test`.
+
+**Measured parity and speed** (same machine, single thread, warm cache, repeatable with
+`scripts/compare_itm_native.py`):
+
+- **Accuracy vs `itmlogic`**: `0.000e+00 dB` max diff on all 8 links in `tests/reference/` (`reference.json` +
+  `field_links.json`), `2.274e-13 dB` max (`5.684e-14 dB` p99) on 2,400 random synthetic profiles (3–4,000 points,
+  169–2,400 MHz, LOS / single horizon / double horizon / troposcatter), and `3.695e-13 dB` max (`5.684e-14 dB` p99)
+  across three real 24,000-point Santiago sweeps (72,000 points). Zero mode, warning or verdict differences.
+- **Speed**: one 201-point profile `145.9 µs → 4.6 µs` (**31.9×**); one 201-point radial (199 growing ITM runs via
+  `path_loss_radial`) `22.71 ms → 0.320 ms` (**70.9×**); one 10 km coverage map end to end (`sweep` + `polygons`, one
+  thread) `2.783 s → 0.084 s` (**33.1×**).
