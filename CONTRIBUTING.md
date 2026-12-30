@@ -177,6 +177,9 @@ The default template fits code changes. For the four kinds below, open the PR fr
   another one or ask on the issue. A claim with no activity for 14 days (no comment, no linked PR) is released so
   someone else can take it; you can claim it again any time. An open PR that references the issue keeps the claim.
   See `scripts/claims.py`.
+- **AI tools are fine, with disclosure.** If an AI tool wrote a meaningful part of your PR, say so in the
+  description. You need to understand every line and have run the tests yourself: reviewers will ask. PRs with
+  unrelated changes, invented sources or APIs, or tests that only check mocks are closed with a short note.
 - **first-timers-only issues are only for first-time contributors.** If you have already contributed to ridgehop (a
   merged PR, or a row in the contributors table), please leave them for newcomers and take a good first issue or any
   other issue instead. The claims bot checks for merged PRs and will not assign a `first-timers-only` issue if you

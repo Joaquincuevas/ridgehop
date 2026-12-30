@@ -1,0 +1,25 @@
+name: Merged thanks
+
+# Thanks outside contributors when their PR is merged, points them to the next issue, and on a first merge asks
+# once for a star (never a requirement). Runs the script from the default branch; PR code is never checked out.
+# Logic and tests: scripts/merged_thanks.py, tests/test_merged_thanks.py.
+on:
+  pull_request_target:
+    types: [closed]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  thanks:
+    if: github.event.pull_request.merged && github.event.pull_request.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts/merged_thanks.py
+          sparse-checkout-cone-mode: false
+      - run: python3 scripts/merged_thanks.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
