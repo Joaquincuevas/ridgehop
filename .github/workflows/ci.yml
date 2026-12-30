@@ -89,3 +89,18 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test
+
+  rust-native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.12"
+      - run: rustup component add clippy
+      - run: uv sync --locked
+      - run: cargo clippy --manifest-path rust/Cargo.toml -p ridgehop-native --all-targets -- -D warnings
+      - run: uvx maturin build --release -m rust/python/Cargo.toml -o dist-native
+      - run: uv pip install --no-deps dist-native/ridgehop_native-*.whl
+      - run: uv run --no-sync python -c "from ridgehop import itm; assert itm.native_available()"
+      - run: uv run --no-sync pytest -v -m "not network" tests/test_itm.py tests/test_itm_native.py tests/test_coverage.py tests/test_webmap.py
