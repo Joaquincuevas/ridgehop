@@ -38,3 +38,11 @@ def test_workflow_runs_the_base_branch_script_only():
     wf = (ROOT / ".github" / "workflows" / "merged-thanks.yml").read_text(encoding="utf-8")
     assert "pull_request_target" in wf and "scripts/merged_thanks.py" in wf
     assert "ref:" not in wf and "head.sha" not in wf  # never check out PR code
+
+
+def test_unreadable_stargazers_skip_the_star_ask(monkeypatch):
+    def boom(*_):
+        raise mt.urllib.error.HTTPError("u", 403, "Forbidden", None, None)
+
+    monkeypatch.setattr(mt, "_in_stargazers", boom)
+    assert mt.has_starred("o/r", "ana") is None
