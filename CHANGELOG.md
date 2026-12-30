@@ -7,6 +7,11 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ### Added
 
+- WebAssembly (`wasm32-unknown-unknown`) build of `ridgehop-core::itm` (`rust/wasm/`, 54 KB raw / 23 KB gzipped, zero
+  new crates) for the browser web map (`docs/site/playground/wasm.js` + `sys.modules["ridgehop_native"]` bridge in
+  `app.js`). `scripts/build_web_map.sh` builds it into `docs/site/playground/wasm/` when Rust is present and falls back
+  silently to Python `itmlogic` when absent, blocked or unsupported; cuts 10 km browser coverage around Cerro San
+  Cristóbal from 4.86 s to 0.23 s (22.84 s to 1.00 s at 4× CPU throttle) with identical results.
 - Pure-Rust point-to-point ITM port (`rust/core/src/itm/`, `path_loss` and `path_loss_radial`, derived from
   `itmlogic`) and optional PyO3 `cp310-abi3` accelerator (`rust/python/`, module `ridgehop_native`). `itm.py`,
   `coverage.py` and `webmap.CoverageSweep` use it automatically when importable (`RIDGEHOP_NATIVE=0` disables it)

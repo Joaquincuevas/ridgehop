@@ -272,3 +272,22 @@ still need only `cd rust && cargo test`.
 - **Speed**: one 201-point profile `145.9 µs → 4.6 µs` (**31.9×**); one 201-point radial (199 growing ITM runs via
   `path_loss_radial`) `22.71 ms → 0.320 ms` (**70.9×**); one 10 km coverage map end to end (`sweep` + `polygons`, one
   thread) `2.783 s → 0.084 s` (**33.1×**).
+
+**Browser web map (`rust/wasm/`, 2026-12-29).** The same `ridgehop-core::itm` crate compiles to a 54,198 B (22,845 B
+gzipped) `wasm32-unknown-unknown` module with zero external crates. Before importing `ridgehop.webmap`, `app.js`
+fetches `wasm/ridgehop_itm.wasm` in parallel with Pyodide and registers a `sys.modules["ridgehop_native"]` shim so
+`itm.py`, `webmap.py` and the page UI need no changes; if the file is missing, blocked or unsupported, it falls back
+silently to `itmlogic`. Measured in Playwright Chromium on the same Intel Xeon Linux host (Cerro San Cristóbal, warm
+tiles, 5-run medians):
+
+| Workload | `main` (1× CPU) | `rust/web-map` (1× CPU) | `main` (4× CPU) | `rust/web-map` (4× CPU) |
+|---|---:|---:|---:|---:|
+| Coverage 10 km | 4.86 s | 0.23 s (21.1×) | 22.84 s | 1.00 s (22.8×) |
+| Coverage 30 km | 4.95 s | 0.27 s (18.3×) | 21.05 s | 1.17 s (18.0×) |
+| Find a spot | 0.67 s | 0.21 s (3.1×) | 1.41 s | 0.98 s (1.4×) |
+| Check link | 0.09 s | 0.10 s | 0.12 s | 0.12 s |
+
+Point-by-point parity on the 24,000-point 10 km sweep is `1.71e-13 dB` max diff, 0 band diffs and 0 RGBA pixel diffs
+across the 512×512 image; first cold load is unchanged (`3.81 s → 3.60 s`). Inside a warm 10 km sweep, ITM drops from
+4,157 ms to 66 ms (63×), leaving WASM ITM (~66 ms), `coverage.polygons()` (~50 ms), JS/canvas painting (~50 ms) and
+warm terrain sampling (~15 ms) roughly tied, while cold loads remain dominated by Pyodide (~3.6 s) and tile downloads.
