@@ -6,6 +6,7 @@
 //! against shared JSON test vectors in `tests/vectors/`.
 
 pub mod geo;
+pub mod itm;
 pub mod link;
 pub mod radio;
 pub mod repeater;
