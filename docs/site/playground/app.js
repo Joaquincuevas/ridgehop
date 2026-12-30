@@ -459,20 +459,37 @@ function setBusy(what) {
 }
 
 // ---------- Python (loaded on the first check) ----------
+const WASM_TIMEOUT_MS = 10_000;
+
 async function loadWasm() {
   if (typeof WebAssembly !== "object") return null;
-  try {
-    const res = await fetch("wasm/ridgehop_itm.wasm");
-    if (!res.ok) return null;
-    let instance;
+  const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+  let timer;
+  const timedOut = new Promise((resolve) => {
+    timer = setTimeout(() => {
+      ctrl?.abort();
+      resolve(null);
+    }, WASM_TIMEOUT_MS);
+  });
+  const work = (async () => {
     try {
-      ({ instance } = await WebAssembly.instantiateStreaming(res.clone()));
+      const res = await fetch("wasm/ridgehop_itm.wasm", ctrl ? { signal: ctrl.signal } : {});
+      if (!res.ok) return null;
+      let instance;
+      try {
+        ({ instance } = await WebAssembly.instantiateStreaming(res.clone()));
+      } catch {
+        ({ instance } = await WebAssembly.instantiate(await res.arrayBuffer()));
+      }
+      return createWasmItm(instance);
     } catch {
-      ({ instance } = await WebAssembly.instantiate(await res.arrayBuffer()));
+      return null;
     }
-    return createWasmItm(instance);
-  } catch {
-    return null;
+  })();
+  try {
+    return await Promise.race([work, timedOut]);
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -585,7 +602,7 @@ async function runSteps(py, start, { tooFar, progress, current }) {
       await loadTiles(missing, tiles, (n, total) => {
         if (current()) setStatus(`Reading terrain (${n} of ${total} tiles)…`, "busy");
       });
-    } else if (p.done < p.total && performance.now() - drawn > 40) { // let the page draw and react
+    } else if (p.done < p.total && performance.now() - drawn > 100) { // let the page draw and react
       progress(p);
       await pause();
       drawn = performance.now();

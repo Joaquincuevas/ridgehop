@@ -265,6 +265,17 @@ def python_fallback(page: Page, url: str, wasm_margin: str, wasm_summary: str) -
         raise SystemExit(f"Python fallback coverage summary {py_summary!r} != Rust WASM {wasm_summary!r}")
 
 
+def stalled_wasm_fallback(page: Page, url: str, wasm_margin: str) -> None:
+    """When ridgehop_itm.wasm stalls, the timeout aborts it and the page falls back to Python ITM."""
+    page.route(WASM_FILE, lambda _route: None)
+    page.goto(f"{url}#a={A}&b={B}&preset=meshtastic/US/LONG_FAST&ha=2&hb=2")
+    expect_result(page)
+    expect_model(page, "python")
+    py_margin = page.locator("#margin").inner_text()
+    if py_margin != wasm_margin:
+        raise SystemExit(f"stalled-WASM fallback margin {py_margin!r} != Rust WASM {wasm_margin!r}")
+
+
 def go_to_a_place(page: Page, url: str, osm: FakeNominatim, shot: str) -> None:
     """Search a hill, pick another result, then no result, no service, and coordinates, which are never sent."""
     osm.asked.clear()
@@ -457,6 +468,11 @@ def main() -> None:
         fallback.on("pageerror", lambda e: errors.append(str(e)))
         python_fallback(fallback, url, wasm_margin, wasm_summary)
         fallback.close()
+        stalled = browser.new_page(viewport={"width": 1280, "height": 900})
+        stalled.route(PLACE_API, osm)
+        stalled.on("pageerror", lambda e: errors.append(str(e)))
+        stalled_wasm_fallback(stalled, url, wasm_margin)
+        stalled.close()
         phone = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
         phone.on("pageerror", lambda e: errors.append(str(e)))
         phone.route(PLACE_API, osm)
