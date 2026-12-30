@@ -14,7 +14,7 @@ from collections.abc import Callable
 
 import numpy as np
 
-from ridgehop import _api, coverage, link, radio, repeater, terrain, viewer
+from ridgehop import _api, coverage, itm, link, radio, repeater, terrain, viewer
 
 MAX_DISTANCE_KM = 2000.0  # ITM's distance range; longer paths are outside the model
 MAX_SPOTS = 5  # as many as `ridgehop repeater` prints
@@ -255,10 +255,16 @@ class CoverageSweep:
             return self._progress(needs_terrain=False)
         n = len(self.dists)
         end = time.perf_counter() + budget_s
+        use_radial = itm.native_available() and n >= 2 and budget_s > 0
         while self._next < self.margin.size:
             i, k = self._order[self._next // n], self._next % n
-            self.margin[i, k] = coverage.point_margin(self._z[i], k, self.grid_step_m, self.radio, *self.heights)
-            self._next += 1
+            if use_radial and k == 0:
+                losses = itm.path_loss_radial(self._z[i], self.grid_step_m, *self.heights, self.radio["frequency_mhz"])
+                self.margin[i] = [link.margin_db(loss, self.radio) for loss in losses]
+                self._next += n
+            else:
+                self.margin[i, k] = coverage.point_margin(self._z[i], k, self.grid_step_m, self.radio, *self.heights)
+                self._next += 1
             if time.perf_counter() >= end:
                 break
         return self._progress(needs_terrain=False)

@@ -121,10 +121,15 @@ def sweep(center, radius_m: float, r: dict, height_m: float, rx_height_m: float,
     bearings, dists, step = polar_grid(radius_m, radials)
     z = grid_elevation(center, bearings, dists)
     margin = np.full((radials, len(dists)), np.nan)
-    for i in range(radials):
-        for k in range(1, len(dists)):
-            margin[i, k] = point_margin(z[i], k, step, r, height_m, rx_height_m)
-        margin[i, 0] = margin[i, 1]
+    if itm.native_available() and len(dists) >= 2:
+        for i in range(radials):
+            losses = itm.path_loss_radial(z[i], step, height_m, rx_height_m, r["frequency_mhz"])
+            margin[i] = [link.margin_db(loss, r) for loss in losses]
+    else:
+        for i in range(radials):
+            for k in range(1, len(dists)):
+                margin[i, k] = point_margin(z[i], k, step, r, height_m, rx_height_m)
+            margin[i, 0] = margin[i, 1]
     return margin, bearings, dists, step
 
 
