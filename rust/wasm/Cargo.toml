@@ -1,0 +1,15 @@
+[package]
+name = "ridgehop-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+description = "WebAssembly (wasm32-unknown-unknown) ITM exports over ridgehop-core for the browser web map."
+
+[lib]
+name = "ridgehop_wasm"
+crate-type = ["cdylib"]
+
+[dependencies]
+ridgehop-core = { path = "../core" }

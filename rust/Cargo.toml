@@ -1,5 +1,5 @@
 [workspace]
-members = ["core", "python"]
+members = ["core", "python", "wasm"]
 default-members = ["core"]
 resolver = "2"
 
@@ -8,3 +8,11 @@ version = "0.1.0"
 edition = "2021"
 license = "MIT"
 repository = "https://github.com/Joaquincuevas/ridgehop"
+
+[profile.wasm]
+inherits = "release"
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

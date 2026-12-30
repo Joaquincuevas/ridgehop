@@ -129,6 +129,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "ridgehop-wasm"
+version = "0.1.0"
+dependencies = [
+ "ridgehop-core",
+]
+
+[[package]]
 name = "serde"
 version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
