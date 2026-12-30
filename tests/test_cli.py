@@ -343,6 +343,67 @@ def test_check_kml_clear_link_has_no_obstruction_point(flat_terrain, capsys, tmp
     assert doc.find(".//k:Placemark/k:styleUrl", KML_NS).text == "#reachable"
 
 
+def test_check_geojson_line_and_obstruction(flat_terrain, capsys, tmp_path):
+    path = tmp_path / "link.geojson"
+    code, out, _ = run(
+        capsys,
+        "check",
+        "-33.40,-70.60",
+        "-33.95,-70.60",
+        "--geojson",
+        str(path),
+        "--json",
+    )
+    d = json.loads(out)
+    assert code == cli.EXIT["unreachable"]
+    assert d["geojson_path"] == str(path)
+
+    with path.open(encoding="utf-8") as stream:
+        fc = json.load(stream)
+
+    assert fc["type"] == "FeatureCollection"
+    assert len(fc["features"]) == 2
+
+    line, obstruction = fc["features"]
+
+    assert line["type"] == "Feature"
+    assert line["geometry"]["type"] == "LineString"
+    assert line["geometry"]["coordinates"] == [
+        [-70.60, -33.40],
+        [-70.60, -33.95],
+    ]
+    assert line["properties"]["verdict"] == "unreachable"
+
+    assert obstruction["type"] == "Feature"
+    assert obstruction["geometry"]["type"] == "Point"
+    assert obstruction["properties"]["name"] == "main obstruction"
+
+
+def test_check_geojson_clear_link(flat_terrain, capsys, tmp_path):
+    path = tmp_path / "link.geojson"
+    args = (
+        "check",
+        "-33.40,-70.60",
+        "-33.41,-70.62",
+        "--height-a",
+        "100",
+        "--height-b",
+        "100",
+    )
+    code, out, _ = run(capsys, *args, "--geojson", str(path))
+
+    assert code == cli.EXIT["reachable"]
+    assert "GeoJSON" in out and str(path) in out
+
+    with path.open(encoding="utf-8") as stream:
+        fc = json.load(stream)
+
+    assert fc["type"] == "FeatureCollection"
+    assert len(fc["features"]) == 1
+    assert fc["features"][0]["geometry"]["type"] == "LineString"
+    assert fc["features"][0]["properties"]["verdict"] == "reachable"
+
+
 GPX_NS = {"g": "http://www.topografix.com/GPX/1/1"}
 
 

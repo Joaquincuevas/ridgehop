@@ -146,8 +146,8 @@ def _radio_overrides(args) -> dict:
     }
 
 
-def _check_kml(a, b, r: dict) -> str:
-    """The A→B line styled by verdict and, if the path has one, a point on it at the main obstruction."""
+def _check_geojson(a, b, r: dict) -> dict:
+    """Build the A→B link and its main obstruction as GeoJSON."""
     line = {
         "name": "A → B",
         "verdict": r["verdict"],
@@ -172,7 +172,13 @@ def _check_kml(a, b, r: dict) -> str:
             "Fresnel clear": f"{m['fresnel_clearance_ratio']:.0%}",
         }
         feats.append({"type": "Feature", "properties": props, "geometry": {"type": "Point", "coordinates": [lon, lat]}})
-    fc = {"type": "FeatureCollection", "features": feats}
+
+    return {"type": "FeatureCollection", "features": feats}
+
+
+def _check_kml(a, b, r: dict) -> str:
+    """The A→B line styled by verdict and, if the path has one, a point on it at the main obstruction."""
+    fc = _check_geojson(a, b, r)
     return export.geojson_to_kml(fc, f"ridgehop check {a[0]:.5f},{a[1]:.5f} → {b[0]:.5f},{b[1]:.5f}")
 
 
@@ -268,6 +274,11 @@ def cmd_check(args) -> int:
         Path(args.kml).write_text(_check_kml(args.a, args.b, r), encoding="utf-8")
         r["kml_path"] = args.kml
         files.append(("KML", args.kml))
+    if args.geojson:
+        fc = _check_geojson(args.a, args.b, r)
+        Path(args.geojson).write_text(json.dumps(fc, default=float), encoding="utf-8")
+        r["geojson_path"] = args.geojson
+        files.append(("GeoJSON", args.geojson))
     if args.gpx:
         Path(args.gpx).write_text(_check_gpx(args.a, args.b, r), encoding="utf-8")
         r["gpx_path"] = args.gpx
@@ -764,6 +775,7 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--clutter", action="store_true", help="experimental: apply ESA WorldCover 10 m clutter loss")
     p.add_argument("--site-planner-url", action="store_true", help="print a Meshtastic Site Planner link for A")
     p.add_argument("--kml", metavar="FILE", help="write the link and its main obstruction as KML (Google Earth)")
+    p.add_argument("--geojson", metavar="FILE", help="write the link and its main obstruction as GeoJSON")
     p.add_argument("--gpx", metavar="FILE", help="write the two endpoints as a GPX 1.1 file")
     p.add_argument("--qth", metavar="DIR", help="write A.qth and B.qth site files for SPLAT! into DIR")
     p.add_argument("--html", metavar="FILE", help="write a self-contained interactive HTML map")
