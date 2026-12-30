@@ -28,6 +28,7 @@ import {
   tileMetersPerPixel,
   tilesFor,
 } from "./core.js";
+import { createWasmItm } from "./wasm.js";
 
 const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs";
 // Used until scripts/build_playground.py writes presets.json with every preset (#232).
@@ -41,11 +42,61 @@ const FALLBACK_PRESETS = [
   "meshtastic/UA_433/LONG_FAST", "meshtastic/KZ_863/LONG_FAST", "meshtastic/NP_865/LONG_FAST",
   "meshtastic/LORA_24/LONG_FAST",
 ];
+const WASM_BRIDGE = `
+import sys
+import types
+import numpy as np
+from pyodide.ffi import to_js
+
+def _as_f64_js(elev_m):
+    if isinstance(elev_m, (bytes, bytearray, memoryview)):
+        arr = np.frombuffer(elev_m, dtype=np.float64)
+    else:
+        arr = np.asarray(elev_m, dtype=np.float64)
+    return arr, to_js(arr)
+
+def _wasm_path_loss(elev_m, step_m, h_tx_m, h_rx_m, f_mhz, *, time=0.9, situation=0.5, n0=301.0, eps=15.0, sgm=0.005, climate=5, vertical=True):
+    arr, js_arr = _as_f64_js(elev_m)
+    if len(arr) < 3:
+        raise ValueError("the profile needs at least 3 points")
+    if not 20 <= f_mhz <= 20000:
+        raise ValueError("ITM is valid between 20 MHz and 20 GHz")
+    res = _wasm_itm.pathLoss(
+        js_arr, float(step_m), float(h_tx_m), float(h_rx_m), float(f_mhz),
+        float(time), float(situation), float(n0), float(eps), float(sgm), int(climate), bool(vertical),
+    )
+    return {
+        "loss_db": float(res.loss_db),
+        "free_space_db": float(res.free_space_db),
+        "mode": str(res.mode),
+        "warning": int(res.warning),
+    }
+
+def _wasm_path_loss_radial(elev_m, step_m, h_tx_m, h_rx_m, f_mhz, *, time=0.9, situation=0.5, n0=301.0, eps=15.0, sgm=0.005, climate=5, vertical=True):
+    arr, js_arr = _as_f64_js(elev_m)
+    if len(arr) < 3:
+        raise ValueError("the profile needs at least 3 points")
+    if not 20 <= f_mhz <= 20000:
+        raise ValueError("ITM is valid between 20 MHz and 20 GHz")
+    out = _wasm_itm.pathLossRadial(
+        js_arr, float(step_m), float(h_tx_m), float(h_rx_m), float(f_mhz),
+        float(time), float(situation), float(n0), float(eps), float(sgm), int(climate), bool(vertical),
+    )
+    return list(out.to_py())
+
+_m = types.ModuleType("ridgehop_native")
+_m.path_loss = _wasm_path_loss
+_m.path_loss_radial = _wasm_path_loss_radial
+sys.modules["ridgehop_native"] = _m
+`;
 const GLUE = `
 import json
 import numpy as np
 from pyodide.ffi import to_js
-from ridgehop import webmap
+from ridgehop import itm, webmap
+
+def _native_available():
+    return bool(itm.native_available())
 
 def _plan(s):
     q = json.loads(s)
@@ -408,11 +459,29 @@ function setBusy(what) {
 }
 
 // ---------- Python (loaded on the first check) ----------
+async function loadWasm() {
+  if (typeof WebAssembly !== "object") return null;
+  try {
+    const res = await fetch("wasm/ridgehop_itm.wasm");
+    if (!res.ok) return null;
+    let instance;
+    try {
+      ({ instance } = await WebAssembly.instantiateStreaming(res.clone()));
+    } catch {
+      ({ instance } = await WebAssembly.instantiate(await res.arrayBuffer()));
+    }
+    return createWasmItm(instance);
+  } catch {
+    return null;
+  }
+}
+
 let pyPromise = null;
 function loadPython() {
   if (!pyPromise) {
     pyPromise = (async () => {
       setStatus("Loading the ridgehop model, first time only (about 10 MB)…", "busy");
+      const wasmPromise = loadWasm();
       const { loadPyodide } = await import(PYODIDE_URL);
       const py = await loadPyodide();
       await py.loadPackage(["numpy", "pyyaml", "micropip"]);
@@ -426,7 +495,13 @@ function loadPython() {
       for (const w of wheels.filter((x) => x !== own)) await micropip.install(url(w));
       // ridgehop's own dependencies (rasterio, mcp) are not needed: the page brings the terrain.
       await micropip.install.callKwargs(url(own), { deps: false });
+      const wasmItm = await wasmPromise;
+      if (wasmItm) {
+        py.globals.set("_wasm_itm", wasmItm);
+        py.runPython(WASM_BRIDGE);
+      }
       py.runPython(GLUE);
+      document.documentElement.dataset.itmModel = py.globals.get("_native_available")() ? "rust-wasm" : "python";
       const [plan, check, spotStart, coverStart, coverBands, step, result] =
         ["_plan", "_check", "_spot_start", "_cover_start", "_cover_bands", "_step", "_result"].map((f) => py.globals.get(f));
       return { plan, check, spotStart, coverStart, coverBands, step, result };
@@ -510,7 +585,7 @@ async function runSteps(py, start, { tooFar, progress, current }) {
       await loadTiles(missing, tiles, (n, total) => {
         if (current()) setStatus(`Reading terrain (${n} of ${total} tiles)…`, "busy");
       });
-    } else if (performance.now() - drawn > 100) { // let the page draw and react
+    } else if (p.done < p.total && performance.now() - drawn > 40) { // let the page draw and react
       progress(p);
       await pause();
       drawn = performance.now();
