@@ -11,6 +11,10 @@ on:
       - scripts/build_social_cards.py
       # The web map runs the package itself in the browser, so any change to it redeploys the site.
       - src/ridgehop/**
+      - rust/core/**
+      - rust/wasm/**
+      - rust/Cargo.toml
+      - rust/Cargo.lock
       - pyproject.toml
       - scripts/build_web_map.sh
       - scripts/_brand.py
@@ -42,7 +46,9 @@ jobs:
       - run: uv sync --locked
       - run: uv run python scripts/build_atlas.py
       - run: uv run python scripts/build_social_cards.py
-      - run: scripts/build_web_map.sh
+      - run: rustup target add wasm32-unknown-unknown
+      - run: RIDGEHOP_REQUIRE_WASM=1 scripts/build_web_map.sh
+      - run: test -s docs/site/playground/wasm/ridgehop_itm.wasm
       - run: uvx --with mkdocs-material==9.6.23 --with "mkdocstrings[python]==0.29.1" mkdocs build --strict
       - uses: actions/upload-pages-artifact@v4
         with:

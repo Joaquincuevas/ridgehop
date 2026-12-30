@@ -21,6 +21,7 @@ A, B = "-33.42530,-70.63310", "-33.39610,-70.53690"
 PROVIDENCIA, LO_BARNECHEA = "-33.42610,-70.61060", "-33.34970,-70.51780"  # a ridge in Santiago blocks this one
 TOPO_TILES = "https://*.tile.opentopomap.org/**"
 PLACE_API = "https://nominatim.openstreetmap.org/**"
+WASM_FILE = "**/ridgehop_itm.wasm"
 FIRST_CHECK_MS = 180_000  # the first check downloads Pyodide and the model
 
 
@@ -72,7 +73,13 @@ def expect_result(page: Page) -> None:
     expect(page.locator("#margin")).to_contain_text("dB")
 
 
-def typed_link(page: Page, url: str) -> None:
+def expect_model(page: Page, expected: str) -> None:
+    actual = page.evaluate("document.documentElement.dataset.itmModel")
+    if actual != expected:
+        raise SystemExit(f"expected ITM model {expected!r}, got {actual!r}")
+
+
+def typed_link(page: Page, url: str) -> str:
     """One click on "Check link" is enough, straight after typing B."""
     page.goto(url)
     expect(page.locator("#recent")).to_be_hidden()
@@ -81,7 +88,9 @@ def typed_link(page: Page, url: str) -> None:
     page.locator("#b-in").press_sequentially(B)
     page.locator("#check-btn").click()
     expect_result(page)
+    expect_model(page, "rust-wasm")
     page.screenshot(path="web-map-2-result.png")
+    return page.locator("#margin").inner_text()
 
 
 def comes_back(page: Page, url: str) -> None:
@@ -177,7 +186,7 @@ def coloured(page: Page, x: float, y: float) -> str:
     return "nothing" if a == 0 else "reachable" if g > r else "marginal"
 
 
-def how_far_a_reaches(page: Page, url: str, shot: str) -> None:
+def how_far_a_reaches(page: Page, url: str, shot: str, *, expected_model: str = "rust-wasm") -> str:
     """A alone is enough: the map is coloured while it works, B can be put on it, and the link opens it again."""
     page.goto("about:blank")
     page.goto(url)
@@ -185,13 +194,15 @@ def how_far_a_reaches(page: Page, url: str, shot: str) -> None:
     expect(page.locator("#status")).to_have_text("Place A first: click the map or type its coordinates.")
     page.locator("#a-in").fill(A)
     page.locator("#cover-btn").click()
-    expect(page.locator("#status")).to_contain_text("%", timeout=FIRST_CHECK_MS)
-    expect(page.locator("#map .leaflet-image-layer")).to_have_count(1)
-    for button in ("#check-btn", "#spot-btn", "#cover-btn"):
-        expect(page.locator(button)).to_be_disabled()
-    page.wait_for_timeout(700)
-    page.screenshot(path=f"web-map-{shot}-coverage-working.png")
+    if expected_model == "python":
+        expect(page.locator("#status")).to_contain_text("%", timeout=FIRST_CHECK_MS)
+        expect(page.locator("#map .leaflet-image-layer")).to_have_count(1)
+        for button in ("#check-btn", "#spot-btn", "#cover-btn"):
+            expect(page.locator(button)).to_be_disabled()
+        page.wait_for_timeout(700)
+        page.screenshot(path=f"web-map-{shot}-coverage-working.png")
     expect(page.locator("#cover")).to_be_visible(timeout=FIRST_CHECK_MS)
+    expect_model(page, expected_model)
     expect(page.locator("#status")).to_be_empty()
     summary = page.locator("#cover-summary").inner_text()
     if not re.match(r"Within 10 km, A at 2 m reaches another radio .* in \d\d% of the circle", summary):
@@ -226,7 +237,7 @@ def how_far_a_reaches(page: Page, url: str, shot: str) -> None:
 
     page.goto("about:blank")
     page.goto(shared)
-    expect(page.locator("#status")).to_contain_text("%", timeout=FIRST_CHECK_MS)
+    expect(page.locator("#cover-btn")).to_be_disabled(timeout=FIRST_CHECK_MS)
     page.locator("#ha-in").fill("10")  # a change while it works stops it
     page.locator("#ha-in").press("Tab")
     expect(page.locator("#status")).to_be_empty()
@@ -237,6 +248,21 @@ def how_far_a_reaches(page: Page, url: str, shot: str) -> None:
     overflow = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
     if overflow > 0:
         raise SystemExit(f"the page is {overflow}px wider than the screen")
+    return summary
+
+
+def python_fallback(page: Page, url: str, wasm_margin: str, wasm_summary: str) -> None:
+    """When ridgehop_itm.wasm is blocked, the page silently falls back to Python ITM with identical results."""
+    page.route(WASM_FILE, lambda route: route.abort())
+    page.goto(f"{url}#a={A}&b={B}&preset=meshtastic/US/LONG_FAST&ha=2&hb=2")
+    expect_result(page)
+    expect_model(page, "python")
+    py_margin = page.locator("#margin").inner_text()
+    if py_margin != wasm_margin:
+        raise SystemExit(f"Python fallback margin {py_margin!r} != Rust WASM {wasm_margin!r}")
+    py_summary = how_far_a_reaches(page, url, "9-fallback", expected_model="python")
+    if py_summary != wasm_summary:
+        raise SystemExit(f"Python fallback coverage summary {py_summary!r} != Rust WASM {wasm_summary!r}")
 
 
 def go_to_a_place(page: Page, url: str, osm: FakeNominatim, shot: str) -> None:
@@ -419,13 +445,18 @@ def main() -> None:
         page.on("pageerror", lambda e: errors.append(str(e)))
         go_to_a_place(page, url, osm, "7-desktop")
         osm.asked.clear()
-        typed_link(page, url)
+        wasm_margin = typed_link(page, url)
         comes_back(page, url)
         example(page, url)
         find_a_spot(page, url, "5-desktop")
-        how_far_a_reaches(page, url, "9-desktop")
+        wasm_summary = how_far_a_reaches(page, url, "9-desktop")
         relief_toggle(page, url, "11-relief-desktop")
         switch_basemap(page, url, "13-topo-desktop")
+        fallback = browser.new_page(viewport={"width": 1280, "height": 900})
+        fallback.route(PLACE_API, osm)
+        fallback.on("pageerror", lambda e: errors.append(str(e)))
+        python_fallback(fallback, url, wasm_margin, wasm_summary)
+        fallback.close()
         phone = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
         phone.on("pageerror", lambda e: errors.append(str(e)))
         phone.route(PLACE_API, osm)
