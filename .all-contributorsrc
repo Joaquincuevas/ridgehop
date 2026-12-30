@@ -469,6 +469,26 @@
         "code",
         "test"
       ]
+    },
+    {
+      "login": "CODEwthJit",
+      "name": "CODEwthJit",
+      "avatar_url": "https://github.com/CODEwthJit.png",
+      "profile": "https://github.com/CODEwthJit",
+      "contributions": [
+        "code"
+      ]
+    },
+    {
+      "login": "Smaran1202",
+      "name": "Smaran1202",
+      "avatar_url": "https://github.com/Smaran1202.png",
+      "profile": "https://github.com/Smaran1202",
+      "contributions": [
+        "code",
+        "test",
+        "doc"
+      ]
     }
   ]
 }

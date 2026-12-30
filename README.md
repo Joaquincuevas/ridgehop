@@ -13,7 +13,7 @@
 [![PyPI](https://img.shields.io/pypi/v/ridgehop)](https://pypi.org/project/ridgehop/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
-[![All Contributors](https://img.shields.io/badge/all_contributors-46-orange.svg?style=flat-square)](#contributors-)
+[![All Contributors](https://img.shields.io/badge/all_contributors-48-orange.svg?style=flat-square)](#contributors-)
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
 [![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue.svg)](pyproject.toml)
 [![Good first issues](https://img.shields.io/github/issues/Joaquincuevas/ridgehop/good%20first%20issue?color=7057ff&label=good%20first%20issues)](https://github.com/Joaquincuevas/ridgehop/labels/good%20first%20issue)
@@ -412,6 +412,8 @@ PR templates for presets, atlas cases, field reports and translations: [CONTRIBU
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/Prabhhx07"><img src="https://github.com/Prabhhx07.png?size=80" width="80px" height="80px" alt="Prabhhx07"/><br /><sub><b>Prabhhx07</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=Prabhhx07" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=Prabhhx07" title="Tests">⚠️</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/omerdeb"><img src="https://github.com/omerdeb.png?size=80" width="80px" height="80px" alt="omerdeb"/><br /><sub><b>omerdeb</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=omerdeb" title="Tests">⚠️</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/RohaibRazzaq"><img src="https://github.com/RohaibRazzaq.png?size=80" width="80px" height="80px" alt="RohaibRazzaq"/><br /><sub><b>RohaibRazzaq</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=RohaibRazzaq" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=RohaibRazzaq" title="Tests">⚠️</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/CODEwthJit"><img src="https://github.com/CODEwthJit.png?size=80" width="80px" height="80px" alt="CODEwthJit"/><br /><sub><b>CODEwthJit</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=CODEwthJit" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/Smaran1202"><img src="https://github.com/Smaran1202.png?size=80" width="80px" height="80px" alt="Smaran1202"/><br /><sub><b>Smaran1202</b></sub></a><br /><a href="https://github.com/Joaquincuevas/ridgehop/commits?author=Smaran1202" title="Code">💻</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=Smaran1202" title="Tests">⚠️</a> <a href="https://github.com/Joaquincuevas/ridgehop/commits?author=Smaran1202" title="Documentation">📖</a></td>
     </tr>
   </tbody>
 </table>

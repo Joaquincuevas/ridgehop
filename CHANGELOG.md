@@ -24,6 +24,13 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
   (`docs/site/posts/meshtastic-range-calculator.md`): the link budget line by line on one example, why the terrain
   decides, and what the model cannot see, with the runs saved in
   `docs/launch/runs/article-meshtastic-range-calculator.json`.
+- `ridgehop check --geojson FILE`: the link and its main obstruction as GeoJSON, to open in QGIS or geojson.io (#367,
+  @Smaran1202).
+- Rust core: `geo::bearing_deg`, the initial great-circle bearing from A to B, matching the Python version on the shared
+  test vectors (#392, @CODEwthJit).
+
+### Contributors
+@CODEwthJit, @Smaran1202
 
 ## [0.3.0] - 2026-12-27
 
