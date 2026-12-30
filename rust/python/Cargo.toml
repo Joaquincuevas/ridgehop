@@ -1,0 +1,16 @@
+[package]
+name = "ridgehop-native"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+description = "PyO3 bindings exposing ridgehop-core ITM as ridgehop_native."
+
+[lib]
+name = "ridgehop_native"
+crate-type = ["cdylib"]
+
+[dependencies]
+ridgehop-core = { path = "../core" }
+pyo3 = { version = "0.30", features = ["abi3-py310"] }

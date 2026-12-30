@@ -1,0 +1,69 @@
+ridgehop - third-party data and software notices
+=============================================
+
+Terrain data
+------------
+Copernicus DEM GLO-30, read at runtime from the AWS Open Data bucket
+s3://copernicus-dem-30m (https://registry.opendata.aws/copernicus-dem/).
+Attribution required:
+  "© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018
+   provided under COPERNICUS by the European Union and ESA; all rights reserved."
+No terrain data is redistributed with this package.
+
+Land cover data (optional, experimental)
+----------------------------------------
+ESA WorldCover 10 m 2021 v200, read at runtime from AWS Open Data
+(https://registry.opendata.aws/esa-worldcover/) only when `clutter=True`.
+License: Creative Commons Attribution 4.0 International (CC BY 4.0).
+Attribution required:
+  "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data
+   (2021) processed by ESA WorldCover consortium."
+No land-cover data is redistributed with this package.
+
+Propagation model
+-----------------
+itmlogic (https://github.com/edwardoughton/itmlogic), MIT License,
+Copyright (c) 2019 Edward Oughton, Tom Russell, Joel Johnson, Caglar Yardim
+and Julius Kusuma. Python port of the Longley-Rice Irregular Terrain Model.
+
+The Rust ITM implementation in rust/core/src/itm/ (shipped in the optional
+ridgehop-native accelerator) is a Rust port derived from itmlogic under the
+same MIT License:
+
+  The MIT License (MIT)
+
+  Copyright (c) 2019 Edward Oughton, Tom Russell, Joel Johnson, Caglar
+  Yardim and Julius Kusuma
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+The Irregular Terrain Model (ITM) was developed by the U.S. National
+Telecommunications and Information Administration, Institute for
+Telecommunication Sciences (NTIA/ITS). The NTIA reference implementation
+(https://github.com/NTIA/itm) is a work of the U.S. Government and is not
+subject to copyright protection in the United States; NTIA grants a worldwide
+royalty-free right to use and distribute it. It is used only by the test
+reference script (tests/reference/), not shipped in this package.
+
+Interactive map viewer
+----------------------
+Leaflet 1.9.4 (https://leafletjs.com), BSD-2-Clause License,
+Copyright (c) 2010-2023, Volodymyr Agafonkin,
+Copyright (c) 2010-2011, CloudMade.
+Vendored in src/ridgehop/assets/ (full license in src/ridgehop/assets/LICENSE.leaflet).

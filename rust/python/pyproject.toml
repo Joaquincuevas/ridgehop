@@ -1,0 +1,15 @@
+[build-system]
+requires = ["maturin>=1.7,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "ridgehop-native"
+version = "0.1.0"
+description = "Optional Rust accelerator for ridgehop (Longley-Rice / ITM)."
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE"]
+
+[tool.maturin]
+module-name = "ridgehop_native"
+features = ["pyo3/extension-module"]
