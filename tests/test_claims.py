@@ -29,9 +29,21 @@ def test_claim_phrases():
         "Can I take it?",
         "/claim",
         "I'll take this",
+        "please assign this issue to me",
+        "Please assign this issue to me.",
+        "Hi, can you assign me?",
+        "I would like to work on this issue",
+        "Could I work on this?",
     ]:
         assert claims.is_claim(body), body
-    for body in ["Nice idea", "I'd like this feature too", "not /claim here", None]:
+    for body in [
+        "Nice idea",
+        "I'd like this feature too",
+        "not /claim here",
+        "Please don't assign me",
+        "who should I assign this to?",
+        None,
+    ]:
         assert not claims.is_claim(body), body
 
 
