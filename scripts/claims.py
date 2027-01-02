@@ -1,6 +1,7 @@
 """Issue claims, run by .github/workflows/claims.yml with the workflow's GITHUB_TOKEN (standard library only).
 
-  claim    on a new comment: "I'd like to take this" (or /claim) assigns the issue to the commenter if it is free.
+  claim    on a new comment: "I'd like to take this", "please assign this issue to me" (or /claim) assigns the
+           issue to the commenter if it is free.
            Issues labelled `first-timers-only` are only assigned to people with no merged PR in this repository yet.
   release  daily: unassigns anyone with no activity on their issue for 14 days (no comment, no linked PR or commit).
            Maintainers (write access) and assignees with an open PR that references the issue are never released.
@@ -19,7 +20,10 @@ from datetime import datetime, timedelta, timezone
 STALE = timedelta(days=14)
 FIRST_TIMERS_LABEL = "first-timers-only"
 CLAIM = re.compile(
-    r"(i'?d like to (take|work on) (this|it)|i'?ll take (this|it)|can i (take|work on) (this|it)|^/claim\b)",
+    r"(i'?d like to (take|work on) (this|it)|i would like to (take|work on) (this|it)|i'?ll take (this|it)"
+    r"|(can|could|may) i (take|work on) (this|it)"
+    r"|(please )?assign (this|it)( issue)? to me|(please |can you )?assign me\b"
+    r"|^/claim\b)",
     re.I | re.M,
 )
 ASSIGNED = (
@@ -45,8 +49,12 @@ RELEASED = (
 ACTIVITY = {"commented", "cross-referenced", "referenced", "assigned"}
 
 
+NEGATED = re.compile(r"\b(don'?t|do not|not|never)\s+(please\s+)?(assign|take|work on)\b", re.I)
+
+
 def is_claim(body: str | None) -> bool:
-    return bool(CLAIM.search(body or ""))
+    text = body or ""
+    return bool(CLAIM.search(text)) and not NEGATED.search(text)
 
 
 def decide_claim(
